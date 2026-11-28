@@ -4,7 +4,7 @@ import asyncio
 from dataclasses import dataclass, field
 from typing import Awaitable, Callable
 
-from .storage import QueueStorage
+from .queue_storage import QueueStorageProtocol
 
 
 @dataclass(frozen=True)
@@ -78,7 +78,7 @@ class RetryableTaskError(QueueTaskError):
 
 @dataclass
 class QueueManager:
-    queue_storage: QueueStorage
+    queue_storage: QueueStorageProtocol
     channels: list[QueueChannel]
     execute_task: TaskExecutor
     max_attempts: int = 2

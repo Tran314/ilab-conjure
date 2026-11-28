@@ -186,7 +186,8 @@ class UserConfigStoreSnapshotTests(unittest.TestCase):
             self.assertEqual(legacy.metadata["mime_type"], "image/png")
 
     def test_queue_exclusive_blocks_json_and_sqlite_mutations(self) -> None:
-        from codex_image.webui.queue_storage import QueueStorage, SQLiteQueueStorage
+        from codex_image.webui.queue_storage import SQLiteQueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

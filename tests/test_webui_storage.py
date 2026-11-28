@@ -770,7 +770,7 @@ class WebUIStorageTests(unittest.TestCase):
         self.assertIn(task.task_id, indexed_task_ids)
 
     def test_queue_storage_persists_waiting_order_and_running_channels(self) -> None:
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "queue.json"
@@ -787,7 +787,7 @@ class WebUIStorageTests(unittest.TestCase):
         self.assertIsNone(reloaded["running"]["api:slot-1"]["account_id"])
 
     def test_queue_storage_promotes_reorders_and_removes_waiting_tasks(self) -> None:
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             storage = QueueStorage(Path(tmp) / "queue.json")
@@ -804,7 +804,7 @@ class WebUIStorageTests(unittest.TestCase):
         self.assertEqual(state["waiting"], ["task-b", "task-a"])
 
     def test_queue_storage_rejects_invalid_reorder_ids(self) -> None:
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             storage = QueueStorage(Path(tmp) / "queue.json")
@@ -815,7 +815,7 @@ class WebUIStorageTests(unittest.TestCase):
                 storage.reorder(["task-b", "task-missing"])
 
     def test_queue_storage_rejects_duplicate_reorder_ids(self) -> None:
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             storage = QueueStorage(Path(tmp) / "queue.json")
@@ -826,7 +826,7 @@ class WebUIStorageTests(unittest.TestCase):
                 storage.reorder(["task-a", "task-b", "task-b"])
 
     def test_queue_storage_rejects_duplicate_current_waiting_reorder_ids(self) -> None:
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             storage = QueueStorage(Path(tmp) / "queue.json")
@@ -836,7 +836,7 @@ class WebUIStorageTests(unittest.TestCase):
                 storage.reorder(["task-a", "task-b", "task-a"])
 
     def test_queue_storage_write_state_does_not_leave_fixed_tmp_file(self) -> None:
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "queue.json"
@@ -851,7 +851,7 @@ class WebUIStorageTests(unittest.TestCase):
         self.assertFalse(fixed_tmp_exists)
 
     def test_queue_storage_corrupt_recovery_uses_distinct_backup_names(self) -> None:
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "queue.json"
@@ -867,7 +867,7 @@ class WebUIStorageTests(unittest.TestCase):
         self.assertEqual(len(set(corrupt_files)), 2)
 
     def test_queue_storage_preserves_corrupt_file_and_starts_empty(self) -> None:
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "queue.json"
@@ -882,7 +882,7 @@ class WebUIStorageTests(unittest.TestCase):
         self.assertEqual(len(corrupt_files), 1)
 
     def test_sqlite_queue_storage_matches_queue_state_api(self) -> None:
-        from codex_image.webui.storage import SQLiteQueueStorage
+        from codex_image.webui.queue_storage import SQLiteQueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             storage = SQLiteQueueStorage(Path(tmp) / "webui.db")
@@ -899,7 +899,7 @@ class WebUIStorageTests(unittest.TestCase):
     def test_sqlite_queue_storage_idle_reads_do_not_use_wal_shared_memory(self) -> None:
         import sqlite3
 
-        from codex_image.webui.storage import SQLiteQueueStorage
+        from codex_image.webui.queue_storage import SQLiteQueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "webui.db"
@@ -923,7 +923,7 @@ class WebUIStorageTests(unittest.TestCase):
         self.assertEqual(auxiliary_files, set())
 
     def test_sqlite_queue_storage_imports_legacy_json_once(self) -> None:
-        from codex_image.webui.storage import SQLiteQueueStorage
+        from codex_image.webui.queue_storage import SQLiteQueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -956,7 +956,7 @@ class WebUIStorageTests(unittest.TestCase):
         self.assertEqual(reopened["waiting"], ["task-a", "task-c"])
 
     def test_sqlite_queue_storage_serializes_connection_lifecycle(self) -> None:
-        from codex_image.webui.storage import SQLiteQueueStorage
+        from codex_image.webui.queue_storage import SQLiteQueueStorage
 
         class ConnectionProxy:
             def __init__(self, connection, on_close):
@@ -1022,7 +1022,7 @@ class WebUIStorageTests(unittest.TestCase):
         self.assertEqual(len(state["waiting"]), 8)
 
     def test_sqlite_queue_storage_claims_one_waiting_task_once_across_connections(self) -> None:
-        from codex_image.webui.storage import SQLiteQueueStorage
+        from codex_image.webui.queue_storage import SQLiteQueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "webui.db"
@@ -1061,7 +1061,7 @@ class WebUIStorageTests(unittest.TestCase):
         )
 
     def test_sqlite_queue_mutations_do_not_rewrite_unrelated_tables(self) -> None:
-        from codex_image.webui.storage import SQLiteQueueStorage
+        from codex_image.webui.queue_storage import SQLiteQueueStorage
 
         class TracedSQLiteQueueStorage(SQLiteQueueStorage):
             def __init__(self, *args, **kwargs):

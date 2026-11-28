@@ -10,7 +10,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from codex_image.webui.app import create_app
-from codex_image.webui.storage import QueueStorage, SQLiteQueueStorage, TaskStorage
+from codex_image.webui.queue_storage import SQLiteQueueStorage
+from codex_image.webui.storage import TaskStorage
 
 
 class WebUIRefactorContractTests(unittest.TestCase):
@@ -301,17 +302,19 @@ class WebUIRefactorContractTests(unittest.TestCase):
         self.assertTrue(gallery_storage.DEFAULT_GALLERY_CATEGORIES)
         self.assertIn("portrait", gallery_storage.GALLERY_CATEGORIES)
 
-    def test_queue_storage_module_contract_and_legacy_imports(self) -> None:
+    def test_queue_storage_module_defines_protocol_and_sqlite_implementation(self) -> None:
         from codex_image.webui import queue_storage
-        from codex_image.webui.storage import (
-            QueueStorage as LegacyQueueStorage,
-            SQLiteQueueStorage as LegacySQLiteQueueStorage,
-        )
 
-        self.assertTrue(callable(queue_storage.QueueStorage))
-        self.assertTrue(callable(queue_storage.SQLiteQueueStorage))
-        self.assertIs(queue_storage.QueueStorage, LegacyQueueStorage)
-        self.assertIs(queue_storage.SQLiteQueueStorage, LegacySQLiteQueueStorage)
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = queue_storage.SQLiteQueueStorage(Path(tmp) / "webui.db")
+            self.assertIsInstance(store, queue_storage.QueueStorageProtocol)
+
+        migrator = queue_storage.LegacyJSONQueueMigrator(Path("missing.json"))
+        self.assertFalse(isinstance(migrator, queue_storage.QueueStorageProtocol))
+        with self.assertRaises(TypeError):
+            migrator.enqueue("task-a")
 
     def test_recovery_module_is_importable_without_queue_runtime(self) -> None:
         from codex_image.webui import recovery
