@@ -14,7 +14,7 @@ from codex_image.client_types import (
 from codex_image.providers import ProviderConnection, ProviderModelBinding
 
 from .api_transport_constants import _normalize_api_images_concurrency, _normalize_api_mode
-from .atomic_files import atomic_write_text
+from codex_image.atomic_files import atomic_write_text
 from .provider_validation import (
     normalize_provider_icon_emoji as _normalize_provider_icon_emoji,
     normalize_remote_model_id as _normalize_remote_model_id,
