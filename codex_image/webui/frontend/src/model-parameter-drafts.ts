@@ -1,8 +1,7 @@
 import { syncGptModelControls } from "./gpt-model-controls";
-import { isGptImageModel } from "./gpt-image-models";
+import { isGptImageModel } from "./gpt-image-family";
 import { setBackgroundControl } from "./background-controls";
 import type { CatalogModel, CatalogParameterDefinition, GenerationOperation } from "./types";
-import { selectedProviderBinding } from "./provider-selection";
 import { getLegacyBridge } from "./state";
 import { renderCurrentModelParameters } from "./model-parameters";
 
@@ -114,11 +113,11 @@ export function saveCurrentModelParameterDraft(): void {
   const { state, methods } = getLegacyBridge();
   const model = state.generationCatalog?.models.find((item) => item.id === state.selectedModelId);
   if (!model || typeof methods.currentTaskParams !== "function") return;
-  if (!isGptImageModel(model.id)) {
+  if (!isGptImageModel(state.generationCatalog, model.id)) {
     methods.persistModelSelection?.();
     return;
   }
-  const values = canonicalControlValues(methods.currentTaskParams(), selectedProviderBinding()?.protocol_profile || "");
+  const values = canonicalControlValues(methods.currentTaskParams(), methods.selectedProviderBinding?.()?.protocol_profile || "");
   const allowed = new Set(model.parameters.map((parameter) => parameter.id));
   state.parameterDraftsByModel[model.id] = {
     ...(state.parameterDraftsByModel[model.id] || {}),
@@ -132,7 +131,7 @@ export function restoreCurrentModelParameterDraft(): void {
   const modelId = state.selectedModelId || "";
   const model = state.generationCatalog?.models.find((item) => item.id === modelId);
   if (!model) return;
-  if (!isGptImageModel(model.id)) {
+  if (!isGptImageModel(state.generationCatalog, model.id)) {
     renderCurrentModelParameters();
     return;
   }
@@ -157,7 +156,7 @@ export function restoreCurrentModelParameterDraft(): void {
   if (typeof draft["gpt.moderation"] === "string" && els.moderation) els.moderation.value = draft["gpt.moderation"];
   if (typeof draft["gpt.output_compression"] === "number" && els.compression) els.compression.value = String(draft["gpt.output_compression"]);
   if (typeof draft["gpt.web_search"] === "boolean" && els.webSearch) {
-    els.webSearch.checked = draft["gpt.web_search"] && (selectedProviderBinding()?.protocol_profile || "").endsWith("_responses");
+    els.webSearch.checked = draft["gpt.web_search"] && (methods.selectedProviderBinding?.()?.protocol_profile || "").endsWith("_responses");
   }
   if (typeof draft["output.count"] === "number" && els.nInput) els.nInput.value = String(draft["output.count"]);
   methods.syncRadioButtons?.(els.complexity, els.quality, els.outputFormat, els.moderation, els.nInput);
@@ -168,6 +167,7 @@ export function restoreCurrentModelParameterDraft(): void {
 
 export function initModelParameterDraftFeature(): void {
   Object.assign(getLegacyBridge().methods, {
+    migratePortableModelDraft,
     restoreCurrentModelParameterDraft,
     saveCurrentModelParameterDraft,
   });

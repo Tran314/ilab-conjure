@@ -7,8 +7,7 @@ import type {
 import { getLegacyBridge } from "./state";
 import { translate } from "./i18n";
 import { syncThemedSelect } from "./themed-select";
-import { isGptImageModel } from "./gpt-image-models";
-import { selectConcreteModel } from "./model-selection";
+import { catalogGptImageModels, isGptImageModel } from "./gpt-image-family";
 
 export interface EligibleProviderBinding {
   provider: CatalogProvider;
@@ -65,8 +64,8 @@ function providerMenuBindings(
   modelId: string | null,
   operation: GenerationOperation,
 ): EligibleProviderBinding[] {
-  const modelIds = isGptImageModel(modelId)
-    ? catalog.models.filter((model) => isGptImageModel(model.id)).map((model) => model.id)
+  const modelIds = isGptImageModel(catalog, modelId)
+    ? catalogGptImageModels(catalog).map((model) => model.id)
     : modelId ? [modelId] : [];
   return eligibleBindingsForModels(catalog, modelIds, operation);
 }
@@ -253,7 +252,7 @@ export function selectGenerationProvider(selectionOrProviderId: string): void {
   state.lastProviderByModel[modelId] = selected.provider.id;
   state.lastProviderSelectionByModel[modelId] = selected.selectionKey;
   if (modelId !== state.selectedModelId) {
-    selectConcreteModel(modelId);
+    getLegacyBridge().methods.selectConcreteModel?.(modelId);
     return;
   }
   state.selectedProviderId = selected.provider.id;

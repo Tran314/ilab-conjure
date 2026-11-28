@@ -22690,9 +22690,31 @@
   // codex_image/webui/frontend/legacy-app.js
   initializeLegacyBridge();
 
-  // codex_image/webui/frontend/src/gpt-image-models.ts
-  function isGptImageModel(modelId) {
-    return ["gpt-image-2", "gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst"].includes(String(modelId || ""));
+  // codex_image/webui/frontend/src/gpt-image-family.ts
+  function catalogGptImageModels(catalog) {
+    return (catalog?.models || []).filter((model) => model.family_id === "gpt-image");
+  }
+  function isGptImageModel(catalog, modelId) {
+    const id = String(modelId || "");
+    if (!id) return false;
+    if (catalog) return catalogGptImageModels(catalog).some((model) => model.id === id);
+    return id === "gpt-image-2" || /^gpt-image-2\.\d+-/.test(id);
+  }
+  function gptModelHasParameter(catalog, modelId, parameterId) {
+    const model = catalog?.models.find((item) => item.id === modelId);
+    if (!model) return false;
+    return model.parameters.some((parameter) => parameter.id === parameterId);
+  }
+  function gptModelAtLeast26(catalog, modelId) {
+    if (catalog) return gptModelHasParameter(catalog, modelId, "gpt.complexity");
+    return /^gpt-image-2\.[6-9]|^gpt-image-[3-9]/.test(String(modelId || ""));
+  }
+  function currentGenerationCatalog() {
+    try {
+      return getLegacyBridge().state.generationCatalog;
+    } catch {
+      return null;
+    }
   }
 
   // codex_image/webui/frontend/src/gpt-model-controls.ts
@@ -22743,7 +22765,7 @@
   function updateTransparencyControls() {
     const { els: els44, state: state33 } = getLegacyBridge();
     if (!els44.transparentBackground) return;
-    const supported = !state33.generationCatalog || isGptImageModel(state33.selectedModelId || "");
+    const supported = isGptImageModel(state33.generationCatalog, state33.selectedModelId);
     const formatSupported = ["png", "webp", "svg"].includes(els44.outputFormat?.value || "png");
     if (els44.background?.value === "transparent") transparentPreference = true;
     const enabled = supported && formatSupported && transparentPreference;
@@ -22753,7 +22775,7 @@
     }
     els44.transparentBackground.checked = enabled;
     els44.transparentBackground.disabled = !supported || !formatSupported;
-    els44.transparentBackgroundField?.classList.toggle("hidden", !supported || state33.selectedModelId?.startsWith("gpt-image-2.6-") && !formatSupported);
+    els44.transparentBackgroundField?.classList.toggle("hidden", !supported || gptModelAtLeast26(state33.generationCatalog, state33.selectedModelId) && !formatSupported);
     const label = document.getElementById("transparentBackgroundLabel");
     const labelKey = formatSupported ? "output.transparentBackground" : "output.transparencyUnavailable";
     if (label) {
@@ -22773,496 +22795,6 @@
     methods.saveCurrentModelParameterDraft?.();
     methods.updateRequestPreview?.();
     methods.refreshOutputSettingsLock?.();
-  }
-
-  // codex_image/webui/frontend/src/model-family-icons.ts
-  var BRAND_MARKS = {
-    "gpt-image": {
-      asset: "/static/brand/model-marks/openai.svg",
-      className: "openai"
-    },
-    "gemini-image": {
-      asset: "/static/brand/model-marks/gemini.svg",
-      className: "gemini"
-    }
-  };
-  function fallbackMarkHtml(className) {
-    return `
-    <svg class="${className} model-family-brand-mark-fallback" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="m12 4 8 8-8 8-8-8Z" />
-    </svg>`;
-  }
-  function modelFamilyBrandMarkHtml(familyId, className) {
-    const mark = BRAND_MARKS[familyId];
-    if (!mark) return fallbackMarkHtml(className);
-    return `<img class="${className} model-family-brand-mark-${mark.className}" src="${mark.asset}" alt="" aria-hidden="true" decoding="async" />`;
-  }
-
-  // codex_image/webui/frontend/src/segmented-indicator.ts
-  var HOST_SELECTORS = [
-    ".radio-group:not(.ratio-group):not(.model-parameter-segmented-multiline):not(.model-aspect-ratio-grid)",
-    "#authSourceGroup",
-    "#systemSettingsTabs",
-    ".network-egress-mode-selector",
-    ".history-view-toggle",
-    ".history-sort-toggle"
-  ];
-  var HOST_SELECTOR = HOST_SELECTORS.join(", ");
-  var BUTTON_SELECTOR = ".radio-btn, .auth-source-button, .system-settings-tab, .network-egress-mode-button, .history-view-button, .history-sort-button";
-  var INDICATOR_CLASS = "segmented-indicator";
-  var HOST_CLASS = "segmented-indicator-host";
-  var READY_CLASS = "segmented-indicator-ready";
-  var initializedHosts = /* @__PURE__ */ new WeakSet();
-  var scheduledFrames = /* @__PURE__ */ new WeakMap();
-  var segmentedIndicatorsInitialized = false;
-  var resizeObserver = null;
-  function activeSegment(host) {
-    return host.querySelector(".radio-btn.active, .auth-source-button.active, .system-settings-tab.active, .network-egress-mode-button.active, .history-view-button.active, .history-sort-button.active");
-  }
-  function ensureIndicator(host) {
-    const existing = Array.from(host.children).find((child) => child.classList.contains(INDICATOR_CLASS));
-    if (existing instanceof HTMLElement) return existing;
-    const indicator = document.createElement("span");
-    indicator.className = INDICATOR_CLASS;
-    indicator.setAttribute("aria-hidden", "true");
-    host.insertBefore(indicator, host.firstElementChild);
-    return indicator;
-  }
-  function updateIndicator(host) {
-    scheduledFrames.delete(host);
-    if (!host.isConnected) return false;
-    const indicator = ensureIndicator(host);
-    const active = activeSegment(host);
-    if (!active) {
-      host.classList.remove(READY_CLASS);
-      indicator.style.setProperty("--segmented-indicator-opacity", "0");
-      return false;
-    }
-    const hostRect = host.getBoundingClientRect();
-    const activeRect = active.getBoundingClientRect();
-    if (hostRect.width <= 0 || hostRect.height <= 0 || activeRect.width <= 0 || activeRect.height <= 0) {
-      host.classList.remove(READY_CLASS);
-      indicator.style.setProperty("--segmented-indicator-opacity", "0");
-      return false;
-    }
-    const hostStyle = window.getComputedStyle(host);
-    const borderLeft = Number.parseFloat(hostStyle.borderLeftWidth) || 0;
-    const borderTop = Number.parseFloat(hostStyle.borderTopWidth) || 0;
-    indicator.style.setProperty("--segmented-indicator-x", `${activeRect.left - hostRect.left - borderLeft}px`);
-    indicator.style.setProperty("--segmented-indicator-y", `${activeRect.top - hostRect.top - borderTop}px`);
-    indicator.style.setProperty("--segmented-indicator-width", `${activeRect.width}px`);
-    indicator.style.setProperty("--segmented-indicator-height", `${activeRect.height}px`);
-    indicator.style.setProperty("--segmented-indicator-opacity", "1");
-    return true;
-  }
-  function commitIndicatorUpdate(host) {
-    if (updateIndicator(host)) host.classList.add(READY_CLASS);
-  }
-  function scheduleIndicatorUpdate(host) {
-    if (scheduledFrames.has(host)) return;
-    scheduledFrames.set(host, window.requestAnimationFrame(() => commitIndicatorUpdate(host)));
-  }
-  function watchButtonClassChanges(host) {
-    const observer = new MutationObserver(() => scheduleIndicatorUpdate(host));
-    host.querySelectorAll(BUTTON_SELECTOR).forEach((button) => {
-      observer.observe(button, { attributes: true, attributeFilter: ["class"] });
-    });
-  }
-  function initHost(host) {
-    if (initializedHosts.has(host)) return false;
-    initializedHosts.add(host);
-    host.classList.add(HOST_CLASS);
-    ensureIndicator(host);
-    host.addEventListener("click", () => scheduleIndicatorUpdate(host));
-    watchButtonClassChanges(host);
-    if ("ResizeObserver" in window) {
-      resizeObserver || (resizeObserver = new ResizeObserver((entries) => {
-        entries.forEach((entry) => scheduleIndicatorUpdate(entry.target));
-      }));
-      resizeObserver.observe(host);
-    }
-    commitIndicatorUpdate(host);
-    return true;
-  }
-  function refreshSegmentedIndicators() {
-    document.querySelectorAll(HOST_SELECTOR).forEach((host) => {
-      if (!initHost(host)) scheduleIndicatorUpdate(host);
-    });
-  }
-  function initSegmentedIndicatorFeature() {
-    if (segmentedIndicatorsInitialized) return;
-    segmentedIndicatorsInitialized = true;
-    document.querySelectorAll(HOST_SELECTOR).forEach(initHost);
-    window.addEventListener("resize", refreshSegmentedIndicators, { passive: true });
-    document.fonts?.ready?.then(refreshSegmentedIndicators).catch(() => {
-    });
-  }
-
-  // codex_image/webui/frontend/src/model-selection.ts
-  function modelsForFamily(catalog, familyId) {
-    return catalog.models.filter((model) => model.family_id === familyId);
-  }
-  function usesExpandedConcreteModelOptions(models) {
-    return models.length > 1;
-  }
-  function familyOptionButtons() {
-    const options = getLegacyBridge().els.modelFamilyOptions;
-    return options ? Array.from(options.querySelectorAll("[data-family-id]")) : [];
-  }
-  function focusFamilyOption(familyId) {
-    window.requestAnimationFrame(() => {
-      familyOptionButtons().find((button) => button.dataset.familyId === familyId)?.focus();
-    });
-  }
-  function selectModelFamily(familyId) {
-    const { state: state33 } = getLegacyBridge();
-    const catalog = state33.generationCatalog;
-    const family = catalog?.families.find((item) => item.id === familyId);
-    if (!catalog || !family) return;
-    const models = modelsForFamily(catalog, familyId);
-    const remembered = state33.lastModelByFamily[familyId];
-    const model = models.find((item) => item.id === remembered) || models[0];
-    if (!model) return;
-    saveCurrentModelParameterDraft();
-    state33.selectedFamilyId = familyId;
-    state33.selectedModelId = model.id;
-    state33.lastModelByFamily[familyId] = model.id;
-    getLegacyBridge().methods.persistModelSelection?.();
-    renderModelSelectors();
-    renderProviderSelection();
-    restoreCurrentModelParameterDraft();
-    getLegacyBridge().methods.reconcileTaskParameterInspection?.();
-    getLegacyBridge().methods.updateModeSpecificSettings?.();
-    getLegacyBridge().methods.refreshOutputSettingsLock?.();
-    getLegacyBridge().methods.updateRequestPreview?.();
-    focusFamilyOption(familyId);
-  }
-  function selectConcreteModel(modelId) {
-    const { state: state33 } = getLegacyBridge();
-    const model = state33.generationCatalog?.models.find((item) => item.id === modelId);
-    if (!model) return;
-    const sourceModel = state33.generationCatalog?.models.find((item) => item.id === state33.selectedModelId);
-    const familyChanged = sourceModel?.family_id !== model.family_id;
-    saveCurrentModelParameterDraft();
-    if (sourceModel?.family_id === model.family_id) {
-      state33.parameterDraftsByModel[model.id] = migratePortableModelDraft(
-        sourceModel,
-        model,
-        state33.parameterDraftsByModel[sourceModel.id] || {},
-        state33.parameterDraftsByModel[model.id] || {}
-      );
-    }
-    state33.selectedModelId = model.id;
-    state33.selectedFamilyId = model.family_id;
-    state33.lastModelByFamily[model.family_id] = model.id;
-    getLegacyBridge().methods.persistModelSelection?.();
-    if (familyChanged) renderModelSelectors();
-    else updateConcreteModelSelection(model.id);
-    renderProviderSelection();
-    restoreCurrentModelParameterDraft();
-    getLegacyBridge().methods.reconcileTaskParameterInspection?.();
-    getLegacyBridge().methods.updateModeSpecificSettings?.();
-    getLegacyBridge().methods.refreshOutputSettingsLock?.();
-    getLegacyBridge().methods.updateRequestPreview?.();
-  }
-  function updateConcreteModelSelection(modelId) {
-    const { state: state33, els: els44 } = getLegacyBridge();
-    const modelSelect = els44.concreteModelSelect;
-    const modelOptions = els44.concreteModelOptions;
-    if (modelSelect) modelSelect.value = modelId;
-    modelOptions?.querySelectorAll("[data-model-id]").forEach((button) => {
-      const active = button.dataset.modelId === modelId;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-    const model = state33.generationCatalog?.models.find((item) => item.id === modelId);
-    if (modelSelect) modelSelect.title = model?.display_name || "";
-    refreshSegmentedIndicators();
-  }
-  function renderModelSelectors() {
-    const { state: state33, els: els44 } = getLegacyBridge();
-    const catalog = state33.generationCatalog;
-    const familyOptions = els44.modelFamilyOptions;
-    const modelSelect = els44.concreteModelSelect;
-    const modelOptions = els44.concreteModelOptions;
-    const modelField = modelSelect?.closest(".concrete-model-field");
-    if (!catalog) {
-      if (familyOptions) {
-        familyOptions.replaceChildren();
-        familyOptions.setAttribute("aria-disabled", "true");
-      }
-      if (modelSelect) modelSelect.disabled = true;
-      modelOptions?.replaceChildren();
-      modelOptions?.classList.add("hidden");
-      modelField?.classList.add("hidden");
-      return;
-    }
-    const selectedFamily = catalog.families.find((family) => family.id === state33.selectedFamilyId);
-    if (familyOptions) {
-      familyOptions.querySelectorAll("[data-family-id]").forEach((item) => item.remove());
-      familyOptions.removeAttribute("aria-disabled");
-      catalog.families.forEach((family) => {
-        const item = document.createElement("button");
-        item.type = "button";
-        item.role = "radio";
-        const active = family.id === state33.selectedFamilyId;
-        item.className = `model-family-segment radio-btn${active ? " active" : ""}`;
-        item.dataset.familyId = family.id;
-        item.title = family.display_name;
-        item.setAttribute("aria-label", family.display_name);
-        item.setAttribute("aria-checked", active ? "true" : "false");
-        const icon = document.createElement("span");
-        icon.className = `model-family-segment-icon model-family-segment-icon-${family.id}`;
-        icon.setAttribute("aria-hidden", "true");
-        icon.innerHTML = modelFamilyBrandMarkHtml(family.id, "model-family-brand-mark");
-        const label = document.createElement("span");
-        label.className = "model-family-segment-label";
-        label.textContent = family.short_name || family.display_name;
-        item.append(icon, label);
-        familyOptions.append(item);
-      });
-    }
-    if (modelSelect && selectedFamily) {
-      const familyModels = modelsForFamily(catalog, selectedFamily.id).filter((model) => selectedFamily.id !== "gpt-image" || model.id === "gpt-image-2" || model.id === state33.selectedModelId || catalog.providers.some((provider) => provider.bindings.some((binding) => binding.canonical_model_id === model.id && binding.operations.includes(state33.mode))));
-      const gptVersions = selectedFamily.id === "gpt-image";
-      const expanded = !gptVersions && usesExpandedConcreteModelOptions(familyModels);
-      modelField?.classList.toggle("hidden", gptVersions || !expanded);
-      modelSelect.replaceChildren();
-      familyModels.forEach((model) => {
-        const option2 = document.createElement("option");
-        option2.value = model.id;
-        option2.textContent = model.display_name;
-        option2.title = model.display_name;
-        modelSelect.append(option2);
-      });
-      modelSelect.value = state33.selectedModelId || "";
-      modelSelect.disabled = modelSelect.options.length === 0;
-      modelSelect.title = catalog.models.find((model) => model.id === state33.selectedModelId)?.display_name || "";
-      modelSelect.classList.toggle("hidden", expanded);
-      if (modelOptions) {
-        modelOptions.replaceChildren();
-        modelOptions.classList.toggle("hidden", !expanded);
-        if (expanded) {
-          familyModels.forEach((model) => {
-            const button = document.createElement("button");
-            const active = model.id === state33.selectedModelId;
-            button.type = "button";
-            button.className = `radio-btn${active ? " active" : ""}`;
-            button.dataset.modelId = model.id;
-            button.textContent = model.display_name;
-            button.title = model.display_name;
-            button.setAttribute("aria-pressed", active ? "true" : "false");
-            button.addEventListener("click", () => {
-              if (!button.classList.contains("active")) selectConcreteModel(model.id);
-            });
-            modelOptions.append(button);
-          });
-        }
-      }
-    }
-    refreshSegmentedIndicators();
-  }
-  function handleModelFamilyOptionsKeydown(event) {
-    const buttons = familyOptionButtons();
-    const current = event.target?.closest?.("[data-family-id]");
-    const index = buttons.indexOf(current || document.activeElement);
-    const delta = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 0;
-    const targetIndex = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : delta && buttons.length ? (index + delta + buttons.length) % buttons.length : -1;
-    if (targetIndex < 0 || !buttons.length) return;
-    event.preventDefault();
-    const target = buttons[targetIndex];
-    const familyId = target?.dataset.familyId;
-    if (!familyId) return;
-    selectModelFamily(familyId);
-  }
-  function initModelSelectionFeature() {
-    Object.assign(getLegacyBridge().methods, {
-      handleModelFamilyOptionsKeydown,
-      renderModelSelectors,
-      selectConcreteModel,
-      selectModelFamily,
-      updateConcreteModelSelection
-    });
-  }
-
-  // codex_image/webui/frontend/src/provider-selection.ts
-  function providerBindingSelectionKey(providerId, bindingId) {
-    return `${providerId}::${bindingId}`;
-  }
-  function providerIsEligible(catalog, provider, modelId) {
-    if (!provider.available || !modelId) return false;
-    const model = catalog.models.find((item) => item.id === modelId);
-    return provider.id !== "codex" || catalog.codex.available && model?.family_id === "gpt-image" && model.id === "gpt-image-2";
-  }
-  function eligibleProviderBindings(catalog, modelId, operation) {
-    return eligibleBindingsForModels(catalog, modelId ? [modelId] : [], operation);
-  }
-  function eligibleBindingsForModels(catalog, modelIds, operation) {
-    return catalog.providers.flatMap((provider) => {
-      return provider.bindings.filter((binding) => modelIds.includes(binding.canonical_model_id) && providerIsEligible(catalog, provider, binding.canonical_model_id) && binding.operations.includes(operation) && binding.available !== false).map((binding) => ({
-        provider,
-        binding,
-        selectionKey: providerBindingSelectionKey(provider.id, binding.id)
-      }));
-    });
-  }
-  function providerMenuBindings(catalog, modelId, operation) {
-    const modelIds = isGptImageModel(modelId) ? catalog.models.filter((model) => isGptImageModel(model.id)).map((model) => model.id) : modelId ? [modelId] : [];
-    return eligibleBindingsForModels(catalog, modelIds, operation);
-  }
-  function eligibleProviders(catalog, modelId, operation) {
-    const providers = /* @__PURE__ */ new Map();
-    eligibleProviderBindings(catalog, modelId, operation).forEach(({ provider }) => {
-      providers.set(provider.id, provider);
-    });
-    return [...providers.values()];
-  }
-  function preferredProviderBinding(entries, providerId, codexMode) {
-    const providerEntries = entries.filter((entry) => entry.provider.id === providerId);
-    if (!providerEntries.length) return null;
-    if (providerId === "codex") {
-      return providerEntries.find((entry) => entry.binding.protocol_profile === `codex_${codexMode}`) || providerEntries[0] || null;
-    }
-    return providerEntries[0] || null;
-  }
-  function resolveProviderSelection(entries, lastSelectionKey, lastProviderId, defaultProviderId, codexMode) {
-    if (lastSelectionKey) {
-      const remembered = entries.find((entry) => entry.selectionKey === lastSelectionKey);
-      if (remembered) return remembered;
-    }
-    return preferredProviderBinding(entries, lastProviderId, codexMode) || preferredProviderBinding(entries, defaultProviderId, codexMode) || entries[0] || null;
-  }
-  function resolveProviderId(eligible, lastProviderId, defaultProviderId) {
-    const ids = new Set(eligible.map((provider) => provider.id));
-    if (lastProviderId && ids.has(lastProviderId)) return lastProviderId;
-    if (defaultProviderId && ids.has(defaultProviderId)) return defaultProviderId;
-    return eligible[0]?.id ?? null;
-  }
-  function selectedProviderBinding() {
-    const { state: state33 } = getLegacyBridge();
-    const provider = state33.generationCatalog?.providers.find((item) => item.id === state33.selectedProviderId);
-    const candidates2 = provider?.bindings.filter((binding) => binding.canonical_model_id === state33.selectedModelId && binding.operations.includes(state33.mode) && binding.available !== false) || [];
-    return candidates2.find((binding) => binding.id === state33.selectedProviderBindingId) || candidates2[0] || null;
-  }
-  function syncCodexCatalogMode(mode) {
-    const { state: state33 } = getLegacyBridge();
-    const catalog = state33.generationCatalog;
-    if (!catalog) return;
-    catalog.codex.mode = mode;
-    if (state33.selectedProviderId !== "codex") return;
-    const selected = preferredProviderBinding(
-      eligibleProviderBindings(catalog, state33.selectedModelId, state33.mode),
-      "codex",
-      mode
-    );
-    if (selected) state33.selectedProviderBindingId = selected.binding.id;
-    renderProviderSelection();
-  }
-  function settingsTabForProvider(_providerId) {
-    return "api";
-  }
-  function optionLabel(entry, entries, catalog) {
-    const label = entry.binding.display_name || entry.provider.name;
-    const multipleModels = entries.some((candidate) => candidate.provider.id === entry.provider.id && candidate.binding.canonical_model_id !== entry.binding.canonical_model_id);
-    const model = catalog.models.find((model2) => model2.id === entry.binding.canonical_model_id);
-    return multipleModels ? `${label} \xB7 ${model?.display_name || entry.binding.canonical_model_id}` : label;
-  }
-  function applyOptionIcon(option2, entry) {
-    if (entry.provider.id === "codex") {
-      option2.dataset.optionIcon = "/static/brand/codex-channel-mark.svg";
-      option2.dataset.optionIconKind = "image";
-      return;
-    }
-    if (entry.provider.icon_emoji) {
-      option2.dataset.optionIcon = entry.provider.icon_emoji;
-      option2.dataset.optionIconKind = "emoji";
-    }
-  }
-  function renderProviderSelection() {
-    const { state: state33, els: els44 } = getLegacyBridge();
-    const select = els44.generationProviderSelect;
-    const catalog = state33.generationCatalog;
-    const entries = catalog ? providerMenuBindings(catalog, state33.selectedModelId, state33.mode) : [];
-    const resolved = catalog ? resolveProviderSelection(
-      entries.filter((entry) => entry.binding.canonical_model_id === state33.selectedModelId),
-      state33.lastProviderSelectionByModel[state33.selectedModelId || ""],
-      state33.lastProviderByModel[state33.selectedModelId || ""],
-      catalog.default_provider_by_model[state33.selectedModelId || ""],
-      catalog.codex.mode
-    ) : null;
-    state33.selectedProviderId = resolved?.provider.id || null;
-    state33.selectedProviderBindingId = resolved?.binding.id || null;
-    state33.authAvailable = Boolean(resolved);
-    if (select) {
-      select.replaceChildren();
-      if (!resolved) {
-        const option2 = document.createElement("option");
-        option2.value = "";
-        option2.textContent = catalog ? translate("modelSelection.providerUnavailable") : translate("modelSelection.catalogUnavailable");
-        select.append(option2);
-      }
-      if (catalog) {
-        for (const entry of entries) {
-          const option2 = document.createElement("option");
-          option2.value = entry.selectionKey;
-          option2.textContent = optionLabel(entry, entries, catalog);
-          option2.title = optionLabel(entry, entries, catalog);
-          applyOptionIcon(option2, entry);
-          select.append(option2);
-        }
-      }
-      select.value = resolved?.selectionKey || "";
-      select.disabled = !entries.length;
-      select.title = resolved && catalog ? optionLabel(resolved, entries, catalog) : "";
-      select.setAttribute("aria-invalid", resolved ? "false" : "true");
-      syncThemedSelect(select);
-    }
-    if ((catalog || state33.generationCatalogError) && els44.statusText?.dataset.statusSource === "codex-health") {
-      getLegacyBridge().methods.setStatus?.("", "");
-    }
-    if (els44.runButton) els44.runButton.disabled = !resolved;
-    if (els44.generationAvailabilityNotice) {
-      els44.generationAvailabilityNotice.hidden = Boolean(resolved) || !catalog && !state33.generationCatalogError;
-      els44.generationAvailabilityMessage.textContent = translate(catalog ? "modelSelection.setupRequired" : "modelSelection.catalogLoadFailed");
-      els44.generationAvailabilityAction.textContent = translate(catalog ? "modelSelection.openSettings" : "action.refresh");
-    }
-  }
-  function selectGenerationProvider(selectionOrProviderId) {
-    const { state: state33 } = getLegacyBridge();
-    const catalog = state33.generationCatalog;
-    if (!catalog || !state33.selectedModelId) return;
-    const entries = providerMenuBindings(catalog, state33.selectedModelId, state33.mode);
-    const selected = entries.find((entry) => entry.selectionKey === selectionOrProviderId) || preferredProviderBinding(entries.filter((entry) => entry.binding.canonical_model_id === state33.selectedModelId), selectionOrProviderId, catalog.codex.mode) || preferredProviderBinding(entries, selectionOrProviderId, catalog.codex.mode);
-    if (!selected) {
-      renderProviderSelection();
-      return;
-    }
-    const modelId = selected.binding.canonical_model_id;
-    state33.lastProviderByModel[modelId] = selected.provider.id;
-    state33.lastProviderSelectionByModel[modelId] = selected.selectionKey;
-    if (modelId !== state33.selectedModelId) {
-      selectConcreteModel(modelId);
-      return;
-    }
-    state33.selectedProviderId = selected.provider.id;
-    state33.selectedProviderBindingId = selected.binding.id;
-    getLegacyBridge().methods.persistModelSelection?.();
-    renderProviderSelection();
-    getLegacyBridge().methods.updateModeSpecificSettings?.();
-    getLegacyBridge().methods.updateRequestPreview?.();
-  }
-  function initProviderSelectionFeature() {
-    Object.assign(getLegacyBridge().methods, {
-      eligibleProviders,
-      eligibleProviderBindings,
-      resolveProviderId,
-      resolveProviderSelection,
-      settingsTabForProvider,
-      renderProviderSelection,
-      selectedProviderBinding,
-      selectGenerationProvider,
-      syncCodexCatalogMode
-    });
   }
 
   // codex_image/webui/frontend/src/output-size-layout.ts
@@ -23382,6 +22914,106 @@
     decorateLegacyAspectRatioButtons();
   }
 
+  // codex_image/webui/frontend/src/segmented-indicator.ts
+  var HOST_SELECTORS = [
+    ".radio-group:not(.ratio-group):not(.model-parameter-segmented-multiline):not(.model-aspect-ratio-grid)",
+    "#authSourceGroup",
+    "#systemSettingsTabs",
+    ".network-egress-mode-selector",
+    ".history-view-toggle",
+    ".history-sort-toggle"
+  ];
+  var HOST_SELECTOR = HOST_SELECTORS.join(", ");
+  var BUTTON_SELECTOR = ".radio-btn, .auth-source-button, .system-settings-tab, .network-egress-mode-button, .history-view-button, .history-sort-button";
+  var INDICATOR_CLASS = "segmented-indicator";
+  var HOST_CLASS = "segmented-indicator-host";
+  var READY_CLASS = "segmented-indicator-ready";
+  var initializedHosts = /* @__PURE__ */ new WeakSet();
+  var scheduledFrames = /* @__PURE__ */ new WeakMap();
+  var segmentedIndicatorsInitialized = false;
+  var resizeObserver = null;
+  function activeSegment(host) {
+    return host.querySelector(".radio-btn.active, .auth-source-button.active, .system-settings-tab.active, .network-egress-mode-button.active, .history-view-button.active, .history-sort-button.active");
+  }
+  function ensureIndicator(host) {
+    const existing = Array.from(host.children).find((child) => child.classList.contains(INDICATOR_CLASS));
+    if (existing instanceof HTMLElement) return existing;
+    const indicator = document.createElement("span");
+    indicator.className = INDICATOR_CLASS;
+    indicator.setAttribute("aria-hidden", "true");
+    host.insertBefore(indicator, host.firstElementChild);
+    return indicator;
+  }
+  function updateIndicator(host) {
+    scheduledFrames.delete(host);
+    if (!host.isConnected) return false;
+    const indicator = ensureIndicator(host);
+    const active = activeSegment(host);
+    if (!active) {
+      host.classList.remove(READY_CLASS);
+      indicator.style.setProperty("--segmented-indicator-opacity", "0");
+      return false;
+    }
+    const hostRect = host.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    if (hostRect.width <= 0 || hostRect.height <= 0 || activeRect.width <= 0 || activeRect.height <= 0) {
+      host.classList.remove(READY_CLASS);
+      indicator.style.setProperty("--segmented-indicator-opacity", "0");
+      return false;
+    }
+    const hostStyle = window.getComputedStyle(host);
+    const borderLeft = Number.parseFloat(hostStyle.borderLeftWidth) || 0;
+    const borderTop = Number.parseFloat(hostStyle.borderTopWidth) || 0;
+    indicator.style.setProperty("--segmented-indicator-x", `${activeRect.left - hostRect.left - borderLeft}px`);
+    indicator.style.setProperty("--segmented-indicator-y", `${activeRect.top - hostRect.top - borderTop}px`);
+    indicator.style.setProperty("--segmented-indicator-width", `${activeRect.width}px`);
+    indicator.style.setProperty("--segmented-indicator-height", `${activeRect.height}px`);
+    indicator.style.setProperty("--segmented-indicator-opacity", "1");
+    return true;
+  }
+  function commitIndicatorUpdate(host) {
+    if (updateIndicator(host)) host.classList.add(READY_CLASS);
+  }
+  function scheduleIndicatorUpdate(host) {
+    if (scheduledFrames.has(host)) return;
+    scheduledFrames.set(host, window.requestAnimationFrame(() => commitIndicatorUpdate(host)));
+  }
+  function watchButtonClassChanges(host) {
+    const observer = new MutationObserver(() => scheduleIndicatorUpdate(host));
+    host.querySelectorAll(BUTTON_SELECTOR).forEach((button) => {
+      observer.observe(button, { attributes: true, attributeFilter: ["class"] });
+    });
+  }
+  function initHost(host) {
+    if (initializedHosts.has(host)) return false;
+    initializedHosts.add(host);
+    host.classList.add(HOST_CLASS);
+    ensureIndicator(host);
+    host.addEventListener("click", () => scheduleIndicatorUpdate(host));
+    watchButtonClassChanges(host);
+    if ("ResizeObserver" in window) {
+      resizeObserver || (resizeObserver = new ResizeObserver((entries) => {
+        entries.forEach((entry) => scheduleIndicatorUpdate(entry.target));
+      }));
+      resizeObserver.observe(host);
+    }
+    commitIndicatorUpdate(host);
+    return true;
+  }
+  function refreshSegmentedIndicators() {
+    document.querySelectorAll(HOST_SELECTOR).forEach((host) => {
+      if (!initHost(host)) scheduleIndicatorUpdate(host);
+    });
+  }
+  function initSegmentedIndicatorFeature() {
+    if (segmentedIndicatorsInitialized) return;
+    segmentedIndicatorsInitialized = true;
+    document.querySelectorAll(HOST_SELECTOR).forEach(initHost);
+    window.addEventListener("resize", refreshSegmentedIndicators, { passive: true });
+    document.fonts?.ready?.then(refreshSegmentedIndicators).catch(() => {
+    });
+  }
+
   // codex_image/webui/frontend/src/model-parameters.ts
   function cloneValue(value) {
     if (Array.isArray(value)) return value.map(cloneValue);
@@ -23430,7 +23062,8 @@
     return true;
   }
   function modelParameterValueValid(model, definition, value, values) {
-    if (definition.id === "canvas.size" && model.id.startsWith("gpt-image-2.6-") && values["output.format"] === "gif") {
+    const image26 = model.family_id === "gpt-image" && model.parameters.some((parameter) => parameter.id === "gpt.complexity");
+    if (definition.id === "canvas.size" && image26 && values["output.format"] === "gif") {
       return gptSizeValid(value, true);
     }
     return parameterValueValid(definition, value);
@@ -23905,8 +23538,8 @@
   function advancedParametersAreExpanded(_model, readOnly) {
     return readOnly;
   }
-  function legacyParameterVisibility(modelId, sizeMode) {
-    const legacyGpt = isGptImageModel(modelId);
+  function legacyParameterVisibility(catalog, modelId, sizeMode) {
+    const legacyGpt = isGptImageModel(catalog, modelId);
     return {
       legacyGpt,
       customSize: legacyGpt && sizeMode === "custom"
@@ -24006,7 +23639,7 @@
     }
     ensureModelDraft(model);
     syncGptModelControls(model);
-    const visibility = legacyParameterVisibility(model.id, els44.size?.value);
+    const visibility = legacyParameterVisibility(state33.generationCatalog, model.id, els44.size?.value);
     const legacyGpt = visibility.legacyGpt;
     state33.customSizeTransitionSeq += 1;
     state33.customSizeMode = visibility.customSize;
@@ -24138,11 +23771,11 @@
     const { state: state33, methods } = getLegacyBridge();
     const model = state33.generationCatalog?.models.find((item) => item.id === state33.selectedModelId);
     if (!model || typeof methods.currentTaskParams !== "function") return;
-    if (!isGptImageModel(model.id)) {
+    if (!isGptImageModel(state33.generationCatalog, model.id)) {
       methods.persistModelSelection?.();
       return;
     }
-    const values = canonicalControlValues(methods.currentTaskParams(), selectedProviderBinding()?.protocol_profile || "");
+    const values = canonicalControlValues(methods.currentTaskParams(), methods.selectedProviderBinding?.()?.protocol_profile || "");
     const allowed = new Set(model.parameters.map((parameter) => parameter.id));
     state33.parameterDraftsByModel[model.id] = {
       ...state33.parameterDraftsByModel[model.id] || {},
@@ -24155,7 +23788,7 @@
     const modelId = state33.selectedModelId || "";
     const model = state33.generationCatalog?.models.find((item) => item.id === modelId);
     if (!model) return;
-    if (!isGptImageModel(model.id)) {
+    if (!isGptImageModel(state33.generationCatalog, model.id)) {
       renderCurrentModelParameters();
       return;
     }
@@ -24180,7 +23813,7 @@
     if (typeof draft["gpt.moderation"] === "string" && els44.moderation) els44.moderation.value = draft["gpt.moderation"];
     if (typeof draft["gpt.output_compression"] === "number" && els44.compression) els44.compression.value = String(draft["gpt.output_compression"]);
     if (typeof draft["gpt.web_search"] === "boolean" && els44.webSearch) {
-      els44.webSearch.checked = draft["gpt.web_search"] && (selectedProviderBinding()?.protocol_profile || "").endsWith("_responses");
+      els44.webSearch.checked = draft["gpt.web_search"] && (methods.selectedProviderBinding?.()?.protocol_profile || "").endsWith("_responses");
     }
     if (typeof draft["output.count"] === "number" && els44.nInput) els44.nInput.value = String(draft["output.count"]);
     methods.syncRadioButtons?.(els44.complexity, els44.quality, els44.outputFormat, els44.moderation, els44.nInput);
@@ -24190,8 +23823,189 @@
   }
   function initModelParameterDraftFeature() {
     Object.assign(getLegacyBridge().methods, {
+      migratePortableModelDraft,
       restoreCurrentModelParameterDraft,
       saveCurrentModelParameterDraft
+    });
+  }
+
+  // codex_image/webui/frontend/src/provider-selection.ts
+  function providerBindingSelectionKey(providerId, bindingId) {
+    return `${providerId}::${bindingId}`;
+  }
+  function providerIsEligible(catalog, provider, modelId) {
+    if (!provider.available || !modelId) return false;
+    const model = catalog.models.find((item) => item.id === modelId);
+    return provider.id !== "codex" || catalog.codex.available && model?.family_id === "gpt-image" && model.id === "gpt-image-2";
+  }
+  function eligibleProviderBindings(catalog, modelId, operation) {
+    return eligibleBindingsForModels(catalog, modelId ? [modelId] : [], operation);
+  }
+  function eligibleBindingsForModels(catalog, modelIds, operation) {
+    return catalog.providers.flatMap((provider) => {
+      return provider.bindings.filter((binding) => modelIds.includes(binding.canonical_model_id) && providerIsEligible(catalog, provider, binding.canonical_model_id) && binding.operations.includes(operation) && binding.available !== false).map((binding) => ({
+        provider,
+        binding,
+        selectionKey: providerBindingSelectionKey(provider.id, binding.id)
+      }));
+    });
+  }
+  function providerMenuBindings(catalog, modelId, operation) {
+    const modelIds = isGptImageModel(catalog, modelId) ? catalogGptImageModels(catalog).map((model) => model.id) : modelId ? [modelId] : [];
+    return eligibleBindingsForModels(catalog, modelIds, operation);
+  }
+  function eligibleProviders(catalog, modelId, operation) {
+    const providers = /* @__PURE__ */ new Map();
+    eligibleProviderBindings(catalog, modelId, operation).forEach(({ provider }) => {
+      providers.set(provider.id, provider);
+    });
+    return [...providers.values()];
+  }
+  function preferredProviderBinding(entries, providerId, codexMode) {
+    const providerEntries = entries.filter((entry) => entry.provider.id === providerId);
+    if (!providerEntries.length) return null;
+    if (providerId === "codex") {
+      return providerEntries.find((entry) => entry.binding.protocol_profile === `codex_${codexMode}`) || providerEntries[0] || null;
+    }
+    return providerEntries[0] || null;
+  }
+  function resolveProviderSelection(entries, lastSelectionKey, lastProviderId, defaultProviderId, codexMode) {
+    if (lastSelectionKey) {
+      const remembered = entries.find((entry) => entry.selectionKey === lastSelectionKey);
+      if (remembered) return remembered;
+    }
+    return preferredProviderBinding(entries, lastProviderId, codexMode) || preferredProviderBinding(entries, defaultProviderId, codexMode) || entries[0] || null;
+  }
+  function resolveProviderId(eligible, lastProviderId, defaultProviderId) {
+    const ids = new Set(eligible.map((provider) => provider.id));
+    if (lastProviderId && ids.has(lastProviderId)) return lastProviderId;
+    if (defaultProviderId && ids.has(defaultProviderId)) return defaultProviderId;
+    return eligible[0]?.id ?? null;
+  }
+  function selectedProviderBinding() {
+    const { state: state33 } = getLegacyBridge();
+    const provider = state33.generationCatalog?.providers.find((item) => item.id === state33.selectedProviderId);
+    const candidates2 = provider?.bindings.filter((binding) => binding.canonical_model_id === state33.selectedModelId && binding.operations.includes(state33.mode) && binding.available !== false) || [];
+    return candidates2.find((binding) => binding.id === state33.selectedProviderBindingId) || candidates2[0] || null;
+  }
+  function syncCodexCatalogMode(mode) {
+    const { state: state33 } = getLegacyBridge();
+    const catalog = state33.generationCatalog;
+    if (!catalog) return;
+    catalog.codex.mode = mode;
+    if (state33.selectedProviderId !== "codex") return;
+    const selected = preferredProviderBinding(
+      eligibleProviderBindings(catalog, state33.selectedModelId, state33.mode),
+      "codex",
+      mode
+    );
+    if (selected) state33.selectedProviderBindingId = selected.binding.id;
+    renderProviderSelection();
+  }
+  function settingsTabForProvider(_providerId) {
+    return "api";
+  }
+  function optionLabel(entry, entries, catalog) {
+    const label = entry.binding.display_name || entry.provider.name;
+    const multipleModels = entries.some((candidate) => candidate.provider.id === entry.provider.id && candidate.binding.canonical_model_id !== entry.binding.canonical_model_id);
+    const model = catalog.models.find((model2) => model2.id === entry.binding.canonical_model_id);
+    return multipleModels ? `${label} \xB7 ${model?.display_name || entry.binding.canonical_model_id}` : label;
+  }
+  function applyOptionIcon(option2, entry) {
+    if (entry.provider.id === "codex") {
+      option2.dataset.optionIcon = "/static/brand/codex-channel-mark.svg";
+      option2.dataset.optionIconKind = "image";
+      return;
+    }
+    if (entry.provider.icon_emoji) {
+      option2.dataset.optionIcon = entry.provider.icon_emoji;
+      option2.dataset.optionIconKind = "emoji";
+    }
+  }
+  function renderProviderSelection() {
+    const { state: state33, els: els44 } = getLegacyBridge();
+    const select = els44.generationProviderSelect;
+    const catalog = state33.generationCatalog;
+    const entries = catalog ? providerMenuBindings(catalog, state33.selectedModelId, state33.mode) : [];
+    const resolved = catalog ? resolveProviderSelection(
+      entries.filter((entry) => entry.binding.canonical_model_id === state33.selectedModelId),
+      state33.lastProviderSelectionByModel[state33.selectedModelId || ""],
+      state33.lastProviderByModel[state33.selectedModelId || ""],
+      catalog.default_provider_by_model[state33.selectedModelId || ""],
+      catalog.codex.mode
+    ) : null;
+    state33.selectedProviderId = resolved?.provider.id || null;
+    state33.selectedProviderBindingId = resolved?.binding.id || null;
+    state33.authAvailable = Boolean(resolved);
+    if (select) {
+      select.replaceChildren();
+      if (!resolved) {
+        const option2 = document.createElement("option");
+        option2.value = "";
+        option2.textContent = catalog ? translate("modelSelection.providerUnavailable") : translate("modelSelection.catalogUnavailable");
+        select.append(option2);
+      }
+      if (catalog) {
+        for (const entry of entries) {
+          const option2 = document.createElement("option");
+          option2.value = entry.selectionKey;
+          option2.textContent = optionLabel(entry, entries, catalog);
+          option2.title = optionLabel(entry, entries, catalog);
+          applyOptionIcon(option2, entry);
+          select.append(option2);
+        }
+      }
+      select.value = resolved?.selectionKey || "";
+      select.disabled = !entries.length;
+      select.title = resolved && catalog ? optionLabel(resolved, entries, catalog) : "";
+      select.setAttribute("aria-invalid", resolved ? "false" : "true");
+      syncThemedSelect(select);
+    }
+    if ((catalog || state33.generationCatalogError) && els44.statusText?.dataset.statusSource === "codex-health") {
+      getLegacyBridge().methods.setStatus?.("", "");
+    }
+    if (els44.runButton) els44.runButton.disabled = !resolved;
+    if (els44.generationAvailabilityNotice) {
+      els44.generationAvailabilityNotice.hidden = Boolean(resolved) || !catalog && !state33.generationCatalogError;
+      els44.generationAvailabilityMessage.textContent = translate(catalog ? "modelSelection.setupRequired" : "modelSelection.catalogLoadFailed");
+      els44.generationAvailabilityAction.textContent = translate(catalog ? "modelSelection.openSettings" : "action.refresh");
+    }
+  }
+  function selectGenerationProvider(selectionOrProviderId) {
+    const { state: state33 } = getLegacyBridge();
+    const catalog = state33.generationCatalog;
+    if (!catalog || !state33.selectedModelId) return;
+    const entries = providerMenuBindings(catalog, state33.selectedModelId, state33.mode);
+    const selected = entries.find((entry) => entry.selectionKey === selectionOrProviderId) || preferredProviderBinding(entries.filter((entry) => entry.binding.canonical_model_id === state33.selectedModelId), selectionOrProviderId, catalog.codex.mode) || preferredProviderBinding(entries, selectionOrProviderId, catalog.codex.mode);
+    if (!selected) {
+      renderProviderSelection();
+      return;
+    }
+    const modelId = selected.binding.canonical_model_id;
+    state33.lastProviderByModel[modelId] = selected.provider.id;
+    state33.lastProviderSelectionByModel[modelId] = selected.selectionKey;
+    if (modelId !== state33.selectedModelId) {
+      getLegacyBridge().methods.selectConcreteModel?.(modelId);
+      return;
+    }
+    state33.selectedProviderId = selected.provider.id;
+    state33.selectedProviderBindingId = selected.binding.id;
+    getLegacyBridge().methods.persistModelSelection?.();
+    renderProviderSelection();
+    getLegacyBridge().methods.updateModeSpecificSettings?.();
+    getLegacyBridge().methods.updateRequestPreview?.();
+  }
+  function initProviderSelectionFeature() {
+    Object.assign(getLegacyBridge().methods, {
+      eligibleProviders,
+      eligibleProviderBindings,
+      resolveProviderId,
+      resolveProviderSelection,
+      settingsTabForProvider,
+      renderProviderSelection,
+      selectedProviderBinding,
+      selectGenerationProvider,
+      syncCodexCatalogMode
     });
   }
 
@@ -24206,7 +24020,7 @@
       return { canonicalModelId: "", providerId: "", bindingId: "", parameters: {} };
     }
     let draft = state33.parameterDraftsByModel[model.id] || {};
-    if (isGptImageModel(model.id) && typeof methods.currentTaskParams === "function") {
+    if (isGptImageModel(state33.generationCatalog, model.id) && typeof methods.currentTaskParams === "function") {
       draft = {
         ...draft,
         ...canonicalControlValues(methods.currentTaskParams(), selectedProviderBinding()?.protocol_profile || "")
@@ -24325,7 +24139,8 @@
   }
   function updateCompression() {
     const controls = document.querySelector(".controls-col");
-    const image26 = getLegacyBridge().state.selectedModelId?.startsWith("gpt-image-2.6-");
+    const bridgeState = getLegacyBridge().state;
+    const image26 = gptModelAtLeast26(bridgeState.generationCatalog, bridgeState.selectedModelId);
     const compact = image26 || !!controls && getComputedStyle(controls).getPropertyValue("--compact-composer").trim() === "1";
     const button = document.getElementById("outputCompressionButton");
     const options = document.querySelector("#outputFormatField .output-format-options");
@@ -41783,7 +41598,7 @@ ${hint}` : hint);
         showPromptFidelity: true
       };
     }
-    if (!isGptImageModel(modelId)) {
+    if (!isGptImageModel(null, modelId)) {
       return {
         showMainModel: false,
         showPromptFidelity: false
@@ -42322,7 +42137,7 @@ ${hint}` : hint);
   function availableProtocolsForModel(modelId) {
     if (modelId.startsWith("gpt-image-2.6-")) return ["openai_images"];
     if (modelId.startsWith("nano-banana")) return ["gemini", "openai_images"];
-    if (isGptImageModel(modelId)) return ["openai_images", "openai_responses"];
+    if (isGptImageModel(null, modelId)) return ["openai_images", "openai_responses"];
     return [];
   }
   function availableCompatibilityLayers(modelId, protocol) {
@@ -42354,7 +42169,7 @@ ${hint}` : hint);
     if (modelId.startsWith("nano-banana")) {
       return protocol === "gemini" ? "gemini_generate_content" : "gemini_openai_images";
     }
-    if (isGptImageModel(modelId)) {
+    if (isGptImageModel(null, modelId)) {
       return protocol === "openai_responses" ? "gpt_openai_responses" : "gpt_openai_images";
     }
     throw new Error("unsupported_binding_protocol");
@@ -42391,7 +42206,7 @@ ${hint}` : hint);
       operations
     );
   }
-  function bindingForCompatibilitySelection(original, canonicalModelId, remoteModelId, protocol, compatibility, selectionChanged, operations) {
+  function bindingForCompatibilitySelection(original, canonicalModelId, remoteModelId, protocol, compatibility, selectionChanged, operations, gptImage = isGptImageModel(null, canonicalModelId)) {
     if (!selectionChanged && canonicalModelId === original.canonical_model_id) {
       return {
         ...original,
@@ -42408,7 +42223,7 @@ ${hint}` : hint);
         operations
       ),
       append_aspect_ratio_prompt: Boolean(original.append_aspect_ratio_prompt),
-      transparency_mode: isGptImageModel(canonicalModelId) ? original.transparency_mode || "native" : "native"
+      transparency_mode: gptImage ? original.transparency_mode || "native" : "native"
     };
   }
   function normalizeProviderBindings(bindings, providerId = "provider") {
@@ -42603,7 +42418,7 @@ ${hint}` : hint);
       );
       transparencyField.append(transparencyLabel, transparencySelect);
       const syncTransparencyField = () => {
-        const supported = isGptImageModel(modelSelect.value);
+        const supported = isGptImageModel(currentGenerationCatalog(), modelSelect.value);
         transparencyField.classList.toggle("hidden", !supported);
         transparencySelect.disabled = !supported;
       };
@@ -42701,7 +42516,7 @@ ${hint}` : hint);
         append_aspect_ratio_prompt: Boolean(
           card.querySelector("[data-binding-ratio-prompt]")?.checked
         ),
-        transparency_mode: isGptImageModel(modelId) && card.querySelector("[data-binding-transparency]")?.value === "prompt" ? "prompt" : "native"
+        transparency_mode: isGptImageModel(currentGenerationCatalog(), modelId) && card.querySelector("[data-binding-transparency]")?.value === "prompt" ? "prompt" : "native"
       };
       return {
         ...bindingForCompatibilitySelection(
@@ -43330,6 +43145,217 @@ ${hint}` : hint);
     list.addEventListener("keydown", handleSortKeydown);
   }
 
+  // codex_image/webui/frontend/src/model-family-icons.ts
+  var BRAND_MARKS = {
+    "gpt-image": {
+      asset: "/static/brand/model-marks/openai.svg",
+      className: "openai"
+    },
+    "gemini-image": {
+      asset: "/static/brand/model-marks/gemini.svg",
+      className: "gemini"
+    }
+  };
+  function fallbackMarkHtml(className) {
+    return `
+    <svg class="${className} model-family-brand-mark-fallback" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="m12 4 8 8-8 8-8-8Z" />
+    </svg>`;
+  }
+  function modelFamilyBrandMarkHtml(familyId, className) {
+    const mark = BRAND_MARKS[familyId];
+    if (!mark) return fallbackMarkHtml(className);
+    return `<img class="${className} model-family-brand-mark-${mark.className}" src="${mark.asset}" alt="" aria-hidden="true" decoding="async" />`;
+  }
+
+  // codex_image/webui/frontend/src/model-selection.ts
+  function modelsForFamily(catalog, familyId) {
+    return catalog.models.filter((model) => model.family_id === familyId);
+  }
+  function usesExpandedConcreteModelOptions(models) {
+    return models.length > 1;
+  }
+  function familyOptionButtons() {
+    const options = getLegacyBridge().els.modelFamilyOptions;
+    return options ? Array.from(options.querySelectorAll("[data-family-id]")) : [];
+  }
+  function focusFamilyOption(familyId) {
+    window.requestAnimationFrame(() => {
+      familyOptionButtons().find((button) => button.dataset.familyId === familyId)?.focus();
+    });
+  }
+  function selectModelFamily(familyId) {
+    const { state: state33 } = getLegacyBridge();
+    const catalog = state33.generationCatalog;
+    const family = catalog?.families.find((item) => item.id === familyId);
+    if (!catalog || !family) return;
+    const models = modelsForFamily(catalog, familyId);
+    const remembered = state33.lastModelByFamily[familyId];
+    const model = models.find((item) => item.id === remembered) || models[0];
+    if (!model) return;
+    getLegacyBridge().methods.saveCurrentModelParameterDraft?.();
+    state33.selectedFamilyId = familyId;
+    state33.selectedModelId = model.id;
+    state33.lastModelByFamily[familyId] = model.id;
+    getLegacyBridge().methods.persistModelSelection?.();
+    renderModelSelectors();
+    getLegacyBridge().methods.renderProviderSelection?.();
+    getLegacyBridge().methods.restoreCurrentModelParameterDraft?.();
+    getLegacyBridge().methods.reconcileTaskParameterInspection?.();
+    getLegacyBridge().methods.updateModeSpecificSettings?.();
+    getLegacyBridge().methods.refreshOutputSettingsLock?.();
+    getLegacyBridge().methods.updateRequestPreview?.();
+    focusFamilyOption(familyId);
+  }
+  function selectConcreteModel(modelId) {
+    const { state: state33 } = getLegacyBridge();
+    const model = state33.generationCatalog?.models.find((item) => item.id === modelId);
+    if (!model) return;
+    const sourceModel = state33.generationCatalog?.models.find((item) => item.id === state33.selectedModelId);
+    const familyChanged = sourceModel?.family_id !== model.family_id;
+    const methods = getLegacyBridge().methods;
+    methods.saveCurrentModelParameterDraft?.();
+    if (sourceModel?.family_id === model.family_id && typeof methods.migratePortableModelDraft === "function") {
+      state33.parameterDraftsByModel[model.id] = methods.migratePortableModelDraft(
+        sourceModel,
+        model,
+        state33.parameterDraftsByModel[sourceModel.id] || {},
+        state33.parameterDraftsByModel[model.id] || {}
+      );
+    }
+    state33.selectedModelId = model.id;
+    state33.selectedFamilyId = model.family_id;
+    state33.lastModelByFamily[model.family_id] = model.id;
+    getLegacyBridge().methods.persistModelSelection?.();
+    if (familyChanged) renderModelSelectors();
+    else updateConcreteModelSelection(model.id);
+    methods.renderProviderSelection?.();
+    methods.restoreCurrentModelParameterDraft?.();
+    getLegacyBridge().methods.reconcileTaskParameterInspection?.();
+    getLegacyBridge().methods.updateModeSpecificSettings?.();
+    getLegacyBridge().methods.refreshOutputSettingsLock?.();
+    getLegacyBridge().methods.updateRequestPreview?.();
+  }
+  function updateConcreteModelSelection(modelId) {
+    const { state: state33, els: els44 } = getLegacyBridge();
+    const modelSelect = els44.concreteModelSelect;
+    const modelOptions = els44.concreteModelOptions;
+    if (modelSelect) modelSelect.value = modelId;
+    modelOptions?.querySelectorAll("[data-model-id]").forEach((button) => {
+      const active = button.dataset.modelId === modelId;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    const model = state33.generationCatalog?.models.find((item) => item.id === modelId);
+    if (modelSelect) modelSelect.title = model?.display_name || "";
+    refreshSegmentedIndicators();
+  }
+  function renderModelSelectors() {
+    const { state: state33, els: els44 } = getLegacyBridge();
+    const catalog = state33.generationCatalog;
+    const familyOptions = els44.modelFamilyOptions;
+    const modelSelect = els44.concreteModelSelect;
+    const modelOptions = els44.concreteModelOptions;
+    const modelField = modelSelect?.closest(".concrete-model-field");
+    if (!catalog) {
+      if (familyOptions) {
+        familyOptions.replaceChildren();
+        familyOptions.setAttribute("aria-disabled", "true");
+      }
+      if (modelSelect) modelSelect.disabled = true;
+      modelOptions?.replaceChildren();
+      modelOptions?.classList.add("hidden");
+      modelField?.classList.add("hidden");
+      return;
+    }
+    const selectedFamily = catalog.families.find((family) => family.id === state33.selectedFamilyId);
+    if (familyOptions) {
+      familyOptions.querySelectorAll("[data-family-id]").forEach((item) => item.remove());
+      familyOptions.removeAttribute("aria-disabled");
+      catalog.families.forEach((family) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.role = "radio";
+        const active = family.id === state33.selectedFamilyId;
+        item.className = `model-family-segment radio-btn${active ? " active" : ""}`;
+        item.dataset.familyId = family.id;
+        item.title = family.display_name;
+        item.setAttribute("aria-label", family.display_name);
+        item.setAttribute("aria-checked", active ? "true" : "false");
+        const icon = document.createElement("span");
+        icon.className = `model-family-segment-icon model-family-segment-icon-${family.id}`;
+        icon.setAttribute("aria-hidden", "true");
+        icon.innerHTML = modelFamilyBrandMarkHtml(family.id, "model-family-brand-mark");
+        const label = document.createElement("span");
+        label.className = "model-family-segment-label";
+        label.textContent = family.short_name || family.display_name;
+        item.append(icon, label);
+        familyOptions.append(item);
+      });
+    }
+    if (modelSelect && selectedFamily) {
+      const familyModels = modelsForFamily(catalog, selectedFamily.id).filter((model) => selectedFamily.id !== "gpt-image" || model.id === "gpt-image-2" || model.id === state33.selectedModelId || catalog.providers.some((provider) => provider.bindings.some((binding) => binding.canonical_model_id === model.id && binding.operations.includes(state33.mode))));
+      const gptVersions = selectedFamily.id === "gpt-image";
+      const expanded = !gptVersions && usesExpandedConcreteModelOptions(familyModels);
+      modelField?.classList.toggle("hidden", gptVersions || !expanded);
+      modelSelect.replaceChildren();
+      familyModels.forEach((model) => {
+        const option2 = document.createElement("option");
+        option2.value = model.id;
+        option2.textContent = model.display_name;
+        option2.title = model.display_name;
+        modelSelect.append(option2);
+      });
+      modelSelect.value = state33.selectedModelId || "";
+      modelSelect.disabled = modelSelect.options.length === 0;
+      modelSelect.title = catalog.models.find((model) => model.id === state33.selectedModelId)?.display_name || "";
+      modelSelect.classList.toggle("hidden", expanded);
+      if (modelOptions) {
+        modelOptions.replaceChildren();
+        modelOptions.classList.toggle("hidden", !expanded);
+        if (expanded) {
+          familyModels.forEach((model) => {
+            const button = document.createElement("button");
+            const active = model.id === state33.selectedModelId;
+            button.type = "button";
+            button.className = `radio-btn${active ? " active" : ""}`;
+            button.dataset.modelId = model.id;
+            button.textContent = model.display_name;
+            button.title = model.display_name;
+            button.setAttribute("aria-pressed", active ? "true" : "false");
+            button.addEventListener("click", () => {
+              if (!button.classList.contains("active")) selectConcreteModel(model.id);
+            });
+            modelOptions.append(button);
+          });
+        }
+      }
+    }
+    refreshSegmentedIndicators();
+  }
+  function handleModelFamilyOptionsKeydown(event) {
+    const buttons = familyOptionButtons();
+    const current = event.target?.closest?.("[data-family-id]");
+    const index = buttons.indexOf(current || document.activeElement);
+    const delta = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 0;
+    const targetIndex = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : delta && buttons.length ? (index + delta + buttons.length) % buttons.length : -1;
+    if (targetIndex < 0 || !buttons.length) return;
+    event.preventDefault();
+    const target = buttons[targetIndex];
+    const familyId = target?.dataset.familyId;
+    if (!familyId) return;
+    selectModelFamily(familyId);
+  }
+  function initModelSelectionFeature() {
+    Object.assign(getLegacyBridge().methods, {
+      handleModelFamilyOptionsKeydown,
+      renderModelSelectors,
+      selectConcreteModel,
+      selectModelFamily,
+      updateConcreteModelSelection
+    });
+  }
+
   // codex_image/webui/frontend/src/model-catalog.ts
   var MODEL_SELECTION_STORAGE_KEY = "codex-image-model-selection-v1";
   function stringRecord(value) {
@@ -43434,8 +43460,8 @@ ${hint}` : hint);
   }
   function initialCatalogSelection(catalog, storedModelId, lastProviderByModel, operation, lastProviderSelectionByModel = {}) {
     const rememberedBinding = storedModelId && lastProviderSelectionByModel[storedModelId];
-    if (rememberedBinding && isGptImageModel(storedModelId)) {
-      for (const candidate of catalog.models.filter((item) => isGptImageModel(item.id))) {
+    if (rememberedBinding && isGptImageModel(catalog, storedModelId)) {
+      for (const candidate of catalogGptImageModels(catalog)) {
         const entry = eligibleProviderBindings(catalog, candidate.id, operation).find((item) => item.selectionKey === rememberedBinding);
         if (entry) return {
           familyId: candidate.family_id,
@@ -43499,7 +43525,7 @@ ${hint}` : hint);
         state33.mode,
         state33.lastProviderSelectionByModel
       );
-      if (!followedBindingModel && selection.modelId !== state33.selectedModelId && isGptImageModel(state33.selectedModelId) && isGptImageModel(selection.modelId)) {
+      if (!followedBindingModel && selection.modelId !== state33.selectedModelId && isGptImageModel(payload2, state33.selectedModelId) && isGptImageModel(payload2, selection.modelId)) {
         const previousModel = payload2.models.find((model) => model.id === state33.selectedModelId);
         const restoredModel = payload2.models.find((model) => model.id === selection.modelId);
         if (previousModel) {
@@ -51231,7 +51257,7 @@ ${hint}` : hint);
   }
   function supportsGptPromptProcessing() {
     const { state: state33 } = getLegacyBridge();
-    return !state33.generationCatalog || isGptImageModel(state33.selectedModelId);
+    return isGptImageModel(state33.generationCatalog, state33.selectedModelId);
   }
   function initPromptModelFeature() {
     Object.assign(getLegacyBridge().methods, {
@@ -51786,7 +51812,7 @@ ${hint}` : hint);
     if (width === null || height === null) return translate("output.customSizeRequired");
     if (width < 16 || width > 3840 || height < 16 || height > 3840) return translate("output.customSizeBounds");
     if (width % 16 !== 0 || height % 16 !== 0) return translate("output.customSizeMultiple");
-    if (getLegacyBridge().state.selectedModelId?.startsWith("gpt-image-2.6-") && els25.outputFormat?.value === "gif") return "";
+    if (gptModelAtLeast26(getLegacyBridge().state.generationCatalog, getLegacyBridge().state.selectedModelId) && els25.outputFormat?.value === "gif") return "";
     if (Math.max(width, height) / Math.min(width, height) > GPT_IMAGE_2_MAX_LONG_SHORT_RATIO) return translate("output.customSizeRatio");
     const totalPixels = width * height;
     if (totalPixels < GPT_IMAGE_2_MIN_PIXELS || totalPixels > GPT_IMAGE_2_MAX_PIXELS) return translate("output.customSizePixels");
@@ -51830,14 +51856,14 @@ ${hint}` : hint);
       output_compression: ["jpeg", "webp"].includes(els25.outputFormat.value) ? Number(els25.compression.value) : null
     };
     const { state: state33 } = getLegacyBridge();
-    if (state33.selectedModelId?.startsWith("gpt-image-2.6-")) {
+    if (gptModelAtLeast26(state33.generationCatalog, state33.selectedModelId)) {
       params.complexity = els25.complexity?.value || "high";
       if (params.output_format === "gif") {
         params.frame_count = Number(els25.frameCount?.value || 9);
         params.frame_duration_ms = Number(els25.frameDuration?.value || 200);
       }
     }
-    if (!state33.generationCatalog || isGptImageModel(state33.selectedModelId)) {
+    if (isGptImageModel(state33.generationCatalog, state33.selectedModelId)) {
       params.main_model = currentMainModel();
       params.prompt_fidelity = currentPromptFidelity3();
     }
@@ -52508,7 +52534,7 @@ ${hint}` : hint);
     return count === 4 && outputCountCardRatio(ratioValue) >= 16 / 9;
   }
   function buildOutputSettingsSummaryModel(snapshot2, context) {
-    const gptImage = isGptImageModel(snapshot2.canonical_model_id);
+    const gptImage = isGptImageModel(getLegacyBridge().state.generationCatalog, snapshot2.canonical_model_id);
     const geminiImage = snapshot2.canonical_model_id.startsWith("nano-banana");
     const details = [];
     if (gptImage) {
@@ -52582,7 +52608,7 @@ ${hint}` : hint);
     const bridge40 = getLegacyBridge();
     const legacy = legacyMethod30("currentTaskParams");
     const model = bridge40.state.generationCatalog?.models.find((item) => item.id === bridge40.state.selectedModelId);
-    const parameters = model && !isGptImageModel(model.id) && typeof bridge40.methods.activeParameterValues === "function" ? bridge40.methods.activeParameterValues(model) : typeof bridge40.methods.currentCanonicalParameters === "function" ? bridge40.methods.currentCanonicalParameters() : {};
+    const parameters = model && !isGptImageModel(bridge40.state.generationCatalog, model.id) && typeof bridge40.methods.activeParameterValues === "function" ? bridge40.methods.activeParameterValues(model) : typeof bridge40.methods.currentCanonicalParameters === "function" ? bridge40.methods.currentCanonicalParameters() : {};
     return normalizeOutputSettingsSnapshot({
       ...legacy,
       canonical_model_id: model?.id || "gpt-image-2",
@@ -53091,7 +53117,7 @@ ${hint}` : hint);
   }
   function modelsShareParameterEditor(leftModelId, rightModelId, catalog) {
     if (leftModelId === rightModelId) return true;
-    if (!isGptImageModel(leftModelId) || !isGptImageModel(rightModelId)) return false;
+    if (!isGptImageModel(catalog, leftModelId) || !isGptImageModel(catalog, rightModelId)) return false;
     const left = catalog?.models.find((model) => model.id === leftModelId);
     const right = catalog?.models.find((model) => model.id === rightModelId);
     return Boolean(left?.parameters && right?.parameters && JSON.stringify(left.parameters) === JSON.stringify(right.parameters));
@@ -53148,7 +53174,7 @@ ${hint}` : hint);
     const modelId = taskCanonicalModelId(task);
     const familyId = catalog?.models.find((model) => model.id === modelId)?.family_id;
     if (familyId === "gpt-image" || familyId === "gemini-image") return familyId;
-    if (isGptImageModel(modelId)) return "gpt-image";
+    if (isGptImageModel(catalog, modelId)) return "gpt-image";
     if (modelId.startsWith("nano-banana")) return "gemini-image";
     return "unknown";
   }
@@ -53186,7 +53212,7 @@ ${hint}` : hint);
     const explicitRatio = String(parameters["canvas.aspect_ratio"] || params.ratio || "").trim();
     const ratio = explicitRatio || (size ? `${size[0] / greatestCommonDivisor2(size[0], size[1])}:${size[1] / greatestCommonDivisor2(size[0], size[1])}` : "");
     const explicitResolution = String(parameters["canvas.resolution"] || params.resolution || "").trim();
-    const resolution = isGptImageModel(taskCanonicalModelId(task)) ? normalizedGptResolution(explicitResolution) : explicitResolution;
+    const resolution = isGptImageModel(null, taskCanonicalModelId(task)) ? normalizedGptResolution(explicitResolution) : explicitResolution;
     const honestResolution = resolution && resolution.toLowerCase() !== "custom" ? resolution : compactDimensions(size);
     return [ratio, honestResolution].filter(Boolean);
   }
@@ -56511,7 +56537,7 @@ ${hint}` : hint);
       reference_files: fileUploads.map((source) => source.filename),
       reference_file_ids: storedFiles.map((source) => source.id)
     };
-    const usesGptPromptProcessing = !state24.generationCatalog || isGptImageModel(state24.selectedModelId);
+    const usesGptPromptProcessing = isGptImageModel(state24.generationCatalog, state24.selectedModelId);
     if (parameters["gpt.background"] === "transparent") {
       const binding = selectedProviderBinding();
       payload2.output_requirements = {
@@ -56648,7 +56674,7 @@ ${hint}` : hint);
     if (galleryContext) form.append("gallery_prompt", JSON.stringify(galleryContext));
     form.append("ui_language", currentLocaleCode());
     appendCanonicalGenerationFields(form, currentGenerationSelection());
-    if (!state24.generationCatalog || isGptImageModel(state24.selectedModelId)) {
+    if (isGptImageModel(state24.generationCatalog, state24.selectedModelId)) {
       form.append("main_model", currentMainModel2());
       form.append("prompt_fidelity", currentPromptFidelity4());
     }
@@ -63429,7 +63455,7 @@ ${hint}` : hint);
         binding_id: String(request.binding_id || ""),
         remote_model_id: String(request.remote_model_id || params.model || request.image_model || canonicalModelId),
         protocol_profile: profile,
-        parameter_codec: String(request.parameter_codec || (isGptImageModel(canonicalModelId) ? `gpt_${profile}` : "")),
+        parameter_codec: String(request.parameter_codec || (isGptImageModel(null, canonicalModelId) ? `gpt_${profile}` : "")),
         requested_parameters: record4(request.parameters),
         mapped_request: request,
         legacy: false
@@ -63497,7 +63523,7 @@ ${hint}` : hint);
   }
   function taskParameterInspectorModel(snapshot2, model) {
     if (!model) return void 0;
-    const gptImage = isGptImageModel(snapshot2.canonical_model_id);
+    const gptImage = isGptImageModel(currentGenerationCatalog(), snapshot2.canonical_model_id);
     const parameters = model.parameters.filter((definition) => taskParameterVisibleInInspector(snapshot2, definition.id)).map((definition) => {
       if (gptImage && definition.id === "gpt.moderation") {
         return { ...definition, group: "generation" };
@@ -63600,7 +63626,7 @@ ${hint}` : hint);
   function adoptTaskParameters(task) {
     const { state: state33, methods } = getLegacyBridge();
     const snapshot2 = snapshotFromTask(task);
-    const keepGptBinding = isGptImageModel(state33.selectedModelId) && modelsShareParameterEditor(snapshot2.canonical_model_id, String(state33.selectedModelId || ""), state33.generationCatalog);
+    const keepGptBinding = isGptImageModel(state33.generationCatalog, state33.selectedModelId) && modelsShareParameterEditor(snapshot2.canonical_model_id, String(state33.selectedModelId || ""), state33.generationCatalog);
     const targetModelId = keepGptBinding ? state33.selectedModelId : snapshot2.canonical_model_id;
     const model = state33.generationCatalog?.models.find((item) => item.id === targetModelId);
     if (!model) {
