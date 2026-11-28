@@ -7,6 +7,11 @@ from dataclasses import dataclass
 from pathlib import PureWindowsPath
 from typing import Literal, Mapping, get_args
 
+from .backup_core.paths import (
+    has_control_characters,
+    reject_unsafe_portable_filename,
+)
+
 
 USER_CONFIG_BACKUP_FORMAT = "ilab-conjure-user-config-backup"
 USER_CONFIG_BACKUP_FORMAT_VERSION = 1
@@ -230,9 +235,13 @@ def _require_integer(value: object) -> int:
 
 
 def _validated_member_path(value: object) -> str:
+    # NOTE: stricter than the archive-scan validator — the NFKC *equality*
+    # check is intentionally absent here (the original only rejected dot
+    # segments and traversal forms after normalization, not normalization
+    # differences themselves).
     if not isinstance(value, str) or not value:
         raise ValueError("user_config_manifest_member_path_invalid")
-    if any(ord(character) < 32 or ord(character) == 127 for character in value):
+    if has_control_characters(value):
         raise ValueError("user_config_manifest_member_path_invalid")
     if "\\" in value or value.startswith("/") or PureWindowsPath(value).is_absolute():
         raise ValueError("user_config_manifest_member_path_invalid")
@@ -296,17 +305,7 @@ def _validate_member_layout(section: UserConfigSection, path: str) -> None:
 
 
 def _validate_portable_filename(filename: str) -> None:
-    if (
-        not filename
-        or len(filename) > 255
-        or filename in {".", ".."}
-        or any(character in '<>:"/\\|?*' for character in filename)
-        or any(ord(character) < 32 or ord(character) == 127 for character in filename)
-    ):
-        raise ValueError("user_config_manifest_member_path_invalid")
-    normalized = unicodedata.normalize("NFKC", filename)
-    if normalized in {".", ".."} or any(character in "/\\" for character in normalized):
-        raise ValueError("user_config_manifest_member_path_invalid")
+    reject_unsafe_portable_filename(filename, "user_config_manifest_member_path_invalid")
 
 
 __all__ = (

@@ -1,18 +1,21 @@
 from __future__ import annotations
 from ..file_permissions import is_private_file_descriptor, restrict_directory, restrict_file_descriptor
 
+from .backup_core.jobs import preflight_capacity
+from .backup_core.rollback import atomic_json_write
+from .backup_core.timestamps import fsync_directory, timestamp_of
+from .backup_core.zip_packing import pack_member_from_bytes, pack_member_from_source
+
 from concurrent.futures import Executor, ThreadPoolExecutor
 import base64
 import binascii
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
-import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import shutil
-import tempfile
 import time
 from threading import Event, RLock
 from typing import Callable, Iterator, Literal
@@ -544,15 +547,17 @@ class HistoryBackupExportService:
         return manifest_path
 
     def _preflight_capacity(self, required_bytes: int) -> None:
-        usage = self._disk_usage(self.root)
-        try:
-            filesystem_total = int(getattr(usage, "total"))
-            free = int(getattr(usage, "free"))
-        except (AttributeError, TypeError, ValueError) as exc:
-            raise ValueError("backup_export_capacity_unavailable") from exc
-        reserve = max(self._min_free_bytes, int(filesystem_total * self._free_ratio))
-        if free - required_bytes < reserve:
-            raise ValueError("backup_export_insufficient_space")
+        preflight_capacity(
+            self._disk_usage,
+            self.root,
+            required_bytes=required_bytes,
+            min_free_bytes=self._min_free_bytes,
+            free_ratio=self._free_ratio,
+            unavailable_code="backup_export_capacity_unavailable",
+            insufficient_code="backup_export_insufficient_space",
+            reserve_relative_to_total=True,
+            disk_usage_oserror_unavailable=False,
+        )
 
     def _pack(
         self,
@@ -618,40 +623,33 @@ class HistoryBackupExportService:
 
     def _write_member(self, job_id, record, archive, planned_file) -> None:
         expected = planned_file.entry
-        digest = hashlib.sha256()
-        actual_size = 0
-        with archive.open(expected.path, "w", force_zip64=True) as member:
-            if planned_file.inline_bytes is not None:
-                payload = planned_file.inline_bytes
-                for offset in range(0, len(payload), self._chunk_bytes):
-                    self._check_cancelled(record)
-                    chunk = payload[offset : offset + self._chunk_bytes]
-                    if actual_size + len(chunk) > expected.size_bytes:
-                        raise ValueError("backup_source_changed")
-                    member.write(chunk)
-                    digest.update(chunk)
-                    actual_size += len(chunk)
-                    self._increment(job_id, completed_bytes=len(chunk))
-            elif planned_file.source_path is not None:
-                try:
-                    with planned_file.source_path.open("rb") as source:
-                        while True:
-                            self._check_cancelled(record)
-                            chunk = source.read(self._chunk_bytes)
-                            if not chunk:
-                                break
-                            if actual_size + len(chunk) > expected.size_bytes:
-                                raise ValueError("backup_source_changed")
-                            member.write(chunk)
-                            digest.update(chunk)
-                            actual_size += len(chunk)
-                            self._increment(job_id, completed_bytes=len(chunk))
-                except OSError as exc:
-                    raise ValueError("backup_source_unreadable") from exc
-            else:
-                raise ValueError("backup_plan_invalid")
-        if actual_size != expected.size_bytes or digest.hexdigest() != expected.sha256:
-            raise ValueError("backup_source_changed")
+        if planned_file.inline_bytes is not None:
+            pack_member_from_bytes(
+                archive,
+                expected.path,
+                planned_file.inline_bytes,
+                expected_size=expected.size_bytes,
+                expected_sha256=expected.sha256,
+                chunk_bytes=self._chunk_bytes,
+                changed_code="backup_source_changed",
+                progress=lambda written: self._increment(job_id, completed_bytes=written),
+                should_cancel=lambda: self._check_cancelled(record),
+            )
+        elif planned_file.source_path is not None:
+            pack_member_from_source(
+                archive,
+                expected.path,
+                planned_file.source_path,
+                expected_size=expected.size_bytes,
+                expected_sha256=expected.sha256,
+                chunk_bytes=self._chunk_bytes,
+                changed_code="backup_source_changed",
+                unreadable_code="backup_source_unreadable",
+                progress=lambda written: self._increment(job_id, completed_bytes=written),
+                should_cancel=lambda: self._check_cancelled(record),
+            )
+        else:
+            raise ValueError("backup_plan_invalid")
 
     def _iter_spooled_tasks(self, path: Path) -> Iterator[PlannedBackupTask]:
         try:
@@ -764,26 +762,13 @@ class HistoryBackupExportService:
             observer(job)
 
     def _write_status(self, job: BackupExportJob) -> None:
-        path = self._status_path(job.job_id)
-        descriptor, temporary_name = tempfile.mkstemp(
-            prefix=f".{path.name}.",
-            suffix=".tmp",
-            dir=self.root,
+        atomic_json_write(
+            self._status_path(job.job_id),
+            asdict(job),
+            directory=self.root,
+            fsync_dir=False,
+            ensure_ascii=True,
         )
-        temporary = Path(temporary_name)
-        try:
-            restrict_file_descriptor(descriptor)
-            with os.fdopen(descriptor, "w", encoding="utf-8") as destination:
-                descriptor = -1
-                json.dump(asdict(job), destination, separators=(",", ":"), sort_keys=True)
-                destination.flush()
-                os.fsync(destination.fileno())
-            os.replace(temporary, path)
-        except Exception:
-            if descriptor >= 0:
-                os.close(descriptor)
-            temporary.unlink(missing_ok=True)
-            raise
 
     def _recover_statuses(self) -> None:
         interrupted_ids: list[str] = []
@@ -918,7 +903,7 @@ class HistoryBackupExportService:
 
 
 def _timestamp(value: datetime) -> str:
-    return value.isoformat().replace("+00:00", "Z")
+    return timestamp_of(value)
 
 
 def _safe_error_code(error: ValueError) -> str:
@@ -1159,13 +1144,7 @@ def _estimated_archive_bytes(
 
 
 def _fsync_directory(path: Path) -> None:
-    if os.name == "nt":
-        return
-    descriptor = os.open(path, os.O_RDONLY)
-    try:
-        os.fsync(descriptor)
-    finally:
-        os.close(descriptor)
+    fsync_directory(path)
 
 
 __all__ = (

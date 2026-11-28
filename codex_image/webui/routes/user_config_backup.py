@@ -1,14 +1,19 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-import json
 import re
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from codex_image.webui.backup_core.body import (
+    backup_http_error,
+    bounded_request_body,
+    integer_header,
+    validated_json_body,
+)
 from codex_image.webui.context import WebUIContext
 from codex_image.webui.user_config_backup_components import ClientPreferences
 from codex_image.webui.resource_limits import USER_CONFIG_BACKUP_UPLOAD_CHUNK_BYTES
@@ -255,48 +260,32 @@ async def _validated_json_body(
     request: Request,
     model: type[_ExactModel],
 ) -> Any:
-    try:
-        declared = request.headers.get("content-length")
-        if declared is not None and int(declared) > _CONTROL_JSON_BYTES:
-            raise _safe_http_error(413, "user_config_backup_request_too_large")
-        body = bytearray()
-        async for piece in request.stream():
-            if len(body) + len(piece) > _CONTROL_JSON_BYTES:
-                raise _safe_http_error(
-                    413,
-                    "user_config_backup_request_too_large",
-                )
-            body.extend(piece)
-        return model.model_validate(json.loads(body))
-    except HTTPException:
-        raise
-    except (ValidationError, ValueError, TypeError, json.JSONDecodeError):
-        raise _safe_http_error(422, "user_config_backup_request_invalid") from None
+    return await validated_json_body(
+        request,
+        model,
+        maximum=_CONTROL_JSON_BYTES,
+        prefix="user_config_backup",
+        include_message=False,
+    )
 
 
 async def _bounded_body(request: Request, maximum: int) -> bytes:
-    declared = request.headers.get("content-length")
-    try:
-        if declared is not None and int(declared) > maximum:
-            raise _safe_http_error(413, "user_config_restore_chunk_too_large")
-    except ValueError:
-        raise _safe_http_error(422, "user_config_restore_request_invalid") from None
-    body = bytearray()
-    async for piece in request.stream():
-        if len(body) + len(piece) > maximum:
-            raise _safe_http_error(413, "user_config_restore_chunk_too_large")
-        body.extend(piece)
-    return bytes(body)
+    return await bounded_request_body(
+        request,
+        maximum,
+        too_large_code="user_config_restore_chunk_too_large",
+        invalid_code="user_config_restore_request_invalid",
+        include_message=False,
+    )
 
 
 def _integer_header(request: Request, name: str) -> int:
-    try:
-        value = int(request.headers.get(name) or "")
-    except ValueError:
-        raise _safe_http_error(422, "user_config_restore_request_invalid") from None
-    if value < 0:
-        raise _safe_http_error(422, "user_config_restore_request_invalid")
-    return value
+    return integer_header(
+        request,
+        name,
+        invalid_code="user_config_restore_request_invalid",
+        include_message=False,
+    )
 
 
 def _require_accepting(ctx: WebUIContext) -> None:
@@ -366,7 +355,7 @@ _ERROR_STATUS_BY_CODE = {
 
 
 def _safe_http_error(status: int, code: str) -> HTTPException:
-    return HTTPException(status_code=status, detail={"code": code})
+    return backup_http_error(status, code, include_message=False)
 
 
 __all__ = (

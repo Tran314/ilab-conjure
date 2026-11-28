@@ -1,6 +1,13 @@
 from __future__ import annotations
 from ..file_permissions import restrict_directory, restrict_file_descriptor
 
+from .backup_core.jobs import preflight_capacity
+from .backup_core.staging import extract_member_verified
+from .backup_core.paths import validated_session_id, validated_upload_filename
+from .backup_core.rollback import atomic_json_write, merge_journal_tasks
+from .backup_core.timestamps import file_sha256, fsync_directory, timestamp_now
+from .backup_core.upload_state import ChunkedUploadMachine, UploadCodes
+
 from .history_restore_metadata import (
     _record_at,
     _safe_asset_task_record,
@@ -24,17 +31,13 @@ from .history_backup_import_types import (
 
 from .history_backup_validation import (
     HistoryBackupArchiveValidator,
-    _validated_member_path,
-    _declared_entries,
-    _SUPPORTED_COMPRESSION,
     _JSON_ROLES,
-    _RASTER_ROLES,
     _STREAM_BYTES,
 )
 
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, replace
-from datetime import datetime, timezone
+from datetime import datetime
 import hashlib
 import json
 import os
@@ -42,7 +45,6 @@ from pathlib import Path, PureWindowsPath
 import re
 import shutil
 import stat
-import tempfile
 from threading import Condition, Lock, RLock
 from typing import Any, Callable, Iterator, Literal
 import unicodedata
@@ -52,7 +54,7 @@ from urllib.parse import urlparse
 
 from codex_image.raster_validation import MAX_RASTER_BYTES
 
-from .history_backup_format import BackupFileEntry, BackupManifest, BackupTaskEntry, canonical_task_fingerprint, parse_backup_manifest
+from .history_backup_format import BackupManifest, BackupTaskEntry, canonical_task_fingerprint, parse_backup_manifest
 from .history_backup_plan import TaskBackupPlanner, _contains_sensitive_request_key
 from .history_organizer import HistoryOrganizerError
 from .gallery_storage import GalleryRestore
@@ -194,6 +196,27 @@ class HistoryBackupImportService:
         self._closing = False
         self._accepting = False
         self._recovered = False
+        self._upload_machine = ChunkedUploadMachine(
+            UploadCodes(
+                not_found="backup_import_not_found",
+                filename_invalid="backup_import_filename_invalid",
+                size_invalid="backup_import_size_invalid",
+                upload_too_large="backup_import_upload_too_large",
+                offset_invalid="backup_import_offset_invalid",
+                chunk_invalid="backup_import_chunk_invalid",
+                chunk_too_large="backup_import_chunk_too_large",
+                chunk_hash_mismatch="backup_import_chunk_hash_mismatch",
+                chunk_retry_mismatch="backup_import_chunk_retry_mismatch",
+                upload_overflow="backup_import_upload_overflow",
+                upload_state_invalid="backup_import_upload_state_invalid",
+                lifecycle_conflict="backup_import_lifecycle_conflict",
+                upload_unreadable="backup_import_upload_unreadable",
+                already_validated="backup_import_already_validated",
+            ),
+            max_upload_bytes=max_upload_bytes,
+            max_chunk_bytes=max_chunk_bytes,
+            verify_retry_bytes=True,
+        )
         if recover_on_init:
             self.recover_startup()
 
@@ -290,66 +313,21 @@ class HistoryBackupImportService:
             return self._append_chunk(session_id, offset, chunk, sha256)
 
     def _append_chunk(self, session_id: str, offset: int, chunk: bytes, sha256: str) -> BackupImportSession:
-        session_id = _validated_session_id(session_id)
-        if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
-            raise ValueError("backup_import_offset_invalid")
-        if not isinstance(chunk, bytes) or not chunk:
-            raise ValueError("backup_import_chunk_invalid")
-        if len(chunk) > self._max_chunk_bytes:
-            raise ValueError("backup_import_chunk_too_large")
-        if not isinstance(sha256, str) or not _SHA256_RE.fullmatch(sha256):
-            raise ValueError("backup_import_chunk_hash_mismatch")
-        actual_sha256 = hashlib.sha256(chunk).hexdigest()
-        if actual_sha256 != sha256.lower():
-            raise ValueError("backup_import_chunk_hash_mismatch")
-
+        session_id, offset, chunk, actual_sha256 = self._upload_machine.validate_chunk_inputs(
+            session_id, offset, chunk, sha256
+        )
         with self._lock:
             record = self._require_record(session_id)
-            current = record.session
-            if current.status == "validated":
-                raise ValueError("backup_import_already_validated")
-            if current.status not in {"uploading", "uploaded"}:
-                raise ValueError("backup_import_lifecycle_conflict")
-            if offset != current.uploaded_bytes:
-                if record.last_offset == offset:
-                    return self._retry_last_chunk(record, chunk, actual_sha256)
-                raise ValueError("backup_import_offset_invalid")
-            if current.uploaded_bytes + len(chunk) > current.size_bytes:
-                raise ValueError("backup_import_upload_overflow")
-            self._preflight_capacity(len(chunk))
-            path = self._upload_path(session_id)
-            previous_size = current.uploaded_bytes
-            try:
-                with path.open("r+b") as destination:
-                    destination.seek(0, os.SEEK_END)
-                    if destination.tell() != previous_size:
-                        raise ValueError("backup_import_upload_state_invalid")
-                    destination.write(chunk)
-                    destination.flush()
-                    os.fsync(destination.fileno())
-                updated_bytes = previous_size + len(chunk)
-                updated = replace(
-                    current,
-                    uploaded_bytes=updated_bytes,
-                    status="uploaded" if updated_bytes == current.size_bytes else "uploading",
-                    updated_at=_timestamp(),
-                )
-                self._write_status(updated)
-            except Exception:
-                try:
-                    with path.open("r+b") as destination:
-                        destination.truncate(previous_size)
-                        destination.flush()
-                        os.fsync(destination.fileno())
-                except OSError:
-                    pass
-                raise
-            record.digest.update(chunk)
-            record.last_offset = offset
-            record.last_size = len(chunk)
-            record.last_sha256 = actual_sha256
-            record.session = updated
-            return updated
+            return self._upload_machine.append(
+                record,
+                offset,
+                chunk,
+                actual_sha256,
+                upload_path=self._upload_path(session_id),
+                now=_timestamp,
+                write_status=self._write_status,
+                before_write=self._preflight_capacity,
+            )
 
     def validate(self, session_id: str) -> BackupImportPreview:
         with self._entered_operation():
@@ -369,7 +347,7 @@ class HistoryBackupImportService:
             whole_digest = _file_sha256(upload_path)
             if record.digest.hexdigest() != whole_digest:
                 raise ValueError("backup_import_upload_state_invalid")
-            manifest, task_json, invalid_reasons = self._validate_zip(upload_path)
+            manifest, task_json, invalid_reasons = self._archive_validator()._validate_zip(upload_path)
             classifications = self._classify(manifest, task_json, invalid_reasons)
             preview = BackupImportPreview(
                 session_id=session_id,
@@ -695,19 +673,11 @@ class HistoryBackupImportService:
         path: Path,
         task_record: dict[str, Any],
     ) -> list[dict[str, Any]]:
-        try:
-            existing = json.loads(path.read_text(encoding="utf-8"))
-        except FileNotFoundError:
-            tasks: list[dict[str, Any]] = []
-        else:
-            if not isinstance(existing, dict) or not isinstance(existing.get("tasks"), list):
-                raise ValueError("backup_import_private_journal_invalid")
-            tasks = [
-                item for item in existing["tasks"]
-                if isinstance(item, dict) and item.get("task_id") != task_record["task_id"]
-            ]
-        tasks.append(task_record)
-        return tasks
+        return merge_journal_tasks(
+            path,
+            task_record,
+            invalid_code="backup_import_private_journal_invalid",
+        )
 
     def _restore_one_task(
         self,
@@ -727,21 +697,14 @@ class HistoryBackupImportService:
             with zipfile.ZipFile(upload_path, "r", allowZip64=True) as archive:
                 for offset, entry in enumerate(task.files):
                     staged_path = staging_dir / f"member-{offset:04d}.staged"
-                    digest = hashlib.sha256()
-                    actual_size = 0
-                    descriptor = os.open(staged_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-                    with os.fdopen(descriptor, "wb") as destination, archive.open(entry.path, "r") as source:
-                        restrict_file_descriptor(destination.fileno())
-                        while chunk := source.read(_STREAM_BYTES):
-                            actual_size += len(chunk)
-                            if actual_size > entry.size_bytes:
-                                raise ValueError("backup_import_member_changed")
-                            digest.update(chunk)
-                            destination.write(chunk)
-                        destination.flush()
-                        os.fsync(destination.fileno())
-                    if actual_size != entry.size_bytes or digest.hexdigest() != entry.sha256:
-                        raise ValueError("backup_import_member_changed")
+                    extract_member_verified(
+                        archive,
+                        entry.path,
+                        staged_path,
+                        expected_size=entry.size_bytes,
+                        expected_sha256=entry.sha256,
+                        mismatch_code="backup_import_member_changed",
+                    )
                     members.setdefault(entry.role, []).append((entry, staged_path))
         except Exception as exc:
             pending = _cleanup_restore_staging(staging_dir)
@@ -1104,25 +1067,6 @@ class HistoryBackupImportService:
             raise ValueError("backup_import_chunk_retry_mismatch")
         return record.session
 
-    def _validate_zip(
-        self,
-        upload_path: Path,
-    ) -> tuple[BackupManifest, dict[str, dict[str, object]], dict[str, str]]:
-        return self._archive_validator()._validate_zip(upload_path)
-
-    def _validate_central_directory(self, infos: list[zipfile.ZipInfo]) -> dict[str, zipfile.ZipInfo]:
-        return self._archive_validator()._validate_central_directory(infos)
-
-    def _validate_members(
-        self,
-        archive: zipfile.ZipFile,
-        manifest: BackupManifest,
-        infos: dict[str, zipfile.ZipInfo],
-        entries: dict[str, BackupFileEntry],
-        task_for_path: dict[str, str],
-    ) -> tuple[BackupManifest, dict[str, dict[str, object]], dict[str, str]]:
-        return self._archive_validator()._validate_members(archive, manifest, infos, entries, task_for_path)
-
     def _classify(
         self,
         manifest: BackupManifest,
@@ -1182,15 +1126,17 @@ class HistoryBackupImportService:
         return self.planner.current_task_fingerprint(task_id)
 
     def _preflight_capacity(self, required_bytes: int) -> None:
-        usage = self._disk_usage(self.root)
-        try:
-            total = int(getattr(usage, "total"))
-            free = int(getattr(usage, "free"))
-        except (AttributeError, TypeError, ValueError) as exc:
-            raise ValueError("backup_import_capacity_unavailable") from exc
-        reserve = max(self._min_free_bytes, int(total * self._free_ratio))
-        if free - required_bytes < reserve:
-            raise ValueError("backup_import_insufficient_space")
+        preflight_capacity(
+            self._disk_usage,
+            self.root,
+            required_bytes=required_bytes,
+            min_free_bytes=self._min_free_bytes,
+            free_ratio=self._free_ratio,
+            unavailable_code="backup_import_capacity_unavailable",
+            insufficient_code="backup_import_insufficient_space",
+            reserve_relative_to_total=True,
+            disk_usage_oserror_unavailable=False,
+        )
 
     def _write_status(self, session: BackupImportSession) -> None:
         self._atomic_json(self._status_path(session.session_id), asdict(session))
@@ -1737,22 +1683,7 @@ class HistoryBackupImportService:
         )
 
     def _atomic_json(self, path: Path, payload: object) -> None:
-        descriptor, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=self.root)
-        temporary = Path(temporary_name)
-        try:
-            restrict_file_descriptor(descriptor)
-            with os.fdopen(descriptor, "w", encoding="utf-8") as destination:
-                descriptor = -1
-                json.dump(payload, destination, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
-                destination.flush()
-                os.fsync(destination.fileno())
-            os.replace(temporary, path)
-            _fsync_directory(self.root)
-        except Exception:
-            if descriptor >= 0:
-                os.close(descriptor)
-            temporary.unlink(missing_ok=True)
-            raise
+        atomic_json_write(path, payload, directory=self.root)
 
     def _require_record(self, session_id: str) -> _SessionRecord:
         record = self._records.get(session_id)
@@ -1786,15 +1717,7 @@ class HistoryBackupImportService:
 
 
 def _validated_filename(filename: object) -> str:
-    if not isinstance(filename, str) or not filename or len(filename) > 255:
-        raise ValueError("backup_import_filename_invalid")
-    if filename != Path(filename).name or "/" in filename or "\\" in filename:
-        raise ValueError("backup_import_filename_invalid")
-    if any(ord(character) < 32 or ord(character) == 127 for character in filename):
-        raise ValueError("backup_import_filename_invalid")
-    if Path(filename).suffix.lower() != ".zip":
-        raise ValueError("backup_import_filename_invalid")
-    return filename
+    return validated_upload_filename(filename, "backup_import_filename_invalid")
 
 
 def _session_from_status(payload: object, expected_session_id: str) -> BackupImportSession:
@@ -1884,9 +1807,7 @@ def _result_matches_terminal(
 
 
 def _validated_session_id(session_id: object) -> str:
-    if not isinstance(session_id, str) or not _SESSION_ID_RE.fullmatch(session_id):
-        raise ValueError("backup_import_not_found")
-    return session_id
+    return validated_session_id(session_id, "backup_import_not_found")
 
 
 def _task_semantic_error(
@@ -1928,11 +1849,7 @@ def _task_semantic_error(
 
 
 def _file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as source:
-        for chunk in iter(lambda: source.read(_STREAM_BYTES), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    return file_sha256(path)
 
 
 def _manifest_json(manifest: BackupManifest) -> dict[str, object]:
@@ -1958,17 +1875,11 @@ def _manifest_json(manifest: BackupManifest) -> dict[str, object]:
 
 
 def _timestamp() -> str:
-    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    return timestamp_now()
 
 
 def _fsync_directory(path: Path) -> None:
-    if os.name == "nt":
-        return
-    descriptor = os.open(path, os.O_RDONLY)
-    try:
-        os.fsync(descriptor)
-    finally:
-        os.close(descriptor)
+    fsync_directory(path)
 
 
 def _cleanup_restore_staging(path: Path) -> tuple[Path, ...]:
