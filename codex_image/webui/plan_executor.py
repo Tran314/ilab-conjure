@@ -75,6 +75,7 @@ from .reference_files import (
 from .reference_image_order import ordered_reference_data_urls
 from .storage import GalleryStorage, ReferenceAssetStorage, TaskStorage
 from .storage_utils import utc_now
+from .task_metadata_schema import TaskMetadata
 from .task_metadata import (
     _append_output_record_state,
     _dedupe_preserve_order,
@@ -595,7 +596,7 @@ def _raise_if_task_cancelled(storage: TaskStorage, task_id: str) -> None:
 
 def _restore_completed_output_progress(
     storage: TaskStorage,
-    metadata: dict[str, Any],
+    metadata: TaskMetadata,
     params: dict[str, Any],
     total_count: int,
 ) -> tuple[list[ImageResult], list[Path], list[dict[str, Any]]]:

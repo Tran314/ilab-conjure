@@ -32,6 +32,7 @@ from codex_image.webui.task_metadata import (
     _visible_completed_output_records,
     _with_file_urls,
 )
+from codex_image.webui.task_metadata_schema import TaskMetadata, TaskMetadataValidationError
 from codex_image.webui.thumbnails import create_image_thumbnail, thumbnail_needs_refresh
 from .history import organization_payload
 
@@ -278,7 +279,7 @@ def register_task_routes(app: FastAPI, ctx: WebUIContext) -> None:
             }
         except FileNotFoundError as exc:
             raise HTTPException(status_code=404, detail="Task not found") from exc
-        except (OSError, json.JSONDecodeError, UnicodeError) as exc:
+        except (OSError, json.JSONDecodeError, UnicodeError, TaskMetadataValidationError) as exc:
             raise HTTPException(status_code=503, detail=unavailable) from exc
 
     @app.get("/api/tasks/{task_id}/provider-responses")
@@ -640,7 +641,7 @@ def register_task_routes(app: FastAPI, ctx: WebUIContext) -> None:
             raise HTTPException(status_code=404, detail="Task not found") from exc
         return {"ok": True, "task_id": task_id}
 
-    def _ensure_outputs_mutable(task_id: str, metadata: dict[str, Any]) -> None:
+    def _ensure_outputs_mutable(task_id: str, metadata: TaskMetadata) -> None:
         if task_id in ctx.active_task_ids or h["queue_has_running_task"](task_id):
             raise ValueError("Running task outputs cannot be changed")
         if task_id in ctx.queue_storage.read_state()["waiting"]:

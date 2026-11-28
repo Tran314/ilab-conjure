@@ -7,6 +7,7 @@ from typing import Any, Callable, Iterable
 
 from .context import WebUIContext
 from .storage_utils import utc_now
+from .task_metadata_schema import TaskMetadata
 from .task_metadata import _gallery_item_response, _with_file_urls
 
 
@@ -14,7 +15,7 @@ GENERATION_PAGE_TASK_LIMIT = 50
 logger = logging.getLogger(__name__)
 
 
-def _read_task_if_present(ctx: WebUIContext, task_id: str, *, unreadable: list[str] | None = None) -> dict[str, Any] | None:
+def _read_task_if_present(ctx: WebUIContext, task_id: str, *, unreadable: list[str] | None = None) -> TaskMetadata | None:
     # Deletion can finish between a queue read and its metadata read.
     try:
         metadata = ctx.storage.read_metadata(task_id)

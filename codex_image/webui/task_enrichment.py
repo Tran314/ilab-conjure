@@ -9,6 +9,7 @@ from codex_image.client import DEFAULT_MAIN_MODEL
 from .reference_files import ReferenceFileStorage, reference_file_task_record
 from .reference_image_order import order_reference_sources
 from .storage import GalleryStorage, ReferenceAssetStorage
+from .task_metadata_schema import TaskMetadata
 
 
 def _input_urls(task_id: str, input_files: list[str]) -> list[str]:
@@ -235,7 +236,7 @@ def _output_file_from_url(url: Any) -> str:
     return path.lstrip("/")
 
 
-def _task_deleted_output_indexes(metadata: dict[str, Any]) -> set[int]:
+def _task_deleted_output_indexes(metadata: TaskMetadata) -> set[int]:
     indexes: set[int] = set()
     raw_indexes = metadata.get("deleted_output_indexes")
     if isinstance(raw_indexes, list):
@@ -262,7 +263,7 @@ def _output_record_thumbnail_url(task_id: str, record: dict[str, Any], fallback_
     return _thumbnail_route_url(task_id, index) if task_id and index else ""
 
 
-def _with_output_thumbnail_urls(enriched: dict[str, Any], metadata: dict[str, Any], task_id: str) -> None:
+def _with_output_thumbnail_urls(enriched: dict[str, Any], metadata: TaskMetadata, task_id: str) -> None:
     if not task_id:
         return
     deleted_indexes = _task_deleted_output_indexes(metadata)
@@ -348,7 +349,7 @@ def _mark_orphaned_running_outputs_failed(enriched: dict[str, Any], message: str
     enriched["failed_count"] = failed_count
 
 
-def _has_stale_running_output_record(metadata: dict[str, Any]) -> bool:
+def _has_stale_running_output_record(metadata: TaskMetadata) -> bool:
     raw_outputs = metadata.get("outputs")
     if not isinstance(raw_outputs, list):
         return False
@@ -359,7 +360,7 @@ def _has_stale_running_output_record(metadata: dict[str, Any]) -> bool:
 
 
 def _with_file_urls(
-    metadata: dict[str, Any],
+    metadata: TaskMetadata,
     active_task_ids: set[str] | None = None,
     gallery_storage: GalleryStorage | None = None,
     reference_asset_storage: ReferenceAssetStorage | None = None,
@@ -419,7 +420,7 @@ def _with_file_urls(
     return enriched
 
 
-def _infer_gallery_refs_from_prompt(metadata: dict[str, Any], gallery_storage: GalleryStorage) -> list[dict[str, Any]]:
+def _infer_gallery_refs_from_prompt(metadata: TaskMetadata, gallery_storage: GalleryStorage) -> list[dict[str, Any]]:
     prompt = f"{metadata.get('prompt') or ''}\n{metadata.get('prompt_for_model') or ''}"
     names = _dedupe_preserve_order(re.findall(r"@([^\s@，。,.#：:]+)", prompt))
     if not names:

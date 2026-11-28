@@ -73,6 +73,7 @@ from codex_image.webui.reference_image_order import (
 from codex_image.webui.api_transport_constants import DEFAULT_PROMPT_FIDELITY
 from codex_image.webui.storage_utils import utc_now
 from codex_image.webui.task_metadata import _dedupe_preserve_order, _params, _with_file_urls, _write_queued_metadata
+from codex_image.webui.task_metadata_schema import TaskMetadata
 
 REFERENCE_FILE_ERROR_MESSAGES = {
     "reference_file_empty": "Reference files cannot be empty.",
@@ -245,7 +246,7 @@ def _enqueue_generation(
     ctx: WebUIContext,
     *,
     task_id: str,
-    metadata: dict[str, Any],
+    metadata: TaskMetadata,
     plan: Any,
     auth_source: str,
 ) -> None:

@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from .storage import TaskStorage
+from .task_metadata_schema import TaskMetadata
 from .storage_utils import utc_now
 
 USER_CANCELLATION_ERROR = "Task cancelled by user."
@@ -18,7 +19,7 @@ def _attempt_count(value: Any) -> int:
 def request_task_cancellation(
     storage: TaskStorage,
     task_id: str,
-) -> dict[str, Any]:
+) -> TaskMetadata:
     with storage._task_write_lock(task_id):
         metadata = storage.read_metadata(task_id)
         if metadata.get("cancelled_at"):
@@ -41,7 +42,7 @@ def request_task_cancellation(
 def finalize_task_cancellation(
     storage: TaskStorage,
     task_id: str,
-) -> dict[str, Any]:
+) -> TaskMetadata:
     with storage._task_write_lock(task_id):
         metadata = storage.read_metadata(task_id)
         cancelled_at = str(metadata.get("cancelled_at") or utc_now())
@@ -109,7 +110,7 @@ def finalize_task_cancellation(
 def requeue_task_after_shutdown(
     storage: TaskStorage,
     task_id: str,
-) -> dict[str, Any]:
+) -> TaskMetadata:
     with storage._task_write_lock(task_id):
         metadata = storage.read_metadata(task_id)
         if metadata.get("cancel_requested"):
