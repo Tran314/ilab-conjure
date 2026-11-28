@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import PureWindowsPath
 from typing import Any, Literal, Mapping
 
+from .backup_core.paths import has_control_characters
+
 
 BACKUP_FORMAT = "ilab-conjure-task-backup"
 BACKUP_FORMAT_VERSION = 1
@@ -373,7 +375,7 @@ def _require_safe_task_id(value: object) -> str:
 
 
 def _reject_unsafe_text(value: str, message: str) -> None:
-    if any(ord(character) < 32 or ord(character) == 127 for character in value):
+    if has_control_characters(value):
         raise ValueError(message)
 
 

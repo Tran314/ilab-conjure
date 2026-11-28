@@ -1,11 +1,16 @@
 from __future__ import annotations
 import hashlib
 import json
-from pathlib import Path, PureWindowsPath
-import stat
-import unicodedata
+from pathlib import Path
 import zipfile
 from codex_image.raster_validation import MAX_RASTER_BYTES
+from .backup_core.paths import validated_member_path as _core_validated_member_path
+from .backup_core.timestamps import ZIP_STREAM_BYTES
+from .backup_core.zip_validation import (
+    CentralDirectoryCodes,
+    CentralDirectoryLimits,
+    CentralDirectoryValidator,
+)
 from .history_backup_format import BackupFileEntry, BackupManifest, parse_backup_manifest
 from .image_uploads import InvalidRasterImage, validate_raster_image
 from .reference_files import MAX_REFERENCE_FILE_BYTES, validate_reference_file
@@ -17,23 +22,11 @@ _JSON_ROLES = frozenset({"metadata", "request", "organization"})
 _RASTER_ROLES = frozenset({"output", "input", "mask", "markup", "reference_asset", "gallery_reference"})
 
 
-_SUPPORTED_COMPRESSION = frozenset({zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED})
-
-
-_STREAM_BYTES = 1024 * 1024
+_STREAM_BYTES = ZIP_STREAM_BYTES
 
 
 def _validated_member_path(value: object) -> str:
-    if not isinstance(value, str) or not value or "\\" in value:
-        raise ValueError("backup_import_member_path_invalid")
-    if value.startswith("/") or PureWindowsPath(value).is_absolute():
-        raise ValueError("backup_import_member_path_invalid")
-    if any(ord(character) < 32 or ord(character) == 127 for character in value):
-        raise ValueError("backup_import_member_path_invalid")
-    parts = value.split("/")
-    if any(part in {"", ".", ".."} for part in parts):
-        raise ValueError("backup_import_member_path_invalid")
-    return "/".join(parts)
+    return _core_validated_member_path(value, "backup_import_member_path_invalid")
 
 
 def _declared_entries(
@@ -73,6 +66,31 @@ class HistoryBackupArchiveValidator:
         self._max_expanded_bytes = max_expanded_bytes
         self._max_compression_ratio = max_compression_ratio
         self._max_task_json_bytes = max_task_json_bytes
+        self._central_directory = CentralDirectoryValidator(
+            CentralDirectoryLimits(
+                max_entries=max_entries,
+                max_member_bytes=max_member_bytes,
+                max_expanded_bytes=max_expanded_bytes,
+                max_compression_ratio=max_compression_ratio,
+                max_manifest_bytes=max_manifest_bytes,
+            ),
+            CentralDirectoryCodes(
+                too_many_entries="backup_import_too_many_entries",
+                duplicate_member="backup_import_duplicate_member_path",
+                member_too_large="backup_import_member_too_large",
+                expanded_too_large="backup_import_expanded_too_large",
+                compression_ratio="backup_import_compression_ratio_too_high",
+                compression_unsupported="backup_import_compression_unsupported",
+                encrypted_forbidden="backup_import_encrypted_forbidden",
+                invalid_path="backup_import_member_path_invalid",
+                symlink_forbidden="backup_import_symlink_forbidden",
+                non_regular="backup_import_special_file_forbidden",
+                zip_invalid="backup_import_zip_invalid",
+                manifest_too_large="backup_import_manifest_too_large",
+            ),
+            _validated_member_path,
+            casefold_collision_check=True,
+        )
 
     def _validate_zip(
         self,
@@ -120,43 +138,7 @@ class HistoryBackupArchiveValidator:
 
 
     def _validate_central_directory(self, infos: list[zipfile.ZipInfo]) -> dict[str, zipfile.ZipInfo]:
-        if len(infos) > self._max_entries:
-            raise ValueError("backup_import_too_many_entries")
-        paths: dict[str, zipfile.ZipInfo] = {}
-        normalized_paths: set[str] = set()
-        expanded = 0
-        for info in infos:
-            # ZipInfo.filename is normalized on Windows and truncates NULs.
-            # Validate the original central-directory name before using it.
-            path = _validated_member_path(info.orig_filename)
-            normalized_path = unicodedata.normalize("NFC", path).casefold()
-            if path in paths or normalized_path in normalized_paths:
-                raise ValueError("backup_import_duplicate_member_path")
-            paths[path] = info
-            normalized_paths.add(normalized_path)
-            mode = (info.external_attr >> 16) & 0xFFFF
-            file_type = stat.S_IFMT(mode)
-            if file_type == stat.S_IFLNK:
-                raise ValueError("backup_import_symlink_forbidden")
-            if file_type not in {0, stat.S_IFREG}:
-                raise ValueError("backup_import_special_file_forbidden")
-            if info.flag_bits & 0x1:
-                raise ValueError("backup_import_encrypted_forbidden")
-            if info.compress_type not in _SUPPORTED_COMPRESSION:
-                raise ValueError("backup_import_compression_unsupported")
-            if info.file_size < 0 or info.compress_size < 0:
-                raise ValueError("backup_import_zip_invalid")
-            if info.filename == "manifest.json" and info.file_size > self._max_manifest_bytes:
-                raise ValueError("backup_import_manifest_too_large")
-            if info.file_size > self._max_member_bytes:
-                raise ValueError("backup_import_member_too_large")
-            expanded += info.file_size
-            if expanded > self._max_expanded_bytes:
-                raise ValueError("backup_import_expanded_too_large")
-            ratio = info.file_size / max(1, info.compress_size)
-            if ratio > self._max_compression_ratio:
-                raise ValueError("backup_import_compression_ratio_too_high")
-        return paths
+        return self._central_directory.validate(infos)
 
 
     def _validate_members(
