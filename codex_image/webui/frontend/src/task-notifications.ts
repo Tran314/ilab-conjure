@@ -1,4 +1,20 @@
 import { getLegacyBridge } from "./state";
+import {
+  addTaskNotificationToState,
+  clearTaskNotificationsInState,
+  closeNotificationCenterState,
+  defaultTaskNotificationSettings,
+  markTaskNotificationReadInState,
+  openNotificationCenterState,
+  registerTaskNotificationToastTimer,
+  rememberTaskNotificationKey,
+  restoreTaskNotificationSeenKeysInState,
+  restoreTaskNotificationSettingsInState,
+  setTaskNotificationSettings,
+  syncUnreadTaskNotificationCount,
+  unregisterTaskNotificationToastTimer,
+  MAX_SEEN_TASK_NOTIFICATION_KEYS,
+} from "./notification-state";
 import { formatTranslation, LOCALE_CHANGE_EVENT, translate } from "./i18n";
 import type { TaskNotification, TaskNotificationSettings, TaskStatus, WebUITask } from "./types";
 import { taskWasCancelled } from "./task-cancellation";
@@ -12,8 +28,6 @@ import type { UserConfigClientPreferences, UserConfigRestoreMode } from "./user-
 
 export const TASK_NOTIFICATION_SETTINGS_KEY = "codex-image-task-notification-settings";
 const TASK_NOTIFICATION_SEEN_KEY = "codex-image-task-notification-seen";
-const MAX_TASK_NOTIFICATIONS = 30;
-const MAX_SEEN_TASK_NOTIFICATION_KEYS = 400;
 const TASK_NOTIFICATION_TOAST_MS = 5200;
 const TRANSIENT_NOTICE_MS = 4200;
 
@@ -147,19 +161,12 @@ function shouldNotifyTerminalTask(previousTask: WebUITask | null | undefined, ne
 }
 
 function openTaskNotificationCenter(): void {
-  const state = getLegacyBridge().state;
-  state.taskNotificationCenterOpen = true;
-  state.taskNotifications = state.taskNotifications.map((notification: TaskNotification) => ({
-    ...notification,
-    unread: false,
-  }));
+  openNotificationCenterState(getLegacyBridge().state);
   renderTaskNotifications();
 }
 
 function closeTaskNotificationCenter(): void {
-  const state = getLegacyBridge().state;
-  if (!state.taskNotificationCenterOpen) return;
-  state.taskNotificationCenterOpen = false;
+  if (!closeNotificationCenterState(getLegacyBridge().state)) return;
   renderTaskNotifications();
 }
 
@@ -175,8 +182,7 @@ function renderTaskNotifications(): void {
   const bridge = getLegacyBridge();
   const state = bridge.state;
   const els = bridge.els;
-  const unreadCount = state.taskNotifications.filter((notification: TaskNotification) => notification.unread).length;
-  state.taskNotificationUnreadCount = unreadCount;
+  const unreadCount = syncUnreadTaskNotificationCount(state);
   const unreadLabel = unreadCount > 0
     ? formatTranslation("notifications.unread", { count: unreadCount })
     : translate("notifications.title");
@@ -256,11 +262,7 @@ function bindTaskNotificationEvents(): void {
 function handleTaskNotificationInAppChange(event: Event): void {
   const input = event.currentTarget;
   if (!(input instanceof HTMLInputElement)) return;
-  const state = getLegacyBridge().state;
-  state.taskNotificationSettings = {
-    ...state.taskNotificationSettings,
-    inApp: input.checked,
-  };
+  setTaskNotificationSettings(getLegacyBridge().state, { inApp: input.checked });
   persistTaskNotificationSettings();
 }
 
@@ -269,12 +271,12 @@ async function handleTaskNotificationSystemChange(event: Event): Promise<void> {
   if (!(input instanceof HTMLInputElement)) return;
   const state = getLegacyBridge().state;
   if (!input.checked) {
-    state.taskNotificationSettings = { ...state.taskNotificationSettings, system: false };
+    setTaskNotificationSettings(state, { system: false });
     persistTaskNotificationSettings();
     return;
   }
   const granted = await requestSystemNotificationPermission();
-  state.taskNotificationSettings = { ...state.taskNotificationSettings, system: granted };
+  setTaskNotificationSettings(state, { system: granted });
   input.checked = granted;
   persistTaskNotificationSettings();
 }
@@ -292,14 +294,12 @@ function handleTaskNotificationKeydown(event: KeyboardEvent): void {
 }
 
 function addTaskNotification(notification: TaskNotification): void {
-  const state = getLegacyBridge().state;
-  state.taskNotifications = [notification, ...state.taskNotifications].slice(0, MAX_TASK_NOTIFICATIONS);
+  addTaskNotificationToState(getLegacyBridge().state, notification);
   renderTaskNotifications();
 }
 
 function clearTaskNotifications(): void {
-  const state = getLegacyBridge().state;
-  state.taskNotifications = [];
+  clearTaskNotificationsInState(getLegacyBridge().state);
   renderTaskNotifications();
 }
 
@@ -319,9 +319,9 @@ function showTaskNotificationToast(notification: TaskNotification): void {
   region.prepend(toast);
   const timerId = window.setTimeout(() => {
     toast.remove();
-    bridge.state.taskNotificationToastTimerIds = bridge.state.taskNotificationToastTimerIds.filter((id: number) => id !== timerId);
+    unregisterTaskNotificationToastTimer(bridge.state, timerId);
   }, TASK_NOTIFICATION_TOAST_MS);
-  bridge.state.taskNotificationToastTimerIds.push(timerId);
+  registerTaskNotificationToastTimer(bridge.state, timerId);
 }
 
 function sendSystemTaskNotification(notification: TaskNotification): void {
@@ -357,10 +357,7 @@ async function openNotificationTask(notification: TaskNotification): Promise<voi
 }
 
 function markTaskNotificationRead(notificationId: string): void {
-  const state = getLegacyBridge().state;
-  state.taskNotifications = state.taskNotifications.map((notification: TaskNotification) => (
-    notification.id === notificationId ? { ...notification, unread: false } : notification
-  ));
+  markTaskNotificationReadInState(getLegacyBridge().state, notificationId);
   renderTaskNotifications();
 }
 
@@ -508,34 +505,24 @@ function taskNotificationSeenKey(task: WebUITask, status: TerminalTaskStatus): s
 }
 
 function rememberTaskNotification(task: WebUITask, status: TerminalTaskStatus): void {
-  const state = getLegacyBridge().state;
-  state.taskNotificationSeenKeys.add(taskNotificationSeenKey(task, status));
-  while (state.taskNotificationSeenKeys.size > MAX_SEEN_TASK_NOTIFICATION_KEYS) {
-    const firstKey = state.taskNotificationSeenKeys.values().next().value;
-    if (typeof firstKey !== "string") break;
-    state.taskNotificationSeenKeys.delete(firstKey);
-  }
+  rememberTaskNotificationKey(getLegacyBridge().state, taskNotificationSeenKey(task, status));
   persistTaskNotificationSeenKeys();
 }
 
 function restoreTaskNotificationSettings(): void {
   const state = getLegacyBridge().state;
-  state.taskNotificationSettings = defaultTaskNotificationSettings();
   try {
     const stored = JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SETTINGS_KEY) || "{}") as Partial<TaskNotificationSettings>;
-    state.taskNotificationSettings = {
-      inApp: stored.inApp !== false,
-      system: stored.system === true && typeof Notification !== "undefined" && Notification.permission === "granted",
-    };
+    restoreTaskNotificationSettingsInState(
+      state,
+      stored,
+      typeof Notification !== "undefined" && Notification.permission === "granted",
+    );
   } catch {
     state.taskNotificationSettings = defaultTaskNotificationSettings();
   }
   persistTaskNotificationSettings();
   syncTaskNotificationSettingsInputs();
-}
-
-function defaultTaskNotificationSettings(): TaskNotificationSettings {
-  return { inApp: true, system: false };
 }
 
 function persistTaskNotificationSettings(): void {
@@ -561,8 +548,7 @@ function syncTaskNotificationSettingsInputs(): void {
 function restoreTaskNotificationSeenKeys(): void {
   const state = getLegacyBridge().state;
   try {
-    const stored = JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SEEN_KEY) || "[]");
-    state.taskNotificationSeenKeys = new Set(Array.isArray(stored) ? stored.filter((key) => typeof key === "string") : []);
+    restoreTaskNotificationSeenKeysInState(state, JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SEEN_KEY) || "[]"));
   } catch {
     state.taskNotificationSeenKeys = new Set();
   }

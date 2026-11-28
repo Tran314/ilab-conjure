@@ -570,6 +570,14 @@ class ReferenceFileFrontendContractTests(unittest.TestCase):
                 if (name === "./composer-draft") return {{ preserveComposerDraft() {{}}, markComposerBaseline() {{}} }};
                 if (name === "./task-recovery") return {{ taskRecoveryMessage: () => "input error" }};
                 if (name === "./task-model-summary") return {{ taskOutputSettingsView: () => "locked-summary" }};
+                if (name === "./task-list-state") {{
+                  const slice = {{ exports: {{}} }};
+                  const sliceCode = ts.transpileModule(fs.readFileSync({str(module_path.with_name('task-list-state.ts'))!r}, "utf8"), {{
+                    compilerOptions: {{ module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 }},
+                  }}).outputText;
+                  vm.runInNewContext(sliceCode, {{ module: slice, exports: slice.exports }});
+                  return slice.exports;
+                }}
                 if (name === "./state-sync") {{
                   const sync = {{ exports: {{}} }};
                   const syncCode = ts.transpileModule(fs.readFileSync({str(module_path.with_name('state-sync.ts'))!r}, "utf8"), {{
@@ -640,6 +648,14 @@ class ReferenceFileFrontendContractTests(unittest.TestCase):
                 if (name === "./composer-draft") return {{ preserveComposerDraft() {{}}, markComposerBaseline() {{}} }};
                 if (name === "./task-recovery") return {{ taskRecoveryMessage: () => "input error" }};
                 if (name === "./task-model-summary") return {{ taskOutputSettingsView: () => "locked-summary" }};
+                if (name === "./task-list-state") {{
+                  const slice = {{ exports: {{}} }};
+                  const sliceCode = ts.transpileModule(fs.readFileSync({str(module_path.with_name('task-list-state.ts'))!r}, "utf8"), {{
+                    compilerOptions: {{ module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 }},
+                  }}).outputText;
+                  vm.runInNewContext(sliceCode, {{ module: slice, exports: slice.exports }});
+                  return slice.exports;
+                }}
                 if (name === "./state-sync") {{
                   const sync = {{ exports: {{}} }};
                   const syncCode = ts.transpileModule(fs.readFileSync({str(module_path.with_name('state-sync.ts'))!r}, "utf8"), {{

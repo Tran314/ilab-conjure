@@ -1,4 +1,18 @@
 import { getLegacyBridge } from "./state";
+import {
+  addBatchSelectedTaskId,
+  clearBatchSelection,
+  removeBatchSelectedTaskId as removeBatchSelectedTaskIdInState,
+  removeTasksByIds,
+  resetBatchMode,
+  selectTask,
+  setBatchMode,
+  setBatchSelectedTaskIds,
+  setBatchSelectionAnchorTaskId,
+  setBatchSelectionDrag,
+  setBatchSelectionIncludesUnloaded,
+  suppressTaskClickAfterDrag,
+} from "./task-list-state";
 import { formatTranslation, LOCALE_CHANGE_EVENT } from "./i18n";
 import { isBatchScopeSelected, toggleBatchScopeIds, waitingBatchTaskIds } from "./task-batch-selection-model";
 
@@ -44,14 +58,12 @@ function activeTaskIds() {
 }
 
 function toggleBatchMode(force?: any) {
-  state.batchMode = typeof force === "boolean" ? force : !state.batchMode;
+  setBatchMode(state, typeof force === "boolean" ? force : !state.batchMode);
   if (!state.batchMode) {
     groupSelectionRequestSeq += 1;
     groupSelectionPending = false;
     groupSelectionSnapshot = null;
-    state.batchSelectedTaskIds = [];
-    state.batchSelectionAnchorTaskId = null;
-    state.batchSelectionIncludesUnloaded = false;
+    clearBatchSelection(state);
     finishBatchMarqueeSelection();
   }
   renderTasks({ preserveScroll: true });
@@ -64,15 +76,13 @@ function toggleBatchTaskSelection(taskId: any) {
   if (state.batchSelectedTaskIds.includes(id)) {
     removeBatchSelectedTaskId(id);
   } else {
-    state.batchSelectedTaskIds.push(id);
+    addBatchSelectedTaskId(state, id);
   }
-  state.batchSelectionAnchorTaskId = id;
   syncBatchTaskSelectionVisuals();
 }
 
 function removeBatchSelectedTaskId(taskId: any) {
-  const id = String(taskId || "");
-  state.batchSelectedTaskIds = state.batchSelectedTaskIds.filter((item: any) => item !== id);
+  removeBatchSelectedTaskIdInState(state, String(taskId || ""));
 }
 
 function visibleBatchTaskIds() {
@@ -85,9 +95,9 @@ function visibleBatchTaskIds() {
 
 function applyBatchTaskSelection(taskIds: any[], anchorTaskId: any = null) {
   const wasBatchMode = Boolean(state.batchMode);
-  state.batchSelectedTaskIds = Array.from(new Set(taskIds.map(String).filter(Boolean)));
-  if (anchorTaskId) state.batchSelectionAnchorTaskId = String(anchorTaskId);
-  state.batchMode = true;
+  setBatchSelectedTaskIds(state, Array.from(new Set(taskIds.map(String).filter(Boolean))));
+  if (anchorTaskId) setBatchSelectionAnchorTaskId(state, String(anchorTaskId));
+  setBatchMode(state, true);
   if (wasBatchMode) {
     syncBatchTaskSelectionVisuals();
   } else {
@@ -100,7 +110,7 @@ function selectBatchTaskRange(anchorTaskId: any, taskId: any) {
   const id = String(taskId || "");
   if (!id || isTaskArchived(id)) return;
   const visibleIds = visibleBatchTaskIds();
-  const fallbackAnchor = state.batchSelectedTaskIds.at(-1) || state.selectedTaskId || id;
+  const fallbackAnchor = state.batchSelectedTaskIds[state.batchSelectedTaskIds.length - 1] || state.selectedTaskId || id;
   const anchor = String(anchorTaskId || fallbackAnchor || id);
   const anchorIndex = visibleIds.indexOf(anchor);
   const targetIndex = visibleIds.indexOf(id);
@@ -201,8 +211,8 @@ function selectWaitingTasksForBatch() {
 function toggleBatchScopeSelection(taskIds: string[]) {
   const nextIds = toggleBatchScopeIds(state.batchSelectedTaskIds, taskIds);
   const loadedIds = new Set((state.tasks || []).map((task: any) => String(task.task_id)));
-  state.batchSelectionIncludesUnloaded = nextIds.some((id) => !loadedIds.has(id));
-  state.batchSelectionAnchorTaskId = nextIds[nextIds.length - 1] || null;
+  setBatchSelectionIncludesUnloaded(state, nextIds.some((id) => !loadedIds.has(id)));
+  setBatchSelectionAnchorTaskId(state, nextIds[nextIds.length - 1] || null);
   applyBatchTaskSelection(nextIds, state.batchSelectionAnchorTaskId);
 }
 
@@ -276,10 +286,10 @@ async function selectAllMatchingTasksInExpandedGroup() {
 
 function selectActiveTasksForBatchCancel() {
   if (activeTaskIds().length < 2) return;
-  state.batchSelectedTaskIds = activeTaskIds();
-  state.batchSelectionAnchorTaskId = state.batchSelectedTaskIds[0] || null;
-  state.batchSelectionIncludesUnloaded = false;
-  state.batchMode = true;
+  setBatchSelectedTaskIds(state, activeTaskIds());
+  setBatchSelectionAnchorTaskId(state, state.batchSelectedTaskIds[0] || null);
+  setBatchSelectionIncludesUnloaded(state, false);
+  setBatchMode(state, true);
   renderTasks({ preserveScroll: true });
   renderBatchToolbar();
   els.batchCancelSelectedButton?.focus({ preventScroll: true });
@@ -318,10 +328,7 @@ async function cancelSelectedActiveTasks(taskIds: any[]) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || formatTranslation("batch.cancelFailed"));
 
-    state.batchSelectedTaskIds = [];
-    state.batchSelectionAnchorTaskId = null;
-    state.batchSelectionIncludesUnloaded = false;
-    state.batchMode = false;
+    resetBatchMode(state);
     await window.refreshQueue?.();
     await legacyMethod("refreshTasks");
     renderPreview();
@@ -350,12 +357,9 @@ async function archiveSelectedTasks() {
     }
     updatedTasks.forEach(replaceTask);
     if (ids.includes(String(state.selectedTaskId))) {
-      state.selectedTaskId = firstVisibleTaskId();
+      selectTask(state, firstVisibleTaskId());
     }
-    state.batchSelectedTaskIds = [];
-    state.batchSelectionAnchorTaskId = null;
-    state.batchSelectionIncludesUnloaded = false;
-    state.batchMode = false;
+    resetBatchMode(state);
     renderTasks();
     renderArchiveButton();
     renderArchiveModal();
@@ -407,14 +411,11 @@ async function deleteSelectedTasks(deletableTaskIds: string[], skippedCount = 0)
     if (!response.ok) throw new Error(data.detail || formatTranslation("batch.deleteFailed"));
     deletedTaskIds.push(...(Array.isArray(data.deleted) ? data.deleted.map(String) : []));
     skippedCount += Array.isArray(data.skipped) ? data.skipped.length : 0;
-    state.tasks = state.tasks.filter((task: any) => !deletedTaskIds.includes(String(task?.task_id || "")));
+    removeTasksByIds(state, deletedTaskIds);
     if (deletedTaskIds.includes(String(state.selectedTaskId || ""))) {
-      state.selectedTaskId = firstVisibleTaskId();
+      selectTask(state, firstVisibleTaskId());
     }
-    state.batchSelectedTaskIds = [];
-    state.batchSelectionAnchorTaskId = null;
-    state.batchSelectionIncludesUnloaded = false;
-    state.batchMode = false;
+    resetBatchMode(state);
     await runTaskCardRemovalTransition(deletedTaskIds, renderTasks);
     await refreshTasksAfterDeletion();
     renderArchiveButton();
@@ -440,7 +441,7 @@ function handleTaskListPointerDown(event: any) {
   if (event.target.closest("button, input, select, textarea, a")) return;
   if (!event.target.closest(".task-card[data-task-id]") && event.target !== els.taskList) return;
 
-  state.batchSelectionDrag = {
+  setBatchSelectionDrag(state, {
     pointerId: event.pointerId,
     startX: event.clientX,
     startY: event.clientY,
@@ -449,7 +450,7 @@ function handleTaskListPointerDown(event: any) {
     active: false,
     originSelectedTaskIds: state.batchSelectedTaskIds.slice(),
     marquee: null,
-  };
+  });
   window.addEventListener("pointermove", handleTaskListPointerMove);
   window.addEventListener("pointerup", handleTaskListPointerUp);
   window.addEventListener("pointercancel", handleTaskListPointerUp);
@@ -465,7 +466,7 @@ function handleTaskListPointerMove(event: any) {
     const distance = Math.hypot(drag.currentX - drag.startX, drag.currentY - drag.startY);
     if (distance < 6) return;
     drag.active = true;
-    state.suppressTaskClickAfterDrag = true;
+    suppressTaskClickAfterDrag(state, true);
     els.taskList?.classList.add("batch-marquee-active");
     drag.marquee = document.createElement("div");
     drag.marquee.className = "batch-selection-marquee";
@@ -515,8 +516,8 @@ function applyBatchSelectionPreview(taskIds: any) {
   const next = nextIds.slice().sort().join("|");
   if (previous === next) return;
 
-  state.batchSelectedTaskIds = nextIds;
-  state.batchSelectionAnchorTaskId = nextIds.length ? nextIds[nextIds.length - 1] : state.batchSelectionAnchorTaskId || null;
+  setBatchSelectedTaskIds(state, nextIds);
+  setBatchSelectionAnchorTaskId(state, nextIds.length ? nextIds[nextIds.length - 1]! : state.batchSelectionAnchorTaskId || null);
   els.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card: any) => {
     const selected = nextSet.has(String(card.dataset.taskId));
     card.classList.toggle("batch-selected", selected);
@@ -553,7 +554,7 @@ function finishBatchMarqueeSelection() {
   if (drag?.marquee) {
     drag.marquee.remove();
   }
-  state.batchSelectionDrag = null;
+  setBatchSelectionDrag(state, null);
   els.taskList?.classList.remove("batch-marquee-active");
   window.removeEventListener("pointermove", handleTaskListPointerMove);
   window.removeEventListener("pointerup", handleTaskListPointerUp);

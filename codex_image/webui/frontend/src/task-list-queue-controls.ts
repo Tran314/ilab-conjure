@@ -6,6 +6,12 @@ import {
   TASK_QUEUE_TOUCH_HOLD_MS,
 } from "./task-card-swipe-logic";
 import { getLegacyBridge } from "./state";
+import {
+  invalidateTasksRenderKey,
+  reorderWaitingQueueTasks,
+  setQueueDragTaskId,
+  suppressTaskClickAfterDrag,
+} from "./task-list-state";
 import { prefersReducedMotion } from "./webui-utils";
 
 const bridge = getLegacyBridge();
@@ -119,9 +125,9 @@ function dismissQueueReorderHint(): void {
 }
 
 function suppressTaskClickAfterQueueReorder(): void {
-  state.suppressTaskClickAfterDrag = true;
+  suppressTaskClickAfterDrag(state, true);
   window.setTimeout(() => {
-    state.suppressTaskClickAfterDrag = false;
+    suppressTaskClickAfterDrag(state, false);
   }, 0);
 }
 
@@ -203,7 +209,7 @@ function captureQueueReorderPointer(
 function rollbackQueueReorderStart(pointer: ActiveQueueReorderPointer): void {
   const { card, placeholder, section } = pointer;
   pointer.active = false;
-  state.queueDragTaskId = null;
+  setQueueDragTaskId(state, null);
   if (section && placeholder?.isConnected) {
     section.insertBefore(card, placeholder);
     placeholder.remove();
@@ -249,7 +255,7 @@ function beginQueueReorder(pointer: ActiveQueueReorderPointer): boolean {
     dragLayer.append(pointer.card);
     section.classList.add("task-queue-reordering");
     pointer.active = true;
-    state.queueDragTaskId = String(pointer.card.dataset.queueTaskId || "");
+    setQueueDragTaskId(state, String(pointer.card.dataset.queueTaskId || ""));
     dismissQueueReorderHint();
     return true;
   } catch {
@@ -320,7 +326,7 @@ function finishQueueReorder(
   }
   clearDraggedQueueCardStyles(card);
   section?.classList.remove("task-queue-reordering");
-  state.queueDragTaskId = null;
+  setQueueDragTaskId(state, null);
   suppressTaskClickAfterQueueReorder();
   if (!commit) {
     if (pointer.originalOrder.length && !sameQueueOrder(pointer.originalOrder, waitingQueueDomOrder())) {
@@ -340,12 +346,9 @@ function finishQueueReorder(
     const waitingById = new Map(
       (state.queue.waiting || []).map((task: any) => [String(task.task_id || ""), task]),
     );
-    state.queue = {
-      ...state.queue,
-      waiting: reorderedIds.map((taskId) => waitingById.get(taskId)).filter(Boolean),
-    };
+    reorderWaitingQueueTasks(state, reorderedIds.map((taskId) => waitingById.get(taskId)).filter(Boolean) as any);
     getLegacyBridge().methods.discardDeferredActiveTaskGroupRender?.();
-    state.tasksRenderKey = null;
+    invalidateTasksRenderKey(state);
     getLegacyBridge().methods.renderTasks?.({ preserveScroll: true });
     void reorderQueue(reorderedIds);
     return;

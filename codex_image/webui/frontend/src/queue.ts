@@ -1,6 +1,17 @@
 import { getEls } from "./dom";
 import { formatTranslation, LOCALE_CHANGE_EVENT, translate } from "./i18n";
 import { getLegacyBridge, getState } from "./state";
+import {
+  applyQueueStateToSlice,
+  bumpQueueRequestSeq,
+  filterTasks,
+  removeTasksByIds,
+  selectTask,
+  setQueueDispatchSyncTimerId,
+  setQueueRenderKey,
+  setRealtimeSnapshotNeedsArchiveMigration,
+  setRealtimeSource,
+} from "./task-list-state";
 import type { QueueState, RealtimePayload, WebUITask } from "./types";
 import { acceptQueueSnapshot, acceptTaskUpdate, type StateSyncVersion } from "./state-sync";
 
@@ -58,7 +69,7 @@ export function startRealtimeUpdates({ migrateLegacyArchives = false } = {}): bo
   const state = getState();
   closeRealtimeUpdates();
   realtimeUpdatesEnabled = true;
-  state.realtimeSnapshotNeedsArchiveMigration = migrateLegacyArchives;
+  setRealtimeSnapshotNeedsArchiveMigration(state, migrateLegacyArchives);
   if (!window.EventSource) {
     realtimeConnectionNeedsResync = true;
     void requestRealtimeResync();
@@ -72,7 +83,7 @@ function connectRealtimeSource(): void {
   const state = getState();
   state.realtimeSource?.close();
   const source = new EventSource(REALTIME_EVENTS_URL);
-  state.realtimeSource = source;
+  setRealtimeSource(state, source);
   resetRealtimeWatchdog(source);
   source.onopen = () => {
     if (state.realtimeSource !== source) return;
@@ -154,7 +165,7 @@ export function closeRealtimeUpdates(): void {
   realtimeWatchdogTimerId = null;
   if (!state.realtimeSource) return;
   state.realtimeSource.close();
-  state.realtimeSource = null;
+  setRealtimeSource(state, null);
 }
 
 async function resyncRealtimeState(signal: AbortSignal): Promise<void> {
@@ -287,7 +298,7 @@ async function applyRealtimeTaskPayloads(tasks: WebUITask[], sync?: StateSyncVer
 export async function refreshQueue({ signal, throwOnError = false }: { signal?: AbortSignal; throwOnError?: boolean } = {}): Promise<void> {
   const bridge = getLegacyBridge();
   const state = bridge.state;
-  let requestSeq = ++state.queueRequestSeq;
+  let requestSeq = bumpQueueRequestSeq(state);
   const generation = realtimeGeneration;
   let expectedQueue = state.queue;
   try {
@@ -327,7 +338,7 @@ export function normalizeQueueState(queue: QueueState | null | undefined): Queue
 }
 
 export function invalidateQueueRequests(): void {
-  getState().queueRequestSeq += 1;
+  bumpQueueRequestSeq(getState());
 }
 
 export function applyQueueState(
@@ -337,7 +348,7 @@ export function applyQueueState(
   const state = getState();
   if (!acceptQueueSnapshot(state, sync)) return;
   if (!sync) invalidateQueueRequests();
-  state.queue = normalizeQueueState(queue);
+  applyQueueStateToSlice(state, normalizeQueueState(queue));
   renderQueue({ deferTaskListRender });
 }
 
@@ -371,7 +382,7 @@ export function renderQueue(
     updateQueueElapsedDisplays();
     return;
   }
-  state.queueRenderKey = nextRenderKey;
+  setQueueRenderKey(state, nextRenderKey);
   if (!deferTaskListRender) {
     renderActiveTaskGroupForQueueChange();
   }
@@ -443,19 +454,19 @@ export function isQueueDispatchPending(): boolean {
 export function scheduleQueueDispatchSync(): void {
   const state = getState();
   if (state.queueDispatchSyncTimerId) return;
-  state.queueDispatchSyncTimerId = window.setTimeout(() => {
-    state.queueDispatchSyncTimerId = null;
+  setQueueDispatchSyncTimerId(state, window.setTimeout(() => {
+    setQueueDispatchSyncTimerId(state, null);
     if (isQueueDispatchPending()) {
       void refreshQueue();
     }
-  }, QUEUE_DISPATCH_RESYNC_DELAY_MS);
+  }, QUEUE_DISPATCH_RESYNC_DELAY_MS));
 }
 
 export function clearQueueDispatchSync(): void {
   const state = getState();
   if (!state.queueDispatchSyncTimerId) return;
   window.clearTimeout(state.queueDispatchSyncTimerId);
-  state.queueDispatchSyncTimerId = null;
+  setQueueDispatchSyncTimerId(state, null);
 }
 
 function queueListRenderKey(): string {
@@ -583,9 +594,9 @@ export async function performDeleteQueuedTask(taskId: string): Promise<void> {
     const response = await fetch(`/api/queue/${encodeURIComponent(taskId)}`, { method: "DELETE" });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || translate("queue.deleteQueuedFailed"));
-    state.tasks = state.tasks.filter((item) => item.task_id !== taskId);
+    filterTasks(state, (item) => item.task_id !== taskId);
     if (state.selectedTaskId === taskId) {
-      state.selectedTaskId = state.tasks[0]?.task_id || null;
+      selectTask(state, state.tasks[0]?.task_id || null);
     }
     applyQueueState({
       ...state.queue,

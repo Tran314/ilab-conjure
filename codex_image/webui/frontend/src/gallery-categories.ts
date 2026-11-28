@@ -1,14 +1,7 @@
-import { getLegacyBridge } from "./state";
+import { getLegacyBridge, type GalleryCategoryState } from "./state";
 import { setGalleryDragPreview } from "./gallery-drag-preview";
 import { formatTranslation, LOCALE_CHANGE_EVENT, translate } from "./i18n";
 
-interface GalleryCategory {
-  id: string;
-  name: string;
-  prompt_role: string;
-  order: number;
-  locked: boolean;
-}
 
 const DEFAULT_GALLERY_CATEGORY_IDS = ["portrait", "character", "product"];
 const DEFAULT_GALLERY_CATEGORY_LEGACY_LABELS: Record<string, string> = {
@@ -71,7 +64,7 @@ function cssEscape(value: any): string {
   return text.replace(/["\\]/g, "\\$&");
 }
 
-function defaultGalleryCategories(): GalleryCategory[] {
+function defaultGalleryCategories(): GalleryCategoryState[] {
   return DEFAULT_GALLERY_CATEGORY_IDS.map((id, index) => ({
     id,
     name: defaultGalleryCategoryLabel(id) || id,
@@ -91,7 +84,7 @@ function defaultGalleryCategoryPromptRole(categoryId: any): string {
   return key ? translate(key) : "";
 }
 
-function displayGalleryCategoryName(category: GalleryCategory): string {
+function displayGalleryCategoryName(category: GalleryCategoryState): string {
   const defaultLabel = defaultGalleryCategoryLabel(category.id);
   const storedDefaultLabel = DEFAULT_GALLERY_CATEGORY_LEGACY_LABELS[category.id];
   if (defaultLabel && (!category.name || category.name === storedDefaultLabel)) {
@@ -100,7 +93,7 @@ function displayGalleryCategoryName(category: GalleryCategory): string {
   return category.name;
 }
 
-function displayGalleryCategoryPromptRole(category: GalleryCategory): string {
+function displayGalleryCategoryPromptRole(category: GalleryCategoryState): string {
   const defaultRole = defaultGalleryCategoryPromptRole(category.id);
   const storedDefaultRole = DEFAULT_GALLERY_CATEGORY_LEGACY_ROLES[category.id];
   if (defaultRole && (!category.prompt_role || category.prompt_role === storedDefaultRole)) {
@@ -109,7 +102,7 @@ function displayGalleryCategoryPromptRole(category: GalleryCategory): string {
   return category.prompt_role;
 }
 
-function normalizeGalleryCategory(category: any): GalleryCategory | null {
+function normalizeGalleryCategory(category: any): GalleryCategoryState | null {
   const id = String(category?.id || "").trim();
   if (!id) return null;
   const name = String(category?.name || defaultGalleryCategoryLabel(id) || DEFAULT_GALLERY_CATEGORY_LEGACY_LABELS[id] || id).trim() || id;
@@ -124,12 +117,12 @@ function normalizeGalleryCategory(category: any): GalleryCategory | null {
   };
 }
 
-function normalizeGalleryCategories(categories: any): GalleryCategory[] {
+function normalizeGalleryCategories(categories: any): GalleryCategoryState[] {
   const source: any[] = Array.isArray(categories) && categories.length ? categories : defaultGalleryCategories();
   const seen = new Set();
   return source
     .map(normalizeGalleryCategory)
-    .filter((category): category is GalleryCategory => {
+    .filter((category): category is GalleryCategoryState => {
       if (!category || seen.has(category.id)) return false;
       seen.add(category.id);
       return true;

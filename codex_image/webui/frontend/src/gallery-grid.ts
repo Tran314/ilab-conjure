@@ -70,7 +70,7 @@ function renderGalleryGridWithHeightTransition() {
   }
   const transitionSeq = state.galleryGridTransitionSeq + 1;
   state.galleryGridTransitionSeq = transitionSeq;
-  window.clearTimeout(state.galleryGridTransitionTimerId);
+  window.clearTimeout(state.galleryGridTransitionTimerId ?? undefined);
 
   els.galleryGrid.querySelectorAll(".gallery-grid-layer").forEach((layer: Element) => {
     if (layer !== currentLayer) layer.remove();
@@ -109,7 +109,7 @@ function shouldAnimateGalleryGridHeight() {
 
 function resetGalleryGridTransition(invalidate: any = true) {
   if (invalidate) state.galleryGridTransitionSeq += 1;
-  window.clearTimeout(state.galleryGridTransitionTimerId);
+  window.clearTimeout(state.galleryGridTransitionTimerId ?? undefined);
   state.galleryGridTransitionTimerId = null;
   els.galleryGrid?.classList.remove("is-transitioning");
   if (els.galleryGrid) els.galleryGrid.style.height = "";
