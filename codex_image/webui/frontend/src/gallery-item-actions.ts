@@ -97,7 +97,7 @@ async function galleryImageFileForSource(source: any) {
 }
 
 async function saveUploadToGallery() {
-  const source = state.images[state.addToGalleryIndex];
+  const source = state.addToGalleryIndex !== null ? state.images[state.addToGalleryIndex] : undefined;
   if (!canAddSourceToGallery(source)) return;
   const name = els.galleryNameInput.value.trim();
   const category = els.galleryCategoryInput.value;
@@ -118,7 +118,7 @@ async function saveUploadToGallery() {
     if (!response.ok) {
       throw new Error(data.detail || translate("gallery.saveFailed"));
     }
-    state.images[state.addToGalleryIndex] = gallerySource(data.item);
+    if (state.addToGalleryIndex !== null) state.images[state.addToGalleryIndex] = gallerySource(data.item);
     if (source.kind === "upload") revokeUploadPreviewUrl(source);
     await refreshGallery();
     closeAddToGallery();

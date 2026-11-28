@@ -100,7 +100,7 @@ function selectBatchTaskRange(anchorTaskId: any, taskId: any) {
   const id = String(taskId || "");
   if (!id || isTaskArchived(id)) return;
   const visibleIds = visibleBatchTaskIds();
-  const fallbackAnchor = state.batchSelectedTaskIds.at(-1) || state.selectedTaskId || id;
+  const fallbackAnchor = state.batchSelectedTaskIds[state.batchSelectedTaskIds.length - 1] || state.selectedTaskId || id;
   const anchor = String(anchorTaskId || fallbackAnchor || id);
   const anchorIndex = visibleIds.indexOf(anchor);
   const targetIndex = visibleIds.indexOf(id);

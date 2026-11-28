@@ -1,41 +1,120 @@
-import type { GenerationCatalog, GenerationSnapshotView, ModelFamilyId, QueueState, TaskNotification, TaskNotificationSettings, WebUITask } from "./types";
+import type { GenerationCatalog, GenerationOperation, GenerationSnapshotView, ModelFamilyId, QueueState, TaskNotification, TaskNotificationSettings, WebUITask } from "./types";
 import type { WebUIBridge } from "./legacy-bridge";
+import type { ApiProviderDraft, ApiProviderSettings } from "./api-provider-model";
 import type { Locale } from "./i18n/types";
 
+export interface ColorPaletteItem {
+  name: string;
+  hex: string;
+  order: number;
+}
+
+export interface ColorPaletteState {
+  version: number;
+  favorites: ColorPaletteItem[];
+  recent_colors: string[];
+  recent_limit: number;
+}
+
+export interface GalleryCategoryState {
+  id: string;
+  name: string;
+  prompt_role: string;
+  order: number;
+  locked?: boolean;
+}
+
+export interface CollectedReference {
+  url: string;
+  name: string;
+  sourceTaskId: string;
+  outputIndex: number | null;
+}
+
+export interface SidebarResizeState {
+  pointerId: number;
+  startX: number;
+  startWidth: number;
+  lastWidth: number;
+}
+
+export interface HistoryTaskRevealState {
+  taskId: string;
+  task: WebUITask;
+  kind: "group" | "transient";
+  groupKey: "today" | "yesterday" | "last7" | "current";
+  ready: boolean;
+  groupTasks: WebUITask[];
+  loadedCount: number;
+}
+
+export interface BatchSelectionDragState {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  currentX: number;
+  currentY: number;
+  active: boolean;
+  originSelectedTaskIds: string[];
+  marquee: HTMLElement | null;
+}
+
 export interface WebUIState {
-  [key: string]: any;
-  tasks: WebUITask[];
+  // composer / input state
+  mode: GenerationOperation;
+  images: any[];
   referenceFiles: any[];
+  taskInputRestoreSeq: number;
+  collectedReferences: CollectedReference[];
+  // task-list slice (ownership carved in task-list-state.ts)
+  tasks: WebUITask[];
+  tasksRenderKey: string | null;
+  tasksRequestSeq: number;
   selectedTaskId: string | null;
+  pendingTaskId: string | null;
   queue: QueueState;
   queueRenderKey: string | null;
   queueRequestSeq: number;
   queueDispatchSyncTimerId: number | null;
-  tasksRequestSeq: number;
+  queueDragTaskId: string | null;
   realtimeSource: EventSource | null;
   realtimeSnapshotNeedsArchiveMigration: boolean;
-  queueDragTaskId: string | null;
   activeTaskGroupCollapsed: boolean;
   expandedTaskGroupKey: string | null;
-  historyTaskReveal: {
-    taskId: string;
-    task: WebUITask;
-    kind: "group" | "transient";
-    groupKey: "today" | "yesterday" | "last7" | "current";
-    ready: boolean;
-    groupTasks: WebUITask[];
-    loadedCount: number;
-  } | null;
+  expandedTaskGroupAnimationPending: boolean;
+  historyTaskReveal: HistoryTaskRevealState | null;
   historyTaskRevealSeq: number;
   latestTaskNoticeCount: number;
   latestTaskKeepAtTop: boolean;
   latestTaskKeepAtTopExpiresAt: number;
+  taskSearchQuery: string;
+  taskSearchHistoryResultIds: string[];
+  taskSearchHistoryResultQuery: string;
+  taskSearchHistoryRequestSeq: number;
+  taskSidebarGroupCounts: Record<string, number>;
+  taskSidebarGroupLoadedCounts: Record<string, number>;
+  taskSidebarGroupLoading: string | null;
+  taskSidebarGroupLoadError: string | null;
+  taskViewedRequestIds: Set<string>;
+  // batch selection (task-list interactions)
+  batchMode: boolean;
+  batchSelectedTaskIds: string[];
+  batchSelectionAnchorTaskId: string | null;
+  batchSelectionIncludesUnloaded: boolean;
+  batchSelectionDrag: BatchSelectionDragState | null;
+  suppressTaskClickAfterDrag: boolean;
+  // preview panel
+  previewRenderKey: string | null;
+  previewTask: WebUITask | null;
+  previewOutputUrls: string[];
+  // notification slice (ownership carved in notification-state.ts)
   taskNotifications: TaskNotification[];
   taskNotificationUnreadCount: number;
   taskNotificationCenterOpen: boolean;
   taskNotificationToastTimerIds: number[];
   taskNotificationSettings: TaskNotificationSettings;
   taskNotificationSeenKeys: Set<string>;
+  // generation catalog / model selection
   generationCatalog: GenerationCatalog | null;
   generationCatalogError: string | null;
   selectedFamilyId: ModelFamilyId | null;
@@ -49,6 +128,61 @@ export interface WebUIState {
   parameterDraftVersionsByModel: Record<string, number>;
   parameterValidationErrorsByModel: Record<string, Record<string, string>>;
   inspectedGenerationSnapshot: GenerationSnapshotView | null;
+  mainModelComboboxOpen: boolean;
+  mainModelOptionIndex: number;
+  mainModelShowAllOptions: boolean;
+  // runtime feedback
+  runTimerId: number | null;
+  runStartedAt: number | null;
+  runFeedbackAction: string | null;
+  uiClockTimerId: number | null;
+  // auth
+  authAvailable: boolean;
+  authStatus: Record<string, any> | null;
+  pendingAuthSource: string | null;
+  // gallery / assets / prompts
+  galleryItems: any[];
+  galleryCategories: GalleryCategoryState[];
+  activeGalleryCategory: string;
+  hoveredGalleryItemId: string | null;
+  quickGalleryFocusItemId: string | null;
+  galleryGridTransitionSeq: number;
+  galleryGridTransitionTimerId: number | null;
+  addToGalleryIndex: number | null;
+  recentAssets: any[];
+  promptSnippets: any[];
+  promptTemplates: any[];
+  promptTemplateCategories: any[];
+  promptTemplateFilter: string;
+  promptTemplateCategory: string;
+  promptTemplateQuery: string;
+  selectedPromptTemplateId: string | null;
+  colorPalette: ColorPaletteState;
+  colorPaletteManageMode: boolean;
+  selectedColorCode: string;
+  activeColorRange: Range | null;
+  activeColorChip: HTMLElement | null;
+  activePromptSnippetRange: Range | null;
+  promptSnippetSelectionRange: Range | null;
+  promptSnippetSelectionText: string;
+  draggedPromptChip: HTMLElement | null;
+  // custom size / aspect controls
+  customSizeMode: boolean | null;
+  customSizeTransitionSeq: number;
+  customAspectRatioLocked: boolean;
+  customAspectRatioValue: number | null;
+  customAspectRatioSource: string;
+  // shell
+  sidebarResize: SidebarResizeState | null;
+  themePreference: "system" | "light" | "dark";
+  legacyArchivedTaskIds: string[];
+  // api provider settings
+  apiSettings: ApiProviderSettings;
+  apiSettingsSaveTimerId: number | null;
+  apiProviderEditingId: string | null;
+  apiProviderDraft: ApiProviderDraft | null;
+  apiProviderDraftIsNew: boolean;
+  apiProviderSortMode: boolean;
 }
 
 export type LegacyBridge = WebUIBridge;
