@@ -1,12 +1,7 @@
 from __future__ import annotations
-from ..file_permissions import restrict_file_descriptor
-import hashlib
 import json
-import os
-from pathlib import Path, PurePosixPath, PureWindowsPath
-import stat
+from pathlib import Path, PurePosixPath
 from typing import Any
-import unicodedata
 import zipfile
 from .color_settings import _normalize_color_palette_payload
 from .image_uploads import InvalidRasterImage, validate_raster_image
@@ -14,6 +9,14 @@ from .prompt_snippets import _normalize_prompt_snippets_payload
 from .provider_validation import validate_v2_payload
 from .user_config_backup_components import ClientPreferences
 from .user_config_backup_format import UserConfigBackupManifest
+from .backup_core.paths import validated_member_path as _core_validated_member_path
+from .backup_core.staging import extract_member_verified
+from .backup_core.zip_validation import (
+    CentralDirectoryCodes,
+    CentralDirectoryLimits,
+    CentralDirectoryValidator,
+    stream_member_bytes,
+)
 
 
 _ALLOWED_COMPRESSIONS = frozenset({zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED})
@@ -47,22 +50,11 @@ _FORBIDDEN_SECRET_KEYS = frozenset(
 
 
 def _validated_zip_member_name(name: Any) -> str:
-    raw = str(name or "")
-    normalized = unicodedata.normalize("NFKC", raw)
-    candidate = PurePosixPath(raw)
-    windows = PureWindowsPath(raw)
-    if (
-        not raw
-        or normalized != raw
-        or "\\" in raw
-        or candidate.is_absolute()
-        or windows.is_absolute()
-        or windows.drive
-        or any(part in {"", ".", ".."} for part in candidate.parts)
-        or any(ord(character) < 32 or ord(character) == 127 for character in raw)
-    ):
-        raise ValueError("user_config_restore_member_path_invalid")
-    return candidate.as_posix()
+    return _core_validated_member_path(
+        str(name or ""),
+        "user_config_restore_member_path_invalid",
+        require_nfkc_exact=True,
+    )
 
 
 def _read_zip_member(
@@ -70,11 +62,7 @@ def _read_zip_member(
     info: zipfile.ZipInfo,
     maximum: int,
 ) -> bytes:
-    with archive.open(info) as source:
-        data = source.read(maximum + 1)
-    if len(data) > maximum:
-        raise ValueError("user_config_restore_manifest_too_large")
-    return data
+    return stream_member_bytes(archive, info, maximum, "user_config_restore_manifest_too_large")
 
 
 def _json_value(payload: bytes, label: str) -> Any:
@@ -147,42 +135,36 @@ class UserConfigArchiveValidator:
         self._max_member_bytes = max_member_bytes
         self._max_expanded_bytes = max_expanded_bytes
         self._max_compression_ratio = max_compression_ratio
+        self._central_directory = CentralDirectoryValidator(
+            CentralDirectoryLimits(
+                max_entries=max_entries,
+                max_member_bytes=max_member_bytes,
+                max_expanded_bytes=max_expanded_bytes,
+                max_compression_ratio=max_compression_ratio,
+            ),
+            CentralDirectoryCodes(
+                too_many_entries="user_config_restore_entries_too_many",
+                duplicate_member="user_config_restore_duplicate_entry",
+                member_too_large="user_config_restore_member_too_large",
+                expanded_too_large="user_config_restore_expanded_too_large",
+                compression_ratio="user_config_restore_compression_ratio",
+                compression_unsupported="user_config_restore_compression_unsupported",
+                encrypted_forbidden="user_config_restore_encrypted_entry",
+                invalid_path="user_config_restore_member_path_invalid",
+                symlink_forbidden="user_config_restore_non_regular_entry",
+                non_regular="user_config_restore_non_regular_entry",
+                zip_invalid="user_config_restore_member_path_invalid",
+            ),
+            _validated_zip_member_name,
+            reject_directories=True,
+            enforce_ratio_only_when_nonempty=True,
+        )
 
     def _validate_central_directory(
         self,
         infos: list[zipfile.ZipInfo],
     ) -> dict[str, zipfile.ZipInfo]:
-        if len(infos) > self._max_entries:
-            raise ValueError("user_config_restore_entries_too_many")
-        total_expanded = 0
-        result: dict[str, zipfile.ZipInfo] = {}
-        for info in infos:
-            name = _validated_zip_member_name(info.orig_filename)
-            if name in result:
-                raise ValueError("user_config_restore_duplicate_entry")
-            if info.is_dir():
-                raise ValueError("user_config_restore_non_regular_entry")
-            mode = (info.external_attr >> 16) & 0xFFFF
-            file_type = stat.S_IFMT(mode)
-            if file_type not in {0, stat.S_IFREG}:
-                raise ValueError("user_config_restore_non_regular_entry")
-            if info.flag_bits & 0x1:
-                raise ValueError("user_config_restore_encrypted_entry")
-            if info.compress_type not in _ALLOWED_COMPRESSIONS:
-                raise ValueError("user_config_restore_compression_unsupported")
-            if info.file_size > self._max_member_bytes:
-                raise ValueError("user_config_restore_member_too_large")
-            total_expanded += info.file_size
-            if total_expanded > self._max_expanded_bytes:
-                raise ValueError("user_config_restore_expanded_too_large")
-            if (
-                info.file_size > 0
-                and info.file_size / max(1, info.compress_size)
-                > self._max_compression_ratio
-            ):
-                raise ValueError("user_config_restore_compression_ratio")
-            result[name] = info
-        return result
+        return self._central_directory.validate(infos)
 
 
     def _extract_member(
@@ -199,32 +181,19 @@ class UserConfigArchiveValidator:
             target.parent.resolve(strict=True).relative_to(staging.resolve(strict=True))
         except (OSError, ValueError) as exc:
             raise ValueError("user_config_restore_member_path_invalid") from exc
-        flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
-        if hasattr(os, "O_NOFOLLOW"):
-            flags |= os.O_NOFOLLOW
-        descriptor = os.open(target, flags, 0o600)
-        digest = hashlib.sha256()
-        written = 0
-        try:
-            restrict_file_descriptor(descriptor)
-            with os.fdopen(descriptor, "wb") as destination, archive.open(info) as source:
-                descriptor = -1
-                while chunk := source.read(min(1024 * 1024, self._max_member_bytes + 1)):
-                    written += len(chunk)
-                    if written > expected_size or written > self._max_member_bytes:
-                        raise ValueError("user_config_restore_member_size_mismatch")
-                    destination.write(chunk)
-                    digest.update(chunk)
-                destination.flush()
-                os.fsync(destination.fileno())
-        finally:
-            if descriptor >= 0:
-                os.close(descriptor)
-        if written != expected_size:
-            raise ValueError("user_config_restore_member_size_mismatch")
-        if digest.hexdigest() != expected_sha256:
-            raise ValueError("user_config_restore_member_hash_mismatch")
-        os.chmod(target, 0o600)
+        extract_member_verified(
+            archive,
+            info,
+            target,
+            expected_size=expected_size,
+            expected_sha256=expected_sha256,
+            mismatch_code="user_config_restore_member_size_mismatch",
+            hash_mismatch_code="user_config_restore_member_hash_mismatch",
+            max_bytes=self._max_member_bytes,
+            oversize_code="user_config_restore_member_size_mismatch",
+            no_follow=True,
+            chmod_final=True,
+        )
 
 
     def _validate_semantics(

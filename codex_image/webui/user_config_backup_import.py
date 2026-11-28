@@ -31,8 +31,6 @@ from contextlib import ExitStack
 from datetime import datetime, timezone
 import hashlib
 import json
-import math
-import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import shutil
@@ -72,6 +70,10 @@ from .user_config_backup_format import (
     UserConfigSection,
     parse_user_config_manifest,
 )
+from .backup_core.jobs import preflight_capacity
+from .backup_core.paths import validated_session_id, validated_upload_filename
+from .backup_core.timestamps import file_sha256
+from .backup_core.upload_state import ChunkedUploadMachine, UploadCodes
 
 
 _SESSION_ID_RE = re.compile(r"^[0-9a-f]{32}$")
@@ -141,6 +143,32 @@ class UserConfigBackupImportService:
         self._records: dict[str, _SessionRecord] = {}
         self._accepting = False
         self._recovered = False
+        self._upload_machine = ChunkedUploadMachine(
+            UploadCodes(
+                not_found="user_config_restore_not_found",
+                filename_invalid="user_config_restore_filename_invalid",
+                size_invalid="user_config_restore_size_invalid",
+                upload_too_large="user_config_restore_upload_too_large",
+                offset_invalid="user_config_restore_offset_invalid",
+                chunk_invalid="user_config_restore_chunk_invalid",
+                chunk_too_large="user_config_restore_chunk_too_large",
+                chunk_hash_mismatch="user_config_restore_chunk_hash_mismatch",
+                chunk_retry_mismatch="user_config_restore_chunk_retry_mismatch",
+                upload_overflow="user_config_restore_upload_overflow",
+                upload_state_invalid="user_config_restore_upload_state_invalid",
+                lifecycle_conflict="user_config_restore_lifecycle_conflict",
+                upload_unreadable="user_config_restore_upload_unreadable",
+                already_validated=None,
+            ),
+            max_upload_bytes=max_upload_bytes,
+            max_chunk_bytes=max_chunk_bytes,
+            verify_retry_bytes=False,
+            filename_strip=True,
+            # Resolve through this module's global at call time: tests patch
+            # ``user_config_backup_import.restrict_file_descriptor`` to inject
+            # permission failures.
+            restrict_descriptor=lambda descriptor: restrict_file_descriptor(descriptor),
+        )
         if recover_on_init:
             self.recover_startup()
 
@@ -161,15 +189,8 @@ class UserConfigBackupImportService:
 
     def create(self, filename: str, size_bytes: int) -> UserConfigRestoreSession:
         self.cleanup_expired()
-        safe_filename = _validated_filename(filename)
-        if (
-            isinstance(size_bytes, bool)
-            or not isinstance(size_bytes, int)
-            or size_bytes <= 0
-        ):
-            raise ValueError("user_config_restore_size_invalid")
-        if size_bytes > self._max_upload_bytes:
-            raise ValueError("user_config_restore_upload_too_large")
+        safe_filename = self._upload_machine.validate_filename(filename)
+        size_bytes = self._upload_machine.validate_size(size_bytes)
         self._preflight_capacity(size_bytes)
         with self._lock:
             if not self._accepting:
@@ -188,19 +209,11 @@ class UserConfigBackupImportService:
                 now,
             )
             upload_path = self._upload_path(session_id)
-            descriptor = os.open(
-                upload_path,
-                os.O_CREAT | os.O_EXCL | os.O_WRONLY,
-                0o600,
-            )
             try:
-                restrict_file_descriptor(descriptor)
+                self._upload_machine.create_upload_file(upload_path)
             except Exception:
-                os.close(descriptor)
                 upload_path.unlink(missing_ok=True)
                 raise
-            else:
-                os.close(descriptor)
             record = _SessionRecord(session, hashlib.sha256())
             self._records[session_id] = record
             try:
@@ -218,53 +231,32 @@ class UserConfigBackupImportService:
         data: bytes,
         sha256: str,
     ) -> UserConfigRestoreSession:
-        normalized_id = _validated_session_id(session_id)
-        if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
-            raise ValueError("user_config_restore_offset_invalid")
-        if not isinstance(data, bytes) or not data:
-            raise ValueError("user_config_restore_chunk_invalid")
-        if len(data) > self._max_chunk_bytes:
-            raise ValueError("user_config_restore_chunk_too_large")
-        if not isinstance(sha256, str) or _SHA256_RE.fullmatch(sha256) is None:
-            raise ValueError("user_config_restore_chunk_hash_mismatch")
-        actual = hashlib.sha256(data).hexdigest()
-        if actual != sha256:
-            raise ValueError("user_config_restore_chunk_hash_mismatch")
+        normalized_id, offset, data, actual = self._upload_machine.validate_chunk_inputs(
+            session_id, offset, data, sha256
+        )
         with self._lock:
             record = self._require_record(normalized_id)
-            current = record.session
-            if current.status not in {"uploading", "uploaded"}:
-                raise ValueError("user_config_restore_lifecycle_conflict")
-            if offset != current.uploaded_bytes:
-                if record.last_offset == offset:
-                    if record.last_size == len(data) and record.last_sha256 == actual:
-                        return current
-                    raise ValueError("user_config_restore_chunk_retry_mismatch")
-                raise ValueError("user_config_restore_offset_invalid")
-            if offset + len(data) > current.size_bytes:
-                raise ValueError("user_config_restore_upload_overflow")
-            path = self._upload_path(normalized_id)
-            with path.open("r+b") as destination:
-                destination.seek(0, os.SEEK_END)
-                if destination.tell() != offset:
-                    raise ValueError("user_config_restore_upload_state_invalid")
-                destination.write(data)
-                destination.flush()
-                os.fsync(destination.fileno())
-            uploaded = offset + len(data)
-            updated = replace(
-                current,
-                uploaded_bytes=uploaded,
-                status="uploaded" if uploaded == current.size_bytes else "uploading",
-                updated_at=_timestamp(self._now()),
+
+            def persist(updated: object) -> None:
+                # The machine mutates the record only after the status write
+                # succeeds; serialize the updated session it passes in.
+                previous = record.session
+                record.session = updated  # type: ignore[assignment]
+                try:
+                    self._write_status(record)
+                except Exception:
+                    record.session = previous
+                    raise
+
+            return self._upload_machine.append(
+                record,
+                offset,
+                data,
+                actual,
+                upload_path=self._upload_path(normalized_id),
+                now=lambda: _timestamp(self._now()),
+                write_status=persist,
             )
-            record.digest.update(data)
-            record.last_offset = offset
-            record.last_size = len(data)
-            record.last_sha256 = actual
-            record.session = updated
-            self._write_status(record)
-            return updated
 
     def get_snapshot(self, session_id: str) -> UserConfigRestoreSnapshot | None:
         if not isinstance(session_id, str) or _SESSION_ID_RE.fullmatch(session_id) is None:
@@ -1154,7 +1146,7 @@ class UserConfigBackupImportService:
         try:
             with zipfile.ZipFile(upload_path) as archive:
                 infos = archive.infolist()
-                info_by_name = self._validate_central_directory(infos)
+                info_by_name = self._archive_validator()._validate_central_directory(infos)
                 manifest_info = info_by_name.get("manifest.json")
                 if manifest_info is None:
                     raise ValueError("user_config_restore_manifest_missing")
@@ -1198,14 +1190,14 @@ class UserConfigBackupImportService:
                     info = info_by_name[member.path]
                     if info.file_size != member.size_bytes:
                         raise ValueError("user_config_restore_member_size_mismatch")
-                    self._extract_member(
+                    self._archive_validator()._extract_member(
                         archive,
                         info,
                         staging,
                         member.size_bytes,
                         member.sha256,
                     )
-            semantic = self._validate_semantics(manifest, staging)
+            semantic = self._archive_validator()._validate_semantics(manifest, staging)
             return self._build_preview(
                 session_id,
                 archive_sha256,
@@ -1216,55 +1208,6 @@ class UserConfigBackupImportService:
             if staging.exists():
                 shutil.rmtree(staging)
             raise
-
-    def _validate_central_directory(
-        self,
-        infos: list[zipfile.ZipInfo],
-    ) -> dict[str, zipfile.ZipInfo]:
-        return self._archive_validator()._validate_central_directory(infos)
-
-    def _extract_member(
-        self,
-        archive: zipfile.ZipFile,
-        info: zipfile.ZipInfo,
-        staging: Path,
-        expected_size: int,
-        expected_sha256: str,
-    ) -> None:
-        return self._archive_validator()._extract_member(archive, info, staging, expected_size, expected_sha256)
-
-    def _validate_semantics(
-        self,
-        manifest: UserConfigBackupManifest,
-        staging: Path,
-    ) -> dict[str, Any]:
-        return self._archive_validator()._validate_semantics(manifest, staging)
-
-    def _validate_chips(self, payloads: dict[str, Any]) -> None:
-        return self._archive_validator()._validate_chips(payloads)
-
-    def _validate_gallery(
-        self,
-        manifest: UserConfigBackupManifest,
-        staging: Path,
-        payloads: dict[str, Any],
-    ) -> None:
-        return self._archive_validator()._validate_gallery(manifest, staging, payloads)
-
-    def _validate_templates(
-        self,
-        manifest: UserConfigBackupManifest,
-        staging: Path,
-        payloads: dict[str, Any],
-    ) -> None:
-        return self._archive_validator()._validate_templates(manifest, staging, payloads)
-
-    def _validate_settings(
-        self,
-        manifest: UserConfigBackupManifest,
-        payloads: dict[str, Any],
-    ) -> ClientPreferences | None:
-        return self._archive_validator()._validate_settings(manifest, payloads)
 
     def _build_preview(
         self,
@@ -1398,13 +1341,17 @@ class UserConfigBackupImportService:
         )
 
     def _preflight_capacity(self, size_bytes: int) -> None:
-        try:
-            free = int(getattr(self._disk_usage(self.root.parent), "free"))
-        except (OSError, TypeError, ValueError, AttributeError) as exc:
-            raise ValueError("user_config_restore_capacity_unavailable") from exc
-        reserve = max(self._min_free_bytes, math.ceil(size_bytes * self._free_ratio))
-        if free < size_bytes + reserve:
-            raise ValueError("user_config_restore_insufficient_space")
+        preflight_capacity(
+            self._disk_usage,
+            self.root.parent,
+            required_bytes=size_bytes,
+            min_free_bytes=self._min_free_bytes,
+            free_ratio=self._free_ratio,
+            unavailable_code="user_config_restore_capacity_unavailable",
+            insufficient_code="user_config_restore_insufficient_space",
+            reserve_relative_to_total=False,
+            disk_usage_oserror_unavailable=True,
+        )
 
     def _recover_status(self, path: Path) -> None:
         session_id = path.stem
@@ -1522,23 +1469,16 @@ class UserConfigBackupImportService:
 
 
 def _validated_filename(filename: Any) -> str:
-    clean = str(filename or "").strip()
-    if (
-        not clean
-        or len(clean.encode("utf-8")) > 255
-        or Path(clean).name != clean
-        or not clean.lower().endswith(".zip")
-        or any(ord(character) < 32 for character in clean)
-    ):
-        raise ValueError("user_config_restore_filename_invalid")
-    return clean
+    return validated_upload_filename(
+        filename,
+        "user_config_restore_filename_invalid",
+        strip=True,
+    )
 
 
 def _validated_session_id(session_id: Any) -> str:
     clean = str(session_id or "")
-    if _SESSION_ID_RE.fullmatch(clean) is None:
-        raise ValueError("user_config_restore_not_found")
-    return clean
+    return validated_session_id(clean, "user_config_restore_not_found")
 
 
 def _section_archive_count(section, payloads, members) -> int:
@@ -1604,11 +1544,7 @@ def _path_field_classifications(webui: Any) -> dict[str, str]:
 
 
 def _file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as source:
-        while chunk := source.read(1024 * 1024):
-            digest.update(chunk)
-    return digest.hexdigest()
+    return file_sha256(path)
 
 
 def _timestamp(value: datetime) -> str:

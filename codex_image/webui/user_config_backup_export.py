@@ -6,7 +6,6 @@ from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 import hashlib
 import json
-import math
 import os
 from pathlib import Path
 import re
@@ -17,6 +16,8 @@ from uuid import uuid4
 import zipfile
 
 from codex_image.atomic_files import atomic_write_text
+from .backup_core.jobs import preflight_capacity
+from .backup_core.timestamps import timestamp_of
 from .resource_limits import (
     MAX_USER_CONFIG_BACKUP_MANIFEST_BYTES,
     USER_CONFIG_BACKUP_FREE_RATIO,
@@ -369,17 +370,17 @@ class UserConfigBackupExportService:
         return written
 
     def _ensure_capacity(self, archive_bytes: int) -> None:
-        try:
-            usage = self._disk_usage(self.root)
-            free = int(getattr(usage, "free"))
-        except (OSError, TypeError, ValueError, AttributeError) as exc:
-            raise ValueError("user_config_backup_capacity_unavailable") from exc
-        reserve = max(
-            self._min_free_bytes,
-            math.ceil(archive_bytes * self._free_ratio),
+        preflight_capacity(
+            self._disk_usage,
+            self.root,
+            required_bytes=archive_bytes,
+            min_free_bytes=self._min_free_bytes,
+            free_ratio=self._free_ratio,
+            unavailable_code="user_config_backup_capacity_unavailable",
+            insufficient_code="user_config_backup_insufficient_space",
+            reserve_relative_to_total=False,
+            disk_usage_oserror_unavailable=True,
         )
-        if free < archive_bytes + reserve:
-            raise ValueError("user_config_backup_insufficient_space")
 
     def _record(self, job_id: str) -> _JobRecord:
         with self._lock:
@@ -556,7 +557,7 @@ def _source_identity_matches(path: Path, identity: FileIdentity) -> bool:
 
 
 def _timestamp(value: datetime) -> str:
-    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    return timestamp_of(value)
 
 
 def _parse_timestamp(value: str) -> datetime:
