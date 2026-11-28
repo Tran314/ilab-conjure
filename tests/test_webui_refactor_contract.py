@@ -401,6 +401,58 @@ class WebUIRefactorContractTests(unittest.TestCase):
         self.assertEqual("", probe.stderr)
         self.assertEqual("False", probe.stdout.strip())
 
+    def test_legacy_execution_modules_are_deleted(self) -> None:
+        # B3.2 contract: one execution semantics. The legacy execution modules
+        # must not exist, and nothing may import them.
+        import importlib
+
+        for module in (
+            "codex_image.webui.executor",
+            "codex_image.webui.executor_transport",
+            "codex_image.webui.executor_inputs",
+            "codex_image.webui.executor_progress",
+        ):
+            with self.assertRaises(ModuleNotFoundError, msg=f"{module} must stay deleted"):
+                importlib.import_module(module)
+
+        import ast
+
+        legacy_names = {
+            "executor",
+            "executor_transport",
+            "executor_inputs",
+            "executor_progress",
+        }
+        offenders = []
+        for path in sorted(Path("codex_image").rglob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.module:
+                    leaf = node.module.rsplit(".", 1)[-1]
+                    if leaf in legacy_names and "webui" in node.module:
+                        offenders.append(f"{path}: from {node.module}")
+                elif isinstance(node, ast.Import):
+                    for alias in node.names:
+                        leaf = alias.name.rsplit(".", 1)[-1]
+                        if leaf in legacy_names and "webui" in alias.name:
+                            offenders.append(f"{path}: import {alias.name}")
+        self.assertEqual([], offenders)
+
+    def test_queue_runtime_has_no_execution_path_selection(self) -> None:
+        # B3.2 contract: queue execution is single-path — every task executes
+        # through ExecutionPlanImageClient; the contract builder must not
+        # branch between a plan client and a raw direct client.
+        import inspect
+
+        from codex_image.webui import queue_runtime
+
+        source = inspect.getsource(queue_runtime._queue_execution_contract)
+        self.assertIn("ExecutionPlanImageClient", source)
+        # The only client construction inside the contract feeds the plan
+        # client wrapper; a bare `return QueueExecutionContract(client=client`
+        # would be the legacy direct-client path reappearing.
+        self.assertNotIn("client=client,", source)
+
     def test_no_module_adds_new_reexports(self) -> None:
         """Guard: no codex_image module may re-export names it does not define.
 

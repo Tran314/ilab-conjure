@@ -137,7 +137,7 @@ class TransparentBackgroundTests(unittest.TestCase):
             restored = execution_plan_from_snapshot(snapshot=snapshot, command=plan.command, api_key='', registry=default_registry())
             self.assertEqual(self.image_tool(restored)['background'], 'transparent')
 
-    def test_webui_legacy_adapter_applies_same_prompt_and_omits_native_background(self):
+    def test_plan_execution_client_applies_same_prompt_and_omits_native_background(self):
         for profile in ('codex_images', 'codex_responses', 'openai_images', 'openai_responses'):
             for operation in ('generate', 'edit'):
                 plan = self.plan(profile, 'prompt', operation)
@@ -157,11 +157,11 @@ class TransparentBackgroundTests(unittest.TestCase):
 
     def test_codex_adapters_apply_prompt_compatibility(self):
         for profile, adapter, client_name, method in (
-            ('codex_images', CodexImagesAdapter, 'CodexImagesImageClient', 'generate_images'),
+            ('codex_images', CodexImagesAdapter, 'CodexImagesImageClient', 'generate_image'),
             ('codex_responses', CodexResponsesAdapter, 'CodexImageClient', 'generate_image'),
         ):
             with patch('codex_image.providers.codex.' + client_name) as factory:
-                getattr(factory.return_value, method).return_value = [] if profile.endswith('images') else ImageResult(b'image', '', 'png', '', '', '', {})
+                getattr(factory.return_value, method).return_value = ImageResult(b'image', '', 'png', '', '', '', {})
                 adapter().execute(self.plan(profile, 'prompt'))
                 kwargs = getattr(factory.return_value, method).call_args.kwargs
                 self.assertIsNone(kwargs['background'])

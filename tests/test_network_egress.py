@@ -472,7 +472,8 @@ class QueueAttemptNetworkEgressTests(unittest.TestCase):
 
             async def fake_execute_stored_task(**kwargs: Any) -> None:
                 client = kwargs["client"]
-                observed_transports.extend([client.transport, client.transport])
+                inner = getattr(client, "injected_client", None) or client
+                observed_transports.extend([inner.transport, inner.transport])
                 observed_policies.append(
                     (
                         kwargs.get("image_request_timeout_seconds"),
@@ -587,17 +588,19 @@ class QueueAttemptNetworkEgressTests(unittest.TestCase):
                     {"params": {"codex_mode": "images"}},
                 )
 
+        first_inner = getattr(first.client, "injected_client", None) or first.client
+        second_inner = getattr(second.client, "injected_client", None) or second.client
         self.assertEqual(
-            first.client.transport.proxy_map,
+            first_inner.transport.proxy_map,
             {
                 "http": "http://proxy.example.test:8080",
                 "https": "http://proxy.example.test:8080",
             },
         )
-        self.assertEqual(first.client.transport.proxy_map, observed_clients[0].transport.proxy_map)
-        self.assertEqual(second.client.transport.proxy_map, {})
-        self.assertEqual(first.client.transport.timeout, 900)
-        self.assertEqual(second.client.transport.timeout, 1200)
+        self.assertEqual(first_inner.transport.proxy_map, observed_clients[0].transport.proxy_map)
+        self.assertEqual(second_inner.transport.proxy_map, {})
+        self.assertEqual(first_inner.transport.timeout, 900)
+        self.assertEqual(second_inner.transport.timeout, 1200)
         self.assertEqual(
             getattr(first, "image_request_timeout_seconds", None),
             900,
