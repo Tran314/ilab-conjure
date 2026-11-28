@@ -1,6 +1,11 @@
 import { taskRecoveryKind, taskRecoveryMessage } from "./task-recovery";
 import { requestedTransparentBackground, submittedPromptForTask, transparencyStatus } from "./transparency-status";
 import { getLegacyBridge } from "./state";
+import {
+  bindPreviewTask,
+  selectTask,
+  setPreviewRenderKey,
+} from "./task-list-state";
 import { formatTranslation, LOCALE_CHANGE_EVENT, translate } from "./i18n";
 import { groundingAttributionKey, syncGroundingAttribution } from "./grounding-attribution";
 
@@ -91,7 +96,7 @@ function renderPreview(task: any = null) {
   if (state.previewRenderKey === nextPreviewKey) {
     return updatePreviewElapsedDisplay();
   }
-  state.previewRenderKey = nextPreviewKey;
+  setPreviewRenderKey(state, nextPreviewKey);
   if (status === "running") {
     if (taskOutputUrls(selected).length) {
       renderOutputPreview(selected, { running: true });
@@ -254,8 +259,7 @@ function renderOutputPreview(task: any, { running = false, failure = false, wait
 
 function commitOutputPreviewRender(task: any, { running = false, failure = false, waiting = false, outputUrls, totalCount, itemCount, preservePreviousImages = true, imageAlreadyLoaded = false }: any) {
   applyPreviewGridLayout(totalCount, itemCount);
-  state.previewTask = task || null;
-  state.previewOutputUrls = outputUrls.slice();
+  bindPreviewTask(state, task || null, outputUrls);
   bindPreviewGridEvents();
   reconcilePreviewOutputCards(task, outputUrls, totalCount, { preservePreviousImages, imageAlreadyLoaded });
   reconcilePreviewStatusCard(task, { running, failure, waiting }, outputUrls.length);
@@ -708,7 +712,7 @@ async function deleteUnselectedOutputs(taskId: any) {
     if (!response.ok) throw new Error(data.detail || translate("preview.deleteUnselectedFailed"));
     const updatedTask = data.task;
     updateTaskInState(updatedTask);
-    state.selectedTaskId = updatedTask.task_id;
+    selectTask(state, updatedTask.task_id);
     renderTasks();
     renderPreview(updatedTask);
     setStatus(translate("preview.deleteUnselectedDone"), "ok");
@@ -944,7 +948,7 @@ export function initTaskPreviewFeature() {
     openDeleteUnselectedOutputsConfirm(els.deleteUnselectedOutputsButton);
   });
   document.addEventListener(LOCALE_CHANGE_EVENT, () => {
-    state.previewRenderKey = null;
+    setPreviewRenderKey(state, null);
     renderPreview(state.previewTask);
   });
   Object.assign(getLegacyBridge().methods, {

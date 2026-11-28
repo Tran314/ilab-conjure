@@ -1,6 +1,7 @@
 import type { GenerationCatalog, GenerationOperation, GenerationSnapshotView, ModelFamilyId, QueueState, TaskNotification, TaskNotificationSettings, WebUITask } from "./types";
 import type { WebUIBridge } from "./legacy-bridge";
 import type { ApiProviderDraft, ApiProviderSettings } from "./api-provider-model";
+import type { BatchSelectionDragState, HistoryTaskRevealState } from "./task-list-state";
 import type { Locale } from "./i18n/types";
 
 export interface ColorPaletteItem {
@@ -38,26 +39,7 @@ export interface SidebarResizeState {
   lastWidth: number;
 }
 
-export interface HistoryTaskRevealState {
-  taskId: string;
-  task: WebUITask;
-  kind: "group" | "transient";
-  groupKey: "today" | "yesterday" | "last7" | "current";
-  ready: boolean;
-  groupTasks: WebUITask[];
-  loadedCount: number;
-}
-
-export interface BatchSelectionDragState {
-  pointerId: number;
-  startX: number;
-  startY: number;
-  currentX: number;
-  currentY: number;
-  active: boolean;
-  originSelectedTaskIds: string[];
-  marquee: HTMLElement | null;
-}
+export type { BatchSelectionDragState, HistoryTaskRevealState } from "./task-list-state";
 
 export interface WebUIState {
   // composer / input state

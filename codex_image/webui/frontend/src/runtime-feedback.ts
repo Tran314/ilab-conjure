@@ -1,4 +1,15 @@
 import { getLegacyBridge } from "./state";
+import {
+  invalidateHistoryTaskReveal,
+  selectTask,
+  setPendingTaskId,
+  setTasks,
+  setUiClockTimerId,
+  startRunFeedbackInState,
+  stopRunFeedbackInState,
+  unshiftTask,
+  upsertTask,
+} from "./task-list-state";
 import { formatTranslation, translate } from "./i18n";
 import type { WebUITask } from "./types";
 import { taskCancellationPending, taskWasCancelled } from "./task-cancellation";
@@ -36,19 +47,16 @@ export function updateTaskInState(task: WebUITask | null | undefined): boolean {
   const state = getLegacyBridge().state;
   if (!task?.task_id) return false;
   const taskId = String(task.task_id);
-  const previousIndex = state.tasks.findIndex((item: any) => String(item.task_id) === taskId);
-  if (previousIndex === -1) {
-    state.tasks.unshift(task);
-    return true;
-  }
-  const previousTask = state.tasks[previousIndex];
-  if (taskUpdateIsOlder(previousTask, task)) return false;
-  if (previousTask?.local_pending) {
+  const previousTask = state.tasks.find((item: any) => String(item.task_id) === taskId);
+  if (previousTask?.local_pending && !taskUpdateIsOlder(previousTask, task)) {
     revokeTaskUploadPreviewUrls(previousTask);
   }
-  state.tasks = state.tasks.map((item: any, index: number) => (index === previousIndex ? task : item));
-  if (state.pendingTaskId && String(state.pendingTaskId) === taskId && !task.local_pending) {
-    state.pendingTaskId = null;
+  const result = upsertTask(state, task, taskUpdateIsOlder);
+  if (result === "stale" || result === "invalid") return false;
+  // Original semantics: the pending-id cleanup only ran on the replace path,
+  // never when the task was inserted fresh.
+  if (result === "replaced" && state.pendingTaskId && String(state.pendingTaskId) === taskId && !task.local_pending) {
+    setPendingTaskId(state, null);
   }
   return true;
 }
@@ -86,7 +94,7 @@ export function startUiClock(): void {
     document.addEventListener("visibilitychange", handleUiClockVisibilityChange);
   }
   if (state.uiClockTimerId || document.hidden) return;
-  state.uiClockTimerId = window.setInterval(updateElapsedDisplays, 100);
+  setUiClockTimerId(state, window.setInterval(updateElapsedDisplays, 100));
 }
 
 function handleUiClockVisibilityChange(): void {
@@ -94,12 +102,12 @@ function handleUiClockVisibilityChange(): void {
   if (document.hidden) {
     if (state.uiClockTimerId) {
       window.clearInterval(state.uiClockTimerId);
-      state.uiClockTimerId = null;
+      setUiClockTimerId(state, null);
     }
     return;
   }
   if (!state.uiClockTimerId) {
-    state.uiClockTimerId = window.setInterval(updateElapsedDisplays, 100);
+    setUiClockTimerId(state, window.setInterval(updateElapsedDisplays, 100));
     updateElapsedDisplays();
   }
 }
@@ -220,11 +228,10 @@ export function updatePromptCount(): void {
 
 export function addPendingTask(task: WebUITask): void {
   const state = getLegacyBridge().state;
-  state.historyTaskReveal = null;
-  state.historyTaskRevealSeq += 1;
-  state.pendingTaskId = task.task_id;
-  state.selectedTaskId = task.task_id;
-  state.tasks = [task, ...state.tasks.filter((item: any) => item.task_id !== task.task_id)];
+  invalidateHistoryTaskReveal(state);
+  setPendingTaskId(state, task.task_id);
+  selectTask(state, task.task_id);
+  setTasks(state, [task, ...state.tasks.filter((item: any) => item.task_id !== task.task_id)]);
   renderTasks();
   renderPreview(task);
 }
@@ -237,13 +244,13 @@ export function replacePendingTask(pendingTaskId: string, completedTask: WebUITa
     task?.local_pending
     && (task.task_id === completedTask.task_id || task.task_id === pendingTaskId)
   ));
-  state.tasks = [
+  setTasks(state, [
     completedTask,
     ...state.tasks.filter((task: any) => task.task_id !== completedTask.task_id && task.task_id !== pendingTaskId),
-  ];
+  ]);
   removedPendingTasks.forEach(revokeTaskUploadPreviewUrls);
-  state.selectedTaskId = completedTask.task_id;
-  state.pendingTaskId = null;
+  selectTask(state, completedTask.task_id);
+  setPendingTaskId(state, null);
   renderTasks();
   renderPreview(completedTask);
 }
@@ -255,8 +262,8 @@ export function markPendingTaskFailed(pendingTaskId: string, message: string): v
   task.status = "failed";
   task.error = message;
   task.updated_at = new Date().toISOString();
-  state.selectedTaskId = pendingTaskId;
-  state.pendingTaskId = null;
+  selectTask(state, pendingTaskId);
+  setPendingTaskId(state, null);
   renderTasks();
   renderPreview(task);
 }
@@ -264,9 +271,11 @@ export function markPendingTaskFailed(pendingTaskId: string, message: string): v
 export function startRunFeedback(task: WebUITask, actionLabel: string | null = null): void {
   const { state } = getLegacyBridge();
   stopRunFeedback();
-  state.runFeedbackAction = actionLabel;
-  state.runStartedAt = timestampMs(task.started_at || task.created_at) || Date.now();
-  state.runTimerId = window.setInterval(updateRunFeedback, 100);
+  startRunFeedbackInState(state, {
+    actionLabel,
+    startedAt: timestampMs(task.started_at || task.created_at) || Date.now(),
+    timerId: window.setInterval(updateRunFeedback, 100),
+  });
   updateRunFeedback();
 }
 
@@ -287,8 +296,6 @@ export function stopRunFeedback(): void {
   if (state.runTimerId) {
     window.clearInterval(state.runTimerId);
   }
-  state.runTimerId = null;
-  state.runStartedAt = null;
-  state.runFeedbackAction = null;
+  stopRunFeedbackInState(state);
   syncRunButtonLabel();
 }

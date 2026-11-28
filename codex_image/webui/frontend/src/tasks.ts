@@ -1,5 +1,24 @@
 import { getLegacyBridge } from "./state";
 import {
+  activateHistoryTaskReveal,
+  applySidebarGroupSnapshot,
+  applyTaskSearchHistoryResults,
+  bumpTasksRequestSeq,
+  clearExpandedTaskGroupAnimationPending,
+  clearTaskSearchHistoryResultsInState,
+  filterTasks,
+  invalidateTasksRenderKey,
+  mapTasks,
+  pushTask,
+  setRealtimeSnapshotNeedsArchiveMigration,
+  setSidebarGroupCount,
+  setSidebarGroupLoadedCount,
+  setSidebarGroupLoadError,
+  setSidebarGroupLoading,
+  setTasks,
+  unshiftTask,
+} from "./task-list-state";
+import {
   historyTaskRevealDestination,
   historyTaskRevealLayoutReady,
   sidebarTaskDateBucket,
@@ -73,12 +92,12 @@ function retainHistoryTaskRevealAfterSnapshot() {
   const retained = reveal.kind === "group" && reveal.groupTasks.length
     ? reveal.groupTasks
     : [reveal.task];
-  state.tasks = mergeSidebarTasks(state.tasks, retained);
+  setTasks(state, mergeSidebarTasks(state.tasks, retained));
   if (reveal.kind === "group") {
-    state.taskSidebarGroupLoadedCounts[reveal.groupKey] = Math.max(
+    setSidebarGroupLoadedCount(state, reveal.groupKey, Math.max(
       Number(state.taskSidebarGroupLoadedCounts?.[reveal.groupKey] || 0),
       Number(reveal.loadedCount || 0),
-    );
+    ));
   }
 }
 
@@ -89,7 +108,7 @@ function normalizedTaskSearchResultQuery(query: string): string {
 async function refreshTasks({ migrateLegacyArchives = false, preserveExpandedGroup = true, signal }: any = {}) {
   const groupKey = preserveExpandedGroup ? String(state.expandedTaskGroupKey || "") : "";
   const loadedCount = Number(state.taskSidebarGroupLoadedCounts?.[groupKey] || 0);
-  const requestSeq = ++state.tasksRequestSeq;
+  const requestSeq = bumpTasksRequestSeq(state);
   let expectedRevision = tasksStateRevision;
   try {
     const response = await fetch("/api/tasks/sidebar?limit=50", { signal });
@@ -154,20 +173,14 @@ async function applyTasksSnapshot(
   if (snapshot === null) return false;
   const previousLocalPendingTasks = state.tasks.filter((task: any) => task?.local_pending);
   const pendingTask = state.pendingTaskId ? state.tasks.find((task: any) => task.task_id === state.pendingTaskId) : null;
-  state.tasks = snapshot;
+  setTasks(state, snapshot);
   tasksStateRevision += 1;
   if (Array.isArray(taskGroups)) {
-    state.taskSidebarGroupLoadError = null;
-    state.taskSidebarGroupCounts = Object.fromEntries(
-      taskGroups.map((group: any) => [String(group?.key || ""), Math.max(0, Number(group?.count || 0))]),
-    );
-    state.taskSidebarGroupLoadedCounts = Object.fromEntries(
-      taskGroups.map((group: any) => [String(group?.key || ""), Array.isArray(group?.tasks) ? group.tasks.length : 0]),
-    );
+    applySidebarGroupSnapshot(state, taskGroups);
   }
   retainHistoryTaskRevealAfterSnapshot();
   if (pendingTask?.local_pending && !state.tasks.some((task: any) => task.task_id === pendingTask.task_id)) {
-    state.tasks.unshift(pendingTask);
+    unshiftTask(state, pendingTask);
   }
   const retainedTasks = new Set(state.tasks);
   previousLocalPendingTasks.forEach((task: any) => {
@@ -176,7 +189,7 @@ async function applyTasksSnapshot(
   if (migrateLegacyArchives) {
     const migrated = await migrateLegacyArchivedTasks();
     signal?.throwIfAborted();
-    if (migrated !== false) state.realtimeSnapshotNeedsArchiveMigration = false;
+    if (migrated !== false) setRealtimeSnapshotNeedsArchiveMigration(state, false);
     if (requestSeq !== state.tasksRequestSeq) return;
   }
   cleanupSessionSelections();
@@ -215,8 +228,8 @@ async function loadMoreSidebarTaskGroup(groupKey: any, { manual = false }: any =
   if (!key || state.taskSidebarGroupLoading) return false;
   if (!manual && String(state.taskSidebarGroupLoadError || "") === key) return false;
   const offset = Math.max(0, Number(state.taskSidebarGroupLoadedCounts?.[key] || 0));
-  state.taskSidebarGroupLoading = key;
-  state.taskSidebarGroupLoadError = null;
+  setSidebarGroupLoading(state, key);
+  setSidebarGroupLoadError(state, null);
   try {
     const response = await fetch(
       `/api/tasks/sidebar/groups/${encodeURIComponent(key)}?offset=${offset}&limit=${TASK_SIDEBAR_GROUP_PAGE_SIZE}`,
@@ -225,22 +238,22 @@ async function loadMoreSidebarTaskGroup(groupKey: any, { manual = false }: any =
     if (!response.ok) throw new Error(data.detail || "Task group loading failed");
     const incoming = Array.isArray(data.tasks) ? data.tasks : [];
     const incomingById = new Map(incoming.map((task: any) => [String(task?.task_id || ""), task]));
-    state.tasks = state.tasks.map((task: any) => incomingById.get(String(task?.task_id || "")) || task);
+    mapTasks(state, (task: any) => incomingById.get(String(task?.task_id || "")) || task);
     const existingIds = new Set(state.tasks.map((task: any) => String(task?.task_id || "")));
     incoming.forEach((task: any) => {
       const taskId = String(task?.task_id || "");
       if (!taskId || existingIds.has(taskId)) return;
-      state.tasks.push(task);
+      pushTask(state, task);
       existingIds.add(taskId);
     });
-    state.taskSidebarGroupCounts[key] = Math.max(0, Number(data.count || 0));
-    state.taskSidebarGroupLoadedCounts[key] = Math.max(offset, Number(data.next_offset || offset + incoming.length));
+    setSidebarGroupCount(state, key, Math.max(0, Number(data.count || 0)));
+    setSidebarGroupLoadedCount(state, key, Math.max(offset, Number(data.next_offset || offset + incoming.length)));
     return true;
   } catch (_error) {
-    state.taskSidebarGroupLoadError = key;
+    setSidebarGroupLoadError(state, key);
     return false;
   } finally {
-    state.taskSidebarGroupLoading = null;
+    setSidebarGroupLoading(state, null);
     renderTasks({ preserveScroll: true, appendGroupKey: key });
   }
 }
@@ -292,13 +305,13 @@ async function loadSidebarTaskGroupThroughTarget(reveal: any): Promise<boolean> 
     reveal.ready = true;
     reveal.groupTasks = groupTasks;
     reveal.loadedCount = loadedThrough;
-    state.tasks = mergeSidebarTasks(state.tasks, groupTasks);
-    state.taskSidebarGroupCounts[groupKey] = Math.max(
+    setTasks(state, mergeSidebarTasks(state.tasks, groupTasks));
+    setSidebarGroupCount(state, groupKey, Math.max(
       Number(state.taskSidebarGroupCounts?.[groupKey] || 0),
       Number(positionData.count || 0),
       ...pages.map((page: any) => Number(page.count || 0)),
-    );
-    state.taskSidebarGroupLoadedCounts[groupKey] = loadedThrough;
+    ));
+    setSidebarGroupLoadedCount(state, groupKey, loadedThrough);
     return true;
   }
   return false;
@@ -310,7 +323,7 @@ function activateTransientHistoryTaskReveal(reveal: any) {
   reveal.ready = true;
   reveal.groupTasks = [reveal.task];
   reveal.loadedCount = 1;
-  state.tasks = mergeSidebarTasks(state.tasks, [reveal.task]);
+  setTasks(state, mergeSidebarTasks(state.tasks, [reveal.task]));
 }
 
 async function scrollHistoryTaskCardIntoView(taskId: string): Promise<boolean> {
@@ -353,7 +366,7 @@ async function revealHistoryTaskInSidebar(task: any): Promise<boolean> {
     groupTasks: [],
     loadedCount: 0,
   };
-  state.historyTaskReveal = reveal;
+  activateHistoryTaskReveal(state, reveal);
   try {
     await refreshTasks();
   } catch (error) {
@@ -373,8 +386,8 @@ async function revealHistoryTaskInSidebar(task: any): Promise<boolean> {
   }
   if (sequence !== state.historyTaskRevealSeq || state.historyTaskReveal !== reveal) return false;
   legacyMethod("setExpandedTaskGroupKey", reveal.groupKey, { immediate: true });
-  state.expandedTaskGroupAnimationPending = false;
-  state.tasksRenderKey = null;
+  clearExpandedTaskGroupAnimationPending(state);
+  invalidateTasksRenderKey(state);
   renderTasks();
   return scrollHistoryTaskCardIntoView(taskId);
 }
@@ -475,22 +488,11 @@ function mergeTaskSearchHistoryResults(tasks: any[], query: string) {
     if (seen.has(String(task.task_id))) return;
     merged.push(task);
   });
-  state.tasks = merged;
-  state.taskSearchHistoryResultIds = Array.from(nextIds);
-  state.taskSearchHistoryResultQuery = normalizedTaskSearchResultQuery(query);
-  state.tasksRenderKey = null;
+  applyTaskSearchHistoryResults(state, merged, Array.from(nextIds), normalizedTaskSearchResultQuery(query));
 }
 
 function clearTaskSearchHistoryResults() {
-  const previousResultIds = new Set((state.taskSearchHistoryResultIds || []).map(String));
-  if (!previousResultIds.size) return;
-  state.tasks = state.tasks.filter((task: any) => {
-    const taskId = String(task?.task_id || "");
-    return !previousResultIds.has(taskId) || activeOrSelectedTask(task);
-  });
-  state.taskSearchHistoryResultIds = [];
-  state.taskSearchHistoryResultQuery = "";
-  state.tasksRenderKey = null;
+  clearTaskSearchHistoryResultsInState(state, activeOrSelectedTask);
 }
 
 async function fetchTaskSearchHistoryResults(query: string, requestSeq: number) {

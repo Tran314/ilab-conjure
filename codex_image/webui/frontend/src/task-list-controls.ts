@@ -1,4 +1,10 @@
 import { getLegacyBridge } from "./state";
+import {
+  invalidateTasksRenderKey,
+  setTaskSearchQuery,
+  suppressTaskClickAfterDrag,
+  toggleActiveTaskGroupCollapsed,
+} from "./task-list-state";
 
 const bridge = getLegacyBridge();
 const state = bridge.state;
@@ -65,7 +71,7 @@ function clearTaskSearch() {
     syncTaskSearchInput();
     return;
   }
-  state.taskSearchQuery = "";
+  setTaskSearchQuery(state, "");
   taskSearchAcceptManualInput = false;
   setTaskSearchLocked(false);
   syncTaskSearchInput();
@@ -182,7 +188,7 @@ function bindTaskListControlEvents() {
         taskSearchAcceptManualInput = true;
         const nextValue = isClearKey ? "" : key;
         input.value = nextValue;
-        state.taskSearchQuery = nextValue;
+        setTaskSearchQuery(state, nextValue);
         updateTaskSearchClearButton();
         renderTasks();
         void syncTaskSearchHistoryResults();
@@ -218,7 +224,7 @@ function bindTaskListControlEvents() {
       renderTasks();
     });
   });
-  state.taskSearchQuery = "";
+  setTaskSearchQuery(state, "");
   taskSearchAcceptManualInput = false;
   setTaskSearchLocked(true);
   syncTaskSearchInput();
@@ -234,7 +240,7 @@ function handleTaskSearchInput() {
     guardTaskSearchInput([120, 360, 900, 1800]);
     return;
   }
-  state.taskSearchQuery = els.taskSearch?.value || "";
+  setTaskSearchQuery(state, els.taskSearch?.value || "");
   updateTaskSearchClearButton();
   renderTasks();
   void syncTaskSearchHistoryResults();
@@ -336,7 +342,7 @@ function collapseExpandedTaskGroup(nextKey: string | null) {
 
 function handleTaskListClick(event: any) {
   if (state.suppressTaskClickAfterDrag) {
-    state.suppressTaskClickAfterDrag = false;
+    suppressTaskClickAfterDrag(state, false);
     event.preventDefault();
     event.stopPropagation();
     return;
@@ -365,8 +371,8 @@ function handleTaskListClick(event: any) {
   if (activeGroupToggle) {
     event.stopPropagation();
     const previousLayout = captureTaskHistoryLayout();
-    state.activeTaskGroupCollapsed = !state.activeTaskGroupCollapsed;
-    state.tasksRenderKey = null;
+    toggleActiveTaskGroupCollapsed(state);
+    invalidateTasksRenderKey(state);
     renderTasks();
     animateTaskHistoryLayout(previousLayout);
     return;

@@ -1,4 +1,11 @@
 import { getLegacyBridge } from "./state";
+import {
+  invalidateTasksRenderKey,
+  pinLatestTaskAtTop,
+  releaseLatestTaskTopPin,
+  setExpandedTaskGroupKeyInState,
+  setLatestTaskNoticeCount,
+} from "./task-list-state";
 import { TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY } from "./state-defaults";
 import { prefersReducedMotion } from "./webui-utils";
 import { formatTranslation, LOCALE_CHANGE_EVENT, translate } from "./i18n";
@@ -93,8 +100,7 @@ function consumeLatestTaskNavigationScrollAnchor(anchor: any) {
     && Number(state.latestTaskKeepAtTopExpiresAt || 0) >= Date.now()
   );
   if (!keepAtTop) {
-    state.latestTaskKeepAtTop = false;
-    state.latestTaskKeepAtTopExpiresAt = 0;
+    releaseLatestTaskTopPin(state);
   }
   return latestTaskNavigationPinnedScrollAnchor(anchor, keepAtTop);
 }
@@ -111,8 +117,7 @@ function settleLatestTaskNavigationAtTop() {
       requestAnimationFrame(pinToTop);
       return;
     }
-    state.latestTaskKeepAtTop = false;
-    state.latestTaskKeepAtTopExpiresAt = 0;
+    releaseLatestTaskTopPin(state);
     scheduleLatestTaskNavigationRefresh();
   };
   requestAnimationFrame(pinToTop);
@@ -120,8 +125,7 @@ function settleLatestTaskNavigationAtTop() {
 
 function cancelLatestTaskNavigationTopPin() {
   if (state.latestTaskKeepAtTop !== true) return;
-  state.latestTaskKeepAtTop = false;
-  state.latestTaskKeepAtTopExpiresAt = 0;
+  releaseLatestTaskTopPin(state);
   latestTaskNavigationPinToken += 1;
 }
 
@@ -146,9 +150,9 @@ function normalizedExpandedTaskGroupKey(groupKey: string | null) {
 function restoreExpandedTaskGroupKey() {
   try {
     const stored = localStorage.getItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY) || "";
-    state.expandedTaskGroupKey = stored || null;
+    setExpandedTaskGroupKeyInState(state, stored || null);
   } catch {
-    state.expandedTaskGroupKey = null;
+    setExpandedTaskGroupKeyInState(state, null);
   }
 }
 
@@ -182,7 +186,7 @@ function nearestVisibleGroupKey(groups: any[], currentKey: string | null) {
 function ensureExpandedTaskGroupKey(groups: any[]) {
   const visible = groups.filter((group) => taskGroupCount(group) > 0);
   if (!visible.length) {
-    state.expandedTaskGroupKey = null;
+    setExpandedTaskGroupKeyInState(state, null);
     persistExpandedTaskGroupKey();
     return null;
   }
@@ -193,7 +197,7 @@ function ensureExpandedTaskGroupKey(groups: any[]) {
   if (existing) return existing;
   const fallbackKey = nearestVisibleGroupKey(visible, state.expandedTaskGroupKey);
   const fallback = visible.find((group) => String(group.key) === String(fallbackKey)) || visible[0] || null;
-  state.expandedTaskGroupKey = fallback?.key || null;
+  setExpandedTaskGroupKeyInState(state, fallback?.key || null);
   persistExpandedTaskGroupKey();
   return fallback;
 }
@@ -213,13 +217,10 @@ function setExpandedTaskGroupKey(groupKey: string | null, { immediate = false }:
     if (immediate) applyImmediateAnchorSelection(isAllCollapsedExpandedTaskGroupKey(key) ? "" : key);
     return false;
   }
-  state.expandedTaskGroupKey = key;
+  setExpandedTaskGroupKeyInState(state, key, { animate: !isAllCollapsedExpandedTaskGroupKey(key) });
   persistExpandedTaskGroupKey();
-  if (!isAllCollapsedExpandedTaskGroupKey(key)) {
-    state.expandedTaskGroupAnimationPending = true;
-  }
   if (immediate) applyImmediateAnchorSelection(isAllCollapsedExpandedTaskGroupKey(key) ? "" : key);
-  state.tasksRenderKey = null;
+  invalidateTasksRenderKey(state);
   return true;
 }
 
@@ -294,7 +295,7 @@ function refreshLatestTaskNavigation() {
   if (!button) return;
   const viewModel = latestTaskNavigationCurrentViewModel();
   if (viewModel.shouldClearNotice && state.latestTaskNoticeCount) {
-    state.latestTaskNoticeCount = 0;
+    setLatestTaskNoticeCount(state, 0);
   }
   const noticeCount = Math.max(0, Number(state.latestTaskNoticeCount || 0));
   const badgeText = noticeCount > 9 ? "9+" : (noticeCount > 0 ? String(noticeCount) : "");
@@ -333,21 +334,20 @@ function notifyLatestTaskAvailable(task: any) {
     && viewModel.atLatest
   );
   if (atIncomingTask) {
-    state.latestTaskKeepAtTop = true;
-    state.latestTaskKeepAtTopExpiresAt = Date.now() + 500;
+    pinLatestTaskAtTop(state, Date.now() + 500);
     settleLatestTaskNavigationAtTop();
   }
-  state.latestTaskNoticeCount = latestTaskNavigationNextNoticeCount(
+  setLatestTaskNoticeCount(state, latestTaskNavigationNextNoticeCount(
     state.latestTaskNoticeCount,
     atIncomingTask,
-  );
+  ));
   scheduleLatestTaskNavigationRefresh();
 }
 
 function returnToLatestTask() {
   const viewModel = latestTaskNavigationCurrentViewModel();
   if (!viewModel.latestGroupKey) return;
-  state.latestTaskNoticeCount = 0;
+  setLatestTaskNoticeCount(state, 0);
   const changed = setExpandedTaskGroupKey(viewModel.latestGroupKey, { immediate: true });
   if (changed) {
     legacyMethod("renderTasks");

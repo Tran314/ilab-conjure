@@ -2,6 +2,12 @@
 import { preserveComposerDraft, markComposerBaseline } from "./composer-draft";
 import { formatTranslation, translate } from "./i18n";
 import { getLegacyBridge } from "./state";
+import {
+  invalidateHistoryTaskReveal,
+  invalidateTasksRenderKey,
+  replaceTaskAt,
+  selectTask as selectTaskInState,
+} from "./task-list-state";
 import { taskModelFamilyId, taskOutputSettingsView } from "./task-model-summary";
 import { taskRecoveryMessage } from "./task-recovery";
 import { taskUpdateIsOlder } from "./state-sync";
@@ -163,7 +169,7 @@ function replaceSelectedTaskDetail(taskId, task, expectedTask) {
   const sameSummaryVersion = current.summary_only && current.updated_at
     && current.updated_at === task.updated_at && current.status === task.status;
   if ((current !== expectedTask && !sameSummaryVersion) || taskUpdateIsOlder(current, task)) return current;
-  state.tasks.splice(index, 1, task);
+  replaceTaskAt(state, index, task);
   return task;
 }
 
@@ -299,11 +305,10 @@ async function selectTask(taskId) {
     && String(state.historyTaskReveal.taskId || "") !== String(taskId || ""),
   );
   if (leavingHistoryReveal) {
-    state.historyTaskReveal = null;
-    state.historyTaskRevealSeq += 1;
-    state.tasksRenderKey = null;
+    invalidateHistoryTaskReveal(state);
+    invalidateTasksRenderKey(state);
   }
-  state.selectedTaskId = taskId;
+  selectTaskInState(state, taskId);
   if (leavingHistoryReveal) renderTasks({ preserveScroll: true });
   let task = state.tasks.find((item) => String(item.task_id) === String(taskId));
   if (!task) return;
@@ -410,7 +415,7 @@ async function restoreHistoryTaskReuseHandoff() {
       task = await loadFullTaskDetail(taskId);
     }
     closePromptPopover();
-    state.selectedTaskId = taskId;
+    selectTaskInState(state, taskId);
     await revealHistoryTaskInSidebar(task);
     const restoreSeq = ++state.taskInputRestoreSeq;
     preserveComposerDraft();
