@@ -14,7 +14,6 @@ from codex_image.generation.errors import (
 )
 from codex_image.generation.types import GeneratedAsset, GenerationResult
 from codex_image.generation.partial_results import PartialGenerationError
-from codex_image.http import UrllibTransport
 from codex_image.providers.auth import auth_scheme_for_protocol
 from codex_image.providers.contracts import ExecutionPlan
 from codex_image.providers.result_assets import (
@@ -209,8 +208,18 @@ def _http_error(plan: ExecutionPlan, status: int) -> GenerationProviderError:
 
 
 class GeminiGenerateContentAdapter:
-    def __init__(self, *, transport=None) -> None:
-        self._transport = transport or UrllibTransport()
+    def __init__(self, *, transport=None, transport_factory=None) -> None:
+        if transport is not None and transport_factory is not None:
+            raise ValueError("pass either transport or transport_factory, not both")
+        if transport is None:
+            if transport_factory is None:
+                raise TypeError(
+                    "GeminiGenerateContentAdapter requires a transport or a transport_factory; "
+                    "construct adapters through providers.registry.default_registry, the single "
+                    "transport injection point"
+                )
+            transport = transport_factory()
+        self._transport = transport
 
     def execute(self, plan: ExecutionPlan) -> GenerationResult:
         scheme = auth_scheme_for_protocol(plan.binding.protocol_profile)

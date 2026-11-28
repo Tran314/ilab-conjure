@@ -33,7 +33,28 @@ def default_registry(
     codex_auth_state=None,
     codex_auth_provider=None,
     transport=None,
+    transport_factory=None,
 ) -> ProviderRegistry:
+    """Build the default registry with one transport injection point.
+
+    ``transport_factory`` is the single construction path every adapter uses
+    for its transport, so the caller controls type, timeouts, and cancellation
+    semantics (``httpx_transport`` scopes) uniformly. ``transport`` is sugar
+    for a factory returning that one already-built instance. With neither
+    given, construction falls back to ``UrllibTransport``.
+    """
+    if transport is not None and transport_factory is not None:
+        raise ValueError("pass either transport or transport_factory, not both")
+    if transport_factory is None:
+        if transport is not None:
+            transport_factory = lambda: transport  # noqa: E731 — one frozen instance
+        else:
+            from codex_image.http import UrllibTransport
+
+            transport_factory = UrllibTransport
+    # One injection point: every adapter transport is constructed here through
+    # the injected factory; adapters never construct their own.
+    transport_instance = transport_factory()
     from .codex import CodexImagesAdapter, CodexResponsesAdapter
     from .codecs import (
         GeminiGenerateContentImageCodec,
@@ -55,19 +76,19 @@ def default_registry(
             "codex_images": CodexImagesAdapter(
                 auth_state=codex_auth_state,
                 auth_provider=codex_auth_provider,
-                transport=transport,
+                transport=transport_instance,
             ),
             "codex_responses": CodexResponsesAdapter(
                 auth_state=codex_auth_state,
                 auth_provider=codex_auth_provider,
-                transport=transport,
+                transport=transport_instance,
             ),
-            "openai_images": OpenAIImagesAdapter(transport=transport),
-            "openai_responses": OpenAIResponsesAdapter(transport=transport),
-            "gemini_generate_content": GeminiGenerateContentAdapter(transport=transport),
-            "gemini_change2pro_generate_content": Change2ProGeminiAdapter(transport=transport),
-            "t8_images": T8ImagesAdapter(transport=transport),
-            "openrouter_images": OpenAIImagesAdapter(transport=transport),
+            "openai_images": OpenAIImagesAdapter(transport=transport_instance),
+            "openai_responses": OpenAIResponsesAdapter(transport=transport_instance),
+            "gemini_generate_content": GeminiGenerateContentAdapter(transport=transport_instance),
+            "gemini_change2pro_generate_content": Change2ProGeminiAdapter(transport=transport_instance),
+            "t8_images": T8ImagesAdapter(transport=transport_instance),
+            "openrouter_images": OpenAIImagesAdapter(transport=transport_instance),
         },
         codecs={
             "gpt_codex_images": GptCodexImagesCodec(),
