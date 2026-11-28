@@ -3,15 +3,20 @@ from __future__ import annotations
 from dataclasses import asdict
 from datetime import datetime, timezone
 import hashlib
-import json
 from pathlib import Path
 import re
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from codex_image.webui.backup_core.body import (
+    backup_http_error,
+    bounded_request_body,
+    integer_header,
+    validated_json_body,
+)
 from codex_image.webui.context import WebUIContext
 from codex_image.webui.history_backup_plan import BackupExportScope
 from codex_image.webui.history_query import HistoryFilter
@@ -329,21 +334,13 @@ def shutdown_history_backup_services(ctx: WebUIContext) -> None:
 
 
 async def _validated_json_body(request: Request, model: type[_ExactModel]) -> Any:
-    try:
-        declared = request.headers.get("content-length")
-        if declared is not None and int(declared) > _CONTROL_JSON_BYTES:
-            raise _safe_http_error(413, "backup_request_too_large")
-        body = await _bounded_chunk_body(
-            request,
-            _CONTROL_JSON_BYTES,
-            overflow_code="backup_request_too_large",
-        )
-        raw = json.loads(body)
-        return model.model_validate(raw)
-    except HTTPException:
-        raise
-    except (ValidationError, ValueError, TypeError, json.JSONDecodeError):
-        raise _safe_http_error(422, "backup_request_invalid") from None
+    return await validated_json_body(
+        request,
+        model,
+        maximum=_CONTROL_JSON_BYTES,
+        prefix="backup",
+        include_message=True,
+    )
 
 
 async def _bounded_chunk_body(
@@ -352,25 +349,23 @@ async def _bounded_chunk_body(
     *,
     overflow_code: str,
 ) -> bytes:
-    body = bytearray()
-    async for piece in request.stream():
-        if not piece:
-            continue
-        if len(body) + len(piece) > maximum:
-            raise _safe_http_error(413, overflow_code)
-        body.extend(piece)
-    return bytes(body)
+    return await bounded_request_body(
+        request,
+        maximum,
+        too_large_code=overflow_code,
+        invalid_code=None,
+        include_message=True,
+        reject_declared=False,
+    )
 
 
 def _integer_header(request: Request, name: str) -> int:
-    value = request.headers.get(name)
-    try:
-        number = int(value or "")
-    except ValueError:
-        raise _safe_http_error(422, f"backup_import_{name.replace('-', '_')}_invalid") from None
-    if number < 0:
-        raise _safe_http_error(422, f"backup_import_{name.replace('-', '_')}_invalid")
-    return number
+    return integer_header(
+        request,
+        name,
+        invalid_code=f"backup_import_{name.replace('-', '_')}_invalid",
+        include_message=True,
+    )
 
 
 def _require_accepting_jobs(ctx: WebUIContext) -> None:
@@ -501,7 +496,7 @@ _ERROR_STATUS_BY_CODE = {
 
 
 def _safe_http_error(status_code: int, code: str) -> HTTPException:
-    return HTTPException(status_code=status_code, detail={"code": code, "message": code})
+    return backup_http_error(status_code, code, include_message=True)
 
 
 def _unlink_claimed_file(path: Path) -> None:
