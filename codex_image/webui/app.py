@@ -116,7 +116,8 @@ from .prompt_template_assets import (
     PromptTemplateAssetStorage,
     PromptTemplateThumbnailResolver,
 )
-from .storage import GalleryStorage, QueueStorage, ReferenceAssetStorage, SQLiteQueueStorage, TaskStorage, _guess_mime_type
+from .queue_storage import QueueStorageProtocol, SQLiteQueueStorage
+from .storage import GalleryStorage, ReferenceAssetStorage, TaskStorage, _guess_mime_type
 from .storage_utils import utc_now
 from .reference_files import ReferenceFileStorage
 from .settings_store import (
@@ -332,11 +333,11 @@ def create_app(
         storage,
         prompt_template_asset_storage,
     )
-    queue_storage = (
-        QueueStorage(Path(queue_path))
-        if queue_path is not None
-        else SQLiteQueueStorage(source_data_path / "webui.db", legacy_json_path=source_data_path / "webui-queue.json")
-    )
+    # Queue persistence is SQLite-only. ``queue_path`` no longer selects a
+    # JSON store; when given it names the legacy JSON file imported once
+    # into SQLite (default: <source_data>/webui-queue.json).
+    legacy_json_queue_path = Path(queue_path) if queue_path is not None else source_data_path / "webui-queue.json"
+    queue_storage = SQLiteQueueStorage(source_data_path / "webui.db", legacy_json_path=legacy_json_queue_path)
     _migrate_legacy_task_directories(storage, legacy_task_roots)
     _prune_duplicate_request_payloads(storage)
     _prune_missing_queue_tasks(queue_storage, storage)
@@ -679,11 +680,11 @@ def _default_auth_checker() -> bool:
     return bool(_auth_status(_default_auth_source())["auth_available"])
 
 
-def _queue_has_running_task(queue_storage: QueueStorage, task_id: str) -> bool:
+def _queue_has_running_task(queue_storage: QueueStorageProtocol, task_id: str) -> bool:
     return _running_channel_for_task(queue_storage, task_id) is not None
 
 
-def _running_channel_for_task(queue_storage: QueueStorage, task_id: str) -> str | None:
+def _running_channel_for_task(queue_storage: QueueStorageProtocol, task_id: str) -> str | None:
     running = queue_storage.read_state()["running"]
     for channel_id, item in running.items():
         if isinstance(item, dict) and str(item.get("task_id") or "") == task_id:
@@ -691,7 +692,7 @@ def _running_channel_for_task(queue_storage: QueueStorage, task_id: str) -> str 
     return None
 
 
-def _visible_running_task_ids(active_task_ids: set[str], queue_storage: QueueStorage) -> set[str]:
+def _visible_running_task_ids(active_task_ids: set[str], queue_storage: QueueStorageProtocol) -> set[str]:
     visible = {str(task_id) for task_id in active_task_ids}
     for item in queue_storage.read_state()["running"].values():
         if isinstance(item, dict) and item.get("task_id"):

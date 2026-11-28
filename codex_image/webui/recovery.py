@@ -8,7 +8,8 @@ from typing import Any
 
 from codex_image.atomic_files import atomic_write_bytes
 from .cancellation import finalize_task_cancellation
-from .storage import QueueStorage, TaskStorage
+from .queue_storage import QueueStorageProtocol
+from .storage import TaskStorage
 from .storage_utils import utc_now
 from .task_enrichment import _dedupe_preserve_order, _input_sources, _input_urls
 from .task_outputs import _output_url, _positive_int
@@ -154,7 +155,7 @@ def _migrate_legacy_gallery_directory(gallery_path: Path, legacy_roots: list[Pat
             pass
 
 
-def _prune_missing_queue_tasks(queue_storage: QueueStorage, storage: TaskStorage) -> None:
+def _prune_missing_queue_tasks(queue_storage: QueueStorageProtocol, storage: TaskStorage) -> None:
     state = queue_storage.read_state()
     waiting = [task_id for task_id in state["waiting"] if storage.metadata_path(task_id).exists()]
     running = {
@@ -237,7 +238,7 @@ def _materialize_orphaned_running_failure(
     return updated
 
 
-def _recover_queue_state(storage: TaskStorage, queue_storage: QueueStorage) -> None:
+def _recover_queue_state(storage: TaskStorage, queue_storage: QueueStorageProtocol) -> None:
     state = queue_storage.read_state()
     tasks = storage.read_tasks_from_metadata()
     indexed_task_ids = storage.task_index.all_task_ids()

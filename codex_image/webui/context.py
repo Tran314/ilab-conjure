@@ -32,7 +32,8 @@ from .settings_store import (
 from .color_settings import ColorPaletteSettings
 from .prompt_snippets import PromptSnippetSettings
 from .prompt_templates import PromptTemplateSettings
-from .storage import GalleryStorage, QueueStorage, ReferenceAssetStorage, SQLiteQueueStorage, TaskStorage
+from .queue_storage import QueueStorageProtocol
+from .storage import GalleryStorage, ReferenceAssetStorage, TaskStorage
 
 ClientFactory = Callable[[], Any]
 AuthChecker = Callable[[], bool]
@@ -126,7 +127,7 @@ class WebUIContext:
     gallery_storage: GalleryStorage
     reference_asset_storage: ReferenceAssetStorage
     reference_file_storage: ReferenceFileStorage
-    queue_storage: QueueStorage | SQLiteQueueStorage
+    queue_storage: QueueStorageProtocol
     webui_settings: WebUISettings
     auth_settings: AuthSettings
     api_settings: ProviderSettings

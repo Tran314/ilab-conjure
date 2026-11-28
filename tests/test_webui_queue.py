@@ -215,7 +215,7 @@ class WebUIQueueTests(unittest.TestCase):
         from codex_image.webui.context import QueueWorkerHealth
         from codex_image.webui.queue import NonRetryableTaskError, QueueChannel, QueueManager
         from codex_image.webui.queue_runtime import _queue_channel_worker_loop
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
         from fastapi import FastAPI
 
         cases = (
@@ -926,7 +926,7 @@ class WebUIQueueTests(unittest.TestCase):
     def test_empty_queue_snapshots_stay_stable_until_a_mutation(self) -> None:
         from codex_image.webui.app import create_app
         from codex_image.webui.events import event_key, queue_snapshot
-        from codex_image.webui.queue_storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             app = create_app(output_root=Path(tmp), auth_checker=lambda: True, auto_start_queue=False)
@@ -943,7 +943,7 @@ class WebUIQueueTests(unittest.TestCase):
 
     def test_create_app_uses_sqlite_queue_storage_by_default(self) -> None:
         from codex_image.webui.app import create_app
-        from codex_image.webui.storage import SQLiteQueueStorage
+        from codex_image.webui.queue_storage import SQLiteQueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             app = create_app(output_root=Path(tmp), auth_checker=lambda: True, auto_start_queue=False)
@@ -1419,7 +1419,8 @@ raise SystemExit(1)
 
     def test_startup_recovery_does_not_rewrite_unchanged_terminal_task_index(self) -> None:
         from codex_image.webui.recovery import _recover_queue_state
-        from codex_image.webui.storage import SQLiteQueueStorage, TaskStorage
+        from codex_image.webui.queue_storage import SQLiteQueueStorage
+        from codex_image.webui.storage import TaskStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -1996,7 +1997,7 @@ raise SystemExit(1)
         self.assertEqual(task["revised_prompts"], ["revised-1", "revised-2"])
     def test_queue_manager_starts_one_task_per_channel(self) -> None:
         from codex_image.webui.queue import QueueChannel, QueueManager
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             queue_storage = QueueStorage(Path(tmp) / "queue.json")
@@ -2021,7 +2022,7 @@ raise SystemExit(1)
         self.assertEqual(state["running"], {})
     def test_queue_manager_channel_worker_can_start_while_another_channel_is_busy(self) -> None:
         from codex_image.webui.queue import QueueChannel, QueueManager
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             queue_storage = QueueStorage(Path(tmp) / "queue.json")
@@ -2058,7 +2059,7 @@ raise SystemExit(1)
         self.assertEqual(final_state["running"], {})
     def test_queue_manager_requeues_failed_task_once_on_next_channel(self) -> None:
         from codex_image.webui.queue import QueueChannel, QueueManager
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             queue_storage = QueueStorage(Path(tmp) / "queue.json")
@@ -2085,7 +2086,7 @@ raise SystemExit(1)
         self.assertEqual(state["running"], {})
     def test_queue_manager_skips_unavailable_channel_when_alternative_exists(self) -> None:
         from codex_image.webui.queue import QueueChannel, QueueManager
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             queue_storage = QueueStorage(Path(tmp) / "queue.json")
@@ -2108,7 +2109,7 @@ raise SystemExit(1)
         self.assertEqual(state["running"], {})
     def test_queue_manager_leaves_task_waiting_when_all_channels_unavailable(self) -> None:
         from codex_image.webui.queue import QueueChannel, QueueManager
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             queue_storage = QueueStorage(Path(tmp) / "queue.json")
@@ -2129,7 +2130,7 @@ raise SystemExit(1)
         self.assertEqual(state["running"], {})
     def test_queue_manager_retries_single_channel_when_no_alternative_available(self) -> None:
         from codex_image.webui.queue import QueueChannel, QueueManager
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             queue_storage = QueueStorage(Path(tmp) / "queue.json")
@@ -2154,7 +2155,7 @@ raise SystemExit(1)
         self.assertEqual(state["running"], {})
     def test_queue_manager_marks_second_failure_as_final_attempt(self) -> None:
         from codex_image.webui.queue import QueueChannel, QueueManager
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             queue_storage = QueueStorage(Path(tmp) / "queue.json")
@@ -2182,7 +2183,7 @@ raise SystemExit(1)
         self.assertEqual(state["running"], {})
     def test_queue_manager_waits_for_scheduled_jobs_before_reraising(self) -> None:
         from codex_image.webui.queue import QueueChannel, QueueManager
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             queue_storage = QueueStorage(Path(tmp) / "queue.json")
@@ -2208,7 +2209,7 @@ raise SystemExit(1)
         self.assertEqual(state["running"], {})
     def test_queue_manager_does_not_requeue_cancelled_task_on_shutdown(self) -> None:
         from codex_image.webui.queue import QueueChannel, QueueManager
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             queue_storage = QueueStorage(Path(tmp) / "queue.json")
@@ -2231,7 +2232,7 @@ raise SystemExit(1)
 
     def test_queue_manager_requeues_external_cancellation_without_consuming_attempt(self) -> None:
         from codex_image.webui.queue import QueueChannel, QueueManager
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             queue_storage = QueueStorage(Path(tmp) / "queue.json")

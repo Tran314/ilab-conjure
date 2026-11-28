@@ -1376,7 +1376,7 @@ class GenerationRequestTests(unittest.TestCase):
     def test_provider_scoped_retry_does_not_deadlock_behind_other_provider(self) -> None:
         import asyncio
         from codex_image.webui.queue import QueueChannel, QueueManager
-        from codex_image.webui.storage import QueueStorage
+        from tests.queue_reference import QueueStorage
 
         with tempfile.TemporaryDirectory() as tmp:
             storage = QueueStorage(Path(tmp) / "queue.json")
