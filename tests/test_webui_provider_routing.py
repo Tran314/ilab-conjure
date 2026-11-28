@@ -378,10 +378,11 @@ class WebUIProviderRoutingTests(unittest.TestCase):
                 self.assertEqual(restored.binding.id, snapshot["binding_id"])
                 self.assertEqual(dict(restored.command.parameters), dict(snapshot["requested_parameters"]))
 
-    def test_snapshotless_legacy_task_executes_through_lazy_path(self) -> None:
-        # B3.1 transition semantics: a task enqueued before snapshots existed
-        # (no generation_snapshot in metadata) must still execute through the
-        # legacy path — snapshot restoration must not run for it.
+    def test_snapshotless_legacy_task_is_rehydrated_into_plan_execution(self) -> None:
+        # B3.2 transition contract: a task enqueued before snapshots existed
+        # (no generation_snapshot in metadata) has its plan reconstructed once
+        # at first execution — frozen back into metadata — and then executes
+        # through the single plan path. There is no second executor.
         import asyncio
         from unittest.mock import patch
         from codex_image.generation.snapshot import execution_plan_from_snapshot
@@ -409,7 +410,8 @@ class WebUIProviderRoutingTests(unittest.TestCase):
                 asyncio.run(app.state.queue_manager.run_available_once())
             metadata = app.state.storage.read_metadata(task_id)
 
-        self.assertEqual(restore_calls, [], "snapshotless task must not take the snapshot path")
+        self.assertEqual(len(restore_calls), 1, "rehydrated task must execute through the plan path")
+        self.assertIsInstance(metadata.get("generation_snapshot"), dict, "rehydration must freeze the snapshot into metadata")
         self.assertEqual(metadata["status"], "completed")
         self.assertEqual(len(fake.generate_calls), 1)
 
@@ -950,7 +952,7 @@ class WebUIProviderRoutingTests(unittest.TestCase):
                         self.assertEqual(created.status_code, 200, created.text)
                         task_id = created.json()["task"]["task_id"]
                         with patch("codex_image.webui.execution_plan_client.default_registry", return_value=registry), \
-                             patch("codex_image.webui.executor_transport._transient_image_retry_delay_seconds", return_value=0):
+                             patch("codex_image.webui.plan_executor._transient_image_retry_delay_seconds", return_value=0):
                             if failures == 3:
                                 with self.assertRaises(QueueTaskError):
                                     asyncio.run(app.state.queue_manager.run_available_once())

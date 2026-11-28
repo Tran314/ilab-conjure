@@ -28,10 +28,8 @@ from .reference_image_order import ordered_reference_data_urls
 from .provider_responses import RecordingTransport
 from .auth_routing import (
     DEFAULT_API_PROVIDER_ID,
-    _apply_api_execution_snapshot,
+    _task_metadata_uses_api,
     _api_client_from_settings,
-    _backend_for_api_mode,
-    _backend_for_codex_mode,
     _codex_mode_for_task_metadata,
     _normalize_api_images_concurrency,
     _normalize_api_mode,
@@ -43,25 +41,21 @@ from .cancellation import (
     requeue_task_after_shutdown,
 )
 from .context import QueueWorkerHealth, WebUIContext
-from .executor import (
+from .plan_executor import (
     _execute_stored_task,
-    _is_non_retryable_error,
-    _is_usage_limit_error,
-    _task_cancel_requested,
-)
-from .execution_plan_client import ExecutionPlanImageClient
-from .executor_inputs import _is_reference_file_missing_error
-from .executor_inputs import (
     _file_to_data_url,
+    _instructions_for_transport,
+    _is_non_retryable_error,
+    _is_reference_file_missing_error,
+    _is_usage_limit_error,
+    _normalize_prompt_fidelity,
+    _prompt_for_transport,
     _resolve_gallery_refs,
     _resolve_reference_assets,
     _resolve_reference_files,
+    _task_cancel_requested,
 )
-from .executor_transport import (
-    _instructions_for_transport,
-    _normalize_prompt_fidelity,
-    _prompt_for_transport,
-)
+from .execution_plan_client import ExecutionPlanImageClient
 from .queue import (
     NonRetryableTaskError,
     QueueChannel,
@@ -544,10 +538,14 @@ def _validated_snapshot_plan(
         if markup_path is None or not markup_path.is_file():
             raise ValueError("markup_input_missing")
         markup_data_url = _file_to_data_url(markup_path)
-    _, reference_file_inputs = _resolve_reference_files(
-        ctx.reference_file_storage,
-        metadata.get("reference_files"),
-    )
+    # Reference files are only consumed by responses-protocol payloads; for
+    # images profiles they must not even be read (their storage may be gone).
+    reference_file_inputs: list[Any] = []
+    if profile.endswith("responses"):
+        _, reference_file_inputs = _resolve_reference_files(
+            ctx.reference_file_storage,
+            metadata.get("reference_files"),
+        )
     command = GenerationCommand(
         operation=str(metadata.get("mode") or "generate"),  # type: ignore[arg-type]
         canonical_model_id=str(snapshot.get("canonical_model_id") or ""),
@@ -570,6 +568,78 @@ def _validated_snapshot_plan(
     )
 
 
+def _rehydrate_snapshotless_generation_snapshot(
+    ctx: WebUIContext,
+    task_id: str,
+    metadata: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Build and persist a generation snapshot for a pre-snapshot queued task.
+
+    Transition adapter for tasks enqueued before snapshot-at-submit: the plan
+    is reconstructed once, at first execution, from the same legacy form
+    fields the submit path used, then frozen into metadata. Execution after
+    this point is the single plan path; there is no second executor.
+    Returns None when the task cannot carry a snapshot (no routing params).
+    """
+    from codex_image.generation.snapshot import generation_snapshot
+    from codex_image.webui.generation_request import (
+        generation_command_from_form,
+        preview_generation_command,
+    )
+
+    params = metadata.get("params") if isinstance(metadata.get("params"), dict) else {}
+    if not params:
+        return None
+    auth_source = str(metadata.get("assigned_auth_source") or "")
+    if not auth_source:
+        auth_source = "api" if _task_metadata_uses_api(metadata) else "codex"
+    if auth_source == "api":
+        settings_payload = ctx.api_settings.read()
+        provider_settings = _provider_from_settings_snapshot(
+            settings_payload,
+            str(params.get("api_provider_id") or settings_payload.get("active_provider_id") or ""),
+        )
+        resolved_provider_id = str(provider_settings.get("id") or "")
+        codex_mode = "images"
+    else:
+        resolved_provider_id = "codex"
+        codex_mode = _codex_mode_for_task_metadata(metadata, ctx.api_settings)
+    legacy_fields = {
+        "model": str(params.get("model") or "gpt-image-2"),
+        "resolved_provider_id": resolved_provider_id,
+        "size": params.get("size"),
+        "quality": params.get("quality"),
+        "background": params.get("background"),
+        "output_format": params.get("output_format") or "png",
+        "moderation": params.get("moderation"),
+        "output_compression": params.get("output_compression"),
+        "input_fidelity": params.get("input_fidelity"),
+        "web_search": bool(params.get("web_search")) and str(params.get("api_mode") or params.get("codex_mode") or "") == "responses",
+        "n": int(params.get("n") or metadata.get("total_count") or 1),
+    }
+    try:
+        command = generation_command_from_form(
+            operation=str(metadata.get("mode") or "generate"),  # type: ignore[arg-type]
+            canonical_model_id=None,
+            provider_id=None,
+            parameters_json=None,
+            prompt=str(metadata.get("prompt") or ""),
+            main_model=effective_reference_file_main_model(params.get("main_model")),
+            legacy_fields=legacy_fields,
+        )
+        plan = preview_generation_command(
+            command,
+            codex_mode=codex_mode,
+            provider_connections=ctx.api_settings.read_connections(),
+        )
+    except ValueError:
+        return None
+    snapshot = generation_snapshot(plan)
+    metadata["generation_snapshot"] = snapshot
+    if task_id:
+        ctx.storage.write_metadata(task_id, metadata)
+    return snapshot
+
 def _queue_execution_contract(
     ctx: WebUIContext,
     channel: QueueChannel,
@@ -585,6 +655,10 @@ def _queue_execution_contract(
         metadata["network_egress"] = network_snapshot.task_metadata()
     params = metadata.get("params") if isinstance(metadata, dict) and isinstance(metadata.get("params"), dict) else {}
     main_model = effective_reference_file_main_model(params.get("main_model"))
+    if isinstance(metadata, dict) and not isinstance(metadata.get("generation_snapshot"), dict):
+        # Pre-snapshot queued task: freeze its plan once, then execute through
+        # the single plan path like every other task.
+        _rehydrate_snapshotless_generation_snapshot(ctx, str(metadata.get("task_id") or ""), metadata)
     generation_snapshot = (
         metadata.get("generation_snapshot")
         if isinstance(metadata, dict) and isinstance(metadata.get("generation_snapshot"), dict)
@@ -679,58 +753,13 @@ def _queue_execution_contract(
             image_request_retry_count=network_snapshot.image_request_retry_count,
             sensitive_values=(snapshot_plan.provider.api_key,),
         )
-    if channel.auth_source == "api":
-        settings_payload = ctx.api_settings.read()
-        provider_settings = _provider_from_settings_snapshot(
-            settings_payload,
-            str(params.get("api_provider_id") or settings_payload.get("active_provider_id") or ""),
-        )
-        api_mode = _normalize_api_mode(params.get("api_mode") or provider_settings.get("api_mode"))
-        backend = _backend_for_api_mode(api_mode)
-        client = (
-            ctx.client_factory()
-            if client_factory_overridden
-            else _api_client_from_settings(
-                provider_settings,
-                api_mode=api_mode,
-                transport=transport,
-            )
-        )
-        return QueueExecutionContract(
-            client=client,
-            backend=backend,
-            reference_file_capability_key=reference_file_capability_key_for_resolved_backend(
-                requested_backend=backend,
-                provider_id=str(provider_settings.get("id") or ""),
-                base_url=str(provider_settings.get("base_url") or ""),
-                main_model=main_model,
-            ),
-            image_request_timeout_seconds=(
-                network_snapshot.image_request_timeout_seconds
-            ),
-            image_request_retry_count=network_snapshot.image_request_retry_count,
-            sensitive_values=(str(provider_settings.get("api_key") or ""),),
-        )
-    codex_mode = _codex_mode_for_task_metadata(metadata, ctx.api_settings)
-    backend = _backend_for_codex_mode(codex_mode)
-    if client_factory_overridden:
-        client = ctx.client_factory()
-    else:
-        client_class = CodexImageClient if codex_mode == "responses" else CodexImagesImageClient
-        client = client_class(load_auth_state(), transport=transport)
-    return QueueExecutionContract(
-        client=client,
-        backend=backend,
-        reference_file_capability_key=reference_file_capability_key_for_resolved_backend(
-            requested_backend=backend,
-            provider_id="codex",
-            base_url="",
-            main_model=main_model,
-        ),
-        image_request_timeout_seconds=(
-            network_snapshot.image_request_timeout_seconds
-        ),
-        image_request_retry_count=network_snapshot.image_request_retry_count,
+    raise provider_error(
+        "snapshot_manifest_incompatible",
+        provider_id=str(params.get("api_provider_id") or "codex"),
+        canonical_model_id=str(params.get("model") or ""),
+        protocol_profile="",
+        status_code=400,
+        retryable=False,
     )
 
 
@@ -949,15 +978,7 @@ async def execute_task(
             client_factory_overridden=client_factory_overridden,
         )
         metadata["backend"] = execution_contract.backend
-        if channel.auth_source == "api" and not isinstance(metadata.get("generation_snapshot"), dict):
-            params = metadata.get("params") if isinstance(metadata.get("params"), dict) else {}
-            _apply_api_execution_snapshot(
-                ctx.storage,
-                task_id,
-                metadata,
-                ctx.api_settings,
-                str(params.get("api_provider_id") or "") or None,
-            )
+
         ctx.storage.write_metadata(task_id, metadata)
 
         execution_task = asyncio.create_task(

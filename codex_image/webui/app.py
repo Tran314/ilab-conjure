@@ -155,7 +155,7 @@ from .routes import register_webui_routes
 from .routes.history_backup import (
     shutdown_history_backup_services,
 )
-from .executor import (
+from .plan_executor import (
     _call_image_client,
     _debug_sse_path,
     _direct_images_concurrent_enabled,

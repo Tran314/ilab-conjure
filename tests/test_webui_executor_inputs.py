@@ -34,7 +34,7 @@ def _mpo_bytes() -> bytes:
 
 class WebUIExecutorInputTests(unittest.TestCase):
     def test_file_to_data_url_converts_mpo_reference_images_to_png(self) -> None:
-        from codex_image.webui.executor_inputs import _file_to_data_url
+        from codex_image.webui.plan_executor import _file_to_data_url
 
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "reference.mpo"
@@ -49,7 +49,7 @@ class WebUIExecutorInputTests(unittest.TestCase):
             self.assertEqual(converted.size, (8, 8))
 
     def test_file_to_data_url_uses_actual_supported_image_type_when_declared_type_is_wrong(self) -> None:
-        from codex_image.webui.executor_inputs import _file_to_data_url
+        from codex_image.webui.plan_executor import _file_to_data_url
 
         jpeg_data = _jpeg_bytes()
         with tempfile.TemporaryDirectory() as tmp:
@@ -63,7 +63,7 @@ class WebUIExecutorInputTests(unittest.TestCase):
         self.assertEqual(payload, jpeg_data)
 
     def test_file_to_data_url_rejects_undecodable_unsupported_images(self) -> None:
-        from codex_image.webui.executor_inputs import _file_to_data_url
+        from codex_image.webui.plan_executor import _file_to_data_url
 
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "broken.heic"

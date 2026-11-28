@@ -15,7 +15,6 @@ from .api_transport_constants import (
     _normalize_api_images_concurrency,
     _normalize_api_mode,
 )
-from . import executor as _executor
 from .queue import QueueChannel
 from .schemas import DEFAULT_WEBUI_API_SETTINGS_PATH
 from .provider_settings import ApiSettings
@@ -44,10 +43,6 @@ def _api_client_from_settings(
 ) -> Any:
     mode = _normalize_api_mode(api_mode or settings.get("api_mode"))
     client_class = OpenAIResponsesImageClient if mode == "responses" else OpenAIImagesImageClient
-    if mode == "images":
-        _executor.OpenAIImagesImageClient = OpenAIImagesImageClient
-    else:
-        _executor.OpenAIResponsesImageClient = OpenAIResponsesImageClient
     return client_class(
         api_key=str(settings["api_key"]),
         base_url=str(settings["base_url"]),
@@ -182,44 +177,6 @@ def _apply_retry_api_provider(
         metadata["api_provider_name"] = provider_name
     else:
         metadata.pop("api_provider_name", None)
-    _apply_api_images_concurrency_metadata(metadata, params)
-    _update_stored_request_api_provider(storage, task_id, params)
-
-
-def _apply_api_execution_snapshot(
-    storage: TaskStorage,
-    task_id: str,
-    metadata: dict[str, Any],
-    api_settings: ApiSettings,
-    api_provider_id: str | None = None,
-) -> None:
-    settings = api_settings.read()
-    existing_params = metadata.get("params") if isinstance(metadata.get("params"), dict) else {}
-    provider = api_settings.provider_settings(
-        api_provider_id
-        or str(existing_params.get("api_provider_id") or "")
-        or str(settings.get("active_provider_id") or "")
-    )
-    provider_id = str(provider["id"])
-    provider_name = str(existing_params.get("api_provider_name") or provider.get("name") or "")
-    api_mode = _normalize_api_mode(existing_params.get("api_mode") or provider.get("api_mode"))
-    params = dict(existing_params)
-    params["api_provider_id"] = provider_id
-    params["api_mode"] = api_mode
-    params["api_images_concurrency"] = _normalize_api_images_concurrency(
-        existing_params.get("api_images_concurrency") or provider.get("images_concurrency")
-    )
-    if provider_name:
-        params["api_provider_name"] = provider_name
-    else:
-        params.pop("api_provider_name", None)
-    metadata["params"] = params
-    metadata["api_provider_id"] = provider_id
-    if provider_name:
-        metadata["api_provider_name"] = provider_name
-    else:
-        metadata.pop("api_provider_name", None)
-    metadata["backend"] = _backend_for_api_mode(api_mode)
     _apply_api_images_concurrency_metadata(metadata, params)
     _update_stored_request_api_provider(storage, task_id, params)
 

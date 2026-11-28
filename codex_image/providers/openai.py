@@ -13,6 +13,7 @@ from codex_image.generation.errors import (
 )
 from codex_image.openai_images_client import OpenAIImagesImageClient, PartialImageResultsError, build_multipart_body
 from codex_image.openai_responses_client import OpenAIResponsesImageClient
+from codex_image.providers.gpt_client_execution import use_client_kwargs_execution
 from codex_image.providers.contracts import ExecutionPlan
 
 
@@ -67,16 +68,26 @@ def _parse_size(value: str) -> tuple[int | None, int | None]:
 
 
 class OpenAIImagesAdapter:
-    def __init__(self, *, transport=None) -> None:
+    def __init__(self, *, transport=None, client=None) -> None:
         self._transport = transport
+        self._client = client
 
-    def execute(self, plan: ExecutionPlan) -> GenerationResult:
-        client = OpenAIImagesImageClient(
+    def _client_for(self, plan: ExecutionPlan):
+        if self._client is not None:
+            return self._client
+        return OpenAIImagesImageClient(
             api_key=plan.provider.api_key,
             base_url=plan.provider.base_url,
             image_model=plan.binding.remote_model_id,
             transport=self._transport,
         )
+
+    def execute(self, plan: ExecutionPlan) -> GenerationResult:
+        if use_client_kwargs_execution(plan):
+            from codex_image.providers.gpt_client_execution import execute_plan_through_image_client
+
+            return execute_plan_through_image_client(self._client_for(plan), plan)
+        client = self._client_for(plan)
         request = plan.protocol_request
         payload = dict(request.json_body or {})
         path = request.path or str(payload.get("endpoint") or "/images/generations")
@@ -164,16 +175,26 @@ def _canonical_openai_images_http_error(plan: ExecutionPlan, status: int):
 
 
 class OpenAIResponsesAdapter:
-    def __init__(self, *, transport=None) -> None:
+    def __init__(self, *, transport=None, client=None) -> None:
         self._transport = transport
+        self._client = client
 
-    def execute(self, plan: ExecutionPlan) -> GenerationResult:
-        client = OpenAIResponsesImageClient(
+    def _client_for(self, plan: ExecutionPlan):
+        if self._client is not None:
+            return self._client
+        return OpenAIResponsesImageClient(
             api_key=plan.provider.api_key,
             base_url=plan.provider.base_url,
             image_model=plan.binding.remote_model_id,
             transport=self._transport,
         )
+
+    def execute(self, plan: ExecutionPlan) -> GenerationResult:
+        if use_client_kwargs_execution(plan):
+            from codex_image.providers.gpt_client_execution import execute_plan_through_image_client
+
+            return execute_plan_through_image_client(self._client_for(plan), plan)
+        client = self._client_for(plan)
         payload = dict(plan.protocol_request.json_body or {})
         body = json.dumps(client._json_request_payload(payload)).encode("utf-8")
         response = client.transport.request(

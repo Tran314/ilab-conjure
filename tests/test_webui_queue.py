@@ -1327,7 +1327,7 @@ raise SystemExit(1)
 
     def test_stop_at_execution_completion_does_not_leave_task_cancelling(self) -> None:
         from codex_image.webui.app import create_app
-        from codex_image.webui.executor import _execute_stored_task
+        from codex_image.webui.plan_executor import _execute_stored_task
 
         for failed in (False, True):
             with self.subTest(failed=failed), tempfile.TemporaryDirectory() as tmp:
@@ -1910,7 +1910,7 @@ raise SystemExit(1)
         self.assertEqual(output_files_exist, [True, True, True, False])
 
     def test_call_image_client_preserves_inner_timeout_error(self) -> None:
-        from codex_image.webui.executor_transport import _call_image_client
+        from codex_image.webui.plan_executor import _call_image_client
 
         def fail_with_http_timeout() -> object:
             raise TimeoutError("HTTP request timed out after 0.2s (timeout limit 600s)")
@@ -1922,7 +1922,7 @@ raise SystemExit(1)
             asyncio.run(run_call())
 
     def test_call_image_client_timeout_waits_for_synchronous_call_to_exit(self) -> None:
-        from codex_image.webui.executor_transport import _call_image_client
+        from codex_image.webui.plan_executor import _call_image_client
 
         call_finished = threading.Event()
 

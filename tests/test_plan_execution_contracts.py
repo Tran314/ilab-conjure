@@ -120,7 +120,7 @@ class _RecordingProtocol:
         )
 
 
-class LegacyProviderAdapterTests(unittest.TestCase):
+class PlanExecutionContractTests(unittest.TestCase):
     def test_codex_images_codec_maps_explicit_payload(self) -> None:
         for operation in ("generate", "edit"):
             for remote_model in ("gpt-image-2", "relay/custom-gpt-image"):
@@ -243,6 +243,8 @@ class LegacyProviderAdapterTests(unittest.TestCase):
         self.assertIn(b"input-bytes", body)
 
     def test_codex_adapters_delegate_to_public_clients(self) -> None:
+        # Plan execution contract: gpt codex plans execute through the client
+        # keyword API, one image per call; the queue executor drives batching.
         result = _image_result()
         plan = _plan(
             ProtocolRequest("POST", "/images/generations", "application/json", json_body={}),
@@ -251,10 +253,10 @@ class LegacyProviderAdapterTests(unittest.TestCase):
         )
         plan = replace(plan, command=_command(count=2))
         with patch("codex_image.providers.codex.CodexImagesImageClient") as client_type:
-            client_type.return_value.generate_images.return_value = [result]
+            client_type.return_value.generate_image.return_value = result
             converted = CodexImagesAdapter(auth_provider=object()).execute(plan)
-        client_type.return_value.generate_images.assert_called_once()
-        self.assertEqual(client_type.return_value.generate_images.call_args.kwargs["n"], 2)
+        client_type.return_value.generate_image.assert_called_once()
+        self.assertNotIn("n", client_type.return_value.generate_image.call_args.kwargs)
         self.assertEqual(converted.assets[0].image_bytes, b"image")
 
         responses_plan = replace(
@@ -454,7 +456,7 @@ class LegacyProviderAdapterTests(unittest.TestCase):
             self.assertNotIn(secret, dump)
         self.assertEqual(redacted.json_body["data"], "business-data")
 
-    def test_default_registry_registers_all_legacy_profiles_and_codecs(self) -> None:
+    def test_default_registry_registers_all_gpt_profiles_and_codecs(self) -> None:
         registry = default_registry(codex_auth_provider=object())
         for profile in ("codex_images", "codex_responses", "openai_images", "openai_responses"):
             self.assertIsNotNone(registry.protocol(profile))

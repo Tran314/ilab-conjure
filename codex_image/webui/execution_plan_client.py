@@ -10,66 +10,31 @@ from codex_image.client import ImageResult
 from codex_image.generation.service import GenerationService
 from codex_image.generation.types import GeneratedAsset, GenerationResult
 from codex_image.generation.errors import GenerationTimeoutError
-from codex_image.providers.contracts import ExecutionPlan
+from codex_image.providers.contracts import ExecutionPlan, ProtocolAdapter
+from codex_image.providers.gpt_client_execution import (
+    execute_plan_through_image_client,
+    use_client_kwargs_execution,
+)
 from codex_image.providers.registry import ProviderRegistry, default_registry
 from codex_image.providers.result_assets import asset_load_failure
-from codex_image.providers.transparency import transparency_request
 
 
-class _LegacyClientAdapter:
+class _InjectedClientProtocol:
+    """Delegate adapter execution to the frozen client built by the queue.
+
+    The queue owns client construction: credentials frozen in the snapshot,
+    the recording transport, and test injection all live on that instance.
+    """
+
     def __init__(self, client: Any) -> None:
-        self.client = client
+        self._client = client
 
     def execute(self, plan: ExecutionPlan) -> GenerationResult:
-        command = plan.command
-        params = {**command.parameters, **command.legacy_compat_parameters}
-        transparency = transparency_request(command, plan.binding)
-        common: dict[str, Any] = {
-            "prompt": transparency.prompt,
-            "main_model": command.main_model,
-            "model": plan.binding.remote_model_id,
-            "size": params.get("canvas.size"),
-            "quality": params.get("gpt.quality"),
-            "background": transparency.background,
-            "output_format": params.get("output.format", "png"),
-            "moderation": params.get("gpt.moderation"),
-            "output_compression": params.get("gpt.output_compression"),
-        }
-        ephemeral_reference_files: list[Any] = []
-        if plan.binding.protocol_profile.endswith("responses"):
-            common["instructions"] = transparency.instructions
-            common["web_search"] = bool(params.get("gpt.web_search"))
-            ephemeral_reference_files = list(command.reference_files)
-            common["reference_files"] = ephemeral_reference_files
-        try:
-            if command.operation == "edit":
-                result = self.client.edit_image(
-                    **common,
-                    images=[image.data_url for image in command.image_inputs],
-                    mask_image=command.mask_image,
-                    input_fidelity=params.get("gpt.input_fidelity"),
-                )
-            else:
-                result = self.client.generate_image(
-                    **common,
-                    reference_images=[image.data_url for image in command.image_inputs],
-                )
-        finally:
-            ephemeral_reference_files.clear()
-        return GenerationResult(
-            assets=(GeneratedAsset(
-                image_bytes=result.image_bytes,
-                mime_type=f"image/{result.output_format or 'png'}",
-                revised_prompt=result.revised_prompt,
-                metadata={
-                    "size": result.size,
-                    "background": result.background,
-                    "quality": result.quality,
-                    "tool_usage": result.tool_usage,
-                },
-            ),),
-            usage=dict(result.usage),
-        )
+        return execute_plan_through_image_client(self._client, plan)
+
+
+def _client_injecting_protocol(client: Any) -> ProtocolAdapter:
+    return _InjectedClientProtocol(client)
 
 
 class ExecutionPlanImageClient:
@@ -83,25 +48,22 @@ class ExecutionPlanImageClient:
         registry: ProviderRegistry | None = None,
     ) -> None:
         self._plan = plan
-        self._uses_legacy_client_adapter = (
-            plan.binding.parameter_codec.startswith("gpt_")
-            and not plan.model.id.startswith("gpt-image-2.6-")
-            and not plan.command.markup_image
+        # The queue-built client this plan executes through (transport/credentials
+        # frozen at contract construction); None when the registry's own adapters
+        # construct their transport (gemini/t8/canonical profiles).
+        self.injected_client = client if client is not None and use_client_kwargs_execution(plan) else None
+        base_registry = registry or default_registry()
+        protocol = base_registry.protocol(plan.binding.protocol_profile)
+        if client is not None and use_client_kwargs_execution(plan):
+            protocol = _client_injecting_protocol(client)
+        registry = ProviderRegistry(
+            protocols={plan.binding.protocol_profile: protocol},
+            codecs={
+                plan.binding.parameter_codec: base_registry.codec(
+                    plan.binding.parameter_codec
+                )
+            },
         )
-        if self._uses_legacy_client_adapter:
-            base_registry = registry or default_registry()
-            registry = ProviderRegistry(
-                protocols={
-                    plan.binding.protocol_profile: _LegacyClientAdapter(client)
-                },
-                codecs={
-                    plan.binding.parameter_codec: base_registry.codec(
-                        plan.binding.parameter_codec
-                    )
-                },
-            )
-        elif registry is None:
-            registry = default_registry()
         self._registry = registry
         self._service = GenerationService(None, registry)  # resolver is not used for a frozen plan
         self._condition = Condition()
@@ -146,7 +108,7 @@ class ExecutionPlanImageClient:
         return item
 
     async def call_output(self, request: Callable[[], Awaitable[ImageResult]]) -> ImageResult:
-        if self._uses_legacy_client_adapter:
+        if use_client_kwargs_execution(self._plan):
             return await request()
         # Apply transport retries to the batch before distributing its outcome.
         # A cached terminal failure must not enter each slot's retry loop.
@@ -198,7 +160,7 @@ class ExecutionPlanImageClient:
     def _execute(self, operation: str, kwargs: dict[str, Any]) -> ImageResult:
         if operation != self._plan.command.operation:
             raise RuntimeError("Execution operation differs from the frozen generation plan.")
-        if self._uses_legacy_client_adapter:
+        if use_client_kwargs_execution(self._plan):
             result = self._service.execute_plan_once(self._plan)
             if not result.assets:
                 raise RuntimeError("The provider returned no image asset.")
