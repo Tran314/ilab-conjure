@@ -54,7 +54,7 @@ from urllib.parse import urlparse
 
 from codex_image.raster_validation import MAX_RASTER_BYTES
 
-from .history_backup_format import BackupFileEntry, BackupManifest, BackupTaskEntry, canonical_task_fingerprint, parse_backup_manifest
+from .history_backup_format import BackupManifest, BackupTaskEntry, canonical_task_fingerprint, parse_backup_manifest
 from .history_backup_plan import TaskBackupPlanner, _contains_sensitive_request_key
 from .history_organizer import HistoryOrganizerError
 from .gallery_storage import GalleryRestore
