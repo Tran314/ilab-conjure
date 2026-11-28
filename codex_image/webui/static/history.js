@@ -25982,10 +25982,10 @@
     loadSummary,
     reloadNewestWindow,
     refreshCurrentWindow,
-    upsertTask
+    upsertTask: upsertTask2
   }) {
     const taskId = String(task?.task_id || "");
-    if (task && taskId) upsertTask(taskId, task);
+    if (task && taskId) upsertTask2(taskId, task);
     await loadSummary();
     const preserveCurrentWindow = Boolean(
       scroller && scroller.scrollTop > HISTORY_REALTIME_TOP_THRESHOLD
@@ -26904,6 +26904,65 @@
     return proxy2;
   }
 
+  // codex_image/webui/frontend/src/task-list-state.ts
+  function setTasks(state6, tasks) {
+    state6.tasks = tasks;
+  }
+  function upsertTask(state6, task, isOlder) {
+    if (!task?.task_id) return "invalid";
+    const taskId = String(task.task_id);
+    const previousIndex = state6.tasks.findIndex((item) => String(item?.task_id) === taskId);
+    if (previousIndex === -1) {
+      state6.tasks.unshift(task);
+      return "inserted";
+    }
+    if (isOlder(state6.tasks[previousIndex], task)) return "stale";
+    state6.tasks = state6.tasks.map((item, index) => index === previousIndex ? task : item);
+    return "replaced";
+  }
+  function selectTask(state6, taskId) {
+    state6.selectedTaskId = taskId;
+  }
+  function setPendingTaskId(state6, taskId) {
+    state6.pendingTaskId = taskId;
+  }
+  function invalidateHistoryTaskReveal(state6) {
+    state6.historyTaskReveal = null;
+    state6.historyTaskRevealSeq += 1;
+  }
+  function applyQueueStateToSlice(state6, queue) {
+    state6.queue = queue;
+  }
+  function setQueueRenderKey(state6, key2) {
+    state6.queueRenderKey = key2;
+  }
+  function bumpQueueRequestSeq(state6) {
+    state6.queueRequestSeq += 1;
+    return state6.queueRequestSeq;
+  }
+  function setQueueDispatchSyncTimerId(state6, timerId) {
+    state6.queueDispatchSyncTimerId = timerId;
+  }
+  function setRealtimeSource(state6, source) {
+    state6.realtimeSource = source;
+  }
+  function setRealtimeSnapshotNeedsArchiveMigration(state6, needs) {
+    state6.realtimeSnapshotNeedsArchiveMigration = needs;
+  }
+  function startRunFeedbackInState(state6, { actionLabel, startedAt, timerId }) {
+    state6.runFeedbackAction = actionLabel;
+    state6.runStartedAt = startedAt;
+    state6.runTimerId = timerId;
+  }
+  function stopRunFeedbackInState(state6) {
+    state6.runTimerId = null;
+    state6.runStartedAt = null;
+    state6.runFeedbackAction = null;
+  }
+  function setUiClockTimerId(state6, timerId) {
+    state6.uiClockTimerId = timerId;
+  }
+
   // codex_image/webui/frontend/src/task-cancellation.ts
   var USER_CANCELLATION_ERROR = "Task cancelled by user.";
   function taskWasCancelled(task) {
@@ -26945,19 +27004,14 @@
     const state6 = getLegacyBridge().state;
     if (!task?.task_id) return false;
     const taskId = String(task.task_id);
-    const previousIndex = state6.tasks.findIndex((item) => String(item.task_id) === taskId);
-    if (previousIndex === -1) {
-      state6.tasks.unshift(task);
-      return true;
-    }
-    const previousTask = state6.tasks[previousIndex];
-    if (taskUpdateIsOlder(previousTask, task)) return false;
-    if (previousTask?.local_pending) {
+    const previousTask = state6.tasks.find((item) => String(item.task_id) === taskId);
+    if (previousTask?.local_pending && !taskUpdateIsOlder(previousTask, task)) {
       revokeTaskUploadPreviewUrls(previousTask);
     }
-    state6.tasks = state6.tasks.map((item, index) => index === previousIndex ? task : item);
-    if (state6.pendingTaskId && String(state6.pendingTaskId) === taskId && !task.local_pending) {
-      state6.pendingTaskId = null;
+    const result = upsertTask(state6, task, taskUpdateIsOlder);
+    if (result === "stale" || result === "invalid") return false;
+    if (result === "replaced" && state6.pendingTaskId && String(state6.pendingTaskId) === taskId && !task.local_pending) {
+      setPendingTaskId(state6, null);
     }
     return true;
   }
@@ -26989,19 +27043,19 @@
       document.addEventListener("visibilitychange", handleUiClockVisibilityChange);
     }
     if (state6.uiClockTimerId || document.hidden) return;
-    state6.uiClockTimerId = window.setInterval(updateElapsedDisplays, 100);
+    setUiClockTimerId(state6, window.setInterval(updateElapsedDisplays, 100));
   }
   function handleUiClockVisibilityChange() {
     const state6 = getLegacyBridge().state;
     if (document.hidden) {
       if (state6.uiClockTimerId) {
         window.clearInterval(state6.uiClockTimerId);
-        state6.uiClockTimerId = null;
+        setUiClockTimerId(state6, null);
       }
       return;
     }
     if (!state6.uiClockTimerId) {
-      state6.uiClockTimerId = window.setInterval(updateElapsedDisplays, 100);
+      setUiClockTimerId(state6, window.setInterval(updateElapsedDisplays, 100));
       updateElapsedDisplays();
     }
   }
@@ -27110,11 +27164,10 @@
   }
   function addPendingTask(task) {
     const state6 = getLegacyBridge().state;
-    state6.historyTaskReveal = null;
-    state6.historyTaskRevealSeq += 1;
-    state6.pendingTaskId = task.task_id;
-    state6.selectedTaskId = task.task_id;
-    state6.tasks = [task, ...state6.tasks.filter((item) => item.task_id !== task.task_id)];
+    invalidateHistoryTaskReveal(state6);
+    setPendingTaskId(state6, task.task_id);
+    selectTask(state6, task.task_id);
+    setTasks(state6, [task, ...state6.tasks.filter((item) => item.task_id !== task.task_id)]);
     renderTasks();
     renderPreview(task);
   }
@@ -27123,13 +27176,13 @@
     const currentTask = state6.tasks.find((task) => task.task_id === completedTask.task_id && !task.local_pending);
     if (currentTask && taskUpdateIsOlder(currentTask, completedTask)) completedTask = currentTask;
     const removedPendingTasks = state6.tasks.filter((task) => task?.local_pending && (task.task_id === completedTask.task_id || task.task_id === pendingTaskId));
-    state6.tasks = [
+    setTasks(state6, [
       completedTask,
       ...state6.tasks.filter((task) => task.task_id !== completedTask.task_id && task.task_id !== pendingTaskId)
-    ];
+    ]);
     removedPendingTasks.forEach(revokeTaskUploadPreviewUrls);
-    state6.selectedTaskId = completedTask.task_id;
-    state6.pendingTaskId = null;
+    selectTask(state6, completedTask.task_id);
+    setPendingTaskId(state6, null);
     renderTasks();
     renderPreview(completedTask);
   }
@@ -27140,17 +27193,19 @@
     task.status = "failed";
     task.error = message;
     task.updated_at = (/* @__PURE__ */ new Date()).toISOString();
-    state6.selectedTaskId = pendingTaskId;
-    state6.pendingTaskId = null;
+    selectTask(state6, pendingTaskId);
+    setPendingTaskId(state6, null);
     renderTasks();
     renderPreview(task);
   }
   function startRunFeedback(task, actionLabel = null) {
     const { state: state6 } = getLegacyBridge();
     stopRunFeedback();
-    state6.runFeedbackAction = actionLabel;
-    state6.runStartedAt = timestampMs(task.started_at || task.created_at) || Date.now();
-    state6.runTimerId = window.setInterval(updateRunFeedback, 100);
+    startRunFeedbackInState(state6, {
+      actionLabel,
+      startedAt: timestampMs(task.started_at || task.created_at) || Date.now(),
+      timerId: window.setInterval(updateRunFeedback, 100)
+    });
     updateRunFeedback();
   }
   function updateRunFeedback() {
@@ -27169,9 +27224,7 @@
     if (state6.runTimerId) {
       window.clearInterval(state6.runTimerId);
     }
-    state6.runTimerId = null;
-    state6.runStartedAt = null;
-    state6.runFeedbackAction = null;
+    stopRunFeedbackInState(state6);
     syncRunButtonLabel();
   }
 
@@ -27209,6 +27262,8 @@
       runFeedbackAction: null,
       uiClockTimerId: null,
       previewRenderKey: null,
+      previewTask: null,
+      previewOutputUrls: [],
       tasksRenderKey: null,
       taskSearchQuery: "",
       taskSearchHistoryResultIds: [],
@@ -27249,7 +27304,6 @@
       activeColorRange: null,
       activeColorChip: null,
       activePromptSnippetRange: null,
-      activePromptSnippetChip: null,
       promptSnippetSelectionRange: null,
       promptSnippetSelectionText: "",
       addToGalleryIndex: null,
@@ -27308,21 +27362,43 @@
       suppressTaskClickAfterDrag: false,
       sidebarResize: null,
       themePreference: "system",
-      themeSystemQuery: null,
+      // Matches normalizeApiSettings() output exactly (verified: normalizing the legacy
+      // lean literal and this literal produces identical results); written out here to
+      // avoid a state-defaults -> api-provider-model import cycle.
       apiSettings: {
+        schema_version: 2,
         codex_mode: DEFAULT_CODEX_MODE,
         active_provider_id: "default",
+        default_provider_by_model: { "gpt-image-2": "default" },
         providers: [{
           id: "default",
           name: "Default",
           base_url: DEFAULT_API_BASE_URL,
           api_key: "",
+          concurrency: DEFAULT_API_IMAGES_CONCURRENCY,
+          bindings: [{
+            id: "default-gpt-image-2",
+            canonical_model_id: "gpt-image-2",
+            remote_model_id: DEFAULT_API_IMAGE_MODEL,
+            protocol_profile: "openai_images",
+            parameter_codec: "gpt_openai_images",
+            operations: ["generate", "edit"]
+          }],
           image_model: DEFAULT_API_IMAGE_MODEL,
           api_mode: DEFAULT_API_MODE,
-          images_concurrency: DEFAULT_API_IMAGES_CONCURRENCY
+          images_concurrency: DEFAULT_API_IMAGES_CONCURRENCY,
+          api_key_set: false,
+          api_key_masked: "",
+          api_key_source_provider_id: "",
+          icon_emoji: "",
+          default_model_ids: []
         }]
       },
       apiSettingsSaveTimerId: null,
+      apiProviderEditingId: null,
+      apiProviderDraft: null,
+      apiProviderDraftIsNew: false,
+      apiProviderSortMode: false,
       mainModelComboboxOpen: false,
       mainModelOptionIndex: 0,
       mainModelShowAllOptions: false
@@ -32315,7 +32391,7 @@
     const state6 = getState();
     closeRealtimeUpdates();
     realtimeUpdatesEnabled = true;
-    state6.realtimeSnapshotNeedsArchiveMigration = migrateLegacyArchives;
+    setRealtimeSnapshotNeedsArchiveMigration(state6, migrateLegacyArchives);
     if (!window.EventSource) {
       realtimeConnectionNeedsResync = true;
       void requestRealtimeResync();
@@ -32328,7 +32404,7 @@
     const state6 = getState();
     state6.realtimeSource?.close();
     const source = new EventSource(REALTIME_EVENTS_URL);
-    state6.realtimeSource = source;
+    setRealtimeSource(state6, source);
     resetRealtimeWatchdog(source);
     source.onopen = () => {
       if (state6.realtimeSource !== source) return;
@@ -32403,7 +32479,7 @@
     realtimeWatchdogTimerId = null;
     if (!state6.realtimeSource) return;
     state6.realtimeSource.close();
-    state6.realtimeSource = null;
+    setRealtimeSource(state6, null);
   }
   async function resyncRealtimeState(signal) {
     const bridge8 = getLegacyBridge();
@@ -32523,7 +32599,7 @@
   async function refreshQueue({ signal, throwOnError = false } = {}) {
     const bridge8 = getLegacyBridge();
     const state6 = bridge8.state;
-    let requestSeq = ++state6.queueRequestSeq;
+    let requestSeq = bumpQueueRequestSeq(state6);
     const generation = realtimeGeneration;
     let expectedQueue = state6.queue;
     try {
@@ -32559,13 +32635,13 @@
     };
   }
   function invalidateQueueRequests() {
-    getState().queueRequestSeq += 1;
+    bumpQueueRequestSeq(getState());
   }
   function applyQueueState(queue, { deferTaskListRender = false, sync } = {}) {
     const state6 = getState();
     if (!acceptQueueSnapshot(state6, sync)) return;
     if (!sync) invalidateQueueRequests();
-    state6.queue = normalizeQueueState(queue);
+    applyQueueStateToSlice(state6, normalizeQueueState(queue));
     renderQueue({ deferTaskListRender });
   }
   function renderQueue({ deferTaskListRender = false } = {}) {
@@ -32595,7 +32671,7 @@
       updateQueueElapsedDisplays();
       return;
     }
-    state6.queueRenderKey = nextRenderKey;
+    setQueueRenderKey(state6, nextRenderKey);
     if (!deferTaskListRender) {
       renderActiveTaskGroupForQueueChange();
     }
@@ -32646,18 +32722,18 @@
   function scheduleQueueDispatchSync() {
     const state6 = getState();
     if (state6.queueDispatchSyncTimerId) return;
-    state6.queueDispatchSyncTimerId = window.setTimeout(() => {
-      state6.queueDispatchSyncTimerId = null;
+    setQueueDispatchSyncTimerId(state6, window.setTimeout(() => {
+      setQueueDispatchSyncTimerId(state6, null);
       if (isQueueDispatchPending()) {
         void refreshQueue();
       }
-    }, QUEUE_DISPATCH_RESYNC_DELAY_MS);
+    }, QUEUE_DISPATCH_RESYNC_DELAY_MS));
   }
   function clearQueueDispatchSync() {
     const state6 = getState();
     if (!state6.queueDispatchSyncTimerId) return;
     window.clearTimeout(state6.queueDispatchSyncTimerId);
-    state6.queueDispatchSyncTimerId = null;
+    setQueueDispatchSyncTimerId(state6, null);
   }
   function queueListRenderKey() {
     const state6 = getState();
@@ -33223,11 +33299,73 @@
     });
   }
 
+  // codex_image/webui/frontend/src/notification-state.ts
+  var MAX_TASK_NOTIFICATIONS = 30;
+  var MAX_SEEN_TASK_NOTIFICATION_KEYS = 400;
+  function defaultTaskNotificationSettings() {
+    return { inApp: true, system: false };
+  }
+  function openNotificationCenterState(state6) {
+    state6.taskNotificationCenterOpen = true;
+    state6.taskNotifications = state6.taskNotifications.map((notification) => ({
+      ...notification,
+      unread: false
+    }));
+  }
+  function closeNotificationCenterState(state6) {
+    if (!state6.taskNotificationCenterOpen) return false;
+    state6.taskNotificationCenterOpen = false;
+    return true;
+  }
+  function addTaskNotificationToState(state6, notification) {
+    state6.taskNotifications = [notification, ...state6.taskNotifications].slice(0, MAX_TASK_NOTIFICATIONS);
+  }
+  function clearTaskNotificationsInState(state6) {
+    state6.taskNotifications = [];
+  }
+  function markTaskNotificationReadInState(state6, notificationId) {
+    state6.taskNotifications = state6.taskNotifications.map((notification) => notification.id === notificationId ? { ...notification, unread: false } : notification);
+  }
+  function unreadTaskNotificationCount(state6) {
+    return state6.taskNotifications.filter((notification) => notification.unread).length;
+  }
+  function syncUnreadTaskNotificationCount(state6) {
+    const count = unreadTaskNotificationCount(state6);
+    state6.taskNotificationUnreadCount = count;
+    return count;
+  }
+  function setTaskNotificationSettings(state6, patch) {
+    state6.taskNotificationSettings = { ...state6.taskNotificationSettings, ...patch };
+  }
+  function restoreTaskNotificationSettingsInState(state6, stored, systemPermissionGranted) {
+    state6.taskNotificationSettings = {
+      inApp: stored.inApp !== false,
+      system: stored.system === true && systemPermissionGranted
+    };
+  }
+  function registerTaskNotificationToastTimer(state6, timerId) {
+    state6.taskNotificationToastTimerIds.push(timerId);
+  }
+  function unregisterTaskNotificationToastTimer(state6, timerId) {
+    state6.taskNotificationToastTimerIds = state6.taskNotificationToastTimerIds.filter((id) => id !== timerId);
+  }
+  function rememberTaskNotificationKey(state6, key2) {
+    state6.taskNotificationSeenKeys.add(key2);
+    while (state6.taskNotificationSeenKeys.size > MAX_SEEN_TASK_NOTIFICATION_KEYS) {
+      const firstKey = state6.taskNotificationSeenKeys.values().next().value;
+      if (typeof firstKey !== "string") break;
+      state6.taskNotificationSeenKeys.delete(firstKey);
+    }
+  }
+  function restoreTaskNotificationSeenKeysInState(state6, stored) {
+    state6.taskNotificationSeenKeys = new Set(
+      Array.isArray(stored) ? stored.filter((key2) => typeof key2 === "string") : []
+    );
+  }
+
   // codex_image/webui/frontend/src/task-notifications.ts
   var TASK_NOTIFICATION_SETTINGS_KEY = "codex-image-task-notification-settings";
   var TASK_NOTIFICATION_SEEN_KEY = "codex-image-task-notification-seen";
-  var MAX_TASK_NOTIFICATIONS = 30;
-  var MAX_SEEN_TASK_NOTIFICATION_KEYS = 400;
   var TASK_NOTIFICATION_TOAST_MS = 5200;
   var TRANSIENT_NOTICE_MS = 4200;
   var taskNotificationsFeatureInitialized = false;
@@ -33283,18 +33421,11 @@
     return !getLegacyBridge().state.taskNotificationSeenKeys.has(taskNotificationSeenKey(nextTask, status));
   }
   function openTaskNotificationCenter() {
-    const state6 = getLegacyBridge().state;
-    state6.taskNotificationCenterOpen = true;
-    state6.taskNotifications = state6.taskNotifications.map((notification) => ({
-      ...notification,
-      unread: false
-    }));
+    openNotificationCenterState(getLegacyBridge().state);
     renderTaskNotifications();
   }
   function closeTaskNotificationCenter() {
-    const state6 = getLegacyBridge().state;
-    if (!state6.taskNotificationCenterOpen) return;
-    state6.taskNotificationCenterOpen = false;
+    if (!closeNotificationCenterState(getLegacyBridge().state)) return;
     renderTaskNotifications();
   }
   function toggleTaskNotificationCenter() {
@@ -33308,8 +33439,7 @@
     const bridge8 = getLegacyBridge();
     const state6 = bridge8.state;
     const els11 = bridge8.els;
-    const unreadCount = state6.taskNotifications.filter((notification) => notification.unread).length;
-    state6.taskNotificationUnreadCount = unreadCount;
+    const unreadCount = syncUnreadTaskNotificationCount(state6);
     const unreadLabel = unreadCount > 0 ? formatTranslation("notifications.unread", { count: unreadCount }) : translate("notifications.title");
     if (els11.taskNotificationBadge) {
       els11.taskNotificationBadge.textContent = "";
@@ -33381,11 +33511,7 @@
   function handleTaskNotificationInAppChange(event) {
     const input = event.currentTarget;
     if (!(input instanceof HTMLInputElement)) return;
-    const state6 = getLegacyBridge().state;
-    state6.taskNotificationSettings = {
-      ...state6.taskNotificationSettings,
-      inApp: input.checked
-    };
+    setTaskNotificationSettings(getLegacyBridge().state, { inApp: input.checked });
     persistTaskNotificationSettings();
   }
   async function handleTaskNotificationSystemChange(event) {
@@ -33393,12 +33519,12 @@
     if (!(input instanceof HTMLInputElement)) return;
     const state6 = getLegacyBridge().state;
     if (!input.checked) {
-      state6.taskNotificationSettings = { ...state6.taskNotificationSettings, system: false };
+      setTaskNotificationSettings(state6, { system: false });
       persistTaskNotificationSettings();
       return;
     }
     const granted = await requestSystemNotificationPermission();
-    state6.taskNotificationSettings = { ...state6.taskNotificationSettings, system: granted };
+    setTaskNotificationSettings(state6, { system: granted });
     input.checked = granted;
     persistTaskNotificationSettings();
   }
@@ -33413,13 +33539,11 @@
     if (event.key === "Escape") closeTaskNotificationCenter();
   }
   function addTaskNotification(notification) {
-    const state6 = getLegacyBridge().state;
-    state6.taskNotifications = [notification, ...state6.taskNotifications].slice(0, MAX_TASK_NOTIFICATIONS);
+    addTaskNotificationToState(getLegacyBridge().state, notification);
     renderTaskNotifications();
   }
   function clearTaskNotifications() {
-    const state6 = getLegacyBridge().state;
-    state6.taskNotifications = [];
+    clearTaskNotificationsInState(getLegacyBridge().state);
     renderTaskNotifications();
   }
   function showTaskNotificationToast(notification) {
@@ -33438,9 +33562,9 @@
     region.prepend(toast);
     const timerId = window.setTimeout(() => {
       toast.remove();
-      bridge8.state.taskNotificationToastTimerIds = bridge8.state.taskNotificationToastTimerIds.filter((id) => id !== timerId);
+      unregisterTaskNotificationToastTimer(bridge8.state, timerId);
     }, TASK_NOTIFICATION_TOAST_MS);
-    bridge8.state.taskNotificationToastTimerIds.push(timerId);
+    registerTaskNotificationToastTimer(bridge8.state, timerId);
   }
   function sendSystemTaskNotification(notification) {
     const settings = getLegacyBridge().state.taskNotificationSettings;
@@ -33465,16 +33589,15 @@
     }
     window.focus();
     try {
-      const selectTask = bridge8.methods.selectTask;
-      if (typeof selectTask !== "function") throw new Error("selectTask is unavailable");
-      await selectTask(task.task_id);
+      const selectTask2 = bridge8.methods.selectTask;
+      if (typeof selectTask2 !== "function") throw new Error("selectTask is unavailable");
+      await selectTask2(task.task_id);
     } catch {
       setStatus5(translate("notifications.taskMissing"), "error");
     }
   }
   function markTaskNotificationRead(notificationId) {
-    const state6 = getLegacyBridge().state;
-    state6.taskNotifications = state6.taskNotifications.map((notification) => notification.id === notificationId ? { ...notification, unread: false } : notification);
+    markTaskNotificationReadInState(getLegacyBridge().state, notificationId);
     renderTaskNotifications();
   }
   function notificationById(notificationId) {
@@ -33583,32 +33706,23 @@
     return `${task.task_id}:${status}:${revision}`;
   }
   function rememberTaskNotification(task, status) {
-    const state6 = getLegacyBridge().state;
-    state6.taskNotificationSeenKeys.add(taskNotificationSeenKey(task, status));
-    while (state6.taskNotificationSeenKeys.size > MAX_SEEN_TASK_NOTIFICATION_KEYS) {
-      const firstKey = state6.taskNotificationSeenKeys.values().next().value;
-      if (typeof firstKey !== "string") break;
-      state6.taskNotificationSeenKeys.delete(firstKey);
-    }
+    rememberTaskNotificationKey(getLegacyBridge().state, taskNotificationSeenKey(task, status));
     persistTaskNotificationSeenKeys();
   }
   function restoreTaskNotificationSettings() {
     const state6 = getLegacyBridge().state;
-    state6.taskNotificationSettings = defaultTaskNotificationSettings();
     try {
       const stored = JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SETTINGS_KEY) || "{}");
-      state6.taskNotificationSettings = {
-        inApp: stored.inApp !== false,
-        system: stored.system === true && typeof Notification !== "undefined" && Notification.permission === "granted"
-      };
+      restoreTaskNotificationSettingsInState(
+        state6,
+        stored,
+        typeof Notification !== "undefined" && Notification.permission === "granted"
+      );
     } catch {
       state6.taskNotificationSettings = defaultTaskNotificationSettings();
     }
     persistTaskNotificationSettings();
     syncTaskNotificationSettingsInputs();
-  }
-  function defaultTaskNotificationSettings() {
-    return { inApp: true, system: false };
   }
   function persistTaskNotificationSettings() {
     try {
@@ -33630,8 +33744,7 @@
   function restoreTaskNotificationSeenKeys() {
     const state6 = getLegacyBridge().state;
     try {
-      const stored = JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SEEN_KEY) || "[]");
-      state6.taskNotificationSeenKeys = new Set(Array.isArray(stored) ? stored.filter((key2) => typeof key2 === "string") : []);
+      restoreTaskNotificationSeenKeysInState(state6, JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SEEN_KEY) || "[]"));
     } catch {
       state6.taskNotificationSeenKeys = /* @__PURE__ */ new Set();
     }

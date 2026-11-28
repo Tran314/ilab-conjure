@@ -21984,6 +21984,205 @@
     return proxy2;
   }
 
+  // codex_image/webui/frontend/src/task-list-state.ts
+  function setTasks(state33, tasks) {
+    state33.tasks = tasks;
+  }
+  function unshiftTask(state33, task) {
+    state33.tasks.unshift(task);
+  }
+  function pushTask(state33, task) {
+    state33.tasks.push(task);
+  }
+  function replaceTaskAt(state33, index, task) {
+    state33.tasks.splice(index, 1, task);
+  }
+  function mapTasks(state33, map) {
+    state33.tasks = state33.tasks.map(map);
+  }
+  function removeTasksByIds(state33, taskIds) {
+    const before = state33.tasks.length;
+    const ids = new Set(taskIds.map(String));
+    state33.tasks = state33.tasks.filter((task) => !ids.has(String(task?.task_id || "")));
+    return before - state33.tasks.length;
+  }
+  function upsertTask(state33, task, isOlder) {
+    if (!task?.task_id) return "invalid";
+    const taskId = String(task.task_id);
+    const previousIndex = state33.tasks.findIndex((item) => String(item?.task_id) === taskId);
+    if (previousIndex === -1) {
+      state33.tasks.unshift(task);
+      return "inserted";
+    }
+    if (isOlder(state33.tasks[previousIndex], task)) return "stale";
+    state33.tasks = state33.tasks.map((item, index) => index === previousIndex ? task : item);
+    return "replaced";
+  }
+  function selectTask(state33, taskId) {
+    state33.selectedTaskId = taskId;
+  }
+  function setPendingTaskId(state33, taskId) {
+    state33.pendingTaskId = taskId;
+  }
+  function invalidateHistoryTaskReveal(state33) {
+    state33.historyTaskReveal = null;
+    state33.historyTaskRevealSeq += 1;
+  }
+  function activateHistoryTaskReveal(state33, reveal) {
+    state33.historyTaskReveal = reveal;
+  }
+  function invalidateTasksRenderKey(state33) {
+    state33.tasksRenderKey = null;
+  }
+  function bumpTasksRequestSeq(state33) {
+    state33.tasksRequestSeq += 1;
+    return state33.tasksRequestSeq;
+  }
+  function applyQueueStateToSlice(state33, queue) {
+    state33.queue = queue;
+  }
+  function reorderWaitingQueueTasks(state33, waiting) {
+    state33.queue = { ...state33.queue, waiting };
+  }
+  function setQueueRenderKey(state33, key2) {
+    state33.queueRenderKey = key2;
+  }
+  function bumpQueueRequestSeq(state33) {
+    state33.queueRequestSeq += 1;
+    return state33.queueRequestSeq;
+  }
+  function setQueueDispatchSyncTimerId(state33, timerId) {
+    state33.queueDispatchSyncTimerId = timerId;
+  }
+  function setQueueDragTaskId(state33, taskId) {
+    state33.queueDragTaskId = taskId;
+  }
+  function setRealtimeSource(state33, source) {
+    state33.realtimeSource = source;
+  }
+  function setRealtimeSnapshotNeedsArchiveMigration(state33, needs) {
+    state33.realtimeSnapshotNeedsArchiveMigration = needs;
+  }
+  function applySidebarGroupSnapshot(state33, taskGroups) {
+    state33.taskSidebarGroupLoadError = null;
+    state33.taskSidebarGroupCounts = Object.fromEntries(
+      taskGroups.map((group) => [String(group?.key || ""), Math.max(0, Number(group?.count || 0))])
+    );
+    state33.taskSidebarGroupLoadedCounts = Object.fromEntries(
+      taskGroups.map((group) => [String(group?.key || ""), Array.isArray(group?.tasks) ? group.tasks.length : 0])
+    );
+  }
+  function setSidebarGroupLoading(state33, key2) {
+    state33.taskSidebarGroupLoading = key2;
+  }
+  function setSidebarGroupLoadError(state33, key2) {
+    state33.taskSidebarGroupLoadError = key2;
+  }
+  function setSidebarGroupCount(state33, key2, count) {
+    state33.taskSidebarGroupCounts[key2] = count;
+  }
+  function setSidebarGroupLoadedCount(state33, key2, count) {
+    state33.taskSidebarGroupLoadedCounts[key2] = count;
+  }
+  function toggleActiveTaskGroupCollapsed(state33) {
+    state33.activeTaskGroupCollapsed = !state33.activeTaskGroupCollapsed;
+    return state33.activeTaskGroupCollapsed;
+  }
+  function setExpandedTaskGroupKeyInState(state33, key2, { animate = false } = {}) {
+    state33.expandedTaskGroupKey = key2;
+    if (animate) state33.expandedTaskGroupAnimationPending = true;
+  }
+  function clearExpandedTaskGroupAnimationPending(state33) {
+    state33.expandedTaskGroupAnimationPending = false;
+  }
+  function pinLatestTaskAtTop(state33, expiresAt) {
+    state33.latestTaskKeepAtTop = true;
+    state33.latestTaskKeepAtTopExpiresAt = expiresAt;
+  }
+  function releaseLatestTaskTopPin(state33) {
+    state33.latestTaskKeepAtTop = false;
+    state33.latestTaskKeepAtTopExpiresAt = 0;
+  }
+  function setLatestTaskNoticeCount(state33, count) {
+    state33.latestTaskNoticeCount = count;
+  }
+  function setTaskSearchQuery(state33, query) {
+    state33.taskSearchQuery = query;
+  }
+  function applyTaskSearchHistoryResults(state33, tasks, resultIds, query) {
+    state33.tasks = tasks;
+    state33.taskSearchHistoryResultIds = resultIds;
+    state33.taskSearchHistoryResultQuery = query;
+    state33.tasksRenderKey = null;
+  }
+  function clearTaskSearchHistoryResultsInState(state33, keep) {
+    const previousResultIds = new Set((state33.taskSearchHistoryResultIds || []).map(String));
+    if (!previousResultIds.size) return;
+    state33.tasks = state33.tasks.filter((task) => {
+      const taskId = String(task?.task_id || "");
+      return !previousResultIds.has(taskId) || keep(task);
+    });
+    state33.taskSearchHistoryResultIds = [];
+    state33.taskSearchHistoryResultQuery = "";
+    state33.tasksRenderKey = null;
+  }
+  function setBatchMode(state33, enabled) {
+    state33.batchMode = enabled;
+  }
+  function clearBatchSelection(state33) {
+    state33.batchSelectedTaskIds = [];
+    state33.batchSelectionAnchorTaskId = null;
+    state33.batchSelectionIncludesUnloaded = false;
+  }
+  function resetBatchMode(state33) {
+    clearBatchSelection(state33);
+    state33.batchMode = false;
+  }
+  function setBatchSelectedTaskIds(state33, ids, { anchorTaskId = void 0, includesUnloaded = void 0 } = {}) {
+    state33.batchSelectedTaskIds = ids;
+    if (anchorTaskId !== void 0) state33.batchSelectionAnchorTaskId = anchorTaskId;
+    if (includesUnloaded !== void 0) state33.batchSelectionIncludesUnloaded = includesUnloaded;
+  }
+  function addBatchSelectedTaskId(state33, id) {
+    if (!state33.batchSelectedTaskIds.includes(id)) state33.batchSelectedTaskIds.push(id);
+    state33.batchSelectionAnchorTaskId = id;
+  }
+  function removeBatchSelectedTaskId(state33, id) {
+    state33.batchSelectedTaskIds = state33.batchSelectedTaskIds.filter((item) => item !== id);
+  }
+  function setBatchSelectionAnchorTaskId(state33, id) {
+    state33.batchSelectionAnchorTaskId = id;
+  }
+  function setBatchSelectionIncludesUnloaded(state33, value) {
+    state33.batchSelectionIncludesUnloaded = value;
+  }
+  function setBatchSelectionDrag(state33, drag) {
+    state33.batchSelectionDrag = drag;
+  }
+  function suppressTaskClickAfterDrag(state33, suppress) {
+    state33.suppressTaskClickAfterDrag = suppress;
+  }
+  function setPreviewRenderKey(state33, key2) {
+    state33.previewRenderKey = key2;
+  }
+  function bindPreviewTask(state33, task, outputUrls) {
+    state33.previewTask = task || null;
+    state33.previewOutputUrls = outputUrls.slice();
+  }
+  function startRunFeedbackInState(state33, { actionLabel, startedAt, timerId }) {
+    state33.runFeedbackAction = actionLabel;
+    state33.runStartedAt = startedAt;
+    state33.runTimerId = timerId;
+  }
+  function stopRunFeedbackInState(state33) {
+    state33.runTimerId = null;
+    state33.runStartedAt = null;
+    state33.runFeedbackAction = null;
+  }
+  function setUiClockTimerId(state33, timerId) {
+    state33.uiClockTimerId = timerId;
+  }
+
   // codex_image/webui/frontend/src/task-cancellation.ts
   var USER_CANCELLATION_ERROR = "Task cancelled by user.";
   function taskWasCancelled(task) {
@@ -22088,19 +22287,14 @@
     const state33 = getLegacyBridge().state;
     if (!task?.task_id) return false;
     const taskId = String(task.task_id);
-    const previousIndex = state33.tasks.findIndex((item) => String(item.task_id) === taskId);
-    if (previousIndex === -1) {
-      state33.tasks.unshift(task);
-      return true;
-    }
-    const previousTask = state33.tasks[previousIndex];
-    if (taskUpdateIsOlder(previousTask, task)) return false;
-    if (previousTask?.local_pending) {
+    const previousTask = state33.tasks.find((item) => String(item.task_id) === taskId);
+    if (previousTask?.local_pending && !taskUpdateIsOlder(previousTask, task)) {
       revokeTaskUploadPreviewUrls(previousTask);
     }
-    state33.tasks = state33.tasks.map((item, index) => index === previousIndex ? task : item);
-    if (state33.pendingTaskId && String(state33.pendingTaskId) === taskId && !task.local_pending) {
-      state33.pendingTaskId = null;
+    const result = upsertTask(state33, task, taskUpdateIsOlder);
+    if (result === "stale" || result === "invalid") return false;
+    if (result === "replaced" && state33.pendingTaskId && String(state33.pendingTaskId) === taskId && !task.local_pending) {
+      setPendingTaskId(state33, null);
     }
     return true;
   }
@@ -22132,19 +22326,19 @@
       document.addEventListener("visibilitychange", handleUiClockVisibilityChange);
     }
     if (state33.uiClockTimerId || document.hidden) return;
-    state33.uiClockTimerId = window.setInterval(updateElapsedDisplays, 100);
+    setUiClockTimerId(state33, window.setInterval(updateElapsedDisplays, 100));
   }
   function handleUiClockVisibilityChange() {
     const state33 = getLegacyBridge().state;
     if (document.hidden) {
       if (state33.uiClockTimerId) {
         window.clearInterval(state33.uiClockTimerId);
-        state33.uiClockTimerId = null;
+        setUiClockTimerId(state33, null);
       }
       return;
     }
     if (!state33.uiClockTimerId) {
-      state33.uiClockTimerId = window.setInterval(updateElapsedDisplays, 100);
+      setUiClockTimerId(state33, window.setInterval(updateElapsedDisplays, 100));
       updateElapsedDisplays();
     }
   }
@@ -22253,11 +22447,10 @@
   }
   function addPendingTask(task) {
     const state33 = getLegacyBridge().state;
-    state33.historyTaskReveal = null;
-    state33.historyTaskRevealSeq += 1;
-    state33.pendingTaskId = task.task_id;
-    state33.selectedTaskId = task.task_id;
-    state33.tasks = [task, ...state33.tasks.filter((item) => item.task_id !== task.task_id)];
+    invalidateHistoryTaskReveal(state33);
+    setPendingTaskId(state33, task.task_id);
+    selectTask(state33, task.task_id);
+    setTasks(state33, [task, ...state33.tasks.filter((item) => item.task_id !== task.task_id)]);
     renderTasks();
     renderPreview(task);
   }
@@ -22266,13 +22459,13 @@
     const currentTask = state33.tasks.find((task) => task.task_id === completedTask.task_id && !task.local_pending);
     if (currentTask && taskUpdateIsOlder(currentTask, completedTask)) completedTask = currentTask;
     const removedPendingTasks = state33.tasks.filter((task) => task?.local_pending && (task.task_id === completedTask.task_id || task.task_id === pendingTaskId));
-    state33.tasks = [
+    setTasks(state33, [
       completedTask,
       ...state33.tasks.filter((task) => task.task_id !== completedTask.task_id && task.task_id !== pendingTaskId)
-    ];
+    ]);
     removedPendingTasks.forEach(revokeTaskUploadPreviewUrls);
-    state33.selectedTaskId = completedTask.task_id;
-    state33.pendingTaskId = null;
+    selectTask(state33, completedTask.task_id);
+    setPendingTaskId(state33, null);
     renderTasks();
     renderPreview(completedTask);
   }
@@ -22283,17 +22476,19 @@
     task.status = "failed";
     task.error = message;
     task.updated_at = (/* @__PURE__ */ new Date()).toISOString();
-    state33.selectedTaskId = pendingTaskId;
-    state33.pendingTaskId = null;
+    selectTask(state33, pendingTaskId);
+    setPendingTaskId(state33, null);
     renderTasks();
     renderPreview(task);
   }
   function startRunFeedback(task, actionLabel = null) {
     const { state: state33 } = getLegacyBridge();
     stopRunFeedback();
-    state33.runFeedbackAction = actionLabel;
-    state33.runStartedAt = timestampMs(task.started_at || task.created_at) || Date.now();
-    state33.runTimerId = window.setInterval(updateRunFeedback, 100);
+    startRunFeedbackInState(state33, {
+      actionLabel,
+      startedAt: timestampMs(task.started_at || task.created_at) || Date.now(),
+      timerId: window.setInterval(updateRunFeedback, 100)
+    });
     updateRunFeedback();
   }
   function updateRunFeedback() {
@@ -22312,9 +22507,7 @@
     if (state33.runTimerId) {
       window.clearInterval(state33.runTimerId);
     }
-    state33.runTimerId = null;
-    state33.runStartedAt = null;
-    state33.runFeedbackAction = null;
+    stopRunFeedbackInState(state33);
     syncRunButtonLabel();
   }
 
@@ -22353,6 +22546,8 @@
       runFeedbackAction: null,
       uiClockTimerId: null,
       previewRenderKey: null,
+      previewTask: null,
+      previewOutputUrls: [],
       tasksRenderKey: null,
       taskSearchQuery: "",
       taskSearchHistoryResultIds: [],
@@ -22393,7 +22588,6 @@
       activeColorRange: null,
       activeColorChip: null,
       activePromptSnippetRange: null,
-      activePromptSnippetChip: null,
       promptSnippetSelectionRange: null,
       promptSnippetSelectionText: "",
       addToGalleryIndex: null,
@@ -22452,21 +22646,43 @@
       suppressTaskClickAfterDrag: false,
       sidebarResize: null,
       themePreference: "system",
-      themeSystemQuery: null,
+      // Matches normalizeApiSettings() output exactly (verified: normalizing the legacy
+      // lean literal and this literal produces identical results); written out here to
+      // avoid a state-defaults -> api-provider-model import cycle.
       apiSettings: {
+        schema_version: 2,
         codex_mode: DEFAULT_CODEX_MODE,
         active_provider_id: "default",
+        default_provider_by_model: { "gpt-image-2": "default" },
         providers: [{
           id: "default",
           name: "Default",
           base_url: DEFAULT_API_BASE_URL,
           api_key: "",
+          concurrency: DEFAULT_API_IMAGES_CONCURRENCY,
+          bindings: [{
+            id: "default-gpt-image-2",
+            canonical_model_id: "gpt-image-2",
+            remote_model_id: DEFAULT_API_IMAGE_MODEL,
+            protocol_profile: "openai_images",
+            parameter_codec: "gpt_openai_images",
+            operations: ["generate", "edit"]
+          }],
           image_model: DEFAULT_API_IMAGE_MODEL,
           api_mode: DEFAULT_API_MODE,
-          images_concurrency: DEFAULT_API_IMAGES_CONCURRENCY
+          images_concurrency: DEFAULT_API_IMAGES_CONCURRENCY,
+          api_key_set: false,
+          api_key_masked: "",
+          api_key_source_provider_id: "",
+          icon_emoji: "",
+          default_model_ids: []
         }]
       },
       apiSettingsSaveTimerId: null,
+      apiProviderEditingId: null,
+      apiProviderDraft: null,
+      apiProviderDraftIsNew: false,
+      apiProviderSortMode: false,
       mainModelComboboxOpen: false,
       mainModelOptionIndex: 0,
       mainModelShowAllOptions: false
@@ -40511,7 +40727,7 @@ ${hint}` : hint);
     }
     const transitionSeq = state5.galleryGridTransitionSeq + 1;
     state5.galleryGridTransitionSeq = transitionSeq;
-    window.clearTimeout(state5.galleryGridTransitionTimerId);
+    window.clearTimeout(state5.galleryGridTransitionTimerId ?? void 0);
     els6.galleryGrid.querySelectorAll(".gallery-grid-layer").forEach((layer) => {
       if (layer !== currentLayer) layer.remove();
     });
@@ -40544,7 +40760,7 @@ ${hint}` : hint);
   }
   function resetGalleryGridTransition(invalidate = true) {
     if (invalidate) state5.galleryGridTransitionSeq += 1;
-    window.clearTimeout(state5.galleryGridTransitionTimerId);
+    window.clearTimeout(state5.galleryGridTransitionTimerId ?? void 0);
     state5.galleryGridTransitionTimerId = null;
     els6.galleryGrid?.classList.remove("is-transitioning");
     if (els6.galleryGrid) els6.galleryGrid.style.height = "";
@@ -40951,7 +41167,7 @@ ${hint}` : hint);
     throw new Error(translate("gallery.cannotAddImage"));
   }
   async function saveUploadToGallery() {
-    const source = state6.images[state6.addToGalleryIndex];
+    const source = state6.addToGalleryIndex !== null ? state6.images[state6.addToGalleryIndex] : void 0;
     if (!canAddSourceToGallery(source)) return;
     const name = els7.galleryNameInput.value.trim();
     const category = els7.galleryCategoryInput.value;
@@ -40972,7 +41188,7 @@ ${hint}` : hint);
       if (!response.ok) {
         throw new Error(data.detail || translate("gallery.saveFailed"));
       }
-      state6.images[state6.addToGalleryIndex] = gallerySource2(data.item);
+      if (state6.addToGalleryIndex !== null) state6.images[state6.addToGalleryIndex] = gallerySource2(data.item);
       if (source.kind === "upload") revokeUploadPreviewUrl2(source);
       await refreshGallery2();
       closeAddToGallery();
@@ -44921,6 +45137,70 @@ ${hint}` : hint);
     initApiProviderSortFeature();
   }
 
+  // codex_image/webui/frontend/src/notification-state.ts
+  var MAX_TASK_NOTIFICATIONS = 30;
+  var MAX_SEEN_TASK_NOTIFICATION_KEYS = 400;
+  function defaultTaskNotificationSettings() {
+    return { inApp: true, system: false };
+  }
+  function openNotificationCenterState(state33) {
+    state33.taskNotificationCenterOpen = true;
+    state33.taskNotifications = state33.taskNotifications.map((notification) => ({
+      ...notification,
+      unread: false
+    }));
+  }
+  function closeNotificationCenterState(state33) {
+    if (!state33.taskNotificationCenterOpen) return false;
+    state33.taskNotificationCenterOpen = false;
+    return true;
+  }
+  function addTaskNotificationToState(state33, notification) {
+    state33.taskNotifications = [notification, ...state33.taskNotifications].slice(0, MAX_TASK_NOTIFICATIONS);
+  }
+  function clearTaskNotificationsInState(state33) {
+    state33.taskNotifications = [];
+  }
+  function markTaskNotificationReadInState(state33, notificationId) {
+    state33.taskNotifications = state33.taskNotifications.map((notification) => notification.id === notificationId ? { ...notification, unread: false } : notification);
+  }
+  function unreadTaskNotificationCount(state33) {
+    return state33.taskNotifications.filter((notification) => notification.unread).length;
+  }
+  function syncUnreadTaskNotificationCount(state33) {
+    const count = unreadTaskNotificationCount(state33);
+    state33.taskNotificationUnreadCount = count;
+    return count;
+  }
+  function setTaskNotificationSettings(state33, patch) {
+    state33.taskNotificationSettings = { ...state33.taskNotificationSettings, ...patch };
+  }
+  function restoreTaskNotificationSettingsInState(state33, stored, systemPermissionGranted) {
+    state33.taskNotificationSettings = {
+      inApp: stored.inApp !== false,
+      system: stored.system === true && systemPermissionGranted
+    };
+  }
+  function registerTaskNotificationToastTimer(state33, timerId) {
+    state33.taskNotificationToastTimerIds.push(timerId);
+  }
+  function unregisterTaskNotificationToastTimer(state33, timerId) {
+    state33.taskNotificationToastTimerIds = state33.taskNotificationToastTimerIds.filter((id) => id !== timerId);
+  }
+  function rememberTaskNotificationKey(state33, key2) {
+    state33.taskNotificationSeenKeys.add(key2);
+    while (state33.taskNotificationSeenKeys.size > MAX_SEEN_TASK_NOTIFICATION_KEYS) {
+      const firstKey = state33.taskNotificationSeenKeys.values().next().value;
+      if (typeof firstKey !== "string") break;
+      state33.taskNotificationSeenKeys.delete(firstKey);
+    }
+  }
+  function restoreTaskNotificationSeenKeysInState(state33, stored) {
+    state33.taskNotificationSeenKeys = new Set(
+      Array.isArray(stored) ? stored.filter((key2) => typeof key2 === "string") : []
+    );
+  }
+
   // codex_image/webui/frontend/src/theme-preference.ts
   var THEME_STORAGE_KEY = "codex-image-theme-preference";
   var themeTransitionFrame = null;
@@ -45024,8 +45304,6 @@ ${hint}` : hint);
   // codex_image/webui/frontend/src/task-notifications.ts
   var TASK_NOTIFICATION_SETTINGS_KEY = "codex-image-task-notification-settings";
   var TASK_NOTIFICATION_SEEN_KEY = "codex-image-task-notification-seen";
-  var MAX_TASK_NOTIFICATIONS = 30;
-  var MAX_SEEN_TASK_NOTIFICATION_KEYS = 400;
   var TASK_NOTIFICATION_TOAST_MS = 5200;
   var TRANSIENT_NOTICE_MS = 4200;
   function readUserConfigClientPreferences(storage = localStorage) {
@@ -45126,18 +45404,11 @@ ${hint}` : hint);
     return !getLegacyBridge().state.taskNotificationSeenKeys.has(taskNotificationSeenKey(nextTask, status));
   }
   function openTaskNotificationCenter() {
-    const state33 = getLegacyBridge().state;
-    state33.taskNotificationCenterOpen = true;
-    state33.taskNotifications = state33.taskNotifications.map((notification) => ({
-      ...notification,
-      unread: false
-    }));
+    openNotificationCenterState(getLegacyBridge().state);
     renderTaskNotifications();
   }
   function closeTaskNotificationCenter() {
-    const state33 = getLegacyBridge().state;
-    if (!state33.taskNotificationCenterOpen) return;
-    state33.taskNotificationCenterOpen = false;
+    if (!closeNotificationCenterState(getLegacyBridge().state)) return;
     renderTaskNotifications();
   }
   function toggleTaskNotificationCenter() {
@@ -45151,8 +45422,7 @@ ${hint}` : hint);
     const bridge40 = getLegacyBridge();
     const state33 = bridge40.state;
     const els44 = bridge40.els;
-    const unreadCount = state33.taskNotifications.filter((notification) => notification.unread).length;
-    state33.taskNotificationUnreadCount = unreadCount;
+    const unreadCount = syncUnreadTaskNotificationCount(state33);
     const unreadLabel = unreadCount > 0 ? formatTranslation("notifications.unread", { count: unreadCount }) : translate("notifications.title");
     if (els44.taskNotificationBadge) {
       els44.taskNotificationBadge.textContent = "";
@@ -45224,11 +45494,7 @@ ${hint}` : hint);
   function handleTaskNotificationInAppChange(event) {
     const input = event.currentTarget;
     if (!(input instanceof HTMLInputElement)) return;
-    const state33 = getLegacyBridge().state;
-    state33.taskNotificationSettings = {
-      ...state33.taskNotificationSettings,
-      inApp: input.checked
-    };
+    setTaskNotificationSettings(getLegacyBridge().state, { inApp: input.checked });
     persistTaskNotificationSettings();
   }
   async function handleTaskNotificationSystemChange(event) {
@@ -45236,12 +45502,12 @@ ${hint}` : hint);
     if (!(input instanceof HTMLInputElement)) return;
     const state33 = getLegacyBridge().state;
     if (!input.checked) {
-      state33.taskNotificationSettings = { ...state33.taskNotificationSettings, system: false };
+      setTaskNotificationSettings(state33, { system: false });
       persistTaskNotificationSettings();
       return;
     }
     const granted = await requestSystemNotificationPermission();
-    state33.taskNotificationSettings = { ...state33.taskNotificationSettings, system: granted };
+    setTaskNotificationSettings(state33, { system: granted });
     input.checked = granted;
     persistTaskNotificationSettings();
   }
@@ -45256,13 +45522,11 @@ ${hint}` : hint);
     if (event.key === "Escape") closeTaskNotificationCenter();
   }
   function addTaskNotification(notification) {
-    const state33 = getLegacyBridge().state;
-    state33.taskNotifications = [notification, ...state33.taskNotifications].slice(0, MAX_TASK_NOTIFICATIONS);
+    addTaskNotificationToState(getLegacyBridge().state, notification);
     renderTaskNotifications();
   }
   function clearTaskNotifications() {
-    const state33 = getLegacyBridge().state;
-    state33.taskNotifications = [];
+    clearTaskNotificationsInState(getLegacyBridge().state);
     renderTaskNotifications();
   }
   function showTaskNotificationToast(notification) {
@@ -45281,9 +45545,9 @@ ${hint}` : hint);
     region.prepend(toast);
     const timerId = window.setTimeout(() => {
       toast.remove();
-      bridge40.state.taskNotificationToastTimerIds = bridge40.state.taskNotificationToastTimerIds.filter((id) => id !== timerId);
+      unregisterTaskNotificationToastTimer(bridge40.state, timerId);
     }, TASK_NOTIFICATION_TOAST_MS);
-    bridge40.state.taskNotificationToastTimerIds.push(timerId);
+    registerTaskNotificationToastTimer(bridge40.state, timerId);
   }
   function sendSystemTaskNotification(notification) {
     const settings = getLegacyBridge().state.taskNotificationSettings;
@@ -45308,16 +45572,15 @@ ${hint}` : hint);
     }
     window.focus();
     try {
-      const selectTask3 = bridge40.methods.selectTask;
-      if (typeof selectTask3 !== "function") throw new Error("selectTask is unavailable");
-      await selectTask3(task.task_id);
+      const selectTask4 = bridge40.methods.selectTask;
+      if (typeof selectTask4 !== "function") throw new Error("selectTask is unavailable");
+      await selectTask4(task.task_id);
     } catch {
       setStatus9(translate("notifications.taskMissing"), "error");
     }
   }
   function markTaskNotificationRead(notificationId) {
-    const state33 = getLegacyBridge().state;
-    state33.taskNotifications = state33.taskNotifications.map((notification) => notification.id === notificationId ? { ...notification, unread: false } : notification);
+    markTaskNotificationReadInState(getLegacyBridge().state, notificationId);
     renderTaskNotifications();
   }
   function notificationById(notificationId) {
@@ -45426,32 +45689,23 @@ ${hint}` : hint);
     return `${task.task_id}:${status}:${revision}`;
   }
   function rememberTaskNotification(task, status) {
-    const state33 = getLegacyBridge().state;
-    state33.taskNotificationSeenKeys.add(taskNotificationSeenKey(task, status));
-    while (state33.taskNotificationSeenKeys.size > MAX_SEEN_TASK_NOTIFICATION_KEYS) {
-      const firstKey = state33.taskNotificationSeenKeys.values().next().value;
-      if (typeof firstKey !== "string") break;
-      state33.taskNotificationSeenKeys.delete(firstKey);
-    }
+    rememberTaskNotificationKey(getLegacyBridge().state, taskNotificationSeenKey(task, status));
     persistTaskNotificationSeenKeys();
   }
   function restoreTaskNotificationSettings() {
     const state33 = getLegacyBridge().state;
-    state33.taskNotificationSettings = defaultTaskNotificationSettings();
     try {
       const stored = JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SETTINGS_KEY) || "{}");
-      state33.taskNotificationSettings = {
-        inApp: stored.inApp !== false,
-        system: stored.system === true && typeof Notification !== "undefined" && Notification.permission === "granted"
-      };
+      restoreTaskNotificationSettingsInState(
+        state33,
+        stored,
+        typeof Notification !== "undefined" && Notification.permission === "granted"
+      );
     } catch {
       state33.taskNotificationSettings = defaultTaskNotificationSettings();
     }
     persistTaskNotificationSettings();
     syncTaskNotificationSettingsInputs();
-  }
-  function defaultTaskNotificationSettings() {
-    return { inApp: true, system: false };
   }
   function persistTaskNotificationSettings() {
     try {
@@ -45473,8 +45727,7 @@ ${hint}` : hint);
   function restoreTaskNotificationSeenKeys() {
     const state33 = getLegacyBridge().state;
     try {
-      const stored = JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SEEN_KEY) || "[]");
-      state33.taskNotificationSeenKeys = new Set(Array.isArray(stored) ? stored.filter((key2) => typeof key2 === "string") : []);
+      restoreTaskNotificationSeenKeysInState(state33, JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SEEN_KEY) || "[]"));
     } catch {
       state33.taskNotificationSeenKeys = /* @__PURE__ */ new Set();
     }
@@ -54722,8 +54975,7 @@ ${hint}` : hint);
       state20.latestTaskKeepAtTop === true && Number(state20.latestTaskKeepAtTopExpiresAt || 0) >= Date.now()
     );
     if (!keepAtTop) {
-      state20.latestTaskKeepAtTop = false;
-      state20.latestTaskKeepAtTopExpiresAt = 0;
+      releaseLatestTaskTopPin(state20);
     }
     return latestTaskNavigationPinnedScrollAnchor(anchor, keepAtTop);
   }
@@ -54739,16 +54991,14 @@ ${hint}` : hint);
         requestAnimationFrame(pinToTop);
         return;
       }
-      state20.latestTaskKeepAtTop = false;
-      state20.latestTaskKeepAtTopExpiresAt = 0;
+      releaseLatestTaskTopPin(state20);
       scheduleLatestTaskNavigationRefresh2();
     };
     requestAnimationFrame(pinToTop);
   }
   function cancelLatestTaskNavigationTopPin() {
     if (state20.latestTaskKeepAtTop !== true) return;
-    state20.latestTaskKeepAtTop = false;
-    state20.latestTaskKeepAtTopExpiresAt = 0;
+    releaseLatestTaskTopPin(state20);
     latestTaskNavigationPinToken += 1;
   }
   function handleLatestTaskNavigationKeydown(event) {
@@ -54769,9 +55019,9 @@ ${hint}` : hint);
   function restoreExpandedTaskGroupKey() {
     try {
       const stored = localStorage.getItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY) || "";
-      state20.expandedTaskGroupKey = stored || null;
+      setExpandedTaskGroupKeyInState(state20, stored || null);
     } catch {
-      state20.expandedTaskGroupKey = null;
+      setExpandedTaskGroupKeyInState(state20, null);
     }
   }
   function persistExpandedTaskGroupKey() {
@@ -54801,7 +55051,7 @@ ${hint}` : hint);
   function ensureExpandedTaskGroupKey2(groups) {
     const visible = groups.filter((group) => taskGroupCount2(group) > 0);
     if (!visible.length) {
-      state20.expandedTaskGroupKey = null;
+      setExpandedTaskGroupKeyInState(state20, null);
       persistExpandedTaskGroupKey();
       return null;
     }
@@ -54812,7 +55062,7 @@ ${hint}` : hint);
     if (existing) return existing;
     const fallbackKey = nearestVisibleGroupKey(visible, state20.expandedTaskGroupKey);
     const fallback = visible.find((group) => String(group.key) === String(fallbackKey)) || visible[0] || null;
-    state20.expandedTaskGroupKey = fallback?.key || null;
+    setExpandedTaskGroupKeyInState(state20, fallback?.key || null);
     persistExpandedTaskGroupKey();
     return fallback;
   }
@@ -54830,13 +55080,10 @@ ${hint}` : hint);
       if (immediate) applyImmediateAnchorSelection(isAllCollapsedExpandedTaskGroupKey(key2) ? "" : key2);
       return false;
     }
-    state20.expandedTaskGroupKey = key2;
+    setExpandedTaskGroupKeyInState(state20, key2, { animate: !isAllCollapsedExpandedTaskGroupKey(key2) });
     persistExpandedTaskGroupKey();
-    if (!isAllCollapsedExpandedTaskGroupKey(key2)) {
-      state20.expandedTaskGroupAnimationPending = true;
-    }
     if (immediate) applyImmediateAnchorSelection(isAllCollapsedExpandedTaskGroupKey(key2) ? "" : key2);
-    state20.tasksRenderKey = null;
+    invalidateTasksRenderKey(state20);
     return true;
   }
   function scrollExpandedTaskGroupToTop2(behavior = "smooth") {
@@ -54900,7 +55147,7 @@ ${hint}` : hint);
     if (!button) return;
     const viewModel = latestTaskNavigationCurrentViewModel();
     if (viewModel.shouldClearNotice && state20.latestTaskNoticeCount) {
-      state20.latestTaskNoticeCount = 0;
+      setLatestTaskNoticeCount(state20, 0);
     }
     const noticeCount = Math.max(0, Number(state20.latestTaskNoticeCount || 0));
     const badgeText = noticeCount > 9 ? "9+" : noticeCount > 0 ? String(noticeCount) : "";
@@ -54933,20 +55180,19 @@ ${hint}` : hint);
       incomingGroupKey && viewModel.latestGroupKey === incomingGroupKey && viewModel.atLatest
     );
     if (atIncomingTask) {
-      state20.latestTaskKeepAtTop = true;
-      state20.latestTaskKeepAtTopExpiresAt = Date.now() + 500;
+      pinLatestTaskAtTop(state20, Date.now() + 500);
       settleLatestTaskNavigationAtTop();
     }
-    state20.latestTaskNoticeCount = latestTaskNavigationNextNoticeCount(
+    setLatestTaskNoticeCount(state20, latestTaskNavigationNextNoticeCount(
       state20.latestTaskNoticeCount,
       atIncomingTask
-    );
+    ));
     scheduleLatestTaskNavigationRefresh2();
   }
   function returnToLatestTask() {
     const viewModel = latestTaskNavigationCurrentViewModel();
     if (!viewModel.latestGroupKey) return;
-    state20.latestTaskNoticeCount = 0;
+    setLatestTaskNoticeCount(state20, 0);
     const changed = setExpandedTaskGroupKey(viewModel.latestGroupKey, { immediate: true });
     if (changed) {
       legacyMethod32("renderTasks");
@@ -55386,14 +55632,12 @@ ${hint}` : hint);
     return [...state22.queue.running || [], ...state22.queue.waiting || []].map((task) => String(task?.task_id || "")).filter(Boolean);
   }
   function toggleBatchMode(force) {
-    state22.batchMode = typeof force === "boolean" ? force : !state22.batchMode;
+    setBatchMode(state22, typeof force === "boolean" ? force : !state22.batchMode);
     if (!state22.batchMode) {
       groupSelectionRequestSeq += 1;
       groupSelectionPending = false;
       groupSelectionSnapshot = null;
-      state22.batchSelectedTaskIds = [];
-      state22.batchSelectionAnchorTaskId = null;
-      state22.batchSelectionIncludesUnloaded = false;
+      clearBatchSelection(state22);
       finishBatchMarqueeSelection();
     }
     renderTasks4({ preserveScroll: true });
@@ -55403,16 +55647,14 @@ ${hint}` : hint);
     const id = String(taskId || "");
     if (!id || isTaskArchived3(id)) return;
     if (state22.batchSelectedTaskIds.includes(id)) {
-      removeBatchSelectedTaskId(id);
+      removeBatchSelectedTaskId2(id);
     } else {
-      state22.batchSelectedTaskIds.push(id);
+      addBatchSelectedTaskId(state22, id);
     }
-    state22.batchSelectionAnchorTaskId = id;
     syncBatchTaskSelectionVisuals();
   }
-  function removeBatchSelectedTaskId(taskId) {
-    const id = String(taskId || "");
-    state22.batchSelectedTaskIds = state22.batchSelectedTaskIds.filter((item) => item !== id);
+  function removeBatchSelectedTaskId2(taskId) {
+    removeBatchSelectedTaskId(state22, String(taskId || ""));
   }
   function visibleBatchTaskIds() {
     const root = els31.taskHistoryShell || els31.sidebarContent || els31.taskList;
@@ -55421,9 +55663,9 @@ ${hint}` : hint);
   }
   function applyBatchTaskSelection(taskIds, anchorTaskId = null) {
     const wasBatchMode = Boolean(state22.batchMode);
-    state22.batchSelectedTaskIds = Array.from(new Set(taskIds.map(String).filter(Boolean)));
-    if (anchorTaskId) state22.batchSelectionAnchorTaskId = String(anchorTaskId);
-    state22.batchMode = true;
+    setBatchSelectedTaskIds(state22, Array.from(new Set(taskIds.map(String).filter(Boolean))));
+    if (anchorTaskId) setBatchSelectionAnchorTaskId(state22, String(anchorTaskId));
+    setBatchMode(state22, true);
     if (wasBatchMode) {
       syncBatchTaskSelectionVisuals();
     } else {
@@ -55435,7 +55677,7 @@ ${hint}` : hint);
     const id = String(taskId || "");
     if (!id || isTaskArchived3(id)) return;
     const visibleIds = visibleBatchTaskIds();
-    const fallbackAnchor = state22.batchSelectedTaskIds.at(-1) || state22.selectedTaskId || id;
+    const fallbackAnchor = state22.batchSelectedTaskIds[state22.batchSelectedTaskIds.length - 1] || state22.selectedTaskId || id;
     const anchor = String(anchorTaskId || fallbackAnchor || id);
     const anchorIndex = visibleIds.indexOf(anchor);
     const targetIndex = visibleIds.indexOf(id);
@@ -55529,8 +55771,8 @@ ${hint}` : hint);
   function toggleBatchScopeSelection(taskIds) {
     const nextIds = toggleBatchScopeIds(state22.batchSelectedTaskIds, taskIds);
     const loadedIds = new Set((state22.tasks || []).map((task) => String(task.task_id)));
-    state22.batchSelectionIncludesUnloaded = nextIds.some((id) => !loadedIds.has(id));
-    state22.batchSelectionAnchorTaskId = nextIds[nextIds.length - 1] || null;
+    setBatchSelectionIncludesUnloaded(state22, nextIds.some((id) => !loadedIds.has(id)));
+    setBatchSelectionAnchorTaskId(state22, nextIds[nextIds.length - 1] || null);
     applyBatchTaskSelection(nextIds, state22.batchSelectionAnchorTaskId);
   }
   function currentBatchGroupScope() {
@@ -55599,10 +55841,10 @@ ${hint}` : hint);
   }
   function selectActiveTasksForBatchCancel() {
     if (activeTaskIds().length < 2) return;
-    state22.batchSelectedTaskIds = activeTaskIds();
-    state22.batchSelectionAnchorTaskId = state22.batchSelectedTaskIds[0] || null;
-    state22.batchSelectionIncludesUnloaded = false;
-    state22.batchMode = true;
+    setBatchSelectedTaskIds(state22, activeTaskIds());
+    setBatchSelectionAnchorTaskId(state22, state22.batchSelectedTaskIds[0] || null);
+    setBatchSelectionIncludesUnloaded(state22, false);
+    setBatchMode(state22, true);
     renderTasks4({ preserveScroll: true });
     renderBatchToolbar2();
     els31.batchCancelSelectedButton?.focus({ preventScroll: true });
@@ -55638,10 +55880,7 @@ ${hint}` : hint);
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || formatTranslation("batch.cancelFailed"));
-      state22.batchSelectedTaskIds = [];
-      state22.batchSelectionAnchorTaskId = null;
-      state22.batchSelectionIncludesUnloaded = false;
-      state22.batchMode = false;
+      resetBatchMode(state22);
       await window.refreshQueue?.();
       await legacyMethod34("refreshTasks");
       renderPreview2();
@@ -55669,12 +55908,9 @@ ${hint}` : hint);
       }
       updatedTasks.forEach(replaceTask2);
       if (ids.includes(String(state22.selectedTaskId))) {
-        state22.selectedTaskId = firstVisibleTaskId2();
+        selectTask(state22, firstVisibleTaskId2());
       }
-      state22.batchSelectedTaskIds = [];
-      state22.batchSelectionAnchorTaskId = null;
-      state22.batchSelectionIncludesUnloaded = false;
-      state22.batchMode = false;
+      resetBatchMode(state22);
       renderTasks4();
       renderArchiveButton2();
       renderArchiveModal2();
@@ -55722,14 +55958,11 @@ ${hint}` : hint);
       if (!response.ok) throw new Error(data.detail || formatTranslation("batch.deleteFailed"));
       deletedTaskIds.push(...Array.isArray(data.deleted) ? data.deleted.map(String) : []);
       skippedCount += Array.isArray(data.skipped) ? data.skipped.length : 0;
-      state22.tasks = state22.tasks.filter((task) => !deletedTaskIds.includes(String(task?.task_id || "")));
+      removeTasksByIds(state22, deletedTaskIds);
       if (deletedTaskIds.includes(String(state22.selectedTaskId || ""))) {
-        state22.selectedTaskId = firstVisibleTaskId2();
+        selectTask(state22, firstVisibleTaskId2());
       }
-      state22.batchSelectedTaskIds = [];
-      state22.batchSelectionAnchorTaskId = null;
-      state22.batchSelectionIncludesUnloaded = false;
-      state22.batchMode = false;
+      resetBatchMode(state22);
       await runTaskCardRemovalTransition(deletedTaskIds, renderTasks4);
       await refreshTasksAfterDeletion();
       renderArchiveButton2();
@@ -55753,7 +55986,7 @@ ${hint}` : hint);
     if (!state22.batchMode || !els31.taskList || event.button !== 0) return;
     if (event.target.closest("button, input, select, textarea, a")) return;
     if (!event.target.closest(".task-card[data-task-id]") && event.target !== els31.taskList) return;
-    state22.batchSelectionDrag = {
+    setBatchSelectionDrag(state22, {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
@@ -55762,7 +55995,7 @@ ${hint}` : hint);
       active: false,
       originSelectedTaskIds: state22.batchSelectedTaskIds.slice(),
       marquee: null
-    };
+    });
     window.addEventListener("pointermove", handleTaskListPointerMove);
     window.addEventListener("pointerup", handleTaskListPointerUp);
     window.addEventListener("pointercancel", handleTaskListPointerUp);
@@ -55776,7 +56009,7 @@ ${hint}` : hint);
       const distance = Math.hypot(drag.currentX - drag.startX, drag.currentY - drag.startY);
       if (distance < 6) return;
       drag.active = true;
-      state22.suppressTaskClickAfterDrag = true;
+      suppressTaskClickAfterDrag(state22, true);
       els31.taskList?.classList.add("batch-marquee-active");
       drag.marquee = document.createElement("div");
       drag.marquee.className = "batch-selection-marquee";
@@ -55819,8 +56052,8 @@ ${hint}` : hint);
     const previous = state22.batchSelectedTaskIds.map(String).sort().join("|");
     const next = nextIds.slice().sort().join("|");
     if (previous === next) return;
-    state22.batchSelectedTaskIds = nextIds;
-    state22.batchSelectionAnchorTaskId = nextIds.length ? nextIds[nextIds.length - 1] : state22.batchSelectionAnchorTaskId || null;
+    setBatchSelectedTaskIds(state22, nextIds);
+    setBatchSelectionAnchorTaskId(state22, nextIds.length ? nextIds[nextIds.length - 1] : state22.batchSelectionAnchorTaskId || null);
     els31.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
       const selected = nextSet.has(String(card.dataset.taskId));
       card.classList.toggle("batch-selected", selected);
@@ -55851,7 +56084,7 @@ ${hint}` : hint);
     if (drag?.marquee) {
       drag.marquee.remove();
     }
-    state22.batchSelectionDrag = null;
+    setBatchSelectionDrag(state22, null);
     els31.taskList?.classList.remove("batch-marquee-active");
     window.removeEventListener("pointermove", handleTaskListPointerMove);
     window.removeEventListener("pointerup", handleTaskListPointerUp);
@@ -55862,7 +56095,7 @@ ${hint}` : hint);
     Object.assign(getLegacyBridge().methods, {
       toggleBatchMode,
       toggleBatchTaskSelection,
-      removeBatchSelectedTaskId,
+      removeBatchSelectedTaskId: removeBatchSelectedTaskId2,
       visibleBatchTaskIds,
       applyBatchTaskSelection,
       selectBatchTaskRange,
@@ -55930,7 +56163,7 @@ ${hint}` : hint);
   function replaceTask3(...args) {
     return legacyMethod35("replaceTask", ...args);
   }
-  function removeBatchSelectedTaskId2(...args) {
+  function removeBatchSelectedTaskId3(...args) {
     return legacyMethod35("removeBatchSelectedTaskId", ...args);
   }
   function firstVisibleTaskId3(...args) {
@@ -56099,7 +56332,7 @@ ${hint}` : hint);
     try {
       const updatedTask = await setTaskArchiveState3(taskId, true);
       replaceTask3(updatedTask);
-      removeBatchSelectedTaskId2(taskId);
+      removeBatchSelectedTaskId3(taskId);
       if (String(state23.selectedTaskId) === String(taskId)) {
         state23.selectedTaskId = firstVisibleTaskId3();
       }
@@ -56146,7 +56379,7 @@ ${hint}` : hint);
       throw new Error(data.detail || translate("taskActions.deleteFailed"));
     }
     state23.tasks = state23.tasks.filter((item) => String(item.task_id) !== String(taskId));
-    removeBatchSelectedTaskId2(taskId);
+    removeBatchSelectedTaskId3(taskId);
     if (String(state23.selectedTaskId) === String(taskId)) {
       state23.selectedTaskId = firstVisibleTaskId3();
     }
@@ -56797,7 +57030,7 @@ ${hint}` : hint);
       syncTaskSearchInput();
       return;
     }
-    state25.taskSearchQuery = "";
+    setTaskSearchQuery(state25, "");
     taskSearchAcceptManualInput = false;
     setTaskSearchLocked(false);
     syncTaskSearchInput();
@@ -56904,7 +57137,7 @@ ${hint}` : hint);
           taskSearchAcceptManualInput = true;
           const nextValue = isClearKey ? "" : key2;
           input.value = nextValue;
-          state25.taskSearchQuery = nextValue;
+          setTaskSearchQuery(state25, nextValue);
           updateTaskSearchClearButton();
           renderTasks6();
           void syncTaskSearchHistoryResults();
@@ -56940,7 +57173,7 @@ ${hint}` : hint);
         renderTasks6();
       });
     });
-    state25.taskSearchQuery = "";
+    setTaskSearchQuery(state25, "");
     taskSearchAcceptManualInput = false;
     setTaskSearchLocked(true);
     syncTaskSearchInput();
@@ -56955,7 +57188,7 @@ ${hint}` : hint);
       guardTaskSearchInput([120, 360, 900, 1800]);
       return;
     }
-    state25.taskSearchQuery = els34.taskSearch?.value || "";
+    setTaskSearchQuery(state25, els34.taskSearch?.value || "");
     updateTaskSearchClearButton();
     renderTasks6();
     void syncTaskSearchHistoryResults();
@@ -57035,7 +57268,7 @@ ${hint}` : hint);
   }
   function handleTaskListClick(event) {
     if (state25.suppressTaskClickAfterDrag) {
-      state25.suppressTaskClickAfterDrag = false;
+      suppressTaskClickAfterDrag(state25, false);
       event.preventDefault();
       event.stopPropagation();
       return;
@@ -57061,8 +57294,8 @@ ${hint}` : hint);
     if (activeGroupToggle) {
       event.stopPropagation();
       const previousLayout = captureTaskHistoryLayout4();
-      state25.activeTaskGroupCollapsed = !state25.activeTaskGroupCollapsed;
-      state25.tasksRenderKey = null;
+      toggleActiveTaskGroupCollapsed(state25);
+      invalidateTasksRenderKey(state25);
       renderTasks6();
       animateTaskHistoryLayout4(previousLayout);
       return;
@@ -57169,7 +57402,7 @@ ${hint}` : hint);
     const state33 = getState();
     closeRealtimeUpdates();
     realtimeUpdatesEnabled = true;
-    state33.realtimeSnapshotNeedsArchiveMigration = migrateLegacyArchives;
+    setRealtimeSnapshotNeedsArchiveMigration(state33, migrateLegacyArchives);
     if (!window.EventSource) {
       realtimeConnectionNeedsResync = true;
       void requestRealtimeResync();
@@ -57182,7 +57415,7 @@ ${hint}` : hint);
     const state33 = getState();
     state33.realtimeSource?.close();
     const source = new EventSource(REALTIME_EVENTS_URL);
-    state33.realtimeSource = source;
+    setRealtimeSource(state33, source);
     resetRealtimeWatchdog(source);
     source.onopen = () => {
       if (state33.realtimeSource !== source) return;
@@ -57257,7 +57490,7 @@ ${hint}` : hint);
     realtimeWatchdogTimerId = null;
     if (!state33.realtimeSource) return;
     state33.realtimeSource.close();
-    state33.realtimeSource = null;
+    setRealtimeSource(state33, null);
   }
   async function resyncRealtimeState(signal) {
     const bridge40 = getLegacyBridge();
@@ -57377,7 +57610,7 @@ ${hint}` : hint);
   async function refreshQueue({ signal, throwOnError = false } = {}) {
     const bridge40 = getLegacyBridge();
     const state33 = bridge40.state;
-    let requestSeq = ++state33.queueRequestSeq;
+    let requestSeq = bumpQueueRequestSeq(state33);
     const generation = realtimeGeneration;
     let expectedQueue = state33.queue;
     try {
@@ -57413,13 +57646,13 @@ ${hint}` : hint);
     };
   }
   function invalidateQueueRequests() {
-    getState().queueRequestSeq += 1;
+    bumpQueueRequestSeq(getState());
   }
   function applyQueueState(queue, { deferTaskListRender = false, sync } = {}) {
     const state33 = getState();
     if (!acceptQueueSnapshot(state33, sync)) return;
     if (!sync) invalidateQueueRequests();
-    state33.queue = normalizeQueueState(queue);
+    applyQueueStateToSlice(state33, normalizeQueueState(queue));
     renderQueue({ deferTaskListRender });
   }
   function renderQueue({ deferTaskListRender = false } = {}) {
@@ -57449,7 +57682,7 @@ ${hint}` : hint);
       updateQueueElapsedDisplays();
       return;
     }
-    state33.queueRenderKey = nextRenderKey;
+    setQueueRenderKey(state33, nextRenderKey);
     if (!deferTaskListRender) {
       renderActiveTaskGroupForQueueChange();
     }
@@ -57500,18 +57733,18 @@ ${hint}` : hint);
   function scheduleQueueDispatchSync() {
     const state33 = getState();
     if (state33.queueDispatchSyncTimerId) return;
-    state33.queueDispatchSyncTimerId = window.setTimeout(() => {
-      state33.queueDispatchSyncTimerId = null;
+    setQueueDispatchSyncTimerId(state33, window.setTimeout(() => {
+      setQueueDispatchSyncTimerId(state33, null);
       if (isQueueDispatchPending()) {
         void refreshQueue();
       }
-    }, QUEUE_DISPATCH_RESYNC_DELAY_MS);
+    }, QUEUE_DISPATCH_RESYNC_DELAY_MS));
   }
   function clearQueueDispatchSync() {
     const state33 = getState();
     if (!state33.queueDispatchSyncTimerId) return;
     window.clearTimeout(state33.queueDispatchSyncTimerId);
-    state33.queueDispatchSyncTimerId = null;
+    setQueueDispatchSyncTimerId(state33, null);
   }
   function queueListRenderKey() {
     const state33 = getState();
@@ -58188,9 +58421,9 @@ ${hint}` : hint);
     document.querySelectorAll(".task-queue-reorder-hint").forEach((hint) => hint.remove());
   }
   function suppressTaskClickAfterQueueReorder() {
-    state27.suppressTaskClickAfterDrag = true;
+    suppressTaskClickAfterDrag(state27, true);
     window.setTimeout(() => {
-      state27.suppressTaskClickAfterDrag = false;
+      suppressTaskClickAfterDrag(state27, false);
     }, 0);
   }
   function clearQueueReorderHoldTimer(pointer) {
@@ -58260,7 +58493,7 @@ ${hint}` : hint);
   function rollbackQueueReorderStart(pointer) {
     const { card, placeholder, section } = pointer;
     pointer.active = false;
-    state27.queueDragTaskId = null;
+    setQueueDragTaskId(state27, null);
     if (section && placeholder?.isConnected) {
       section.insertBefore(card, placeholder);
       placeholder.remove();
@@ -58300,7 +58533,7 @@ ${hint}` : hint);
       dragLayer.append(pointer.card);
       section.classList.add("task-queue-reordering");
       pointer.active = true;
-      state27.queueDragTaskId = String(pointer.card.dataset.queueTaskId || "");
+      setQueueDragTaskId(state27, String(pointer.card.dataset.queueTaskId || ""));
       dismissQueueReorderHint();
       return true;
     } catch {
@@ -58357,7 +58590,7 @@ ${hint}` : hint);
     }
     clearDraggedQueueCardStyles(card);
     section?.classList.remove("task-queue-reordering");
-    state27.queueDragTaskId = null;
+    setQueueDragTaskId(state27, null);
     suppressTaskClickAfterQueueReorder();
     if (!commit) {
       if (pointer.originalOrder.length && !sameQueueOrder(pointer.originalOrder, waitingQueueDomOrder())) {
@@ -58375,12 +58608,9 @@ ${hint}` : hint);
       const waitingById = new Map(
         (state27.queue.waiting || []).map((task) => [String(task.task_id || ""), task])
       );
-      state27.queue = {
-        ...state27.queue,
-        waiting: reorderedIds.map((taskId) => waitingById.get(taskId)).filter(Boolean)
-      };
+      reorderWaitingQueueTasks(state27, reorderedIds.map((taskId) => waitingById.get(taskId)).filter(Boolean));
       getLegacyBridge().methods.discardDeferredActiveTaskGroupRender?.();
-      state27.tasksRenderKey = null;
+      invalidateTasksRenderKey(state27);
       getLegacyBridge().methods.renderTasks?.({ preserveScroll: true });
       void reorderQueue(reorderedIds);
       return;
@@ -58542,7 +58772,7 @@ ${hint}` : hint);
   function closePromptPopover6(...args) {
     return legacyMethod39("closePromptPopover", ...args);
   }
-  function selectTask(...args) {
+  function selectTask2(...args) {
     return legacyMethod39("selectTask", ...args);
   }
   function revealTaskCardAction3(...args) {
@@ -58750,7 +58980,7 @@ ${hint}` : hint);
     closeTaskContextMenu();
     try {
       if (action === "view") {
-        await selectTask(taskId);
+        await selectTask2(taskId);
       } else if (action === "copy-id") {
         await copyText(taskId);
         setStatus20(translate("taskContext.idCopied"), "ok");
@@ -59728,7 +59958,7 @@ ${hint}` : hint);
     if (state29.previewRenderKey === nextPreviewKey) {
       return updatePreviewElapsedDisplay2();
     }
-    state29.previewRenderKey = nextPreviewKey;
+    setPreviewRenderKey(state29, nextPreviewKey);
     if (status === "running") {
       if (taskOutputUrls3(selected).length) {
         renderOutputPreview(selected, { running: true });
@@ -59871,8 +60101,7 @@ ${hint}` : hint);
   }
   function commitOutputPreviewRender(task, { running = false, failure = false, waiting = false, outputUrls, totalCount, itemCount, preservePreviousImages = true, imageAlreadyLoaded = false }) {
     applyPreviewGridLayout(totalCount, itemCount);
-    state29.previewTask = task || null;
-    state29.previewOutputUrls = outputUrls.slice();
+    bindPreviewTask(state29, task || null, outputUrls);
     bindPreviewGridEvents();
     reconcilePreviewOutputCards(task, outputUrls, totalCount, { preservePreviousImages, imageAlreadyLoaded });
     reconcilePreviewStatusCard(task, { running, failure, waiting }, outputUrls.length);
@@ -60290,7 +60519,7 @@ ${hint}` : hint);
       if (!response.ok) throw new Error(data.detail || translate("preview.deleteUnselectedFailed"));
       const updatedTask = data.task;
       updateTaskInState3(updatedTask);
-      state29.selectedTaskId = updatedTask.task_id;
+      selectTask(state29, updatedTask.task_id);
       renderTasks7();
       renderPreview5(updatedTask);
       setStatus21(translate("preview.deleteUnselectedDone"), "ok");
@@ -60501,7 +60730,7 @@ ${hint}` : hint);
       openDeleteUnselectedOutputsConfirm(els38.deleteUnselectedOutputsButton);
     });
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
-      state29.previewRenderKey = null;
+      setPreviewRenderKey(state29, null);
       renderPreview5(state29.previewTask);
     });
     Object.assign(getLegacyBridge().methods, {
@@ -60585,12 +60814,12 @@ ${hint}` : hint);
     const reveal = activeHistoryTaskReveal();
     if (!reveal) return;
     const retained = reveal.kind === "group" && reveal.groupTasks.length ? reveal.groupTasks : [reveal.task];
-    state30.tasks = mergeSidebarTasks(state30.tasks, retained);
+    setTasks(state30, mergeSidebarTasks(state30.tasks, retained));
     if (reveal.kind === "group") {
-      state30.taskSidebarGroupLoadedCounts[reveal.groupKey] = Math.max(
+      setSidebarGroupLoadedCount(state30, reveal.groupKey, Math.max(
         Number(state30.taskSidebarGroupLoadedCounts?.[reveal.groupKey] || 0),
         Number(reveal.loadedCount || 0)
-      );
+      ));
     }
   }
   function normalizedTaskSearchResultQuery(query) {
@@ -60599,7 +60828,7 @@ ${hint}` : hint);
   async function refreshTasks({ migrateLegacyArchives = false, preserveExpandedGroup = true, signal } = {}) {
     const groupKey = preserveExpandedGroup ? String(state30.expandedTaskGroupKey || "") : "";
     const loadedCount = Number(state30.taskSidebarGroupLoadedCounts?.[groupKey] || 0);
-    const requestSeq = ++state30.tasksRequestSeq;
+    const requestSeq = bumpTasksRequestSeq(state30);
     let expectedRevision = tasksStateRevision;
     try {
       const response = await fetch("/api/tasks/sidebar?limit=50", { signal });
@@ -60660,20 +60889,14 @@ ${hint}` : hint);
     if (snapshot2 === null) return false;
     const previousLocalPendingTasks = state30.tasks.filter((task) => task?.local_pending);
     const pendingTask = state30.pendingTaskId ? state30.tasks.find((task) => task.task_id === state30.pendingTaskId) : null;
-    state30.tasks = snapshot2;
+    setTasks(state30, snapshot2);
     tasksStateRevision += 1;
     if (Array.isArray(taskGroups)) {
-      state30.taskSidebarGroupLoadError = null;
-      state30.taskSidebarGroupCounts = Object.fromEntries(
-        taskGroups.map((group) => [String(group?.key || ""), Math.max(0, Number(group?.count || 0))])
-      );
-      state30.taskSidebarGroupLoadedCounts = Object.fromEntries(
-        taskGroups.map((group) => [String(group?.key || ""), Array.isArray(group?.tasks) ? group.tasks.length : 0])
-      );
+      applySidebarGroupSnapshot(state30, taskGroups);
     }
     retainHistoryTaskRevealAfterSnapshot();
     if (pendingTask?.local_pending && !state30.tasks.some((task) => task.task_id === pendingTask.task_id)) {
-      state30.tasks.unshift(pendingTask);
+      unshiftTask(state30, pendingTask);
     }
     const retainedTasks = new Set(state30.tasks);
     previousLocalPendingTasks.forEach((task) => {
@@ -60682,7 +60905,7 @@ ${hint}` : hint);
     if (migrateLegacyArchives) {
       const migrated = await migrateLegacyArchivedTasks2();
       signal?.throwIfAborted();
-      if (migrated !== false) state30.realtimeSnapshotNeedsArchiveMigration = false;
+      if (migrated !== false) setRealtimeSnapshotNeedsArchiveMigration(state30, false);
       if (requestSeq !== state30.tasksRequestSeq) return;
     }
     cleanupSessionSelections2();
@@ -60717,8 +60940,8 @@ ${hint}` : hint);
     if (!key2 || state30.taskSidebarGroupLoading) return false;
     if (!manual && String(state30.taskSidebarGroupLoadError || "") === key2) return false;
     const offset = Math.max(0, Number(state30.taskSidebarGroupLoadedCounts?.[key2] || 0));
-    state30.taskSidebarGroupLoading = key2;
-    state30.taskSidebarGroupLoadError = null;
+    setSidebarGroupLoading(state30, key2);
+    setSidebarGroupLoadError(state30, null);
     try {
       const response = await fetch(
         `/api/tasks/sidebar/groups/${encodeURIComponent(key2)}?offset=${offset}&limit=${TASK_SIDEBAR_GROUP_PAGE_SIZE}`
@@ -60727,22 +60950,22 @@ ${hint}` : hint);
       if (!response.ok) throw new Error(data.detail || "Task group loading failed");
       const incoming = Array.isArray(data.tasks) ? data.tasks : [];
       const incomingById = new Map(incoming.map((task) => [String(task?.task_id || ""), task]));
-      state30.tasks = state30.tasks.map((task) => incomingById.get(String(task?.task_id || "")) || task);
+      mapTasks(state30, (task) => incomingById.get(String(task?.task_id || "")) || task);
       const existingIds = new Set(state30.tasks.map((task) => String(task?.task_id || "")));
       incoming.forEach((task) => {
         const taskId = String(task?.task_id || "");
         if (!taskId || existingIds.has(taskId)) return;
-        state30.tasks.push(task);
+        pushTask(state30, task);
         existingIds.add(taskId);
       });
-      state30.taskSidebarGroupCounts[key2] = Math.max(0, Number(data.count || 0));
-      state30.taskSidebarGroupLoadedCounts[key2] = Math.max(offset, Number(data.next_offset || offset + incoming.length));
+      setSidebarGroupCount(state30, key2, Math.max(0, Number(data.count || 0)));
+      setSidebarGroupLoadedCount(state30, key2, Math.max(offset, Number(data.next_offset || offset + incoming.length)));
       return true;
     } catch (_error) {
-      state30.taskSidebarGroupLoadError = key2;
+      setSidebarGroupLoadError(state30, key2);
       return false;
     } finally {
-      state30.taskSidebarGroupLoading = null;
+      setSidebarGroupLoading(state30, null);
       renderTasks8({ preserveScroll: true, appendGroupKey: key2 });
     }
   }
@@ -60790,13 +61013,13 @@ ${hint}` : hint);
       reveal.ready = true;
       reveal.groupTasks = groupTasks;
       reveal.loadedCount = loadedThrough;
-      state30.tasks = mergeSidebarTasks(state30.tasks, groupTasks);
-      state30.taskSidebarGroupCounts[groupKey] = Math.max(
+      setTasks(state30, mergeSidebarTasks(state30.tasks, groupTasks));
+      setSidebarGroupCount(state30, groupKey, Math.max(
         Number(state30.taskSidebarGroupCounts?.[groupKey] || 0),
         Number(positionData.count || 0),
         ...pages.map((page) => Number(page.count || 0))
-      );
-      state30.taskSidebarGroupLoadedCounts[groupKey] = loadedThrough;
+      ));
+      setSidebarGroupLoadedCount(state30, groupKey, loadedThrough);
       return true;
     }
     return false;
@@ -60807,7 +61030,7 @@ ${hint}` : hint);
     reveal.ready = true;
     reveal.groupTasks = [reveal.task];
     reveal.loadedCount = 1;
-    state30.tasks = mergeSidebarTasks(state30.tasks, [reveal.task]);
+    setTasks(state30, mergeSidebarTasks(state30.tasks, [reveal.task]));
   }
   async function scrollHistoryTaskCardIntoView(taskId) {
     const selector = `.task-card[data-task-id="${cssEscape(taskId)}"]`;
@@ -60846,7 +61069,7 @@ ${hint}` : hint);
       groupTasks: [],
       loadedCount: 0
     };
-    state30.historyTaskReveal = reveal;
+    activateHistoryTaskReveal(state30, reveal);
     try {
       await refreshTasks();
     } catch (error) {
@@ -60866,8 +61089,8 @@ ${hint}` : hint);
     }
     if (sequence !== state30.historyTaskRevealSeq || state30.historyTaskReveal !== reveal) return false;
     legacyMethod42("setExpandedTaskGroupKey", reveal.groupKey, { immediate: true });
-    state30.expandedTaskGroupAnimationPending = false;
-    state30.tasksRenderKey = null;
+    clearExpandedTaskGroupAnimationPending(state30);
+    invalidateTasksRenderKey(state30);
     renderTasks8();
     return scrollHistoryTaskCardIntoView(taskId);
   }
@@ -60956,21 +61179,10 @@ ${hint}` : hint);
       if (seen.has(String(task.task_id))) return;
       merged.push(task);
     });
-    state30.tasks = merged;
-    state30.taskSearchHistoryResultIds = Array.from(nextIds);
-    state30.taskSearchHistoryResultQuery = normalizedTaskSearchResultQuery(query);
-    state30.tasksRenderKey = null;
+    applyTaskSearchHistoryResults(state30, merged, Array.from(nextIds), normalizedTaskSearchResultQuery(query));
   }
   function clearTaskSearchHistoryResults() {
-    const previousResultIds = new Set((state30.taskSearchHistoryResultIds || []).map(String));
-    if (!previousResultIds.size) return;
-    state30.tasks = state30.tasks.filter((task) => {
-      const taskId = String(task?.task_id || "");
-      return !previousResultIds.has(taskId) || activeOrSelectedTask(task);
-    });
-    state30.taskSearchHistoryResultIds = [];
-    state30.taskSearchHistoryResultQuery = "";
-    state30.tasksRenderKey = null;
+    clearTaskSearchHistoryResultsInState(state30, activeOrSelectedTask);
   }
   async function fetchTaskSearchHistoryResults(query, requestSeq) {
     const params = new URLSearchParams();
@@ -61210,7 +61422,7 @@ ${hint}` : hint);
     const current = state31.tasks[index];
     const sameSummaryVersion = current.summary_only && current.updated_at && current.updated_at === task.updated_at && current.status === task.status;
     if (current !== expectedTask && !sameSummaryVersion || taskUpdateIsOlder(current, task)) return current;
-    state31.tasks.splice(index, 1, task);
+    replaceTaskAt(state31, index, task);
     return task;
   }
   async function restoreTaskReferenceFiles(task, options = {}) {
@@ -61332,17 +61544,16 @@ ${hint}` : hint);
     }
     return restoreWithMarkup([...files, ...gallerySources]);
   }
-  async function selectTask2(taskId) {
+  async function selectTask3(taskId) {
     closePromptPopover8();
     const leavingHistoryReveal = Boolean(
       state31.historyTaskReveal && String(state31.historyTaskReveal.taskId || "") !== String(taskId || "")
     );
     if (leavingHistoryReveal) {
-      state31.historyTaskReveal = null;
-      state31.historyTaskRevealSeq += 1;
-      state31.tasksRenderKey = null;
+      invalidateHistoryTaskReveal(state31);
+      invalidateTasksRenderKey(state31);
     }
-    state31.selectedTaskId = taskId;
+    selectTask(state31, taskId);
     if (leavingHistoryReveal) renderTasks9({ preserveScroll: true });
     let task = state31.tasks.find((item) => String(item.task_id) === String(taskId));
     if (!task) return;
@@ -61386,7 +61597,7 @@ ${hint}` : hint);
     return task;
   }
   async function editTaskInputs(taskId) {
-    const task = await selectTask2(taskId);
+    const task = await selectTask3(taskId);
     if (!task || String(state31.selectedTaskId) !== String(taskId)) return;
     legacyMethod43("unlockOutputSettings");
     legacyMethod43("adoptTaskParameters", task);
@@ -61415,7 +61626,7 @@ ${hint}` : hint);
     const step = direction === "previous" ? -1 : 1;
     for (let index = currentIndex + step; index >= 0 && index < taskIds.length; index += step) {
       const taskId = taskIds[index];
-      await selectTask2(taskId);
+      await selectTask3(taskId);
       const task = state31.tasks.find((item) => String(item.task_id) === taskId);
       const urls = taskOutputUrls4(task);
       if (!urls.length) continue;
@@ -61441,7 +61652,7 @@ ${hint}` : hint);
         task = await loadFullTaskDetail(taskId);
       }
       closePromptPopover8();
-      state31.selectedTaskId = taskId;
+      selectTask(state31, taskId);
       await revealHistoryTaskInSidebar2(task);
       const restoreSeq = ++state31.taskInputRestoreSeq;
       preserveComposerDraft();
@@ -61475,7 +61686,7 @@ ${hint}` : hint);
     Object.assign(getLegacyBridge().methods, {
       ensureSelectedTaskDetail: ensureSelectedTaskDetail2,
       openMainTaskLightboxByDirection,
-      selectTask: selectTask2,
+      selectTask: selectTask3,
       editTaskInputs,
       restoreHistoryTaskReuseHandoff
     });
