@@ -336,6 +336,84 @@ class WebUIProviderRoutingTests(unittest.TestCase):
         self.assertEqual(snapshot["requested_parameters"]["canvas.size"], "1024x1024")
         self.assertNotIn("legacy", json.dumps(snapshot))
 
+    def test_submit_stores_snapshot_deserializable_at_enqueue_time(self) -> None:
+        # B3.1 contract: every submitted task carries a generation_snapshot in
+        # its stored metadata at enqueue time, and the snapshot is restorable
+        # by execution_plan_from_snapshot against the command the snapshot
+        # froze — both for canonical and legacy-form submissions.
+        from codex_image.generation.snapshot import execution_plan_from_snapshot
+        from codex_image.generation.types import GenerationCommand
+        from codex_image.providers.registry import default_registry
+
+        parameters = {"canvas.size": "1024x1024", "output.count": 1}
+        submissions = (
+            {"prompt": "canonical snapshot contract", "canonical_model_id": "gpt-image-2",
+             "provider_id": "codex", "parameters_json": json.dumps(parameters)},
+            {"prompt": "legacy snapshot contract", "model": "gpt-image-2", "size": "1024x1024", "quality": "low"},
+        )
+        for data in submissions:
+            with self.subTest(form="canonical" if "canonical_model_id" in data else "legacy"), tempfile.TemporaryDirectory() as tmp:
+                app = self._app(Path(tmp))
+                response = TestClient(app).post("/api/generate", data=data)
+                self.assertEqual(response.status_code, 200, response.text)
+                task_id = response.json()["task"]["task_id"]
+                metadata = app.state.storage.read_metadata(task_id)
+
+                snapshot = metadata.get("generation_snapshot")
+                self.assertIsInstance(snapshot, dict, "submitted task must carry a snapshot at enqueue time")
+                command = GenerationCommand(
+                    operation="generate",
+                    canonical_model_id=str(snapshot["canonical_model_id"]),
+                    provider_id=str(snapshot["provider_id"]),
+                    prompt="contract probe",
+                    parameters=dict(snapshot["requested_parameters"]),
+                    legacy_compat_parameters=dict(snapshot.get("legacy_compat_parameters") or {}),
+                )
+                restored = execution_plan_from_snapshot(
+                    snapshot=snapshot,
+                    command=command,
+                    api_key="",
+                    registry=default_registry(),
+                )
+                self.assertEqual(restored.binding.id, snapshot["binding_id"])
+                self.assertEqual(dict(restored.command.parameters), dict(snapshot["requested_parameters"]))
+
+    def test_snapshotless_legacy_task_executes_through_lazy_path(self) -> None:
+        # B3.1 transition semantics: a task enqueued before snapshots existed
+        # (no generation_snapshot in metadata) must still execute through the
+        # legacy path — snapshot restoration must not run for it.
+        import asyncio
+        from unittest.mock import patch
+        from codex_image.generation.snapshot import execution_plan_from_snapshot
+        from tests.webui_helpers import FakeImageClient
+
+        with tempfile.TemporaryDirectory() as tmp:
+            app = self._app(Path(tmp))
+            fake = FakeImageClient()
+            app.state.ctx.client_factory = lambda: fake
+            app.state.client_factory = app.state.ctx.client_factory
+            client = TestClient(app)
+            created = client.post("/api/generate", data={"prompt": "draining legacy task", "size": "1024x1024", "quality": "low"})
+            self.assertEqual(created.status_code, 200, created.text)
+            task_id = created.json()["task"]["task_id"]
+            app.state.storage.mutate_metadata(task_id, lambda task: task.pop("generation_snapshot"))
+
+            restore_calls = []
+            original_restore = execution_plan_from_snapshot
+
+            def recording_restore(**kwargs):
+                restore_calls.append(kwargs)
+                return original_restore(**kwargs)
+
+            with patch("codex_image.webui.queue_runtime.execution_plan_from_snapshot", recording_restore):
+                asyncio.run(app.state.queue_manager.run_available_once())
+            metadata = app.state.storage.read_metadata(task_id)
+
+        self.assertEqual(restore_calls, [], "snapshotless task must not take the snapshot path")
+        self.assertEqual(metadata["status"], "completed")
+        self.assertEqual(len(fake.generate_calls), 1)
+
+
     def test_snapshot_metadata_excludes_prompt_key_and_inline_image_marker(self) -> None:
         marker = b"RAW-INLINE-IMAGE-MARKER"
         with tempfile.TemporaryDirectory() as tmp:
