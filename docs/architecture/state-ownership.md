@@ -19,15 +19,13 @@ Risk: `write_metadata` is correct as a funnel, **but** `events.py` writes metada
 
 ## 2. Queue state (waiting/running)
 
-**Authority**: **two parallel implementations** behind one duck-typed interface:
-- `QueueStorage` — JSON file (`queue_storage.py:21`)
-- `SQLiteQueueStorage` — SQLite with `legacy_json_path` migration (`queue_storage.py:195`)
+**Authority**: `SQLiteQueueStorage` — sole production implementation (B4.2). `QueueStorageProtocol` (`queue_storage.py`) is the typed contract every consumer annotates against; the union type at `context.py` is gone. `LegacyJSONQueueMigrator` is a read-only migrator: on first open, a pre-existing `webui-queue.json` is imported once into SQLite (`legacy_json_imported` meta key) and never written again. The pre-B4.2 JSON implementation survives as `tests/queue_reference.py`, the frozen specification the property test (`tests/test_webui_queue_storage_contract.py`) compares SQLite against — 30 seeds × 40 random operations, identical outcomes and state.
 
-`TaskStorage.__init__`/`create_app` picks one [推断: SQLite for new installs, JSON legacy migration path]. Both are live code; the choice is in `storage.py` import line (`app.py:119` imports both).
+`create_app`'s `queue_path` parameter no longer selects a JSON store; it only overrides which legacy JSON file is imported.
 
 **Write paths**: `queue_runtime` (claim/promote/clear), `routes/queue.py` (user reorder/cancel — 6 mutation call sites), `routes/generation.py` (enqueue on submit, 2 sites), `recovery.py` (2 sites). `queue.py` QueueManager supervises workers but does not own persistence.
 
-Risk: routes mutate the queue directly (`routes/queue.py`) while `queue_runtime` workers mutate it concurrently — correctness depends entirely on `QueueStorage`'s internal lock + SQLite transactions. Interface is duck-typed (`QueueStorage | SQLiteQueueStorage` union in `context.py:127`), no Protocol defines the contract; the two implementations can drift silently (and already differ: SQLite one has `claim_waiting` semantics the JSON one emulates).
+Risk: routes mutate the queue directly (`routes/queue.py`) while `queue_runtime` workers mutate it concurrently — correctness depends on the storage lock + SQLite transactions, coordinated across modules by `exclusive()`. Residual divergence: non-dict entries inside `write_state` running payloads are outside the protocol contract (JSON persisted them verbatim, SQLite drops them); payloads in practice are round-tripped `read_state` output, always well-shaped.
 
 ## 3. Gallery
 
@@ -76,6 +74,6 @@ History-backup and user-config-backup each maintain in-memory job/session regist
 | Gallery | GalleryStorage | ✅ single owner |
 | Settings files | one class per file | ✅ single owner, minor alias duplication |
 | Task metadata | TaskStorage funnel, no schema | ⚠️ funnel exists; schema-free dict mutation by 9 modules |
-| Queue | two implementations, no Protocol | ⚠️ drift risk; duck-typed union |
+| Queue | SQLiteQueueStorage behind QueueStorageProtocol | ✅ single owner (B4.2); JSON reduced to read-only migrator |
 | Input-reference concepts | 3 parallel subsystems | ⚠️ conceptual duplication |
 | Frontend state | none | ❌ no owner, no invariants |
