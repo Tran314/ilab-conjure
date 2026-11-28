@@ -15,7 +15,6 @@ from .api_transport_constants import (
     _normalize_api_images_concurrency,
     _normalize_api_mode,
 )
-from . import executor as _executor
 from .queue import QueueChannel
 from .schemas import DEFAULT_WEBUI_API_SETTINGS_PATH
 from .provider_settings import ApiSettings
@@ -44,10 +43,6 @@ def _api_client_from_settings(
 ) -> Any:
     mode = _normalize_api_mode(api_mode or settings.get("api_mode"))
     client_class = OpenAIResponsesImageClient if mode == "responses" else OpenAIImagesImageClient
-    if mode == "images":
-        _executor.OpenAIImagesImageClient = OpenAIImagesImageClient
-    else:
-        _executor.OpenAIResponsesImageClient = OpenAIResponsesImageClient
     return client_class(
         api_key=str(settings["api_key"]),
         base_url=str(settings["base_url"]),

@@ -43,25 +43,21 @@ from .cancellation import (
     requeue_task_after_shutdown,
 )
 from .context import QueueWorkerHealth, WebUIContext
-from .executor import (
+from .plan_executor import (
     _execute_stored_task,
-    _is_non_retryable_error,
-    _is_usage_limit_error,
-    _task_cancel_requested,
-)
-from .execution_plan_client import ExecutionPlanImageClient
-from .executor_inputs import _is_reference_file_missing_error
-from .executor_inputs import (
     _file_to_data_url,
+    _instructions_for_transport,
+    _is_non_retryable_error,
+    _is_reference_file_missing_error,
+    _is_usage_limit_error,
+    _normalize_prompt_fidelity,
+    _prompt_for_transport,
     _resolve_gallery_refs,
     _resolve_reference_assets,
     _resolve_reference_files,
+    _task_cancel_requested,
 )
-from .executor_transport import (
-    _instructions_for_transport,
-    _normalize_prompt_fidelity,
-    _prompt_for_transport,
-)
+from .execution_plan_client import ExecutionPlanImageClient
 from .queue import (
     NonRetryableTaskError,
     QueueChannel,

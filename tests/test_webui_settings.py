@@ -1500,7 +1500,7 @@ class WebUISettingsTests(unittest.TestCase):
                         create=True,
                     ),
                     patch(
-                        "codex_image.webui.executor_transport._transient_image_retry_delay_seconds",
+                        "codex_image.webui.plan_executor._transient_image_retry_delay_seconds",
                         return_value=0,
                         create=True,
                     ),
@@ -1575,7 +1575,7 @@ class WebUISettingsTests(unittest.TestCase):
                     create=True,
                 ),
                 patch(
-                    "codex_image.webui.executor_transport._transient_image_retry_delay_seconds",
+                    "codex_image.webui.plan_executor._transient_image_retry_delay_seconds",
                     return_value=0,
                     create=True,
                 ),
@@ -1638,7 +1638,7 @@ class WebUISettingsTests(unittest.TestCase):
                     create=True,
                 ),
                 patch(
-                    "codex_image.webui.executor_transport._transient_image_retry_delay_seconds",
+                    "codex_image.webui.plan_executor._transient_image_retry_delay_seconds",
                     return_value=0,
                     create=True,
                 ),

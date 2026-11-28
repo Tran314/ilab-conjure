@@ -1,76 +1,685 @@
+"""Single plan-driven execution engine for queued generation tasks.
+
+Merged from the former executor / executor_transport / executor_inputs /
+executor_progress modules: transport retry/timeout machinery, input image and
+reference resolution, completed-output progress restoration, and the per-slot
+orchestration loop. Every task executes through an ExecutionPlan restored
+from its generation snapshot; there is no second execution path.
+"""
+
 from __future__ import annotations
 
 import asyncio
+import base64
+import errno
+import hashlib
+import http.client
 import json
+import mimetypes
+import os
+import re
+import ssl
 import time
+from contextlib import asynccontextmanager
+from io import BytesIO
+from pathlib import Path
 from typing import Any, AsyncContextManager, Callable
+from urllib import error as urllib_error
 
-from codex_image.client import DEFAULT_MAIN_MODEL, CodexImagesImageClient, ImageResult, OpenAIImagesImageClient
+import httpx
+from fastapi import HTTPException
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+from codex_image.client import (
+    DEFAULT_MAIN_MODEL,
+    CodexImagesImageClient,
+    ImageResult,
+    OpenAIImagesImageClient,
+    OpenAIResponsesImageClient,
+    ResponsesInputFile,
+)
 from codex_image.generation.errors import (
     GenerationOutcomeUnknownError,
     GenerationTimeoutError,
     sanitize_generation_error_text,
 )
+from codex_image.generation.partial_results import results_completed_before
+from codex_image.httpx_transport import cancellable_http_request_scope
 from codex_image.http_connection import transport_failure
-from codex_image.prompt_guard import build_prompt_guard_instructions
+from codex_image.prompt_guard import build_guarded_prompt, build_prompt_guard_instructions
+from codex_image.providers.result_assets import asset_load_failure
 
-from .reference_image_order import ordered_reference_data_urls
-from .executor_inputs import (
-    _file_to_data_url,
-    _image_mime_type,
-    _is_reference_file_missing_error,
-    _raise_if_task_cancelled,
-    _resolve_gallery_refs,
-    _resolve_reference_assets,
-    _resolve_reference_files,
-    _sniff_image_mime_type,
-    _task_cancel_requested,
-)
-from .executor_progress import _restore_completed_output_progress
-from .execution_plan_client import ExecutionPlanImageClient
-from .executor_transport import (
-    DEFAULT_API_IMAGES_CONCURRENCY,
-    DEFAULT_API_MODE,
-    DEFAULT_IMAGE_REQUEST_RETRY_COUNT,
-    DEFAULT_IMAGE_REQUEST_TIMEOUT_SECONDS,
+from .api_transport_constants import (
     DEFAULT_PROMPT_FIDELITY,
-    MAX_API_IMAGES_CONCURRENCY,
-    MIN_API_IMAGES_CONCURRENCY,
     PROMPT_FIDELITY_MODES,
-    _call_image_client,
-    _debug_sse_path,
-    _direct_images_concurrent_enabled,
-    _image_request_attempts,
-    _image_request_timeout_seconds,
-    _instructions_for_transport,
-    _is_usage_limit_error,
-    _noop_request_context,
     _normalize_api_images_concurrency,
     _normalize_api_mode,
-    _normalize_compression,
-    _normalize_prompt_fidelity,
-    _parse_optional_int,
-    _prompt_for_transport,
+)
+from .execution_plan_client import ExecutionPlanImageClient
+from .network_egress import (
+    DEFAULT_IMAGE_REQUEST_RETRY_COUNT,
+    DEFAULT_IMAGE_REQUEST_TIMEOUT_SECONDS,
+    MAX_IMAGE_REQUEST_RETRY_COUNT,
+    MIN_IMAGE_REQUEST_RETRY_COUNT,
+    _environment_timeout_seconds,
 )
 from .prompt_ratio import append_ratio_prompt_instruction
 from .reference_file_capabilities import effective_reference_file_main_model, is_explicit_file_input_rejection
-from .reference_files import ReferenceFileStorage
+from .reference_files import (
+    ReferenceFileStorage,
+    dedupe_reference_file_records,
+    reference_file_task_record,
+    validate_reference_file,
+    validate_reference_file_total,
+)
+from .reference_image_order import ordered_reference_data_urls
 from .storage import GalleryStorage, ReferenceAssetStorage, TaskStorage
 from .storage_utils import utc_now
 from .task_metadata import (
     _append_output_record_state,
+    _dedupe_preserve_order,
     _finalize_generated_task,
+    _gallery_ref_response,
     _is_non_retryable_error,
+    _output_file_from_url,
     _output_thumbnail_fields,
     _output_url,
     _positive_int,
+    _reference_asset_response,
     _write_progress_metadata,
 )
 from .task_outputs import _save_generated_output
 
+MAX_TRANSIENT_IMAGE_REQUEST_ATTEMPTS = DEFAULT_IMAGE_REQUEST_RETRY_COUNT + 1
+TRANSIENT_IMAGE_RETRY_BASE_DELAY_SECONDS = 0.5
+TRANSIENT_IMAGE_RETRY_MAX_DELAY_SECONDS = 2.0
+
+
+def _image_request_timeout_seconds() -> float:
+    return _environment_timeout_seconds() or DEFAULT_IMAGE_REQUEST_TIMEOUT_SECONDS
+
+
+def _normalize_prompt_fidelity(value: Any) -> str:
+    mode = str(value or DEFAULT_PROMPT_FIDELITY).strip().lower()
+    if mode == "raw":
+        return "original"
+    return mode if mode in PROMPT_FIDELITY_MODES else DEFAULT_PROMPT_FIDELITY
+
+
+def _direct_images_transport(auth_source: str, api_mode: str | None) -> bool:
+    return auth_source in {"api", "codex"} and _normalize_api_mode(api_mode) == "images"
+
+
+def _prompt_for_transport(
+    prompt: str,
+    *,
+    auth_source: str,
+    api_mode: str | None,
+    prompt_fidelity: str,
+    instructions: str,
+    locale: str | None = None,
+) -> str:
+    if _direct_images_transport(auth_source, api_mode) and _normalize_prompt_fidelity(prompt_fidelity) == "strict":
+        return build_guarded_prompt(prompt, instructions, locale=locale)
+    return prompt
+
+
+def _instructions_for_transport(*, auth_source: str, api_mode: str | None, instructions: str) -> str | None:
+    if not instructions:
+        return None
+    if _direct_images_transport(auth_source, api_mode):
+        return None
+    return instructions
+
+
+@asynccontextmanager
+async def _noop_request_context():
+    yield
+
 
 def _format_elapsed_seconds(seconds: float) -> str:
     return f"{max(0.0, seconds):.2f}".rstrip("0").rstrip(".")
+
+
+def _exception_chain(exc: BaseException) -> list[BaseException]:
+    chain: list[BaseException] = []
+    pending: list[BaseException] = [exc]
+    seen: set[int] = set()
+    while pending:
+        current = pending.pop()
+        if id(current) in seen:
+            continue
+        seen.add(id(current))
+        chain.append(current)
+        reason = current.reason if isinstance(current, urllib_error.URLError) else None
+        for nested in (reason, current.__cause__, current.__context__):
+            if isinstance(nested, BaseException):
+                pending.append(nested)
+    return chain
+
+
+def _is_ambiguous_image_error(exc: BaseException) -> bool:
+    chain = _exception_chain(exc)
+    if transport_failure(exc) is not None or asset_load_failure(exc) is not None:
+        # Connection retries belong to the individual HTTP request, including asset downloads.
+        return False
+    message = "\n".join(str(item).lower() for item in chain)
+    if re.search(r"\bhttp(?:\s+(?:error|status))?\s*[:=]?\s*5\d\d\b", message):
+        return True
+
+    retryable_types = (
+        ssl.SSLEOFError,
+        ConnectionResetError,
+        ConnectionAbortedError,
+        BrokenPipeError,
+        http.client.RemoteDisconnected,
+    )
+    retryable_errnos = {
+        errno.ECONNABORTED,
+        errno.ECONNRESET,
+        errno.EPIPE,
+    }
+    for item in chain:
+        if isinstance(item, retryable_types):
+            return True
+        if isinstance(item, OSError) and item.errno in retryable_errnos:
+            return True
+
+    return any(
+        marker in message
+        for marker in (
+            "unexpected_eof_while_reading",
+            "eof occurred in violation of protocol",
+            "connection reset by peer",
+            "connection aborted",
+            "remote end closed connection without response",
+            "remote disconnected",
+            "broken pipe",
+        )
+    )
+
+
+def _is_retryable_transient_image_error(exc: BaseException) -> bool:
+    # Only a transport's explicit pre-send connection error is safe to replay.
+    # HttpxTransport normally handles these itself and diagnoses exhaustion.
+    return transport_failure(exc) is None and isinstance(exc, (httpx.ConnectError, httpx.ConnectTimeout))
+
+
+def _transient_image_retry_delay_seconds(failed_attempt: int) -> float:
+    exponent = max(0, int(failed_attempt) - 1)
+    return min(
+        TRANSIENT_IMAGE_RETRY_MAX_DELAY_SECONDS,
+        TRANSIENT_IMAGE_RETRY_BASE_DELAY_SECONDS * (2**exponent),
+    )
+
+
+def _image_request_attempts(value: Any, default: int = 1) -> int:
+    try:
+        attempts = int(getattr(value, "_image_request_attempts", default))
+    except (TypeError, ValueError):
+        attempts = default
+    return max(1, attempts)
+
+
+async def _call_image_client_once(
+    method: Callable[..., ImageResult],
+    *,
+    timeout_seconds: float | None,
+    kwargs: dict[str, Any],
+) -> ImageResult:
+    loop = asyncio.get_running_loop()
+    with cancellable_http_request_scope(loop) as cancellation_scope:
+        call = asyncio.create_task(asyncio.to_thread(method, **kwargs))
+        started_at = time.monotonic()
+        try:
+            done, _ = await asyncio.wait({call}, timeout=timeout_seconds)
+            if done:
+                return call.result()
+            raise TimeoutError
+        except TimeoutError as exc:
+            if call.done() and not call.cancelled():
+                raise
+            elapsed = _format_elapsed_seconds(time.monotonic() - started_at)
+            timeout_error = GenerationTimeoutError(
+                f"Image request timed out after {elapsed}s (timeout limit {timeout_seconds:g}s)"
+            )
+            cancellation_scope.cancel()
+            try:
+                await asyncio.shield(call)
+            except asyncio.CancelledError:
+                current_task = asyncio.current_task()
+                if current_task is not None and current_task.cancelling():
+                    raise
+            except BaseException as stopped:
+                timeout_error.partial_result = results_completed_before(stopped, started_at + timeout_seconds)
+            await cancellation_scope.wait_closed()
+            raise timeout_error from exc
+        except asyncio.CancelledError:
+            cancellation_scope.cancel()
+            # Keep the provider slot until both the caller and its I/O have stopped.
+            # A custom synchronous transport may need to finish naturally.
+            try:
+                await asyncio.shield(call)
+            except BaseException:
+                pass
+            await cancellation_scope.wait_closed()
+            raise
+
+
+async def _call_image_client(
+    request_context: Callable[[dict[str, Any]], AsyncContextManager[None]] | None,
+    params: dict[str, Any],
+    method: Callable[..., ImageResult],
+    timeout_seconds: float | None = None,
+    retry_count: int = DEFAULT_IMAGE_REQUEST_RETRY_COUNT,
+    **kwargs: Any,
+) -> ImageResult:
+    try:
+        parsed_retry_count = int(retry_count)
+    except (TypeError, ValueError):
+        parsed_retry_count = DEFAULT_IMAGE_REQUEST_RETRY_COUNT
+    normalized_retry_count = min(
+        MAX_IMAGE_REQUEST_RETRY_COUNT,
+        max(MIN_IMAGE_REQUEST_RETRY_COUNT, parsed_retry_count),
+    )
+    total_attempts = normalized_retry_count + 1
+    for attempt in range(1, total_attempts + 1):
+        context = request_context(params) if request_context is not None else _noop_request_context()
+        try:
+            async with context:
+                result = await _call_image_client_once(
+                    method,
+                    timeout_seconds=timeout_seconds,
+                    kwargs=kwargs,
+                )
+        except Exception as exc:
+            setattr(exc, "_image_request_attempts", attempt)
+            if isinstance(exc, TimeoutError) and not isinstance(exc, GenerationTimeoutError):
+                raise GenerationTimeoutError(str(exc)) from exc
+            if _is_ambiguous_image_error(exc):
+                raise GenerationOutcomeUnknownError(str(exc)) from exc
+            if (
+                attempt >= total_attempts
+                or not _is_retryable_transient_image_error(exc)
+            ):
+                raise
+            await asyncio.sleep(_transient_image_retry_delay_seconds(attempt))
+            continue
+        setattr(result, "_image_request_attempts", attempt)
+        return result
+    raise RuntimeError("Image request retry loop completed without a result")
+
+
+def _direct_images_concurrent_enabled(client: Any, auth_source: str, api_mode: str | None) -> bool:
+    declared = getattr(client, "direct_images_concurrent", None)
+    if isinstance(declared, bool):
+        return declared
+    # Read the module globals late: tests patch the client classes on this module.
+    module_globals = globals()
+    image_client_classes = (
+        module_globals.get("OpenAIImagesImageClient", OpenAIImagesImageClient),
+        module_globals.get("CodexImagesImageClient", CodexImagesImageClient),
+    )
+    api_responses_client_classes = (
+        module_globals.get("OpenAIResponsesImageClient", OpenAIResponsesImageClient),
+    )
+    mode = _normalize_api_mode(api_mode)
+    if auth_source == "api" and mode == "responses":
+        return isinstance(client, api_responses_client_classes)
+    return auth_source in {"api", "codex"} and mode == "images" and isinstance(client, image_client_classes)
+
+
+def _debug_sse_path(storage: TaskStorage, task_id: str) -> Path | None:
+    enabled = os.getenv("CODEX_IMAGE_DEBUG_SSE", "").strip().lower()
+    if enabled not in {"1", "true", "yes", "on"}:
+        return None
+    return storage.debug_sse_path(task_id)
+
+
+def _is_usage_limit_error(exc: BaseException) -> bool:
+    message = str(exc).lower()
+    return (
+        "usage_limit_reached" in message
+        or "usage limit" in message
+        or "insufficient_user_quota" in message
+        or "余额不足" in message
+        or "预扣费额度失败" in message
+    )
+
+
+def _parse_optional_int(value: str | None) -> int | None:
+    if value in (None, ""):
+        return None
+    return int(value)
+
+
+def _normalize_compression(output_format: str, value: str | None) -> int | None:
+    if output_format.lower() == "png":
+        return None
+    return _parse_optional_int(value)
+
+
+_SUPPORTED_REQUEST_IMAGE_MIME_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
+_PIL_FORMAT_MIME_TYPES = {
+    "GIF": "image/gif",
+    "JPEG": "image/jpeg",
+    "PNG": "image/png",
+    "WEBP": "image/webp",
+}
+
+
+def _file_to_data_url(path: Path, *, mime_type: str | None = None) -> str:
+    data = path.read_bytes()
+    return _bytes_to_data_url(
+        data,
+        filename=path.name,
+        mime_type=mime_type,
+    )
+
+
+def _bytes_to_data_url(
+    data: bytes,
+    *,
+    filename: str,
+    mime_type: str | None = None,
+) -> str:
+    resolved_mime_type = _image_mime_type(mime_type, filename, data) or "application/octet-stream"
+    request_data, request_mime_type = _request_image_payload(data, resolved_mime_type)
+    return f"data:{request_mime_type};base64,{base64.b64encode(request_data).decode('ascii')}"
+
+
+def _image_mime_type(declared_mime_type: str | None, filename: str, data: bytes) -> str | None:
+    candidates = [
+        str(declared_mime_type or "").strip(),
+        str(mimetypes.guess_type(filename)[0] or "").strip(),
+        _sniff_image_mime_type(data),
+    ]
+    for candidate in candidates:
+        normalized = _normalize_mime_type(candidate)
+        if normalized.startswith("image/"):
+            return normalized
+    return None
+
+
+def _normalize_mime_type(value: str | None) -> str:
+    return str(value or "").split(";", 1)[0].strip().lower()
+
+
+def _request_image_payload(data: bytes, mime_type: str) -> tuple[bytes, str]:
+    normalized_mime_type = _normalize_mime_type(mime_type)
+    detected_mime_type, is_animated, image_was_decoded = _detect_pillow_request_mime_type(data)
+    if detected_mime_type in _SUPPORTED_REQUEST_IMAGE_MIME_TYPES and not (detected_mime_type == "image/gif" and is_animated):
+        return data, detected_mime_type
+    if normalized_mime_type in _SUPPORTED_REQUEST_IMAGE_MIME_TYPES and not image_was_decoded:
+        return data, normalized_mime_type
+    if normalized_mime_type not in _SUPPORTED_REQUEST_IMAGE_MIME_TYPES or detected_mime_type is None or is_animated:
+        return _convert_image_to_png(data), "image/png"
+    return data, normalized_mime_type
+
+
+def _detect_pillow_request_mime_type(data: bytes) -> tuple[str | None, bool, bool]:
+    try:
+        with Image.open(BytesIO(data)) as image:
+            image_format = str(image.format or "").upper()
+            return _PIL_FORMAT_MIME_TYPES.get(image_format), bool(getattr(image, "is_animated", False)), True
+    except (OSError, UnidentifiedImageError):
+        return None, False, False
+
+
+def _convert_image_to_png(data: bytes) -> bytes:
+    try:
+        with Image.open(BytesIO(data)) as image:
+            image.seek(0)
+            converted = ImageOps.exif_transpose(image)
+            if converted.mode in {"P", "LA"} or "transparency" in converted.info:
+                converted = converted.convert("RGBA")
+            elif converted.mode not in {"1", "L", "RGB", "RGBA"}:
+                converted = converted.convert("RGB")
+            buffer = BytesIO()
+            converted.save(buffer, format="PNG")
+            return buffer.getvalue()
+    except (OSError, UnidentifiedImageError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail="Unsupported image type: could not decode image") from exc
+
+
+def _sniff_image_mime_type(data: bytes) -> str | None:
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"GIF87a") or data.startswith(b"GIF89a"):
+        return "image/gif"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def _resolve_reference_assets(
+    storage: ReferenceAssetStorage,
+    asset_ids: list[str],
+    *,
+    touch: bool = True,
+    include_data_urls: bool = True,
+) -> tuple[list[dict[str, Any]], list[str]]:
+    refs: list[dict[str, Any]] = []
+    data_urls: list[str] = []
+    for asset_id in _dedupe_preserve_order(asset_ids):
+        try:
+            item = storage.touch(asset_id) if touch else storage.read_item(asset_id)
+            path = storage.image_path(asset_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid reference asset id: {asset_id}") from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=f"Reference asset not found: {asset_id}") from exc
+        refs.append(_reference_asset_response(item))
+        if include_data_urls:
+            data_urls.append(_file_to_data_url(path, mime_type=str(item.get("mime_type") or "")))
+    return refs, data_urls
+
+
+def _resolve_gallery_refs(
+    gallery_storage: GalleryStorage,
+    item_ids: list[str],
+    *,
+    include_data_urls: bool = True,
+) -> tuple[list[dict[str, Any]], list[str]]:
+    refs: list[dict[str, Any]] = []
+    data_urls: list[str] = []
+    for item_id in _dedupe_preserve_order(item_ids):
+        try:
+            item = gallery_storage.read_item(item_id)
+            path = gallery_storage.image_path(item_id)
+        except (FileNotFoundError, ValueError) as exc:
+            raise HTTPException(status_code=404, detail=f"Gallery item not found: {item_id}") from exc
+        item = dict(item)
+        item["size_bytes"] = path.stat().st_size
+        with path.open("rb") as handle:
+            item["sha256"] = hashlib.file_digest(handle, "sha256").hexdigest()
+        refs.append(_gallery_ref_response(item))
+        if include_data_urls:
+            data_urls.append(_file_to_data_url(path, mime_type=str(item.get("mime_type") or "")))
+    return refs, data_urls
+
+
+def _reference_file_to_responses_input(
+    path: Path,
+    record: dict[str, Any],
+    *,
+    data: bytes | None = None,
+) -> ResponsesInputFile:
+    payload = path.read_bytes() if data is None else data
+    mime_type = str(record.get("mime_type") or "application/octet-stream")
+    return ResponsesInputFile(
+        filename=str(record.get("filename") or "reference-file"),
+        mime_type=mime_type,
+        file_data=f"data:{mime_type};base64,{base64.b64encode(payload).decode('ascii')}",
+        detail="auto" if record.get("family") == "pdf" else None,
+    )
+
+
+def _resolve_reference_files(
+    storage: ReferenceFileStorage,
+    records: Any,
+) -> tuple[list[dict[str, Any]], list[ResponsesInputFile]]:
+    if records in (None, []):
+        return [], []
+    if not isinstance(records, list):
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "reference_file_missing", "message": "A referenced file is no longer available."},
+        )
+
+    try:
+        normalized_records = dedupe_reference_file_records(
+            reference_file_task_record(record) for record in records
+        )
+        validate_reference_file_total(normalized_records)
+        response_inputs: list[ResponsesInputFile] = []
+        for record in normalized_records:
+            asset_id = str(record["id"])
+            stored_metadata = storage.read_item(asset_id)
+            stored_record = reference_file_task_record(
+                {
+                    **stored_metadata,
+                    "filename": stored_metadata.get("last_filename"),
+                    "mime_type": stored_metadata.get("last_mime_type"),
+                    "family": stored_metadata.get("last_family"),
+                }
+            )
+            if stored_record["size_bytes"] != record["size_bytes"]:
+                raise ValueError("reference_file_invalid")
+            path = storage.verified_file_path(asset_id, expected_size=int(record["size_bytes"]))
+            data = path.read_bytes()
+            validated = validate_reference_file(
+                str(record["filename"]),
+                data,
+                str(record["mime_type"]),
+            )
+            if (
+                validated.asset_id != asset_id
+                or validated.size_bytes != record["size_bytes"]
+                or validated.mime_type != record["mime_type"]
+                or validated.family != record["family"]
+            ):
+                raise ValueError("reference_file_invalid")
+            response_inputs.append(_reference_file_to_responses_input(path, record, data=data))
+    except (FileNotFoundError, OSError, TypeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "reference_file_missing", "message": "A referenced file is no longer available."},
+        ) from exc
+    return normalized_records, response_inputs
+
+
+def _is_reference_file_missing_error(exc: BaseException) -> bool:
+    return (
+        isinstance(exc, HTTPException)
+        and exc.status_code == 404
+        and isinstance(exc.detail, dict)
+        and exc.detail.get("code") == "reference_file_missing"
+    )
+
+
+def _task_cancel_requested(storage: TaskStorage, task_id: str) -> bool:
+    try:
+        metadata = storage.read_metadata(task_id)
+    except FileNotFoundError:
+        return True
+    return bool(metadata.get("cancel_requested"))
+
+
+def _raise_if_task_cancelled(storage: TaskStorage, task_id: str) -> None:
+    if _task_cancel_requested(storage, task_id):
+        raise asyncio.CancelledError()
+
+
+def _restore_completed_output_progress(
+    storage: TaskStorage,
+    metadata: dict[str, Any],
+    params: dict[str, Any],
+    total_count: int,
+) -> tuple[list[ImageResult], list[Path], list[dict[str, Any]]]:
+    raw_records = [
+        dict(record)
+        for record in metadata.get("outputs", [])
+        if isinstance(record, dict)
+    ]
+    if not raw_records:
+        output_files = metadata.get("output_files") if isinstance(metadata.get("output_files"), list) else []
+        output_urls = metadata.get("output_urls") if isinstance(metadata.get("output_urls"), list) else []
+        raw_records = [
+            {
+                "index": index,
+                "status": "completed",
+                "file": str(filename),
+                "url": str(output_urls[index - 1]) if index <= len(output_urls) else "",
+            }
+            for index, filename in enumerate(output_files, start=1)
+        ]
+
+    restored: dict[int, tuple[ImageResult, Path, dict[str, Any]]] = {}
+    for fallback_index, record in enumerate(raw_records, start=1):
+        if record.get("status") not in {None, "", "completed"}:
+            continue
+        index = _positive_int(record.get("index")) or fallback_index
+        if index < 1 or index > total_count or index in restored:
+            continue
+        filename = str(record.get("file") or "").strip()
+        if not filename and record.get("url"):
+            filename = _output_file_from_url(str(record["url"]))
+        if not filename:
+            continue
+        path = storage.output_path(filename)
+        if not path.exists():
+            continue
+        try:
+            image_bytes = path.read_bytes()
+        except OSError:
+            continue
+
+        output_format = str(record.get("format") or path.suffix.lstrip(".") or params.get("output_format") or "png")
+        size = str(record.get("size") or params.get("size") or "")
+        quality = str(record.get("quality") or params.get("quality") or "")
+        background = str(record.get("background") or params.get("background") or "")
+        usage = record.get("usage") if isinstance(record.get("usage"), dict) else {}
+        tool_usage = record.get("tool_usage") if isinstance(record.get("tool_usage"), dict) else {}
+        restored_record = dict(record)
+        restored_record.update(
+            {
+                "index": index,
+                "status": "completed",
+                "file": storage.output_file(path),
+                "url": _output_url(storage, path),
+                "size": size,
+                "format": output_format,
+                "quality": quality,
+                "background": background,
+                "usage": usage,
+            }
+        )
+        if tool_usage:
+            restored_record["tool_usage"] = tool_usage
+        restored[index] = (
+            ImageResult(
+                image_bytes=image_bytes,
+                revised_prompt=str(record.get("revised_prompt") or ""),
+                output_format=output_format,
+                size=size,
+                background=background,
+                quality=quality,
+                usage=usage,
+                tool_usage=tool_usage,
+            ),
+            path,
+            restored_record,
+        )
+
+    ordered = [restored[index] for index in sorted(restored)]
+    return (
+        [result for result, _, _ in ordered],
+        [path for _, path, _ in ordered],
+        [record for _, _, record in ordered],
+    )
 
 
 def _elapsed_seconds(started_at: float) -> float:

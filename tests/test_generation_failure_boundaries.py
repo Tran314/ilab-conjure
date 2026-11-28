@@ -62,7 +62,7 @@ class GenerationFailureBoundaryTests(unittest.TestCase):
                        client_class(transport=httpx.MockTransport(handler), **options)), \
                  patch("socket.getaddrinfo", return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("8.8.8.8", 443))]), \
                  patch("codex_image.webui.queue_runtime.default_registry", side_effect=registry), \
-                 patch("codex_image.webui.executor_transport._transient_image_retry_delay_seconds", return_value=0):
+                 patch("codex_image.webui.plan_executor._transient_image_retry_delay_seconds", return_value=0):
                 client = TestClient(app)
                 parameters = {"canvas.size": "1024x1024"} if model.startswith("gpt") else {
                     "canvas.aspect_ratio": "1:1", "canvas.resolution": "1K"}

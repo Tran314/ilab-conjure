@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import httpx
 
-from codex_image.webui.executor_transport import _call_image_client
+from codex_image.webui.plan_executor import _call_image_client
 from codex_image.generation.errors import GenerationTimeoutError
 from codex_image.generation.partial_results import PartialGenerationError
 from codex_image.generation.types import GeneratedAsset, GenerationResult
@@ -45,7 +45,7 @@ class GenerationDeadlineTests(unittest.TestCase):
 
             with self.subTest(profile=profile, codec=codec, failure=failure), \
                  self.fixture.task(handler, profile=profile, codec=codec) as (app, _, task_id), \
-                 patch("codex_image.webui.executor._call_image_client", side_effect=self.short_deadline):
+                 patch("codex_image.webui.plan_executor._call_image_client", side_effect=self.short_deadline):
                 first = self.fixture.run_queue(app, task_id)
                 self.fixture.run_queue(app, task_id)
                 self.assertEqual(first["status"], "failed")
@@ -75,7 +75,7 @@ class GenerationDeadlineTests(unittest.TestCase):
                 return httpx.Response(200, json=body)
 
             with self.subTest(profile=profile), self.fixture.task(handler, profile=profile, codec=codec, count=2) as (app, _, task_id), \
-                 patch("codex_image.webui.executor._call_image_client", side_effect=self.short_deadline):
+                 patch("codex_image.webui.plan_executor._call_image_client", side_effect=self.short_deadline):
                 result = self.fixture.run_queue(app, task_id)
                 self.fixture.run_queue(app, task_id)
                 self.assertEqual(result["status"], "partial_failed")
@@ -164,7 +164,7 @@ class GenerationDeadlineTests(unittest.TestCase):
             before = calls["/saved"]
             retry = True
             self.assertEqual(client.post(f"/api/tasks/{task_id}/retry-failed").status_code, 200)
-            with patch("codex_image.webui.executor._call_image_client", side_effect=self.short_deadline):
+            with patch("codex_image.webui.plan_executor._call_image_client", side_effect=self.short_deadline):
                 result = self.fixture.run_queue(app, task_id)
             self.assertEqual(result["status"], "completed")
             self.assertEqual(calls["POST"], 1)

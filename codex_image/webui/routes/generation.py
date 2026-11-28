@@ -33,7 +33,7 @@ from codex_image.webui.resource_limits import (
     TaskImageResource,
     validate_task_image_total,
 )
-from codex_image.webui.executor import (
+from codex_image.webui.plan_executor import (
     _file_to_data_url,
     _instructions_for_transport,
     _normalize_compression,
@@ -42,7 +42,7 @@ from codex_image.webui.executor import (
     _resolve_gallery_refs,
     _resolve_reference_assets,
 )
-from codex_image.webui.executor_inputs import (
+from codex_image.webui.plan_executor import (
     _bytes_to_data_url,
     _reference_file_to_responses_input,
     _resolve_reference_files,

@@ -950,7 +950,7 @@ class WebUIProviderRoutingTests(unittest.TestCase):
                         self.assertEqual(created.status_code, 200, created.text)
                         task_id = created.json()["task"]["task_id"]
                         with patch("codex_image.webui.execution_plan_client.default_registry", return_value=registry), \
-                             patch("codex_image.webui.executor_transport._transient_image_retry_delay_seconds", return_value=0):
+                             patch("codex_image.webui.plan_executor._transient_image_retry_delay_seconds", return_value=0):
                             if failures == 3:
                                 with self.assertRaises(QueueTaskError):
                                     asyncio.run(app.state.queue_manager.run_available_once())

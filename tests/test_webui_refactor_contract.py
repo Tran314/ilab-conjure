@@ -401,40 +401,6 @@ class WebUIRefactorContractTests(unittest.TestCase):
         self.assertEqual("", probe.stderr)
         self.assertEqual("False", probe.stdout.strip())
 
-    def test_executor_helper_modules_keep_legacy_import_contract(self) -> None:
-        from codex_image.webui import executor, executor_inputs, executor_progress, executor_transport
-
-        for name in (
-            "_normalize_api_mode",
-            "_normalize_api_images_concurrency",
-            "_image_request_timeout_seconds",
-            "_normalize_prompt_fidelity",
-            "_prompt_for_transport",
-            "_instructions_for_transport",
-            "_noop_request_context",
-            "_call_image_client",
-            "_direct_images_concurrent_enabled",
-            "_debug_sse_path",
-            "_is_usage_limit_error",
-            "_parse_optional_int",
-            "_normalize_compression",
-        ):
-            self.assertIs(getattr(executor, name), getattr(executor_transport, name))
-        for name in (
-            "_file_to_data_url",
-            "_image_mime_type",
-            "_sniff_image_mime_type",
-            "_resolve_reference_assets",
-            "_resolve_gallery_refs",
-            "_task_cancel_requested",
-            "_raise_if_task_cancelled",
-        ):
-            self.assertIs(getattr(executor, name), getattr(executor_inputs, name))
-        self.assertIs(
-            executor._restore_completed_output_progress,
-            executor_progress._restore_completed_output_progress,
-        )
-
     def test_no_module_adds_new_reexports(self) -> None:
         """Guard: no codex_image module may re-export names it does not define.
 

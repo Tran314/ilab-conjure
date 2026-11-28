@@ -1650,7 +1650,7 @@ class ReferenceFileExecutionTests(unittest.TestCase):
             asset_id = created["reference_files"][0]["id"]
             app.state.ctx.reference_file_storage.file_path(asset_id).unlink()
 
-            with mock.patch("codex_image.webui.executor.CodexImagesImageClient", CapturingResponsesClient):
+            with mock.patch("codex_image.webui.plan_executor.CodexImagesImageClient", CapturingResponsesClient):
                 asyncio.run(app.state.queue_manager.run_available_once())
 
             self.assertEqual(len(fake.generate_calls), 2)
