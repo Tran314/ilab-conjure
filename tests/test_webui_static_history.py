@@ -2802,7 +2802,7 @@ class WebUIStaticHistoryTests(unittest.TestCase):
         self.assertIn('groupItems.dataset.renderComplete === "true"', tasks_source)
         self.assertIn('groupItems.style.maxHeight === "none"', tasks_source)
         self.assertIn('behavior: "auto"', tasks_source)
-        self.assertIn("state.expandedTaskGroupAnimationPending = false", tasks_source)
+        self.assertIn("clearExpandedTaskGroupAnimationPending(state)", tasks_source)
         self.assertIn('translate("taskGroup.current")', Path("codex_image/webui/frontend/src/task-list-model.ts").read_text(encoding="utf-8"))
         self.assertIn('restoreHistoryTaskReuseHandoff,', selection_source)
         self.assertIn('call(methods, "restoreHistoryTaskReuseHandoff")', boot_source)

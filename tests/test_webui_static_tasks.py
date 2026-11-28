@@ -88,7 +88,7 @@ class WebUIStaticTaskTests(WebUIStaticTestCase):
         self.assertIn('"taskGroup.running": "运行中"', zh_cn_source)
         self.assertIn('data-active-task-group-toggle="true"', card_source)
         self.assertIn('activeTaskGroupCollapsed: Boolean(state.activeTaskGroupCollapsed)', model_source)
-        self.assertIn('state.activeTaskGroupCollapsed = !state.activeTaskGroupCollapsed', self._task_list_controls_source())
+        self.assertIn('toggleActiveTaskGroupCollapsed(state)', self._task_list_controls_source())
         self.assertIn('data-active-task-group-items aria-hidden="${collapsed ? "true" : "false"}"${collapsed ? " inert" : ""}', card_source)
         anchors_source = Path("codex_image/webui/frontend/src/task-history-anchors.ts").read_text(encoding="utf-8")
         self.assertIn('node.dataset.activeTaskGroupToggle', anchors_source)
@@ -286,7 +286,7 @@ class WebUIStaticTaskTests(WebUIStaticTestCase):
         self.assertIn('els.taskSearch?.addEventListener("drop"', controls_source)
         self.assertRegex(
             controls_source,
-            r"function handleTaskSearchInput\(\)\s*\{\s*if \(!taskSearchAcceptManualInput\) \{[\s\S]*syncTaskSearchInput\(\);[\s\S]*return;[\s\S]*state\.taskSearchQuery =",
+            r"function handleTaskSearchInput\(\)\s*\{\s*if \(!taskSearchAcceptManualInput\) \{[\s\S]*syncTaskSearchInput\(\);[\s\S]*return;[\s\S]*setTaskSearchQuery\(state,",
         )
         self.assertIn('return String(state.taskSearchQuery || "").trim().toLowerCase();', render_source)
         self.assertIn('return String(state.taskSearchQuery || "").trim();', tasks_source)
@@ -326,8 +326,8 @@ class WebUIStaticTaskTests(WebUIStaticTestCase):
         self.assertIn("thumbnail_urls: task.thumbnail_url ? [String(task.thumbnail_url)] : []", Path("codex_image/webui/frontend/src/tasks.ts").read_text(encoding="utf-8"))
         self.assertIn('taskSearchHistoryResultQuery: ""', Path("codex_image/webui/frontend/src/state-defaults.ts").read_text(encoding="utf-8"))
         self.assertIn("function normalizedTaskSearchResultQuery", Path("codex_image/webui/frontend/src/tasks.ts").read_text(encoding="utf-8"))
-        self.assertIn("state.taskSearchHistoryResultQuery = normalizedTaskSearchResultQuery(query)", Path("codex_image/webui/frontend/src/tasks.ts").read_text(encoding="utf-8"))
-        self.assertIn("state.taskSearchHistoryResultQuery = \"\"", Path("codex_image/webui/frontend/src/tasks.ts").read_text(encoding="utf-8"))
+        self.assertIn("applyTaskSearchHistoryResults(state, merged, Array.from(nextIds), normalizedTaskSearchResultQuery(query))", Path("codex_image/webui/frontend/src/tasks.ts").read_text(encoding="utf-8"))
+        self.assertIn("clearTaskSearchHistoryResultsInState(state, activeOrSelectedTask)", Path("codex_image/webui/frontend/src/tasks.ts").read_text(encoding="utf-8"))
         self.assertIn('"sidebar.searchPlaceholder": "搜索提示词或任务 ID"', script)
         self.assertIn('"sidebar.searchPlaceholder": "Search prompts or task ID"', script)
         self.assertIn("state.taskSearchHistoryResultQuery", script)
@@ -719,7 +719,7 @@ console.log(JSON.stringify({{
         self.assertRegex(styles, r"\.task-latest-button\s*\{[^}]*margin:\s*0\s+auto\s+-34px")
         self.assertIn('formatTranslation("taskList.backToLatestWithCount"', source)
         self.assertIn('getLegacyBridge().methods.notifyLatestTaskAvailable?.(nextTask)', notifications_source)
-        self.assertIn("state.latestTaskKeepAtTop = true", source)
+        self.assertIn("pinLatestTaskAtTop(state, Date.now() + 500)", source)
         self.assertIn('addEventListener("pointerdown", cancelLatestTaskNavigationTopPin', source)
         self.assertIn("function handleLatestTaskNavigationKeydown(", source)
         self.assertIn("consumeLatestTaskNavigationScrollAnchor(historyAnchor)", viewport_source)
@@ -830,9 +830,9 @@ console.log(JSON.stringify({{
         self.assertIn("function elapsedSecondsSince", script)
         self.assertIn("const progressStartedAt = taskProgressStartValue(task)", script)
         self.assertIn("elapsedSecondsSince(progressStartedAt)", script)
-        self.assertIn("state.runStartedAt = timestampMs(task.started_at || task.created_at) || Date.now()", script)
+        self.assertIn("startedAt: timestampMs(task.started_at || task.created_at) || Date.now(),", script)
         self.assertNotIn("Date.now() - task.started_at", script)
-        self.assertNotIn("state.runStartedAt = task.started_at || Date.now()", script)
+        self.assertNotIn("startedAt: task.started_at || Date.now()", script)
     def test_failed_task_cards_keep_provider_summary_instead_of_error_detail(self) -> None:
         script = self._frontend_script_source()
         meta_details_source = self._extract_javascript_function(script, "taskMetaDetailsText")
@@ -3088,7 +3088,7 @@ console.log(JSON.stringify({{
         self.assertIn("openBatchCancelConfirm", script)
         self.assertIn('fetch("/api/queue/cancel-batch"', script)
         self.assertIn("activeIds.length >= 2", script)
-        self.assertIn("state.batchSelectedTaskIds = activeTaskIds()", script)
+        self.assertIn("setBatchSelectedTaskIds(state, activeTaskIds())", script)
         self.assertIn('if (taskWasCancelled(task)) return translate("queue.runningCancelled")', script)
         self.assertIn("if (taskWasCancelled(nextTask)) return;", script)
         self.assertIn('error === USER_CANCELLATION_ERROR', script)

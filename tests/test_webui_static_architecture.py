@@ -886,7 +886,7 @@ class FrontendArchitectureTests(WebUIStaticTestCase):
         self.assertIn("scheduleLatestTaskNavigationRefresh();", anchor_source)
         self.assertIn("function scrollExpandedTaskGroupToTop(", anchor_source)
         self.assertIn("function renderTaskHistoryAnchors(", anchor_source)
-        self.assertIn("state.expandedTaskGroupAnimationPending = true", anchor_source)
+        self.assertIn("setExpandedTaskGroupKeyInState(state, key, { animate: !isAllCollapsedExpandedTaskGroupKey(key) })", anchor_source)
         self.assertIn("prefersReducedMotion", anchor_source)
         self.assertIn("expandedTaskGroupAnimationPending: false", state_defaults)
         self.assertIn("function finalizeExpandedTaskGroupBody(", viewport_source)
