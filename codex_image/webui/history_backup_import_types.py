@@ -66,7 +66,7 @@ class BackupImportSnapshot:
 
 
 @dataclass
-class _SessionRecord:
+class SessionRecord:
     session: BackupImportSession
     digest: object
     last_offset: int | None = None

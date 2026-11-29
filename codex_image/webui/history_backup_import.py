@@ -9,13 +9,13 @@ from .backup_core.timestamps import file_sha256, fsync_directory, timestamp_now
 from .backup_core.upload_state import ChunkedUploadMachine, UploadCodes
 
 from .history_restore_metadata import (
-    _record_at,
-    _safe_asset_task_record,
-    _safe_gallery_task_record,
-    _rewrite_restored_metadata,
-    _rewrite_restored_request,
-    _drop_untrusted_local_paths,
-    _is_untrusted_local_value,
+    record_at as _record_at,
+    safe_asset_task_record as _safe_asset_task_record,
+    safe_gallery_task_record as _safe_gallery_task_record,
+    rewrite_restored_metadata as _rewrite_restored_metadata,
+    rewrite_restored_request as _rewrite_restored_request,
+    drop_untrusted_local_paths as _drop_untrusted_local_paths,
+    is_untrusted_local_value as _is_untrusted_local_value,
 )
 
 from .history_backup_import_types import (
@@ -26,13 +26,13 @@ from .history_backup_import_types import (
     BackupImportResult,
     BackupImportSession,
     BackupImportSnapshot,
-    _SessionRecord,
+    SessionRecord as _SessionRecord,
 )
 
 from .history_backup_validation import (
     HistoryBackupArchiveValidator,
-    _JSON_ROLES,
-    _STREAM_BYTES,
+    JSON_ROLES as _JSON_ROLES,
+    STREAM_BYTES as _STREAM_BYTES,
 )
 
 from contextlib import contextmanager
@@ -55,7 +55,7 @@ from urllib.parse import urlparse
 from codex_image.raster_validation import MAX_RASTER_BYTES
 
 from .history_backup_format import BackupManifest, BackupTaskEntry, canonical_task_fingerprint, parse_backup_manifest
-from .history_backup_plan import TaskBackupPlanner, _contains_sensitive_request_key
+from .history_backup_plan import TaskBackupPlanner, contains_sensitive_request_key as _contains_sensitive_request_key
 from .history_organizer import HistoryOrganizerError
 from .gallery_storage import GalleryRestore
 from .image_uploads import InvalidRasterImage, validate_raster_image
@@ -70,7 +70,7 @@ from .storage import (
     RestoredTaskRollbackIncomplete,
     RestoredTaskRollbackJournal,
 )
-from .storage_utils import _guess_mime_type, _task_date_directory
+from .storage_utils import guess_mime_type as _guess_mime_type, task_date_directory as _task_date_directory
 from .thumbnails import create_image_thumbnail, create_sidebar_thumbnail
 from .resource_limits import (
     HISTORY_BACKUP_FREE_RATIO,

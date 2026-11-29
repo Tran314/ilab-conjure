@@ -15,8 +15,10 @@ from codex_image.webui.reference_assets import (
     ReferenceAssetInUseError,
     ReferenceAssetProtectionUnavailableError,
 )
-from codex_image.webui.storage import _guess_mime_type
-from codex_image.webui.task_metadata import _gallery_category_response, _gallery_item_response, _reference_asset_response
+
+from codex_image.webui.storage_utils import guess_mime_type as _guess_mime_type
+
+from codex_image.webui.task_enrichment import gallery_category_response as _gallery_category_response, gallery_item_response as _gallery_item_response, reference_asset_response as _reference_asset_response
 
 
 def register_gallery_routes(app: FastAPI, ctx: WebUIContext) -> None:

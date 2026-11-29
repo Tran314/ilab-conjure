@@ -6,7 +6,7 @@ from os import PathLike
 from typing import Any
 
 from .auth import AuthState, refresh_auth_state
-from .client_errors import _format_codex_usage_limit_error, _response_body_text, _usage_limit_error
+from .client_errors import format_codex_usage_limit_error as _format_codex_usage_limit_error, response_body_text as _response_body_text, usage_limit_error as _usage_limit_error
 from .client_types import (
     DEFAULT_CODEX_IMAGES_BASE_URL,
     DEFAULT_IMAGE_MODEL,

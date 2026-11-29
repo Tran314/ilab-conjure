@@ -106,8 +106,8 @@ These items are independent of each other; each can land alone.
 
 ### B5.1 Import-layer lint
 - ruff `flake8-tidy-imports`/custom AST test encoding: `webui` may not import `codex_image.client`/`http*` directly after B3.2 (must go through generation/); `generation` may not import `webui`; `providers` may not import `webui`. Start as a contract test like the existing refactor-contract test — no new tooling needed.
-### B5.2 Private-access lint
-- After B1.x lands, enable `SLF001` (or AST equivalent) for cross-module private imports — currently impossible: `app.py` imports 8 privates from `queue_runtime`/`auth_routing`/`recovery`, `storage.py` imports 12 from `task_card_projection`. Either rename to public or re-home.
+### B5.2 Private-access lint — DONE
+- Full-repo audit found 179 de-facto-public underscore names used across module boundaries in production (far beyond the original estimate of ~20 in `app.py`/`storage.py`). Decision: every one was legitimate cross-module use, so all were renamed public in their defining modules (strip the underscore); no re-homing was needed. Import sites bind them as `public as _private` where the underscore binding is a local convenience, transit re-export imports were redirected to the true defining module, and `task_metadata`/`auth_routing` lattice facades now re-export public names. Enforcement: `tests/test_private_access_contract.py` (SLF001-equivalent AST contract) — zero cross-module private access in production, tests exempt by design; 16 test-only private pins remain, intentionally private since no production module consumes them.
 ### B5.3 Logging governance
 - Only 2 webui modules use `logging`; 6 use `print`. Decide: one `logging.getLogger("ilab conjure.<module>")` convention, launcher captures stdout anyway. Low value, do opportunistically.
 ### B5.4 i18n key-parity check

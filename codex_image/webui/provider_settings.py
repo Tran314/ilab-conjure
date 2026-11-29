@@ -13,7 +13,7 @@ from codex_image.client_types import (
 )
 from codex_image.providers import ProviderConnection, ProviderModelBinding
 
-from .api_transport_constants import _normalize_api_images_concurrency, _normalize_api_mode
+from .api_transport_constants import normalize_api_images_concurrency as _normalize_api_images_concurrency, normalize_api_mode as _normalize_api_mode
 from codex_image.atomic_files import atomic_write_text
 from .provider_validation import (
     normalize_provider_icon_emoji as _normalize_provider_icon_emoji,

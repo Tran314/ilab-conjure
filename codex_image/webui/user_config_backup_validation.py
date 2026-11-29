@@ -3,9 +3,9 @@ import json
 from pathlib import Path, PurePosixPath
 from typing import Any
 import zipfile
-from .color_settings import _normalize_color_palette_payload
+from .color_settings import normalize_color_palette_payload as _normalize_color_palette_payload
 from .image_uploads import InvalidRasterImage, validate_raster_image
-from .prompt_snippets import _normalize_prompt_snippets_payload
+from .prompt_snippets import normalize_prompt_snippets_payload as _normalize_prompt_snippets_payload
 from .provider_validation import validate_v2_payload
 from .user_config_backup_components import ClientPreferences
 from .user_config_backup_format import UserConfigBackupManifest
@@ -19,13 +19,13 @@ from .backup_core.zip_validation import (
 )
 
 
-_ALLOWED_COMPRESSIONS = frozenset({zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED})
+ALLOWED_COMPRESSIONS = frozenset({zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED})
 
 
-_JSON_SUFFIX = ".json"
+JSON_SUFFIX = ".json"
 
 
-_SETTINGS_MEMBERS = frozenset(
+SETTINGS_MEMBERS = frozenset(
     {
         "settings/webui.json",
         "settings/auth-source.json",
@@ -36,7 +36,7 @@ _SETTINGS_MEMBERS = frozenset(
 )
 
 
-_FORBIDDEN_SECRET_KEYS = frozenset(
+FORBIDDEN_SECRET_KEYS = frozenset(
     {
         "access_token",
         "authorization",
@@ -49,7 +49,7 @@ _FORBIDDEN_SECRET_KEYS = frozenset(
 )
 
 
-def _validated_zip_member_name(name: Any) -> str:
+def validated_zip_member_name(name: Any) -> str:
     return _core_validated_member_path(
         str(name or ""),
         "user_config_restore_member_path_invalid",
@@ -57,7 +57,7 @@ def _validated_zip_member_name(name: Any) -> str:
     )
 
 
-def _read_zip_member(
+def read_zip_member(
     archive: zipfile.ZipFile,
     info: zipfile.ZipInfo,
     maximum: int,
@@ -65,33 +65,33 @@ def _read_zip_member(
     return stream_member_bytes(archive, info, maximum, "user_config_restore_manifest_too_large")
 
 
-def _json_value(payload: bytes, label: str) -> Any:
+def json_value(payload: bytes, label: str) -> Any:
     try:
         return json.loads(payload.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ValueError("user_config_restore_json_invalid") from exc
 
 
-def _json_object(payload: bytes, label: str) -> dict[str, Any]:
-    value = _json_value(payload, label)
+def json_object(payload: bytes, label: str) -> dict[str, Any]:
+    value = json_value(payload, label)
     if not isinstance(value, dict):
         raise ValueError("user_config_restore_json_shape_invalid")
     return value
 
 
-def _contains_key(value: Any, target: str) -> bool:
+def contains_key(value: Any, target: str) -> bool:
     if isinstance(value, dict):
         return any(
             str(key).casefold() == target
-            or _contains_key(nested, target)
+            or contains_key(nested, target)
             for key, nested in value.items()
         )
     if isinstance(value, list):
-        return any(_contains_key(item, target) for item in value)
+        return any(contains_key(item, target) for item in value)
     return False
 
 
-def _reject_forbidden_secrets(
+def reject_forbidden_secrets(
     value: Any,
     *,
     allow_provider_api_keys: bool,
@@ -100,7 +100,7 @@ def _reject_forbidden_secrets(
     if isinstance(value, dict):
         for key, nested in value.items():
             normalized = str(key).casefold()
-            if normalized in _FORBIDDEN_SECRET_KEYS:
+            if normalized in FORBIDDEN_SECRET_KEYS:
                 raise ValueError("user_config_restore_forbidden_secret_field")
             if normalized == "api_key" and not (
                 allow_provider_api_keys and inside_provider
@@ -109,20 +109,20 @@ def _reject_forbidden_secrets(
             child_inside_provider = inside_provider
             if normalized == "providers" and isinstance(nested, list):
                 for provider in nested:
-                    _reject_forbidden_secrets(
+                    reject_forbidden_secrets(
                         provider,
                         allow_provider_api_keys=allow_provider_api_keys,
                         inside_provider=True,
                     )
                 continue
-            _reject_forbidden_secrets(
+            reject_forbidden_secrets(
                 nested,
                 allow_provider_api_keys=allow_provider_api_keys,
                 inside_provider=child_inside_provider,
             )
     elif isinstance(value, list):
         for item in value:
-            _reject_forbidden_secrets(
+            reject_forbidden_secrets(
                 item,
                 allow_provider_api_keys=allow_provider_api_keys,
                 inside_provider=inside_provider,
@@ -155,7 +155,7 @@ class UserConfigArchiveValidator:
                 non_regular="user_config_restore_non_regular_entry",
                 zip_invalid="user_config_restore_member_path_invalid",
             ),
-            _validated_zip_member_name,
+            validated_zip_member_name,
             reject_directories=True,
             enforce_ratio_only_when_nonempty=True,
         )
@@ -204,9 +204,9 @@ class UserConfigArchiveValidator:
         json_payloads: dict[str, Any] = {}
         for member in manifest.members:
             path = staging.joinpath(*PurePosixPath(member.path).parts)
-            if member.path.endswith(_JSON_SUFFIX):
-                payload = _json_value(path.read_bytes(), member.path)
-                _reject_forbidden_secrets(
+            if member.path.endswith(JSON_SUFFIX):
+                payload = json_value(path.read_bytes(), member.path)
+                reject_forbidden_secrets(
                     payload,
                     allow_provider_api_keys=(
                         manifest.contains_secrets
@@ -215,7 +215,7 @@ class UserConfigArchiveValidator:
                 )
                 if (
                     not manifest.contains_secrets
-                    and _contains_key(payload, "api_key")
+                    and contains_key(payload, "api_key")
                 ):
                     raise ValueError("user_config_restore_secret_declaration_mismatch")
                 json_payloads[member.path] = payload
@@ -333,7 +333,7 @@ class UserConfigArchiveValidator:
     ) -> ClientPreferences | None:
         if "settings" not in manifest.sections:
             return None
-        if set(path for path in payloads if path.startswith("settings/")) != _SETTINGS_MEMBERS:
+        if set(path for path in payloads if path.startswith("settings/")) != SETTINGS_MEMBERS:
             raise ValueError("user_config_restore_settings_members_invalid")
         webui = payloads["settings/webui.json"]
         auth = payloads["settings/auth-source.json"]

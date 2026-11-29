@@ -34,18 +34,18 @@ from codex_image.webui.resource_limits import (
     validate_task_image_total,
 )
 from codex_image.webui.plan_executor import (
-    _file_to_data_url,
-    _instructions_for_transport,
-    _normalize_compression,
-    _normalize_prompt_fidelity,
-    _prompt_for_transport,
-    _resolve_gallery_refs,
-    _resolve_reference_assets,
+    file_to_data_url as _file_to_data_url,
+    instructions_for_transport as _instructions_for_transport,
+    normalize_compression as _normalize_compression,
+    normalize_prompt_fidelity as _normalize_prompt_fidelity,
+    prompt_for_transport as _prompt_for_transport,
+    resolve_gallery_refs as _resolve_gallery_refs,
+    resolve_reference_assets as _resolve_reference_assets,
 )
 from codex_image.webui.plan_executor import (
-    _bytes_to_data_url,
-    _reference_file_to_responses_input,
-    _resolve_reference_files,
+    bytes_to_data_url as _bytes_to_data_url,
+    reference_file_to_responses_input as _reference_file_to_responses_input,
+    resolve_reference_files as _resolve_reference_files,
 )
 from codex_image.webui.prompt_ratio import (
     append_ratio_prompt_instruction,
@@ -72,7 +72,9 @@ from codex_image.webui.reference_image_order import (
 )
 from codex_image.webui.api_transport_constants import DEFAULT_PROMPT_FIDELITY
 from codex_image.webui.storage_utils import utc_now
-from codex_image.webui.task_metadata import _dedupe_preserve_order, _params, _with_file_urls, _write_queued_metadata
+
+from codex_image.webui.task_enrichment import dedupe_preserve_order as _dedupe_preserve_order, params as _params, with_file_urls as _with_file_urls
+from codex_image.webui.task_outputs import write_queued_metadata as _write_queued_metadata
 from codex_image.webui.task_metadata_schema import TaskMetadata
 
 REFERENCE_FILE_ERROR_MESSAGES = {

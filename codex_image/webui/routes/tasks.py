@@ -20,18 +20,9 @@ from codex_image.webui.resource_limits import (
 )
 from codex_image.webui.storage_utils import utc_now
 from codex_image.webui.provider_responses import read_provider_responses
-from codex_image.webui.task_metadata import (
-    _accept_partial_task_successes,
-    _delete_unselected_task_outputs,
-    _downloadable_output_paths,
-    _output_record_filename,
-    _output_thumbnail_fields,
-    _retryable_failed_output_indexes,
-    _safe_output_path,
-    _set_task_output_selected,
-    _visible_completed_output_records,
-    _with_file_urls,
-)
+
+from codex_image.webui.task_outputs import accept_partial_task_successes as _accept_partial_task_successes, delete_unselected_task_outputs as _delete_unselected_task_outputs, downloadable_output_paths as _downloadable_output_paths, output_record_filename as _output_record_filename, output_thumbnail_fields as _output_thumbnail_fields, retryable_failed_output_indexes as _retryable_failed_output_indexes, safe_output_path as _safe_output_path, set_task_output_selected as _set_task_output_selected, visible_completed_output_records as _visible_completed_output_records
+from codex_image.webui.task_enrichment import with_file_urls as _with_file_urls
 from codex_image.webui.task_metadata_schema import TaskMetadata, TaskMetadataValidationError
 from codex_image.webui.thumbnails import create_image_thumbnail, thumbnail_needs_refresh
 from .history import organization_payload
@@ -432,7 +423,7 @@ def register_task_routes(app: FastAPI, ctx: WebUIContext) -> None:
             raise HTTPException(status_code=404, detail="Thumbnail unavailable")
         thumbnail_path = ctx.storage.output_path(thumbnail_file)
         if thumbnail_path.suffix.lower() in {".svg", ".gif"}:
-            from .media import _media_response
+            from .media import media_response as _media_response
             return _media_response(thumbnail_path)
         return FileResponse(
             thumbnail_path,
@@ -463,7 +454,7 @@ def register_task_routes(app: FastAPI, ctx: WebUIContext) -> None:
             raise HTTPException(status_code=404, detail="Thumbnail unavailable")
         thumbnail_path = ctx.storage.output_path(thumbnail_file)
         if thumbnail_path.suffix.lower() in {".svg", ".gif"}:
-            from .media import _media_response
+            from .media import media_response as _media_response
             return _media_response(thumbnail_path)
         return FileResponse(
             thumbnail_path,

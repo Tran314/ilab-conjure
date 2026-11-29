@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 
-def _fsync_parent(path: Path) -> None:
+def fsync_parent(path: Path) -> None:
     flags = os.O_RDONLY
     if hasattr(os, "O_DIRECTORY"):
         flags |= os.O_DIRECTORY
@@ -56,7 +56,7 @@ def atomic_write_bytes(
         if mode is not None:
             os.chmod(temporary_path, mode)
         os.replace(temporary_path, target)
-        _fsync_parent(target)
+        fsync_parent(target)
     finally:
         if descriptor_open:
             os.close(descriptor)

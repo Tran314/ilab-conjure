@@ -90,7 +90,7 @@ def _bounded_integer(
     return value
 
 
-def _environment_timeout_seconds() -> float | None:
+def environment_timeout_seconds() -> float | None:
     raw = os.getenv(IMAGE_REQUEST_TIMEOUT_ENV, "").strip()
     if not raw:
         return None
@@ -249,7 +249,7 @@ class NetworkEgressSettings(StoreLockMixin):
                     timeout_source="settings",
                 )
 
-        environment_timeout = _environment_timeout_seconds()
+        environment_timeout = environment_timeout_seconds()
         if environment_timeout is not None:
             return ImageRequestPolicy(
                 timeout_seconds=environment_timeout,

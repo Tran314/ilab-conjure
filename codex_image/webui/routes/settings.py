@@ -10,8 +10,8 @@ from codex_image.webui.context import WebUIContext
 from codex_image.webui.app_version import app_version_payload, dismiss_post_update_onboarding, open_portable_updater
 from codex_image.webui.color_settings import (
     MAX_COLOR_IMPORT_BYTES,
-    _color_palette_css,
-    _parse_color_palette_import,
+    color_palette_css as _color_palette_css,
+    parse_color_palette_import as _parse_color_palette_import,
 )
 from codex_image.webui.prompt_templates import MAX_PROMPT_TEMPLATE_IMPORT_BYTES
 from codex_image.webui.startup_auth import AUTH_SOURCES

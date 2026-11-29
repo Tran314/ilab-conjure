@@ -49,10 +49,10 @@ class WebUISettings(StoreLockMixin):
             return defaults
         try:
             paths = {
-                key: _settings_path(payload.get(key), default)
+                key: settings_path(payload.get(key), default)
                 for key, default in defaults.items()
             }
-            _validate_webui_paths(paths)
+            validate_webui_paths(paths)
         except ValueError:
             return defaults
         return paths
@@ -82,12 +82,12 @@ class WebUISettings(StoreLockMixin):
     def write_paths(self, payload: dict[str, Any]) -> dict[str, Path]:
         current = self.read_paths()
         paths = {
-            "input_root": _settings_path(payload.get("input_root"), current["input_root"]),
-            "output_root": _settings_path(payload.get("output_root"), current["output_root"]),
-            "gallery_root": _settings_path(payload.get("gallery_root"), current["gallery_root"]),
-            "source_data_root": _settings_path(payload.get("source_data_root"), current["source_data_root"]),
+            "input_root": settings_path(payload.get("input_root"), current["input_root"]),
+            "output_root": settings_path(payload.get("output_root"), current["output_root"]),
+            "gallery_root": settings_path(payload.get("gallery_root"), current["gallery_root"]),
+            "source_data_root": settings_path(payload.get("source_data_root"), current["source_data_root"]),
         }
-        _validate_webui_paths(paths)
+        validate_webui_paths(paths)
         locale = self.read_locale()
         persisted: dict[str, Any] = self._read_payload()
         persisted.update({key: str(value) for key, value in paths.items()})
@@ -132,7 +132,7 @@ class WebUISettings(StoreLockMixin):
         }
 
 
-def _settings_path(value: Any, default: Path) -> Path:
+def settings_path(value: Any, default: Path) -> Path:
     raw = str(value).strip() if value not in (None, "") else str(default)
     if not raw:
         raise ValueError("Directory path cannot be empty")
@@ -163,7 +163,7 @@ def _settings_locale(value: Any, *, allow_empty: bool = False) -> str | None:
     raise ValueError("Unsupported locale")
 
 
-def _validate_webui_paths(paths: dict[str, Path]) -> None:
+def validate_webui_paths(paths: dict[str, Path]) -> None:
     input_root = paths["input_root"]
     output_root = paths["output_root"]
     gallery_root = paths["gallery_root"]
@@ -184,7 +184,7 @@ def _is_relative_to(path: Path, parent: Path) -> bool:
     return True
 
 
-def _mask_api_key(api_key: str) -> str:
+def mask_api_key(api_key: str) -> str:
     clean = str(api_key or "").strip()
     if not clean:
         return ""

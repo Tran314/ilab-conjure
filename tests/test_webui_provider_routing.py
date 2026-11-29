@@ -1501,7 +1501,7 @@ class GenerationRequestTests(unittest.TestCase):
 
     def test_provider_models_share_provider_concurrency_slots(self) -> None:
         import tempfile
-        from codex_image.webui.auth_routing import _queue_channels_for_source
+        from codex_image.webui.auth_routing import queue_channels_for_source as _queue_channels_for_source
         from codex_image.webui.provider_settings import ProviderSettings
 
         payload = {

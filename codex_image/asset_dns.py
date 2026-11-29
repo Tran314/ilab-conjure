@@ -8,7 +8,7 @@ import json
 import httpx
 
 from .asset_urls import UnsafeAssetURLError
-from .http import _https_ssl_context
+from .http import https_ssl_context as _https_ssl_context
 from .http_connection import stream_with_connection_retries, transport_failure
 
 

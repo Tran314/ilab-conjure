@@ -19,7 +19,7 @@ from starlette.datastructures import UploadFile
 
 from tests import test_webui_reference_image_order as ordering
 from codex_image.webui.reference_assets import ReferenceAssetInUseError, ReferenceAssetStorage
-from codex_image.webui.recovery import _recover_queue_state
+from codex_image.webui.recovery import recover_queue_state as _recover_queue_state
 from codex_image.webui.storage import TaskStorage
 
 

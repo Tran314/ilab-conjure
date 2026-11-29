@@ -12,8 +12,8 @@ from pathlib import Path
 from typing import Any
 
 from .schemas import DEFAULT_WEBUI_GALLERY_ROOT
-from .storage_utils import _guess_mime_type, _safe_filename, utc_now
-from codex_image.atomic_files import _fsync_parent, atomic_write_bytes, atomic_write_text
+from .storage_utils import guess_mime_type as _guess_mime_type, safe_filename as _safe_filename, utc_now
+from codex_image.atomic_files import fsync_parent as _fsync_parent, atomic_write_bytes, atomic_write_text
 from .image_uploads import InvalidRasterImage, validate_raster_image
 from .store_locks import StoreLockMixin
 
@@ -95,7 +95,7 @@ class GalleryStorage(StoreLockMixin):
         if not isinstance(snapshot, GallerySnapshot):
             raise ValueError("Invalid gallery snapshot")
         with self._lock:
-            categories = [_normalize_gallery_category(dict(item)) for item in snapshot.categories]
+            categories = [normalize_gallery_category(dict(item)) for item in snapshot.categories]
             category_ids = [str(item["id"]) for item in categories]
             if not categories or len(category_ids) != len(set(category_ids)):
                 raise ValueError("Invalid gallery snapshot categories")
@@ -139,14 +139,14 @@ class GalleryStorage(StoreLockMixin):
                     if key not in _GALLERY_DERIVED_ITEM_FIELDS
                 }
                 clean_metadata["id"] = item_id
-                clean_metadata["name"] = _clean_gallery_name(metadata.get("name"))
-                clean_metadata["name_key"] = _gallery_name_key(clean_metadata["name"])
+                clean_metadata["name"] = clean_gallery_name(metadata.get("name"))
+                clean_metadata["name_key"] = gallery_name_key(clean_metadata["name"])
                 clean_metadata["category"] = str(metadata["category"])
                 clean_metadata["filename"] = filename
                 clean_metadata["mime_type"] = validated.mime_type
                 clean_metadata["size_bytes"] = validated.size_bytes
                 clean_metadata["sha256"] = validated.sha256
-                clean_metadata["prompt_note"] = _clean_gallery_prompt_note(
+                clean_metadata["prompt_note"] = clean_gallery_prompt_note(
                     metadata.get("prompt_note")
                 )
                 clean_metadata["order"] = _clean_gallery_item_order(
@@ -173,14 +173,14 @@ class GalleryStorage(StoreLockMixin):
     def create_category(self, name: str, *, prompt_role: str | None = None, order: int | None = None) -> dict[str, Any]:
         with self._lock:
             categories = self._read_categories()
-            clean_name = _clean_gallery_category_name(name)
+            clean_name = clean_gallery_category_name(name)
             category_id = self._new_category_id(categories)
             now = utc_now()
             next_order = order if order is not None else (max([int(category.get("order", 0)) for category in categories] or [0]) + 10)
             category = {
                 "id": category_id,
                 "name": clean_name,
-                "prompt_role": _clean_gallery_prompt_role(prompt_role, fallback=clean_name),
+                "prompt_role": clean_gallery_prompt_role(prompt_role, fallback=clean_name),
                 "order": int(next_order),
                 "locked": False,
                 "created_at": now,
@@ -194,7 +194,7 @@ class GalleryStorage(StoreLockMixin):
         with self._lock:
             categories = self._read_categories()
             current_ids = [str(category.get("id") or "") for category in self.list_categories()]
-            reordered_ids = _clean_reorder_ids(category_ids, current_ids, clean_id=_clean_gallery_category_id, label="Gallery category")
+            reordered_ids = _clean_reorder_ids(category_ids, current_ids, clean_id=clean_gallery_category_id, label="Gallery category")
             categories_by_id = {str(category.get("id") or ""): dict(category) for category in categories}
             updated: list[dict[str, Any]] = []
             now = utc_now()
@@ -215,15 +215,15 @@ class GalleryStorage(StoreLockMixin):
         order: int | None = None,
     ) -> dict[str, Any]:
         with self._lock:
-            clean_id = _clean_gallery_category_id(category_id)
+            clean_id = clean_gallery_category_id(category_id)
             categories = self._read_categories()
             for category in categories:
                 if category["id"] != clean_id:
                     continue
                 if name is not None:
-                    category["name"] = _clean_gallery_category_name(name)
+                    category["name"] = clean_gallery_category_name(name)
                 if prompt_role is not None:
-                    category["prompt_role"] = _clean_gallery_prompt_role(prompt_role, fallback=str(category.get("name") or "参考图"))
+                    category["prompt_role"] = clean_gallery_prompt_role(prompt_role, fallback=str(category.get("name") or "参考图"))
                 if order is not None:
                     category["order"] = int(order)
                 category["updated_at"] = utc_now()
@@ -233,11 +233,11 @@ class GalleryStorage(StoreLockMixin):
 
     def delete_category(self, category_id: str, *, move_to: str | None = None) -> None:
         with self._lock:
-            clean_id = _clean_gallery_category_id(category_id)
+            clean_id = clean_gallery_category_id(category_id)
             categories = self._read_categories()
             if not any(category["id"] == clean_id for category in categories):
                 raise FileNotFoundError(category_id)
-            target_id = _clean_gallery_category_id(move_to) if move_to is not None else None
+            target_id = clean_gallery_category_id(move_to) if move_to is not None else None
             if target_id == clean_id:
                 raise ValueError("Move target must be different from deleted category")
             if target_id is not None and not any(category["id"] == target_id for category in categories):
@@ -281,7 +281,7 @@ class GalleryStorage(StoreLockMixin):
         prompt_note: str | None = None,
         order: int | None = None,
     ) -> dict[str, Any]:
-        clean_name = _clean_gallery_name(name)
+        clean_name = clean_gallery_name(name)
         clean_category = self._clean_category(category)
         self._ensure_unique_name(clean_name)
         item_id = datetime.now(UTC).strftime("%Y%m%d%H%M%S") + "-" + uuid.uuid4().hex[:8]
@@ -295,13 +295,13 @@ class GalleryStorage(StoreLockMixin):
             metadata = {
                 "id": item_id,
                 "name": clean_name,
-                "name_key": _gallery_name_key(clean_name),
+                "name_key": gallery_name_key(clean_name),
                 "category": clean_category,
                 "filename": safe_name,
                 "mime_type": content_type or _guess_mime_type(safe_name),
                 "sha256": hashlib.sha256(data).hexdigest(),
                 "size_bytes": len(data),
-                "prompt_note": _clean_gallery_prompt_note(prompt_note),
+                "prompt_note": clean_gallery_prompt_note(prompt_note),
                 "order": _clean_gallery_item_order(order, fallback=self._next_item_order(clean_category)),
                 "created_at": now,
                 "updated_at": now,
@@ -475,16 +475,16 @@ class GalleryStorage(StoreLockMixin):
             original_category = str(metadata.get("category") or "")
             target_category = original_category
             if name is not None:
-                clean_name = _clean_gallery_name(name)
-                if _gallery_name_key(clean_name) != metadata.get("name_key"):
+                clean_name = clean_gallery_name(name)
+                if gallery_name_key(clean_name) != metadata.get("name_key"):
                     self._ensure_unique_name(clean_name, ignore_id=item_id)
                 metadata["name"] = clean_name
-                metadata["name_key"] = _gallery_name_key(clean_name)
+                metadata["name_key"] = gallery_name_key(clean_name)
             if category is not None:
                 target_category = self._clean_category(category)
                 metadata["category"] = target_category
             if prompt_note is not None:
-                metadata["prompt_note"] = _clean_gallery_prompt_note(prompt_note)
+                metadata["prompt_note"] = clean_gallery_prompt_note(prompt_note)
             if order is not None:
                 metadata["order"] = _clean_gallery_item_order(order, fallback=int(metadata.get("order") or 0))
             elif category is not None and target_category != original_category:
@@ -572,7 +572,7 @@ class GalleryStorage(StoreLockMixin):
         return version
 
     def _ensure_unique_name(self, name: str, *, ignore_id: str | None = None) -> None:
-        name_key = _gallery_name_key(name)
+        name_key = gallery_name_key(name)
         for item in self.list_items():
             if ignore_id and item.get("id") == ignore_id:
                 continue
@@ -591,28 +591,28 @@ class GalleryStorage(StoreLockMixin):
         try:
             payload = json.loads(self._categories_path().read_text(encoding="utf-8"))
         except FileNotFoundError:
-            return [_normalize_gallery_category(category) for category in DEFAULT_GALLERY_CATEGORIES]
+            return [normalize_gallery_category(category) for category in DEFAULT_GALLERY_CATEGORIES]
         except (OSError, json.JSONDecodeError):
-            return [_normalize_gallery_category(category) for category in DEFAULT_GALLERY_CATEGORIES]
+            return [normalize_gallery_category(category) for category in DEFAULT_GALLERY_CATEGORIES]
         if not isinstance(payload, list):
-            return [_normalize_gallery_category(category) for category in DEFAULT_GALLERY_CATEGORIES]
+            return [normalize_gallery_category(category) for category in DEFAULT_GALLERY_CATEGORIES]
         categories: list[dict[str, Any]] = []
         seen: set[str] = set()
         for raw in payload:
             if not isinstance(raw, dict):
                 continue
             try:
-                category = _normalize_gallery_category(raw)
+                category = normalize_gallery_category(raw)
             except ValueError:
                 continue
             if category["id"] in seen:
                 continue
             seen.add(category["id"])
             categories.append(category)
-        return categories or [_normalize_gallery_category(category) for category in DEFAULT_GALLERY_CATEGORIES]
+        return categories or [normalize_gallery_category(category) for category in DEFAULT_GALLERY_CATEGORIES]
 
     def _write_categories(self, categories: list[dict[str, Any]]) -> None:
-        clean = [_normalize_gallery_category(category) for category in categories]
+        clean = [normalize_gallery_category(category) for category in categories]
         atomic_write_text(
             self._categories_path(),
             json.dumps(clean, indent=2, ensure_ascii=False),
@@ -662,7 +662,7 @@ class GalleryStorage(StoreLockMixin):
         return normalized
 
     def _clean_category(self, category: str | None) -> str:
-        clean = _clean_gallery_category_id(category)
+        clean = clean_gallery_category_id(category)
         if clean not in {item["id"] for item in self._read_categories()}:
             raise ValueError("Invalid gallery category")
         return clean
@@ -678,13 +678,13 @@ class GalleryStorage(StoreLockMixin):
         categories = category_map if category_map is not None else {category["id"]: category for category in self.list_categories()}
         category = categories.get(category_id)
         item["order"] = _clean_gallery_item_order(item.get("order"), fallback=0)
-        item["prompt_note"] = _clean_gallery_prompt_note(item.get("prompt_note"))
+        item["prompt_note"] = clean_gallery_prompt_note(item.get("prompt_note"))
         item["category_name"] = str(category.get("name") or category_id) if category else category_id
         item["category_prompt_role"] = str(category.get("prompt_role") or item["category_name"] or "参考图") if category else "参考图"
         return item
 
 
-def _clean_gallery_name(name: str) -> str:
+def clean_gallery_name(name: str) -> str:
     clean = " ".join(str(name or "").strip().split())
     if not clean:
         raise ValueError("Gallery name is required")
@@ -693,12 +693,12 @@ def _clean_gallery_name(name: str) -> str:
     return clean
 
 
-def _gallery_name_key(name: str) -> str:
-    return _clean_gallery_name(name).casefold()
+def gallery_name_key(name: str) -> str:
+    return clean_gallery_name(name).casefold()
 
 
 def _unique_restore_name(storage: GalleryStorage, preferred: str) -> str:
-    base = _clean_gallery_name(preferred)[:48]
+    base = clean_gallery_name(preferred)[:48]
     existing = {str(item.get("name") or "").casefold() for item in storage.list_items()}
     if base.casefold() not in existing:
         return base
@@ -709,21 +709,21 @@ def _unique_restore_name(storage: GalleryStorage, preferred: str) -> str:
     raise ValueError("Gallery name unavailable")
 
 
-def _clean_gallery_category(category: str | None) -> str:
+def clean_gallery_category(category: str | None) -> str:
     clean = str(category or "").strip()
     if clean not in GALLERY_CATEGORIES:
         raise ValueError("Invalid gallery category")
     return clean
 
 
-def _clean_gallery_category_id(category: str | None) -> str:
+def clean_gallery_category_id(category: str | None) -> str:
     clean = str(category or "").strip()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", clean):
         raise ValueError("Invalid gallery category")
     return clean
 
 
-def _clean_gallery_category_name(name: str) -> str:
+def clean_gallery_category_name(name: str) -> str:
     clean = " ".join(str(name or "").strip().split())
     if not clean:
         raise ValueError("Gallery category name is required")
@@ -732,7 +732,7 @@ def _clean_gallery_category_name(name: str) -> str:
     return clean
 
 
-def _clean_gallery_prompt_role(value: str | None, *, fallback: str = "参考图") -> str:
+def clean_gallery_prompt_role(value: str | None, *, fallback: str = "参考图") -> str:
     clean = " ".join(str(value or "").strip().split())
     if not clean:
         clean = fallback
@@ -741,7 +741,7 @@ def _clean_gallery_prompt_role(value: str | None, *, fallback: str = "参考图"
     return clean
 
 
-def _clean_gallery_prompt_note(value: Any) -> str:
+def clean_gallery_prompt_note(value: Any) -> str:
     clean = " ".join(str(value or "").strip().split())
     if len(clean) > 160:
         raise ValueError("Gallery prompt note is too long")
@@ -785,9 +785,9 @@ def _clean_reorder_ids(
     return cleaned
 
 
-def _normalize_gallery_category(category: dict[str, Any]) -> dict[str, Any]:
-    clean_id = _clean_gallery_category_id(str(category.get("id") or ""))
-    clean_name = _clean_gallery_category_name(str(category.get("name") or clean_id))
+def normalize_gallery_category(category: dict[str, Any]) -> dict[str, Any]:
+    clean_id = clean_gallery_category_id(str(category.get("id") or ""))
+    clean_name = clean_gallery_category_name(str(category.get("name") or clean_id))
     try:
         order = int(category.get("order", 0))
     except (TypeError, ValueError):
@@ -795,7 +795,7 @@ def _normalize_gallery_category(category: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": clean_id,
         "name": clean_name,
-        "prompt_role": _clean_gallery_prompt_role(category.get("prompt_role"), fallback=clean_name),
+        "prompt_role": clean_gallery_prompt_role(category.get("prompt_role"), fallback=clean_name),
         "order": order,
         "locked": bool(category.get("locked", False)),
         "created_at": str(category.get("created_at") or ""),

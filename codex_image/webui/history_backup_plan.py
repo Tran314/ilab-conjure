@@ -128,7 +128,7 @@ class TaskBackupPlanner:
             raise ValueError("task_backup_metadata_invalid")
         if str(metadata.get("status") or "") not in TERMINAL_TASK_STATUSES:
             raise ValueError("task_backup_not_terminal")
-        if _contains_sensitive_request_key(metadata):
+        if contains_sensitive_request_key(metadata):
             raise ValueError("metadata_contains_sensitive_fields")
         try:
             request_path = self.task_storage.request_path(task_id)
@@ -143,7 +143,7 @@ class TaskBackupPlanner:
             raise ValueError("task_backup_request_invalid") from exc
         if not isinstance(request, dict):
             raise ValueError("task_backup_request_invalid")
-        if _contains_sensitive_request_key(request):
+        if contains_sensitive_request_key(request):
             raise ValueError("request_contains_sensitive_fields")
 
         organization_state = self.task_storage.history_organizer.organizations_for_tasks([task_id])[task_id]
@@ -614,7 +614,7 @@ _SENSITIVE_REQUEST_KEYS = frozenset(
 _EXACT_SENSITIVE_REQUEST_KEYS = frozenset({"token", "secret", "apikey"})
 
 
-def _contains_sensitive_request_key(value: object) -> bool:
+def contains_sensitive_request_key(value: object) -> bool:
     if isinstance(value, dict):
         for key, item in value.items():
             separated_key = re.sub(
@@ -633,9 +633,9 @@ def _contains_sensitive_request_key(value: object) -> bool:
                 for sensitive in _SENSITIVE_REQUEST_KEYS
             ):
                 return True
-            if _contains_sensitive_request_key(item):
+            if contains_sensitive_request_key(item):
                 return True
         return False
     if isinstance(value, list):
-        return any(_contains_sensitive_request_key(item) for item in value)
+        return any(contains_sensitive_request_key(item) for item in value)
     return False

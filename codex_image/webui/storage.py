@@ -2,20 +2,20 @@ from __future__ import annotations
 
 from .storage_metadata_scan import SourceMetadataScanner
 from .task_card_projection import (
-    _sidebar_task_card,
-    _sidebar_display_size,
-    _sidebar_requested_size,
-    _normalize_dimension_size,
-    _first_dimension_list_value,
-    _first_output_dimension_value,
-    _sidebar_input_thumbnail_urls,
-    _first_sidebar_thumbnail_url,
-    _first_output_thumbnail_route,
-    _is_local_output_url,
-    _output_file_url,
-    _positive_int,
-    _truncate_text,
-    _nonnegative_int,
+    sidebar_task_card as _sidebar_task_card,
+    sidebar_display_size as _sidebar_display_size,
+    sidebar_requested_size as _sidebar_requested_size,
+    normalize_dimension_size as _normalize_dimension_size,
+    first_dimension_list_value as _first_dimension_list_value,
+    first_output_dimension_value as _first_output_dimension_value,
+    sidebar_input_thumbnail_urls as _sidebar_input_thumbnail_urls,
+    first_sidebar_thumbnail_url as _first_sidebar_thumbnail_url,
+    first_output_thumbnail_route as _first_output_thumbnail_route,
+    is_local_output_url as _is_local_output_url,
+    output_file_url as _output_file_url,
+    positive_int as _positive_int,
+    truncate_text as _truncate_text,
+    nonnegative_int as _nonnegative_int,
 )
 
 import hashlib
@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any
 from collections.abc import Callable
 
-from codex_image.atomic_files import _fsync_parent, atomic_write_bytes, atomic_write_text
+from codex_image.atomic_files import fsync_parent as _fsync_parent, atomic_write_bytes, atomic_write_text
 from .schemas import (
     CreatedTask,
     DEFAULT_WEBUI_OUTPUT_ROOT,
@@ -42,20 +42,20 @@ from .gallery_storage import (
     DEFAULT_GALLERY_CATEGORIES,
     GALLERY_CATEGORIES,
     GalleryStorage,
-    _clean_gallery_category,
-    _clean_gallery_category_id,
-    _clean_gallery_category_name,
-    _clean_gallery_name,
-    _clean_gallery_prompt_note,
-    _clean_gallery_prompt_role,
-    _gallery_name_key,
-    _normalize_gallery_category,
+    clean_gallery_category as _clean_gallery_category,
+    clean_gallery_category_id as _clean_gallery_category_id,
+    clean_gallery_category_name as _clean_gallery_category_name,
+    clean_gallery_name as _clean_gallery_name,
+    clean_gallery_prompt_note as _clean_gallery_prompt_note,
+    clean_gallery_prompt_role as _clean_gallery_prompt_role,
+    gallery_name_key as _gallery_name_key,
+    normalize_gallery_category as _normalize_gallery_category,
 )
 from .reference_assets import (
     MAX_REFERENCE_ASSETS,
     REFERENCE_ASSET_SUFFIXES,
     ReferenceAssetStorage,
-    _reference_asset_suffix,
+    reference_asset_suffix as _reference_asset_suffix,
 )
 from .reference_files import (
     MAX_REFERENCE_FILE_BYTES,
@@ -67,11 +67,11 @@ from .history_query import HistoryQueryService
 from .history_types import TERMINAL_TASK_STATUSES
 from .task_index import SQLiteTaskIndex, project_task_generation_snapshot
 from .storage_utils import (
-    _guess_mime_type,
-    _safe_extension,
-    _safe_filename,
-    _safe_output_relative_path,
-    _task_date_directory,
+    guess_mime_type as _guess_mime_type,
+    safe_extension as _safe_extension,
+    safe_filename as _safe_filename,
+    safe_output_relative_path as _safe_output_relative_path,
+    task_date_directory as _task_date_directory,
     utc_now,
 )
 from .task_metadata_schema import TaskMetadata, validate_task_metadata

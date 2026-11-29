@@ -17,7 +17,7 @@ from .asset_urls import resolve_asset_destination
 DEFAULT_REQUEST_TIMEOUT_SECONDS = 600.0
 MAX_HTTP_RESPONSE_BYTES = 320 * 1024 * 1024
 MAX_HTTP_ERROR_BODY_BYTES = 2 * 1024 * 1024
-_CREDENTIAL_HEADER_NAMES = frozenset(
+CREDENTIAL_HEADER_NAMES = frozenset(
     {
         "authorization",
         "proxy-authorization",
@@ -32,7 +32,7 @@ class HTTPResponseTooLarge(RuntimeError):
     pass
 
 
-def _request_timeout_seconds(value: float | None = None) -> float:
+def request_timeout_seconds(value: float | None = None) -> float:
     if value is not None:
         return float(value)
     raw = os.getenv("CODEX_IMAGE_REQUEST_TIMEOUT_SECONDS", "").strip()
@@ -45,12 +45,12 @@ def _request_timeout_seconds(value: float | None = None) -> float:
     return parsed if parsed > 0 else DEFAULT_REQUEST_TIMEOUT_SECONDS
 
 
-def _format_elapsed_seconds(seconds: float) -> str:
+def format_elapsed_seconds(seconds: float) -> str:
     return f"{max(0.0, seconds):.2f}".rstrip("0").rstrip(".")
 
 
 @lru_cache(maxsize=1)
-def _https_ssl_context() -> ssl.SSLContext | None:
+def https_ssl_context() -> ssl.SSLContext | None:
     if os.getenv("SSL_CERT_FILE") or os.getenv("SSL_CERT_DIR"):
         return ssl.create_default_context()
 
@@ -119,7 +119,7 @@ def _read_response_body(
     return payload[:limit]
 
 
-def _same_origin(left: str, right: str) -> bool:
+def same_origin(left: str, right: str) -> bool:
     left_url = urlsplit(left)
     right_url = urlsplit(right)
     return (
@@ -135,7 +135,7 @@ def _same_origin(left: str, right: str) -> bool:
 
 class _SameOriginRedirectHandler(request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
-        if not _same_origin(req.full_url, newurl):
+        if not same_origin(req.full_url, newurl):
             return None
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -147,7 +147,7 @@ class _NoRedirectHandler(request.HTTPRedirectHandler):
 
 class _AssetHTTPSHandler(request.HTTPSHandler):
     def __init__(self, server_hostname: str) -> None:
-        super().__init__(context=_https_ssl_context())
+        super().__init__(context=https_ssl_context())
         self.server_hostname = server_hostname
 
     def https_open(self, req):
@@ -170,14 +170,14 @@ class UrllibTransport:
         timeout: float | None = None,
         proxy_map: Mapping[str, str] | None = None,
     ) -> None:
-        self.timeout = _request_timeout_seconds(timeout)
+        self.timeout = request_timeout_seconds(timeout)
         self.proxy_map = None if proxy_map is None else dict(proxy_map)
 
     def request_asset_bounded(
         self, *, url: str, headers: dict[str, str], max_response_bytes: int,
         provider_base_url: str,
     ) -> HTTPResponse:
-        authenticated = any(name.lower() in _CREDENTIAL_HEADER_NAMES for name in headers)
+        authenticated = any(name.lower() in CREDENTIAL_HEADER_NAMES for name in headers)
         current_url = url
         for _ in range(21):
             destination = resolve_asset_destination(current_url, provider_base_url)
@@ -204,7 +204,7 @@ class UrllibTransport:
                 location = _response_header(response.headers, "Location")
                 if status in {301, 302, 303, 307, 308} and location:
                     redirect = urljoin(current_url, location)
-                    if not authenticated or _same_origin(url, redirect):
+                    if not authenticated or same_origin(url, redirect):
                         current_url = redirect
                         continue
                 return HTTPResponse(status, _read_response_body(response, status=status, max_response_bytes=max_response_bytes), dict(response.headers.items()))
@@ -235,7 +235,7 @@ class UrllibTransport:
         body: bytes,
         max_response_bytes: int,
     ) -> HTTPResponse:
-        if any(str(name).lower() in _CREDENTIAL_HEADER_NAMES for name in headers):
+        if any(str(name).lower() in CREDENTIAL_HEADER_NAMES for name in headers):
             return self.request_same_origin_redirects_bounded(
                 method=method,
                 url=url,
@@ -246,7 +246,7 @@ class UrllibTransport:
         req = request.Request(url=url, data=body, headers=headers, method=method)
         started_at = time.monotonic()
         try:
-            context = _https_ssl_context() if url.lower().startswith("https://") else None
+            context = https_ssl_context() if url.lower().startswith("https://") else None
             if self.proxy_map is None:
                 response_context = request.urlopen(req, timeout=self.timeout, context=context)
             else:
@@ -276,11 +276,11 @@ class UrllibTransport:
                 headers=dict(exc.headers.items()),
             )
         except socket.timeout as exc:
-            elapsed = _format_elapsed_seconds(time.monotonic() - started_at)
+            elapsed = format_elapsed_seconds(time.monotonic() - started_at)
             raise TimeoutError(f"HTTP request timed out after {elapsed}s (timeout limit {self.timeout:g}s)") from exc
         except error.URLError as exc:
             if isinstance(exc.reason, (socket.timeout, TimeoutError)):
-                elapsed = _format_elapsed_seconds(time.monotonic() - started_at)
+                elapsed = format_elapsed_seconds(time.monotonic() - started_at)
                 raise TimeoutError(
                     f"HTTP request timed out after {elapsed}s (timeout limit {self.timeout:g}s): {exc.reason}"
                 ) from exc
@@ -316,7 +316,7 @@ class UrllibTransport:
         if self.proxy_map is not None:
             handlers.append(request.ProxyHandler(self.proxy_map))
         handlers.append(_SameOriginRedirectHandler())
-        context = _https_ssl_context() if url.lower().startswith("https://") else None
+        context = https_ssl_context() if url.lower().startswith("https://") else None
         if context is not None:
             handlers.append(request.HTTPSHandler(context=context))
         opener = request.build_opener(*handlers)
@@ -344,13 +344,13 @@ class UrllibTransport:
                 headers=dict(exc.headers.items()),
             )
         except socket.timeout as exc:
-            elapsed = _format_elapsed_seconds(time.monotonic() - started_at)
+            elapsed = format_elapsed_seconds(time.monotonic() - started_at)
             raise TimeoutError(
                 f"HTTP request timed out after {elapsed}s (timeout limit {self.timeout:g}s)"
             ) from exc
         except error.URLError as exc:
             if isinstance(exc.reason, (socket.timeout, TimeoutError)):
-                elapsed = _format_elapsed_seconds(time.monotonic() - started_at)
+                elapsed = format_elapsed_seconds(time.monotonic() - started_at)
                 raise TimeoutError(
                     f"HTTP request timed out after {elapsed}s (timeout limit {self.timeout:g}s): {exc.reason}"
                 ) from exc

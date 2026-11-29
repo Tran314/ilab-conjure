@@ -118,7 +118,7 @@ class WebUISettingsTests(unittest.TestCase):
         self.assertFalse(_api_responses_task_slot_claim(context, "next-task", channel))
 
     def test_api_responses_provider_concurrency_uses_multiple_queue_task_channels(self) -> None:
-        from codex_image.webui.auth_routing import _queue_channels_for_source
+        from codex_image.webui.auth_routing import queue_channels_for_source as _queue_channels_for_source
         from codex_image.webui.provider_settings import ApiSettings
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -139,7 +139,7 @@ class WebUISettingsTests(unittest.TestCase):
         self.assertEqual([channel.auth_source for channel in channels], ["api", "api", "api", "api"])
 
     def test_api_images_provider_concurrency_still_uses_multiple_queue_task_channels(self) -> None:
-        from codex_image.webui.auth_routing import _queue_channels_for_source
+        from codex_image.webui.auth_routing import queue_channels_for_source as _queue_channels_for_source
         from codex_image.webui.provider_settings import ApiSettings
 
         with tempfile.TemporaryDirectory() as tmp:

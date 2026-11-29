@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse
 
 from codex_image.webui.context import WebUIContext
 from codex_image.webui.reference_files import reference_file_task_record
-from codex_image.webui.storage_utils import _safe_filename
+from codex_image.webui.storage_utils import safe_filename as _safe_filename
 
 
 def register_reference_file_routes(app: FastAPI, ctx: WebUIContext) -> None:

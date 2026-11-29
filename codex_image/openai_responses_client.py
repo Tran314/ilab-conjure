@@ -12,7 +12,7 @@ from .client_types import (
     ImageResult,
     ResponsesInputFile,
     ResponsesRequestError,
-    _collect_responses_file_data_values,
+    collect_responses_file_data_values as _collect_responses_file_data_values,
     image_model_supports_input_fidelity,
     safe_responses_error_message,
 )

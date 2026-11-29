@@ -41,7 +41,7 @@ class ColorPaletteSettings(StoreLockMixin):
         if not isinstance(payload, dict):
             return self.default_settings()
         try:
-            return _normalize_color_palette_payload(payload, default_when_missing=True)
+            return normalize_color_palette_payload(payload, default_when_missing=True)
         except ValueError:
             return self.default_settings()
 
@@ -56,7 +56,7 @@ class ColorPaletteSettings(StoreLockMixin):
             "recent_colors": payload.get("recent_colors", current["recent_colors"]),
             "recent_limit": payload.get("recent_limit", current["recent_limit"]),
         }
-        settings = _normalize_color_palette_payload(merged, default_when_missing=False)
+        settings = normalize_color_palette_payload(merged, default_when_missing=False)
         atomic_write_text(
             self.path,
             json.dumps(settings, indent=2, ensure_ascii=False),
@@ -104,7 +104,7 @@ class ColorPaletteSettings(StoreLockMixin):
         }
 
 
-def _normalize_color_palette_payload(payload: dict[str, Any], *, default_when_missing: bool) -> dict[str, Any]:
+def normalize_color_palette_payload(payload: dict[str, Any], *, default_when_missing: bool) -> dict[str, Any]:
     recent_limit = _normalize_color_recent_limit(payload.get("recent_limit"))
     favorites_value = payload.get("favorites")
     if favorites_value is None and default_when_missing:
@@ -180,7 +180,7 @@ def _normalize_color_recent_limit(value: Any) -> int:
     return min(MAX_COLOR_RECENT_LIMIT, max(0, parsed))
 
 
-def _color_palette_css(settings: dict[str, Any]) -> str:
+def color_palette_css(settings: dict[str, Any]) -> str:
     favorites = settings.get("favorites") if isinstance(settings, dict) else []
     if not isinstance(favorites, list):
         favorites = []
@@ -226,7 +226,7 @@ def _css_color_slug(name: str, *, fallback: str) -> str:
     return slug
 
 
-def _parse_color_palette_import(filename: str, payload: bytes, content_type: str | None) -> list[dict[str, Any]]:
+def parse_color_palette_import(filename: str, payload: bytes, content_type: str | None) -> list[dict[str, Any]]:
     suffix = Path(filename).suffix.lower()
     if suffix == ".aco":
         return _parse_aco_color_palette(payload)

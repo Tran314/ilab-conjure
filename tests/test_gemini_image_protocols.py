@@ -763,7 +763,7 @@ class GeminiExecutionPlanClientTests(unittest.TestCase):
         from codex_image.providers.codecs.gemini_image import GeminiGenerateContentImageCodec
         from codex_image.providers.registry import ProviderRegistry
         from codex_image.webui.execution_plan_client import ExecutionPlanImageClient
-        from codex_image.webui.plan_executor import _call_image_client
+        from codex_image.webui.plan_executor import call_image_client as _call_image_client
 
         for cancel in (False, True):
             with self.subTest(cancel=cancel):

@@ -12,11 +12,8 @@ from urllib.parse import unquote, urlsplit
 from codex_image.atomic_files import atomic_write_bytes
 from .image_uploads import InvalidRasterImage, validate_raster_image
 from .storage import TaskStorage
-from .task_metadata import (
-    _output_record_filename,
-    _safe_output_path,
-    _visible_completed_output_records,
-)
+
+from codex_image.webui.task_outputs import output_record_filename as _output_record_filename, safe_output_path as _safe_output_path, visible_completed_output_records as _visible_completed_output_records
 
 
 _ASSET_ID_RE = re.compile(r"^[0-9a-f]{64}$")

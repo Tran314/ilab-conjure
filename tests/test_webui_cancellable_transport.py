@@ -193,7 +193,7 @@ class WebUICancellableTransportTests(unittest.TestCase):
                             release_responses.set()
 
     def test_transient_retry_count_means_retries_after_the_first_attempt(self) -> None:
-        from codex_image.webui.plan_executor import _call_image_client
+        from codex_image.webui.plan_executor import call_image_client as _call_image_client
 
         for retry_count, expected_attempts in ((0, 1), (2, 3), (5, 6)):
             calls = 0
@@ -223,7 +223,7 @@ class WebUICancellableTransportTests(unittest.TestCase):
                 self.assertEqual(calls, expected_attempts)
 
     def test_non_transient_failure_is_not_retried_when_retry_count_is_five(self) -> None:
-        from codex_image.webui.plan_executor import _call_image_client
+        from codex_image.webui.plan_executor import call_image_client as _call_image_client
 
         calls = 0
 
@@ -246,7 +246,7 @@ class WebUICancellableTransportTests(unittest.TestCase):
         self.assertEqual(calls, 1)
 
     def test_cancellation_during_retry_backoff_does_not_send_another_request(self) -> None:
-        from codex_image.webui.plan_executor import _call_image_client
+        from codex_image.webui.plan_executor import call_image_client as _call_image_client
 
         calls = 0
 
@@ -274,7 +274,7 @@ class WebUICancellableTransportTests(unittest.TestCase):
 
     def test_total_timeout_cancels_http_request_before_slow_response_finishes(self) -> None:
         from codex_image.httpx_transport import HttpxTransport
-        from codex_image.webui.plan_executor import _call_image_client
+        from codex_image.webui.plan_executor import call_image_client as _call_image_client
 
         request_started = threading.Event()
         allow_response_to_finish = threading.Event()
@@ -424,7 +424,7 @@ class WebUICancellableTransportTests(unittest.TestCase):
 
     def test_task_cancellation_closes_http_request_before_response_finishes(self) -> None:
         from codex_image.httpx_transport import HttpxTransport
-        from codex_image.webui.plan_executor import _call_image_client
+        from codex_image.webui.plan_executor import call_image_client as _call_image_client
 
         request_started = threading.Event()
         allow_response_to_finish = threading.Event()

@@ -20,7 +20,7 @@ from codex_image.auth import AuthState
 from codex_image.codex_images_client import CodexImagesImageClient
 from codex_image.http_connection import HTTPTransportFailure
 from codex_image.openai_images_client import OpenAIImagesImageClient
-from codex_image.webui.plan_executor import _call_image_client
+from codex_image.webui.plan_executor import call_image_client as _call_image_client
 from codex_image.webui.network_egress import NetworkEgressManager, NetworkEgressSettings
 
 
@@ -243,7 +243,7 @@ class HTTPConnectionRetryTests(unittest.TestCase):
                     app.state.queue_manager.max_attempts = 3
                     with TestClient(app) as client, self.mock_client(handler), patch("socket.getaddrinfo", return_value=[
                         (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("198.18.1.2" if failure == "dns" else "8.8.8.8", 443))
-                    ]), patch("codex_image.webui.plan_executor._direct_images_concurrent_enabled", return_value=mode == "generate"):
+                    ]), patch("codex_image.webui.plan_executor.direct_images_concurrent_enabled", return_value=mode == "generate"):
                         files = {"images": ("synthetic.png", png.getvalue(), "image/png")} if mode == "edit" else None
                         created = client.post(f"/api/{mode}", data={"prompt": "private-prompt", "size": "1024x1024",
                                                                   "codex_mode": "images"}, files=files)

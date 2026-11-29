@@ -16,13 +16,13 @@ from .image_uploads import InvalidRasterImage, validate_raster_image
 from .reference_files import MAX_REFERENCE_FILE_BYTES, validate_reference_file
 
 
-_JSON_ROLES = frozenset({"metadata", "request", "organization"})
+JSON_ROLES = frozenset({"metadata", "request", "organization"})
 
 
 _RASTER_ROLES = frozenset({"output", "input", "mask", "markup", "reference_asset", "gallery_reference"})
 
 
-_STREAM_BYTES = ZIP_STREAM_BYTES
+STREAM_BYTES = ZIP_STREAM_BYTES
 
 
 def _validated_member_path(value: object) -> str:
@@ -157,7 +157,7 @@ class HistoryBackupArchiveValidator:
             digest = hashlib.sha256()
             actual_size = 0
             collect_member = False
-            if entry.role in _JSON_ROLES:
+            if entry.role in JSON_ROLES:
                 collect_member = entry.size_bytes <= self._max_task_json_bytes
                 if not collect_member:
                     invalid_reasons.setdefault(task_for_path[path], "backup_import_task_json_too_large")
@@ -173,7 +173,7 @@ class HistoryBackupArchiveValidator:
             try:
                 with archive.open(info, "r") as source:
                     while True:
-                        chunk = source.read(_STREAM_BYTES)
+                        chunk = source.read(STREAM_BYTES)
                         if not chunk:
                             break
                         actual_size += len(chunk)
@@ -199,7 +199,7 @@ class HistoryBackupArchiveValidator:
             if collected is None:
                 continue
             payload = bytes(collected)
-            if entry.role in _JSON_ROLES:
+            if entry.role in JSON_ROLES:
                 if len(payload) > self._max_task_json_bytes:
                     invalid_reasons.setdefault(task_id, "backup_import_task_json_too_large")
                     continue

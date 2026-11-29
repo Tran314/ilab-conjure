@@ -8,7 +8,8 @@ from typing import Any, Callable, Iterable
 from .context import WebUIContext
 from .storage_utils import utc_now
 from .task_metadata_schema import TaskMetadata
-from .task_metadata import _gallery_item_response, _with_file_urls
+
+from codex_image.webui.task_enrichment import gallery_item_response as _gallery_item_response, with_file_urls as _with_file_urls
 
 
 GENERATION_PAGE_TASK_LIMIT = 50

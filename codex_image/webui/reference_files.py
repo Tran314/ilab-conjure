@@ -14,7 +14,7 @@ from typing import Any, Iterable, Literal
 
 from fastapi import UploadFile
 
-from codex_image.atomic_files import _fsync_parent, atomic_write_text
+from codex_image.atomic_files import fsync_parent as _fsync_parent, atomic_write_text
 from .reference_file_policy import REFERENCE_FILE_TYPES, ReferenceFileFamily
 from .storage_utils import utc_now
 
