@@ -400,8 +400,6 @@
   // codex_image/webui/frontend/src/i18n/en.ts
   var EN_DICTIONARY = {
     "batch.title": "Batch orchestration",
-    "batch.toggle": "Expand",
-    "batch.collapse": "Collapse",
     "batch.styleTitle": "Style images (reference)",
     "batch.templateTitle": "Template images (target)",
     "batch.stylePicker": "Style image gallery",
@@ -415,16 +413,15 @@
     "batch.selectionRequired": "Select at least one image on each side",
     "batch.confirmTitle": "Confirm batch generation",
     "batch.confirmMessage": "This will create {total} generation tasks. Continue?",
+    "batch.intro": "Cartesian batch generation: style images \xD7 template images",
+    "batch.promptPlaceholder": "Prompt shared by every combination",
+    "batch.modelSection": "Model",
     "batch.progress": "Batch progress {completed}/{total} ({failed} failed)",
     "batch.loading": "Loading batch status\u2026",
     "batch.retryFailed": "Retry failed",
-    "batch.retryFailedError": "Batch retry failed",
-    "batch.retried": "Re-queued {count} tasks",
     "batch.finished": "Batch finished: {total} tasks",
     "batch.finishedWithFailures": "Batch finished with {failed}/{total} failures",
-    "batch.closeTracker": "Close batch tracker",
     "batch.viewInHistory": "View in history",
-    "batch.cellTitle": "Combination {index}",
     "history.media.details": "Open task for details",
     "history.media.unavailable": "Image could not load",
     "history.media.missing": "Original file missing",
@@ -647,6 +644,9 @@
     "history.homeAria": "Back to iLab CONJURE generator",
     "history.backToGenerator": "Back to generator",
     "history.title": "History",
+    "history.batch": "Batch",
+    "history.batchBadge": "Batch",
+    "history.batchBadgeTitle": "Batch group {batch}",
     "history.loading": "Loading",
     "history.total": "{total} tasks \xB7 {archived} archived",
     "history.search": "Search",
@@ -1856,8 +1856,6 @@
   // codex_image/webui/frontend/src/i18n/de.ts
   var DE_DICTIONARY = {
     "batch.title": "Stapel-Orchestrierung",
-    "batch.toggle": "Aufklappen",
-    "batch.collapse": "Zuklappen",
     "batch.styleTitle": "Stilbilder (Referenz)",
     "batch.templateTitle": "Vorlagenbilder (Ziel)",
     "batch.stylePicker": "Stilbild-Galerie",
@@ -1871,16 +1869,15 @@
     "batch.selectionRequired": "W\xE4hlen Sie links und rechts jeweils mindestens ein Bild",
     "batch.confirmTitle": "Stapelgenerierung best\xE4tigen",
     "batch.confirmMessage": "Es werden {total} Generierungsaufgaben erstellt. Fortfahren?",
+    "batch.intro": "Kartesische Stapelgenerierung: Stilbilder \xD7 Vorlagenbilder",
+    "batch.promptPlaceholder": "Prompt f\xFCr alle Kombinationen",
+    "batch.modelSection": "Modell",
     "batch.progress": "Fortschritt {completed}/{total} ({failed} fehlgeschlagen)",
     "batch.loading": "Stapelstatus wird geladen\u2026",
     "batch.retryFailed": "Fehlgeschlagene wiederholen",
-    "batch.retryFailedError": "Stapelwiederholung fehlgeschlagen",
-    "batch.retried": "{count} Aufgaben erneut eingereiht",
     "batch.finished": "Stapel abgeschlossen: {total} Aufgaben",
     "batch.finishedWithFailures": "Stapel abgeschlossen, {failed}/{total} fehlgeschlagen",
-    "batch.closeTracker": "Stapelverfolgung schlie\xDFen",
     "batch.viewInHistory": "Im Verlauf anzeigen",
-    "batch.cellTitle": "Kombination {index}",
     "imageEditor.markupPixelLimit": "Markierungen unterst\xFCtzen bis zu 16.777.216 Pixel. Verkleinern Sie zuerst das Original.",
     "imageEditor.replacesMarkup": "Beim Speichern der Bildbearbeitung wird die vorhandene Markierung entfernt.",
     "output.qualityXhigh": "Sehr hoch",
@@ -2036,6 +2033,9 @@
     "history.homeAria": "Zur\xFCck zum iLab CONJURE Generator",
     "history.backToGenerator": "Zur\xFCck zum Generator",
     "history.title": "Geschichte",
+    "history.batch": "Batch",
+    "history.batchBadge": "Batch",
+    "history.batchBadgeTitle": "Batch-Gruppe {batch}",
     "history.loading": "Laden",
     "history.total": "{total} Aufgaben \xB7 {archived} archiviert",
     "history.search": "Suchen",
@@ -3312,8 +3312,6 @@
   // codex_image/webui/frontend/src/i18n/es.ts
   var ES_DICTIONARY = {
     "batch.title": "Orquestaci\xF3n por lotes",
-    "batch.toggle": "Expandir",
-    "batch.collapse": "Contraer",
     "batch.styleTitle": "Im\xE1genes de estilo (referencia)",
     "batch.templateTitle": "Im\xE1genes de plantilla (destino)",
     "batch.stylePicker": "Galer\xEDa de estilos",
@@ -3327,16 +3325,15 @@
     "batch.selectionRequired": "Selecciona al menos una imagen a la izquierda y a la derecha",
     "batch.confirmTitle": "Confirmar generaci\xF3n por lotes",
     "batch.confirmMessage": "Se crear\xE1n {total} tareas de generaci\xF3n. \xBFContinuar?",
+    "batch.intro": "Generaci\xF3n por lotes cartesiana: im\xE1genes de estilo \xD7 im\xE1genes de plantilla",
+    "batch.promptPlaceholder": "Prompt compartido por todas las combinaciones",
+    "batch.modelSection": "Modelo",
     "batch.progress": "Progreso {completed}/{total} ({failed} fallidas)",
     "batch.loading": "Cargando estado del lote\u2026",
     "batch.retryFailed": "Reintentar fallidas",
-    "batch.retryFailedError": "Error al reintentar el lote",
-    "batch.retried": "{count} tareas reencoladas",
     "batch.finished": "Lote completado: {total} tareas",
     "batch.finishedWithFailures": "Lote completado con {failed}/{total} fallidas",
-    "batch.closeTracker": "Cerrar seguimiento del lote",
     "batch.viewInHistory": "Ver en el historial",
-    "batch.cellTitle": "Combinaci\xF3n {index}",
     "imageEditor.markupPixelLimit": "Las anotaciones admiten hasta 16.777.216 p\xEDxeles. Reduce primero la imagen original.",
     "imageEditor.replacesMarkup": "Al guardar los cambios de imagen se eliminar\xE1 la anotaci\xF3n existente.",
     "output.qualityXhigh": "Muy alta",
@@ -3492,6 +3489,9 @@
     "history.homeAria": "Volver al generador iLab CONJURE",
     "history.backToGenerator": "Volver al generador",
     "history.title": "Historia",
+    "history.batch": "Lote",
+    "history.batchBadge": "Lote",
+    "history.batchBadgeTitle": "Grupo de lote {batch}",
     "history.loading": "Cargando",
     "history.total": "{total} tareas \xB7 {archived} archivado",
     "history.search": "Buscar",
@@ -4768,8 +4768,6 @@
   // codex_image/webui/frontend/src/i18n/fr.ts
   var FR_DICTIONARY = {
     "batch.title": "Orchestration par lots",
-    "batch.toggle": "D\xE9plier",
-    "batch.collapse": "Replier",
     "batch.styleTitle": "Images de style (r\xE9f\xE9rence)",
     "batch.templateTitle": "Images mod\xE8les (cible)",
     "batch.stylePicker": "Galerie de styles",
@@ -4783,16 +4781,15 @@
     "batch.selectionRequired": "S\xE9lectionnez au moins une image \xE0 gauche et \xE0 droite",
     "batch.confirmTitle": "Confirmer la g\xE9n\xE9ration par lots",
     "batch.confirmMessage": "{total} t\xE2ches de g\xE9n\xE9ration seront cr\xE9\xE9es. Continuer ?",
+    "batch.intro": "G\xE9n\xE9ration par lots cart\xE9sienne : images de style \xD7 images de gabarit",
+    "batch.promptPlaceholder": "Prompt partag\xE9 par toutes les combinaisons",
+    "batch.modelSection": "Mod\xE8le",
     "batch.progress": "Progression {completed}/{total} ({failed} \xE9chou\xE9es)",
     "batch.loading": "Chargement de l'\xE9tat du lot\u2026",
     "batch.retryFailed": "R\xE9essayer les \xE9checs",
-    "batch.retryFailedError": "\xC9chec de la nouvelle tentative du lot",
-    "batch.retried": "{count} t\xE2ches remises en file",
     "batch.finished": "Lot termin\xE9 : {total} t\xE2ches",
     "batch.finishedWithFailures": "Lot termin\xE9 avec {failed}/{total} \xE9checs",
-    "batch.closeTracker": "Fermer le suivi du lot",
     "batch.viewInHistory": "Voir dans l'historique",
-    "batch.cellTitle": "Combinaison {index}",
     "imageEditor.markupPixelLimit": "Les annotations acceptent jusqu\u2019\xE0 16 777 216 pixels. R\xE9duisez d\u2019abord l\u2019image originale.",
     "imageEditor.replacesMarkup": "Enregistrer les modifications de l\u2019image supprimera l\u2019annotation existante.",
     "output.qualityXhigh": "Tr\xE8s haute",
@@ -4948,6 +4945,9 @@
     "history.homeAria": "Retour au g\xE9n\xE9rateur iLab CONJURE",
     "history.backToGenerator": "Retour au g\xE9n\xE9rateur",
     "history.title": "Histoire",
+    "history.batch": "Lot",
+    "history.batchBadge": "Lot",
+    "history.batchBadgeTitle": "Groupe de lot {batch}",
     "history.loading": "Chargement",
     "history.total": "{total} t\xE2ches \xB7 {archived} archiv\xE9",
     "history.search": "Rechercher",
@@ -6224,8 +6224,6 @@
   // codex_image/webui/frontend/src/i18n/ja.ts
   var JA_DICTIONARY = {
     "batch.title": "\u30D0\u30C3\u30C1\u30AA\u30FC\u30B1\u30B9\u30C8\u30EC\u30FC\u30B7\u30E7\u30F3",
-    "batch.toggle": "\u5C55\u958B",
-    "batch.collapse": "\u6298\u308A\u305F\u305F\u3080",
     "batch.styleTitle": "\u30B9\u30BF\u30A4\u30EB\u753B\u50CF\uFF08\u53C2\u7167\uFF09",
     "batch.templateTitle": "\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u753B\u50CF\uFF08\u30BF\u30FC\u30B2\u30C3\u30C8\uFF09",
     "batch.stylePicker": "\u30B9\u30BF\u30A4\u30EB\u753B\u50CF\u30AE\u30E3\u30E9\u30EA\u30FC",
@@ -6239,16 +6237,15 @@
     "batch.selectionRequired": "\u5DE6\u53F3\u4E21\u5074\u3067\u305D\u308C\u305E\u308C\u5C11\u306A\u304F\u3068\u30821\u679A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044",
     "batch.confirmTitle": "\u30D0\u30C3\u30C1\u751F\u6210\u306E\u78BA\u8A8D",
     "batch.confirmMessage": "{total} \u4EF6\u306E\u751F\u6210\u30BF\u30B9\u30AF\u3092\u4F5C\u6210\u3057\u307E\u3059\u3002\u7D9A\u884C\u3057\u307E\u3059\u304B\uFF1F",
+    "batch.intro": "\u30B9\u30BF\u30A4\u30EB\u753B\u50CF \xD7 \u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u753B\u50CF\u306E\u76F4\u7A4D\u30D0\u30C3\u30C1\u751F\u6210",
+    "batch.promptPlaceholder": "\u3059\u3079\u3066\u306E\u7D44\u307F\u5408\u308F\u305B\u3067\u5171\u6709\u3059\u308B\u30D7\u30ED\u30F3\u30D7\u30C8",
+    "batch.modelSection": "\u30E2\u30C7\u30EB",
     "batch.progress": "\u9032\u6357 {completed}/{total}\uFF08\u5931\u6557 {failed}\uFF09",
     "batch.loading": "\u30D0\u30C3\u30C1\u72B6\u614B\u3092\u8AAD\u307F\u8FBC\u307F\u4E2D\u2026",
     "batch.retryFailed": "\u5931\u6557\u3092\u518D\u8A66\u884C",
-    "batch.retryFailedError": "\u30D0\u30C3\u30C1\u518D\u8A66\u884C\u306B\u5931\u6557\u3057\u307E\u3057\u305F",
-    "batch.retried": "{count} \u4EF6\u306E\u30BF\u30B9\u30AF\u3092\u518D\u30AD\u30E5\u30FC\u3057\u307E\u3057\u305F",
     "batch.finished": "\u30D0\u30C3\u30C1\u5B8C\u4E86: {total} \u4EF6\u306E\u30BF\u30B9\u30AF",
     "batch.finishedWithFailures": "\u30D0\u30C3\u30C1\u5B8C\u4E86\u3001{failed}/{total} \u4EF6\u5931\u6557",
-    "batch.closeTracker": "\u30D0\u30C3\u30C1\u8FFD\u8DE1\u3092\u9589\u3058\u308B",
     "batch.viewInHistory": "\u5C65\u6B74\u3067\u8868\u793A",
-    "batch.cellTitle": "\u7D44\u307F\u5408\u308F\u305B {index}",
     "imageEditor.markupPixelLimit": "\u6CE8\u91C8\u306F\u6700\u592716,777,216\u30D4\u30AF\u30BB\u30EB\u3067\u3059\u3002\u5148\u306B\u5143\u753B\u50CF\u3092\u7E2E\u5C0F\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
     "imageEditor.replacesMarkup": "\u753B\u50CF\u306E\u7DE8\u96C6\u3092\u4FDD\u5B58\u3059\u308B\u3068\u65E2\u5B58\u306E\u6CE8\u91C8\u304C\u524A\u9664\u3055\u308C\u307E\u3059\u3002",
     "output.qualityXhigh": "\u8D85\u9AD8",
@@ -6404,6 +6401,9 @@
     "history.homeAria": "iLab CONJURE \u30B8\u30A7\u30CD\u30EC\u30FC\u30BF\u30FC\u306B\u623B\u308B",
     "history.backToGenerator": "\u751F\u6210\u753B\u9762\u306B\u623B\u308B",
     "history.title": "\u5C65\u6B74",
+    "history.batch": "\u30D0\u30C3\u30C1",
+    "history.batchBadge": "\u30D0\u30C3\u30C1",
+    "history.batchBadgeTitle": "\u30D0\u30C3\u30C1\u30B0\u30EB\u30FC\u30D7 {batch}",
     "history.loading": "\u8AAD\u307F\u8FBC\u307F\u4E2D",
     "history.total": "{total}\u30BF\u30B9\u30AF \xB7{archived}\u304C\u30A2\u30FC\u30AB\u30A4\u30D6\u3055\u308C\u307E\u3057\u305F",
     "history.search": "\u691C\u7D22",
@@ -7680,8 +7680,6 @@
   // codex_image/webui/frontend/src/i18n/ko.ts
   var KO_DICTIONARY = {
     "batch.title": "\uBC30\uCE58 \uC624\uCF00\uC2A4\uD2B8\uB808\uC774\uC158",
-    "batch.toggle": "\uD3BC\uCE58\uAE30",
-    "batch.collapse": "\uC811\uAE30",
     "batch.styleTitle": "\uC2A4\uD0C0\uC77C \uC774\uBBF8\uC9C0(\uCC38\uC870)",
     "batch.templateTitle": "\uD15C\uD50C\uB9BF \uC774\uBBF8\uC9C0(\uB300\uC0C1)",
     "batch.stylePicker": "\uC2A4\uD0C0\uC77C \uC774\uBBF8\uC9C0 \uAC24\uB7EC\uB9AC",
@@ -7695,16 +7693,15 @@
     "batch.selectionRequired": "\uC67C\uCABD\uACFC \uC624\uB978\uCABD \uC591\uCABD\uC5D0\uC11C \uAC01\uAC01 \uD558\uB098 \uC774\uC0C1\uC758 \uC774\uBBF8\uC9C0\uB97C \uC120\uD0DD\uD558\uC138\uC694",
     "batch.confirmTitle": "\uBC30\uCE58 \uC0DD\uC131 \uD655\uC778",
     "batch.confirmMessage": "{total}\uAC1C\uC758 \uC0DD\uC131 \uC791\uC5C5\uC774 \uC0DD\uC131\uB429\uB2C8\uB2E4. \uACC4\uC18D\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?",
+    "batch.intro": "\uC2A4\uD0C0\uC77C \uC774\uBBF8\uC9C0 \xD7 \uD15C\uD50C\uB9BF \uC774\uBBF8\uC9C0 \uB370\uCE74\uB974\uD2B8 \uC77C\uAD04 \uC0DD\uC131",
+    "batch.promptPlaceholder": "\uBAA8\uB4E0 \uC870\uD569\uC5D0 \uACF5\uD1B5\uC73C\uB85C \uC0AC\uC6A9\uD558\uB294 \uD504\uB86C\uD504\uD2B8",
+    "batch.modelSection": "\uBAA8\uB378",
     "batch.progress": "\uC9C4\uD589 {completed}/{total}(\uC2E4\uD328 {failed})",
     "batch.loading": "\uBC30\uCE58 \uC0C1\uD0DC \uB85C\uB4DC \uC911\u2026",
     "batch.retryFailed": "\uC2E4\uD328 \uC7AC\uC2DC\uB3C4",
-    "batch.retryFailedError": "\uBC30\uCE58 \uC7AC\uC2DC\uB3C4 \uC2E4\uD328",
-    "batch.retried": "{count}\uAC1C \uC791\uC5C5\uC744 \uB2E4\uC2DC \uB300\uAE30\uC5F4\uC5D0 \uCD94\uAC00",
     "batch.finished": "\uBC30\uCE58 \uC644\uB8CC: {total}\uAC1C \uC791\uC5C5",
     "batch.finishedWithFailures": "\uBC30\uCE58 \uC644\uB8CC, {failed}/{total}\uAC1C \uC2E4\uD328",
-    "batch.closeTracker": "\uBC30\uCE58 \uCD94\uC801 \uB2EB\uAE30",
     "batch.viewInHistory": "\uAE30\uB85D\uC5D0\uC11C \uBCF4\uAE30",
-    "batch.cellTitle": "\uC870\uD569 {index}",
     "imageEditor.markupPixelLimit": "\uC8FC\uC11D\uC740 \uCD5C\uB300 16,777,216\uD53D\uC140\uAE4C\uC9C0 \uC9C0\uC6D0\uD569\uB2C8\uB2E4. \uC6D0\uBCF8 \uD06C\uAE30\uB97C \uBA3C\uC800 \uC904\uC774\uC138\uC694.",
     "imageEditor.replacesMarkup": "\uC774\uBBF8\uC9C0 \uD3B8\uC9D1\uC744 \uC800\uC7A5\uD558\uBA74 \uAE30\uC874 \uC8FC\uC11D\uC774 \uC81C\uAC70\uB429\uB2C8\uB2E4.",
     "output.qualityXhigh": "\uB9E4\uC6B0 \uB192\uC74C",
@@ -7860,6 +7857,9 @@
     "history.homeAria": "iLab CONJURE \uC0DD\uC131\uAE30\uB85C \uB3CC\uC544\uAC00\uAE30",
     "history.backToGenerator": "\uC0DD\uC131 \uD654\uBA74\uC73C\uB85C \uB3CC\uC544\uAC00\uAE30",
     "history.title": "\uAE30\uB85D",
+    "history.batch": "\uBC30\uCE58",
+    "history.batchBadge": "\uBC30\uCE58",
+    "history.batchBadgeTitle": "\uBC30\uCE58 \uADF8\uB8F9 {batch}",
     "history.loading": "\uB85C\uB4DC \uC911",
     "history.total": "{total}\uAC1C \uC791\uC5C5 \xB7 {archived}\uAC1C \uBCF4\uAD00\uB428",
     "history.search": "\uAC80\uC0C9",
@@ -9136,8 +9136,6 @@
   // codex_image/webui/frontend/src/i18n/pt.ts
   var PT_DICTIONARY = {
     "batch.title": "Orquestra\xE7\xE3o em lote",
-    "batch.toggle": "Expandir",
-    "batch.collapse": "Recolher",
     "batch.styleTitle": "Imagens de estilo (refer\xEAncia)",
     "batch.templateTitle": "Imagens de modelo (destino)",
     "batch.stylePicker": "Galeria de estilos",
@@ -9151,16 +9149,15 @@
     "batch.selectionRequired": "Selecione pelo menos uma imagem \xE0 esquerda e \xE0 direita",
     "batch.confirmTitle": "Confirmar gera\xE7\xE3o em lote",
     "batch.confirmMessage": "Ser\xE3o criadas {total} tarefas de gera\xE7\xE3o. Continuar?",
+    "batch.intro": "Gera\xE7\xE3o em lote cartesiana: imagens de estilo \xD7 imagens de modelo",
+    "batch.promptPlaceholder": "Prompt compartilhado por todas as combina\xE7\xF5es",
+    "batch.modelSection": "Modelo",
     "batch.progress": "Progresso {completed}/{total} ({failed} com falha)",
     "batch.loading": "Carregando estado do lote\u2026",
     "batch.retryFailed": "Tentar novamente as falhas",
-    "batch.retryFailedError": "Falha ao tentar novamente o lote",
-    "batch.retried": "{count} tarefas recolocadas na fila",
     "batch.finished": "Lote conclu\xEDdo: {total} tarefas",
     "batch.finishedWithFailures": "Lote conclu\xEDdo com {failed}/{total} falhas",
-    "batch.closeTracker": "Fechar rastreamento do lote",
     "batch.viewInHistory": "Ver no hist\xF3rico",
-    "batch.cellTitle": "Combina\xE7\xE3o {index}",
     "imageEditor.markupPixelLimit": "Anota\xE7\xF5es aceitam at\xE9 16.777.216 pixels. Redimensione primeiro a imagem original.",
     "imageEditor.replacesMarkup": "Salvar as edi\xE7\xF5es da imagem remover\xE1 a anota\xE7\xE3o existente.",
     "output.qualityXhigh": "Muito alta",
@@ -9316,6 +9313,9 @@
     "history.homeAria": "Voltar ao gerador iLab CONJURE",
     "history.backToGenerator": "Voltar ao gerador",
     "history.title": "Hist\xF3ria",
+    "history.batch": "Lote",
+    "history.batchBadge": "Lote",
+    "history.batchBadgeTitle": "Grupo de lote {batch}",
     "history.loading": "Carregando",
     "history.total": "Tarefas {total} \xB7 {archived} arquivadas",
     "history.search": "Pesquisar",
@@ -10592,8 +10592,6 @@
   // codex_image/webui/frontend/src/i18n/ru.ts
   var RU_DICTIONARY = {
     "batch.title": "\u041F\u0430\u043A\u0435\u0442\u043D\u0430\u044F \u043E\u0440\u043A\u0435\u0441\u0442\u0440\u043E\u0432\u043A\u0430",
-    "batch.toggle": "\u0420\u0430\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u044C",
-    "batch.collapse": "\u0421\u0432\u0435\u0440\u043D\u0443\u0442\u044C",
     "batch.styleTitle": "\u042D\u0442\u0430\u043B\u043E\u043D\u043D\u044B\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F (\u0440\u0435\u0444\u0435\u0440\u0435\u043D\u0441)",
     "batch.templateTitle": "\u0428\u0430\u0431\u043B\u043E\u043D\u043D\u044B\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F (\u0446\u0435\u043B\u044C)",
     "batch.stylePicker": "\u0413\u0430\u043B\u0435\u0440\u0435\u044F \u044D\u0442\u0430\u043B\u043E\u043D\u043D\u044B\u0445 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439",
@@ -10607,16 +10605,15 @@
     "batch.selectionRequired": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0445\u043E\u0442\u044F \u0431\u044B \u043E\u0434\u043D\u043E \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0441\u043B\u0435\u0432\u0430 \u0438 \u0441\u043F\u0440\u0430\u0432\u0430",
     "batch.confirmTitle": "\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044C \u043F\u0430\u043A\u0435\u0442\u043D\u0443\u044E \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044E",
     "batch.confirmMessage": "\u0411\u0443\u0434\u0435\u0442 \u0441\u043E\u0437\u0434\u0430\u043D\u043E \u0437\u0430\u0434\u0430\u0447 \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u0438: {total}. \u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C?",
+    "batch.intro": "\u041A\u0430\u0440\u0442\u0435\u0437\u0438\u0430\u043D\u0441\u043A\u0430\u044F \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044F: \u0441\u0442\u0438\u043B\u0435\u0432\u044B\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \xD7 \u0448\u0430\u0431\u043B\u043E\u043D\u043D\u044B\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F",
+    "batch.promptPlaceholder": "\u041F\u0440\u043E\u043C\u043F\u0442, \u043E\u0431\u0449\u0438\u0439 \u0434\u043B\u044F \u0432\u0441\u0435\u0445 \u043A\u043E\u043C\u0431\u0438\u043D\u0430\u0446\u0438\u0439",
+    "batch.modelSection": "\u041C\u043E\u0434\u0435\u043B\u044C",
     "batch.progress": "\u041F\u0440\u043E\u0433\u0440\u0435\u0441\u0441 \u043F\u0430\u043A\u0435\u0442\u0430 {completed}/{total} (\u043E\u0448\u0438\u0431\u043E\u043A: {failed})",
     "batch.loading": "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u044F \u043F\u0430\u043A\u0435\u0442\u0430\u2026",
     "batch.retryFailed": "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u043E\u0448\u0438\u0431\u043E\u0447\u043D\u044B\u0435",
-    "batch.retryFailedError": "\u041E\u0448\u0438\u0431\u043A\u0430 \u043F\u043E\u0432\u0442\u043E\u0440\u0430 \u043F\u0430\u043A\u0435\u0442\u0430",
-    "batch.retried": "\u041F\u043E\u0432\u0442\u043E\u0440\u043D\u043E \u043F\u043E\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u043E \u0432 \u043E\u0447\u0435\u0440\u0435\u0434\u044C: {count}",
     "batch.finished": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D: {total} \u0437\u0430\u0434\u0430\u0447",
     "batch.finishedWithFailures": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D, \u043E\u0448\u0438\u0431\u043E\u043A: {failed}/{total}",
-    "batch.closeTracker": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u043E\u0442\u0441\u043B\u0435\u0436\u0438\u0432\u0430\u043D\u0438\u0435 \u043F\u0430\u043A\u0435\u0442\u0430",
     "batch.viewInHistory": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0432 \u0438\u0441\u0442\u043E\u0440\u0438\u0438",
-    "batch.cellTitle": "\u041A\u043E\u043C\u0431\u0438\u043D\u0430\u0446\u0438\u044F {index}",
     "imageEditor.markupPixelLimit": "\u0420\u0430\u0437\u043C\u0435\u0442\u043A\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0434\u043E 16 777 216 \u043F\u0438\u043A\u0441\u0435\u043B\u0435\u0439. \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0443\u043C\u0435\u043D\u044C\u0448\u0438\u0442\u0435 \u043E\u0440\u0438\u0433\u0438\u043D\u0430\u043B.",
     "imageEditor.replacesMarkup": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u0439 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u0443\u0434\u0430\u043B\u0438\u0442 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u044E\u0449\u0443\u044E \u0440\u0430\u0437\u043C\u0435\u0442\u043A\u0443.",
     "output.qualityXhigh": "\u041E\u0447\u0435\u043D\u044C \u0432\u044B\u0441\u043E\u043A\u043E\u0435",
@@ -10772,6 +10769,9 @@
     "history.homeAria": "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u0433\u0435\u043D\u0435\u0440\u0430\u0442\u043E\u0440\u0443 iLab CONJURE",
     "history.backToGenerator": "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u0433\u0435\u043D\u0435\u0440\u0430\u0442\u043E\u0440\u0443",
     "history.title": "\u0418\u0441\u0442\u043E\u0440\u0438\u044F",
+    "history.batch": "\u041F\u0430\u043A\u0435\u0442",
+    "history.batchBadge": "\u041F\u0430\u043A\u0435\u0442",
+    "history.batchBadgeTitle": "\u041F\u0430\u043A\u0435\u0442\u043D\u0430\u044F \u0433\u0440\u0443\u043F\u043F\u0430 {batch}",
     "history.loading": "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430",
     "history.total": "{total} \u0437\u0430\u0434\u0430\u0447 \xB7 {archived} \u0432 \u0430\u0440\u0445\u0438\u0432\u0435",
     "history.search": "\u041F\u043E\u0438\u0441\u043A",
@@ -12048,8 +12048,6 @@
   // codex_image/webui/frontend/src/i18n/it.ts
   var IT_DICTIONARY = {
     "batch.title": "Orchestrazione batch",
-    "batch.toggle": "Espandi",
-    "batch.collapse": "Comprimi",
     "batch.styleTitle": "Immagini di stile (riferimento)",
     "batch.templateTitle": "Immagini modello (destinazione)",
     "batch.stylePicker": "Galleria stili",
@@ -12063,16 +12061,15 @@
     "batch.selectionRequired": "Seleziona almeno un'immagine sia a sinistra sia a destra",
     "batch.confirmTitle": "Conferma generazione batch",
     "batch.confirmMessage": "Verranno create {total} attivit\xE0 di generazione. Continuare?",
+    "batch.intro": "Generazione batch cartesiana: immagini di stile \xD7 immagini modello",
+    "batch.promptPlaceholder": "Prompt condiviso da tutte le combinazioni",
+    "batch.modelSection": "Modello",
     "batch.progress": "Avanzamento {completed}/{total} ({failed} non riuscite)",
     "batch.loading": "Caricamento stato batch\u2026",
     "batch.retryFailed": "Riprova non riuscite",
-    "batch.retryFailedError": "Nuovo tentativo batch non riuscito",
-    "batch.retried": "{count} attivit\xE0 rimesse in coda",
     "batch.finished": "Batch completato: {total} attivit\xE0",
     "batch.finishedWithFailures": "Batch completato con {failed}/{total} errori",
-    "batch.closeTracker": "Chiudi tracciamento batch",
     "batch.viewInHistory": "Vedi nella cronologia",
-    "batch.cellTitle": "Combinazione {index}",
     "imageEditor.markupPixelLimit": "Le annotazioni supportano fino a 16.777.216 pixel. Ridimensiona prima l\u2019originale.",
     "imageEditor.replacesMarkup": "Salvare le modifiche all\u2019immagine rimuover\xE0 l\u2019annotazione esistente.",
     "output.qualityXhigh": "Molto alta",
@@ -12228,6 +12225,9 @@
     "history.homeAria": "Torna al generatore iLab CONJURE",
     "history.backToGenerator": "Torna al generatore",
     "history.title": "Storia",
+    "history.batch": "Batch",
+    "history.batchBadge": "Batch",
+    "history.batchBadgeTitle": "Gruppo batch {batch}",
     "history.loading": "Caricamento in corso",
     "history.total": "{total} attivit\xE0 \xB7 {archived} archiviate",
     "history.search": "Cerca",
@@ -13504,8 +13504,6 @@
   // codex_image/webui/frontend/src/i18n/hi.ts
   var HI_DICTIONARY = {
     "batch.title": "\u092C\u0948\u091A \u0911\u0930\u094D\u0915\u0947\u0938\u094D\u091F\u094D\u0930\u0947\u0936\u0928",
-    "batch.toggle": "\u0935\u093F\u0938\u094D\u0924\u093E\u0930",
-    "batch.collapse": "\u0938\u092E\u0947\u091F\u0947\u0902",
     "batch.styleTitle": "\u0938\u094D\u091F\u093E\u0907\u0932 \u091B\u0935\u093F\u092F\u093E\u0901 (\u0938\u0902\u0926\u0930\u094D\u092D)",
     "batch.templateTitle": "\u091F\u0947\u092E\u094D\u092A\u0932\u0947\u091F \u091B\u0935\u093F\u092F\u093E\u0901 (\u0932\u0915\u094D\u0937\u094D\u092F)",
     "batch.stylePicker": "\u0938\u094D\u091F\u093E\u0907\u0932 \u0917\u0948\u0932\u0930\u0940",
@@ -13519,16 +13517,15 @@
     "batch.selectionRequired": "\u092C\u093E\u090F\u0901 \u0914\u0930 \u0926\u093E\u090F\u0901 \u0926\u094B\u0928\u094B\u0902 \u0913\u0930 \u0915\u092E \u0938\u0947 \u0915\u092E \u090F\u0915 \u091A\u093F\u0924\u094D\u0930 \u091A\u0941\u0928\u0947\u0902",
     "batch.confirmTitle": "\u092C\u0948\u091A \u091C\u0928\u0930\u0947\u0936\u0928 \u0915\u0940 \u092A\u0941\u0937\u094D\u091F\u093F \u0915\u0930\u0947\u0902",
     "batch.confirmMessage": "{total} \u091C\u0928\u0930\u0947\u0936\u0928 \u0915\u093E\u0930\u094D\u092F \u092C\u0928\u093E\u090F \u091C\u093E\u090F\u0901\u0917\u0947\u0964 \u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902?",
+    "batch.intro": "\u0915\u093E\u0930\u094D\u091F\u0947\u0936\u093F\u092F\u0928 \u092C\u0948\u091A \u0928\u093F\u0930\u094D\u092E\u093E\u0923: \u0938\u094D\u091F\u093E\u0907\u0932 \u091B\u0935\u093F\u092F\u093E\u0901 \xD7 \u091F\u0947\u092E\u094D\u092A\u0932\u0947\u091F \u091B\u0935\u093F\u092F\u093E\u0901",
+    "batch.promptPlaceholder": "\u0938\u092D\u0940 \u0938\u0902\u092F\u094B\u091C\u0928\u094B\u0902 \u092E\u0947\u0902 \u0938\u093E\u091D\u093E \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F",
+    "batch.modelSection": "\u092E\u0949\u0921\u0932",
     "batch.progress": "\u092A\u094D\u0930\u0917\u0924\u093F {completed}/{total} ({failed} \u0935\u093F\u092B\u0932)",
     "batch.loading": "\u092C\u0948\u091A \u0938\u094D\u0925\u093F\u0924\u093F \u0932\u094B\u0921 \u0939\u094B \u0930\u0939\u0940 \u0939\u0948\u2026",
     "batch.retryFailed": "\u0935\u093F\u092B\u0932 \u0915\u093E\u0930\u094D\u092F \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938",
-    "batch.retryFailedError": "\u092C\u0948\u091A \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0935\u093F\u092B\u0932",
-    "batch.retried": "{count} \u0915\u093E\u0930\u094D\u092F \u092A\u0941\u0928\u0903 \u0915\u0924\u093E\u0930 \u092E\u0947\u0902",
     "batch.finished": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923: {total} \u0915\u093E\u0930\u094D\u092F",
     "batch.finishedWithFailures": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923, {failed}/{total} \u0935\u093F\u092B\u0932",
-    "batch.closeTracker": "\u092C\u0948\u091A \u091F\u094D\u0930\u0948\u0915\u0930 \u092C\u0902\u0926 \u0915\u0930\u0947\u0902",
     "batch.viewInHistory": "\u0907\u0924\u093F\u0939\u093E\u0938 \u092E\u0947\u0902 \u0926\u0947\u0916\u0947\u0902",
-    "batch.cellTitle": "\u0938\u0902\u092F\u094B\u091C\u0928 {index}",
     "imageEditor.markupPixelLimit": "\u092E\u093E\u0930\u094D\u0915\u0905\u092A \u0905\u0927\u093F\u0915\u0924\u092E 16,777,216 \u092A\u093F\u0915\u094D\u0938\u0947\u0932 \u0915\u093E \u0938\u092E\u0930\u094D\u0925\u0928 \u0915\u0930\u0924\u093E \u0939\u0948\u0964 \u092A\u0939\u0932\u0947 \u092E\u0942\u0932 \u091B\u0935\u093F \u0915\u093E \u0906\u0915\u093E\u0930 \u0918\u091F\u093E\u090F\u0901\u0964",
     "imageEditor.replacesMarkup": "\u091B\u0935\u093F \u0915\u0947 \u0938\u0902\u092A\u093E\u0926\u0928 \u0938\u0939\u0947\u091C\u0928\u0947 \u0938\u0947 \u092E\u094C\u091C\u0942\u0926\u093E \u092E\u093E\u0930\u094D\u0915\u0905\u092A \u0939\u091F \u091C\u093E\u090F\u0917\u093E\u0964",
     "output.qualityXhigh": "\u092C\u0939\u0941\u0924 \u0909\u091A\u094D\u091A",
@@ -13684,6 +13681,9 @@
     "history.homeAria": "iLab CONJURE \u091C\u0947\u0928\u0930\u0947\u091F\u0930 \u092A\u0930 \u0932\u094C\u091F\u0947\u0902",
     "history.backToGenerator": "\u091C\u0947\u0928\u0930\u0947\u091F\u0930 \u092A\u0930 \u0932\u094C\u091F\u0947\u0902",
     "history.title": "\u0907\u0924\u093F\u0939\u093E\u0938",
+    "history.batch": "\u092C\u0948\u091A",
+    "history.batchBadge": "\u092C\u0948\u091A",
+    "history.batchBadgeTitle": "\u092C\u0948\u091A \u0938\u092E\u0942\u0939 {batch}",
     "history.loading": "\u0932\u094B\u0921 \u0939\u094B \u0930\u0939\u093E \u0939\u0948",
     "history.total": "{total} \u0915\u093E\u0930\u094D\u092F \xB7 {archived} \u0938\u0902\u0917\u094D\u0930\u0939\u0940\u0924",
     "history.search": "\u0916\u094B\u091C\u0947\u0902",
@@ -14960,8 +14960,6 @@
   // codex_image/webui/frontend/src/i18n/vi.ts
   var VI_DICTIONARY = {
     "batch.title": "\u0110i\u1EC1u ph\u1ED1i h\xE0ng lo\u1EA1t",
-    "batch.toggle": "M\u1EDF r\u1ED9ng",
-    "batch.collapse": "Thu g\u1ECDn",
     "batch.styleTitle": "\u1EA2nh ki\u1EC3u (tham chi\u1EBFu)",
     "batch.templateTitle": "\u1EA2nh m\u1EABu (\u0111\xEDch)",
     "batch.stylePicker": "Th\u01B0 vi\u1EC7n \u1EA3nh ki\u1EC3u",
@@ -14975,16 +14973,15 @@
     "batch.selectionRequired": "Ch\u1ECDn \xEDt nh\u1EA5t m\u1ED9t \u1EA3nh \u1EDF c\u1EA3 hai b\xEAn tr\xE1i v\xE0 ph\u1EA3i",
     "batch.confirmTitle": "X\xE1c nh\u1EADn t\u1EA1o h\xE0ng lo\u1EA1t",
     "batch.confirmMessage": "S\u1EBD t\u1EA1o {total} t\xE1c v\u1EE5 t\u1EA1o \u1EA3nh. Ti\u1EBFp t\u1EE5c?",
+    "batch.intro": "T\u1EA1o h\xE0ng lo\u1EA1t Descartes: \u1EA3nh ki\u1EC3u \xD7 \u1EA3nh m\u1EABu",
+    "batch.promptPlaceholder": "Prompt d\xF9ng chung cho m\u1ECDi t\u1ED5 h\u1EE3p",
+    "batch.modelSection": "M\xF4 h\xECnh",
     "batch.progress": "Ti\u1EBFn \u0111\u1ED9 {completed}/{total} ({failed} th\u1EA5t b\u1EA1i)",
     "batch.loading": "\u0110ang t\u1EA3i tr\u1EA1ng th\xE1i l\xF4\u2026",
     "batch.retryFailed": "Th\u1EED l\u1EA1i m\u1EE5c th\u1EA5t b\u1EA1i",
-    "batch.retryFailedError": "Th\u1EED l\u1EA1i h\xE0ng lo\u1EA1t th\u1EA5t b\u1EA1i",
-    "batch.retried": "\u0110\xE3 x\u1EBFp l\u1EA1i {count} t\xE1c v\u1EE5",
     "batch.finished": "Ho\xE0n t\u1EA5t l\xF4: {total} t\xE1c v\u1EE5",
     "batch.finishedWithFailures": "Ho\xE0n t\u1EA5t l\xF4, {failed}/{total} th\u1EA5t b\u1EA1i",
-    "batch.closeTracker": "\u0110\xF3ng theo d\xF5i l\xF4",
     "batch.viewInHistory": "Xem trong l\u1ECBch s\u1EED",
-    "batch.cellTitle": "T\u1ED5 h\u1EE3p {index}",
     "history.media.details": "M\u1EDF t\xE1c v\u1EE5 \u0111\u1EC3 xem chi ti\u1EBFt",
     "history.media.unavailable": "Kh\xF4ng th\u1EC3 t\u1EA3i \u1EA3nh",
     "history.media.missing": "Thi\u1EBFu t\u1EC7p \u1EA3nh g\u1ED1c",
@@ -15207,6 +15204,9 @@
     "history.homeAria": "Quay l\u1EA1i trang t\u1EA1o \u1EA3nh iLab CONJURE",
     "history.backToGenerator": "Quay l\u1EA1i trang t\u1EA1o \u1EA3nh",
     "history.title": "L\u1ECBch s\u1EED",
+    "history.batch": "L\xF4",
+    "history.batchBadge": "L\xF4",
+    "history.batchBadgeTitle": "Nh\xF3m l\xF4 {batch}",
     "history.loading": "\u0110ang t\u1EA3i",
     "history.total": "{total} t\xE1c v\u1EE5 \xB7 {archived} \u0111\xE3 l\u01B0u tr\u1EEF",
     "history.search": "T\xECm ki\u1EBFm",
@@ -16416,8 +16416,6 @@
   // codex_image/webui/frontend/src/i18n/zh-cn.ts
   var ZH_CN_DICTIONARY = {
     "batch.title": "\u6279\u91CF\u7F16\u6392",
-    "batch.toggle": "\u5C55\u5F00",
-    "batch.collapse": "\u6536\u8D77",
     "batch.styleTitle": "\u6B3E\u5F0F\u56FE\uFF08\u53C2\u8003\uFF09",
     "batch.templateTitle": "\u6A21\u677F\u56FE\uFF08\u76EE\u6807\uFF09",
     "batch.stylePicker": "\u6B3E\u5F0F\u56FE\u56FE\u5E93",
@@ -16431,16 +16429,15 @@
     "batch.selectionRequired": "\u8BF7\u5728\u5DE6\u53F3\u4E24\u4FA7\u5404\u9009\u81F3\u5C11\u4E00\u5F20\u56FE\u7247",
     "batch.confirmTitle": "\u786E\u8BA4\u6279\u91CF\u751F\u6210",
     "batch.confirmMessage": "\u5C06\u521B\u5EFA {total} \u4E2A\u751F\u6210\u4EFB\u52A1\uFF0C\u786E\u8BA4\u7EE7\u7EED\uFF1F",
+    "batch.intro": "\u6B3E\u5F0F\u56FE \xD7 \u6A21\u677F\u56FE\u7B1B\u5361\u5C14\u6279\u91CF\u751F\u6210",
+    "batch.promptPlaceholder": "\u6240\u6709\u7EC4\u5408\u5171\u7528\u7684\u63D0\u793A\u8BCD",
+    "batch.modelSection": "\u6A21\u578B",
     "batch.progress": "\u6279\u91CF\u8FDB\u5EA6 {completed}/{total}\uFF08\u5931\u8D25 {failed}\uFF09",
     "batch.loading": "\u52A0\u8F7D\u6279\u91CF\u72B6\u6001\u2026",
     "batch.retryFailed": "\u91CD\u8BD5\u5931\u8D25",
-    "batch.retryFailedError": "\u6279\u91CF\u91CD\u8BD5\u5931\u8D25",
-    "batch.retried": "\u5DF2\u91CD\u65B0\u6392\u961F {count} \u4E2A\u4EFB\u52A1",
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u4E2A\u4EFB\u52A1",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u4E2A\u4EFB\u52A1\u5931\u8D25",
-    "batch.closeTracker": "\u5173\u95ED\u6279\u91CF\u8FFD\u8E2A",
     "batch.viewInHistory": "\u5728\u5386\u53F2\u5E93\u4E2D\u67E5\u770B",
-    "batch.cellTitle": "\u7EC4\u5408 {index}",
     "history.media.details": "\u6253\u5F00\u4EFB\u52A1\u67E5\u770B\u8BE6\u60C5",
     "history.media.unavailable": "\u56FE\u7247\u52A0\u8F7D\u5931\u8D25",
     "history.media.missing": "\u539F\u56FE\u7F3A\u5931",
@@ -16663,6 +16660,9 @@
     "history.homeAria": "\u8FD4\u56DE iLab CONJURE \u751F\u6210\u9875",
     "history.backToGenerator": "\u8FD4\u56DE\u751F\u6210\u9875",
     "history.title": "\u5386\u53F2\u5E93",
+    "history.batch": "\u6279\u91CF",
+    "history.batchBadge": "\u6279\u91CF",
+    "history.batchBadgeTitle": "\u6279\u91CF\u7EC4 {batch}",
     "history.loading": "\u8F7D\u5165\u4E2D",
     "history.total": "{total} \u4E2A\u4EFB\u52A1 \xB7 {archived} \u5DF2\u5F52\u6863",
     "history.search": "\u641C\u7D22",
@@ -17872,8 +17872,6 @@
   // codex_image/webui/frontend/src/i18n/zh-hk.ts
   var ZH_HK_DICTIONARY = {
     "batch.title": "\u6279\u91CF\u7DE8\u6392",
-    "batch.toggle": "\u5C55\u958B",
-    "batch.collapse": "\u6536\u8D77",
     "batch.styleTitle": "\u6B3E\u5F0F\u5716\uFF08\u53C3\u8003\uFF09",
     "batch.templateTitle": "\u6A21\u677F\u5716\uFF08\u76EE\u6A19\uFF09",
     "batch.stylePicker": "\u6B3E\u5F0F\u5716\u5716\u5EAB",
@@ -17887,16 +17885,15 @@
     "batch.selectionRequired": "\u8ACB\u5728\u5DE6\u53F3\u5169\u5074\u5404\u9078\u81F3\u5C11\u4E00\u5F35\u5716\u7247",
     "batch.confirmTitle": "\u78BA\u8A8D\u6279\u91CF\u751F\u6210",
     "batch.confirmMessage": "\u5C07\u5EFA\u7ACB {total} \u500B\u751F\u6210\u4EFB\u52D9\uFF0C\u78BA\u8A8D\u7E7C\u7E8C\uFF1F",
+    "batch.intro": "\u6B3E\u5F0F\u5716 \xD7 \u6A21\u677F\u5716\u7B1B\u5361\u723E\u6279\u91CF\u751F\u6210",
+    "batch.promptPlaceholder": "\u6240\u6709\u7D44\u5408\u5171\u7528\u7684\u63D0\u793A\u8A5E",
+    "batch.modelSection": "\u6A21\u578B",
     "batch.progress": "\u6279\u91CF\u9032\u5EA6 {completed}/{total}\uFF08\u5931\u6557 {failed}\uFF09",
     "batch.loading": "\u8F09\u5165\u6279\u91CF\u72C0\u614B\u2026",
     "batch.retryFailed": "\u91CD\u8A66\u5931\u6557",
-    "batch.retryFailedError": "\u6279\u91CF\u91CD\u8A66\u5931\u6557",
-    "batch.retried": "\u5DF2\u91CD\u65B0\u6392\u968A {count} \u500B\u4EFB\u52D9",
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
-    "batch.closeTracker": "\u95DC\u9589\u6279\u91CF\u8FFD\u8E64",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
-    "batch.cellTitle": "\u7D44\u5408 {index}",
     "imageEditor.markupPixelLimit": "\u6A19\u8A3B\u6700\u5927\u652F\u63F4 1677 \u842C\u50CF\u7D20\uFF0C\u8ACB\u5148\u7E2E\u5C0F\u539F\u5716",
     "imageEditor.replacesMarkup": "\u5132\u5B58\u5716\u50CF\u7DE8\u8F2F\u5C07\u79FB\u9664\u539F\u6709\u6A19\u8A3B",
     "output.qualityXhigh": "\u8D85\u9AD8",
@@ -18083,6 +18080,9 @@
     "history.homeAria": "\u8FD4\u56DE iLab CONJURE \u751F\u6210\u9801",
     "history.backToGenerator": "\u8FD4\u56DE\u751F\u6210\u9801",
     "history.title": "\u6B77\u53F2\u5EAB",
+    "history.batch": "\u6279\u91CF",
+    "history.batchBadge": "\u6279\u91CF",
+    "history.batchBadgeTitle": "\u6279\u91CF\u7D44 {batch}",
     "history.loading": "\u8F09\u5165\u4E2D",
     "history.total": "{total}\u500B\u4EFB\u52D9 \xB7{archived}\u5DF2\u6B78\u6A94",
     "history.search": "\u641C\u5C0B",
@@ -19328,8 +19328,6 @@
   // codex_image/webui/frontend/src/i18n/zh-tw.ts
   var ZH_TW_DICTIONARY = {
     "batch.title": "\u6279\u91CF\u7DE8\u6392",
-    "batch.toggle": "\u5C55\u958B",
-    "batch.collapse": "\u6536\u8D77",
     "batch.styleTitle": "\u6B3E\u5F0F\u5716\uFF08\u53C3\u8003\uFF09",
     "batch.templateTitle": "\u6A21\u677F\u5716\uFF08\u76EE\u6A19\uFF09",
     "batch.stylePicker": "\u6B3E\u5F0F\u5716\u5716\u5EAB",
@@ -19343,16 +19341,15 @@
     "batch.selectionRequired": "\u8ACB\u5728\u5DE6\u53F3\u5169\u5074\u5404\u9078\u81F3\u5C11\u4E00\u5F35\u5716\u7247",
     "batch.confirmTitle": "\u78BA\u8A8D\u6279\u91CF\u751F\u6210",
     "batch.confirmMessage": "\u5C07\u5EFA\u7ACB {total} \u500B\u751F\u6210\u4EFB\u52D9\uFF0C\u78BA\u8A8D\u7E7C\u7E8C\uFF1F",
+    "batch.intro": "\u6B3E\u5F0F\u5716 \xD7 \u6A21\u677F\u5716\u7B1B\u5361\u723E\u6279\u91CF\u751F\u6210",
+    "batch.promptPlaceholder": "\u6240\u6709\u7D44\u5408\u5171\u7528\u7684\u63D0\u793A\u8A5E",
+    "batch.modelSection": "\u6A21\u578B",
     "batch.progress": "\u6279\u91CF\u9032\u5EA6 {completed}/{total}\uFF08\u5931\u6557 {failed}\uFF09",
     "batch.loading": "\u8F09\u5165\u6279\u91CF\u72C0\u614B\u2026",
     "batch.retryFailed": "\u91CD\u8A66\u5931\u6557",
-    "batch.retryFailedError": "\u6279\u91CF\u91CD\u8A66\u5931\u6557",
-    "batch.retried": "\u5DF2\u91CD\u65B0\u6392\u968A {count} \u500B\u4EFB\u52D9",
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
-    "batch.closeTracker": "\u95DC\u9589\u6279\u91CF\u8FFD\u8E64",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
-    "batch.cellTitle": "\u7D44\u5408 {index}",
     "imageEditor.markupPixelLimit": "\u6A19\u8A3B\u6700\u5927\u652F\u63F4 1677 \u842C\u50CF\u7D20\uFF0C\u8ACB\u5148\u7E2E\u5C0F\u539F\u5716",
     "imageEditor.replacesMarkup": "\u5132\u5B58\u5716\u50CF\u7DE8\u8F2F\u5C07\u79FB\u9664\u539F\u6709\u6A19\u8A3B",
     "output.qualityXhigh": "\u8D85\u9AD8",
@@ -19539,6 +19536,9 @@
     "history.homeAria": "\u8FD4\u56DE iLab CONJURE \u751F\u6210\u9801",
     "history.backToGenerator": "\u8FD4\u56DE\u751F\u6210\u9801",
     "history.title": "\u6B77\u53F2\u5EAB",
+    "history.batch": "\u6279\u91CF",
+    "history.batchBadge": "\u6279\u91CF",
+    "history.batchBadgeTitle": "\u6279\u91CF\u7D44 {batch}",
     "history.loading": "\u8F09\u5165\u4E2D",
     "history.total": "{total}\u500B\u4EFB\u52D9 \xB7{archived}\u5DF2\u6B78\u6A94",
     "history.search": "\u641C\u5C0B",
@@ -21942,6 +21942,7 @@
     const stackLayers = historyTaskStackLayers(stackDepth);
     const thumb = thumbnailUrl ? `<img data-history-thumbnail class="transparency-grid" src="${escapeHtml3(thumbnailUrl)}" alt="" loading="lazy" decoding="async" draggable="false">` : "";
     const counts = `${task.generated_count || 0}/${task.total_count || 0}`;
+    const batchBadge = task.batch_id ? `<span class="history-batch-badge" data-history-batch-id="${escapeHtml3(task.batch_id)}" title="${escapeHtml3(formatTranslation("history.batchBadgeTitle", { batch: task.batch_id }))}">${escapeHtml3(translate("history.batchBadge"))}${task.batch_size ? ` ${task.batch_index}/${task.batch_size}` : ""}</span>` : "";
     const selected = selection2.selectedTaskIds.has(task.task_id) || selection2.selectedTaskId === task.task_id;
     const active = selection2.selectedTaskId === task.task_id;
     const accessibleLabel = historyTaskAccessibleLabel(task);
@@ -21981,6 +21982,7 @@
       ${ratioStyle}
     >
       ${favoriteButton}
+      ${batchBadge}
       <button class="history-task-open" type="button" data-history-task-id="${taskId}" aria-label="${escapeHtml3(accessibleLabel)}" aria-pressed="${selected ? "true" : "false"}">
         <span class="history-task-thumb">
           ${stackLayers}
@@ -22002,6 +22004,126 @@
       </button>
     </article>
   `;
+  }
+
+  // codex_image/webui/frontend/src/batch-cartesian-state.ts
+  function batchGroupTerminal(status) {
+    if (!status) return false;
+    return status.running === 0 && status.queued === 0 && status.total > 0;
+  }
+
+  // codex_image/webui/frontend/src/history-batch-progress.ts
+  var POLL_INTERVAL_MS = 2500;
+  function createHistoryBatchProgressController(options) {
+    let banner = null;
+    let timerId = null;
+    let disposed = false;
+    let status = null;
+    function stopPolling() {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+    }
+    function removeBanner() {
+      banner?.remove();
+      banner = null;
+    }
+    function ensureBanner() {
+      if (banner) return banner;
+      const reference = options.insertBefore ?? null;
+      if (!reference?.parentElement) return null;
+      banner = document.createElement("div");
+      banner.className = "history-batch-progress hidden";
+      banner.setAttribute("role", "status");
+      banner.setAttribute("aria-live", "polite");
+      reference.parentElement.insertBefore(banner, reference);
+      return banner;
+    }
+    function render2() {
+      const host = ensureBanner();
+      if (!host) return;
+      const batchId = options.batchId();
+      if (!batchId) {
+        removeBanner();
+        return;
+      }
+      host.classList.remove("hidden");
+      const progressText = status ? formatTranslation("batch.progress", {
+        completed: status.completed,
+        failed: status.failed,
+        total: status.total
+      }) : translate("batch.loading");
+      const retryable = Boolean(
+        status && batchGroupTerminal(status) && status.retryable_failed_tasks.length
+      );
+      const terminal = status && batchGroupTerminal(status);
+      const terminalText = !terminal ? "" : status?.failed ? formatTranslation("batch.finishedWithFailures", { failed: status.failed, total: status.total }) : formatTranslation("batch.finished", { total: status?.total ?? 0 });
+      host.innerHTML = `
+      <span class="history-batch-progress-label">${escapeHtml2(translate("history.batchBadge"))}</span>
+      <code class="history-batch-progress-id">${escapeHtml2(batchId)}</code>
+      <span class="history-batch-progress-value">${escapeHtml2(progressText)}</span>
+      ${terminalText ? `<span class="history-batch-progress-done">${escapeHtml2(terminalText)}</span>` : ""}
+      ${retryable ? `<button class="ghost-button text-sm" type="button" data-history-batch-retry>${escapeHtml2(translate("batch.retryFailed"))}</button>` : ""}
+    `;
+      host.querySelector("[data-history-batch-retry]")?.addEventListener("click", () => {
+        void retryFailed(batchId);
+      });
+    }
+    async function poll() {
+      const batchId = options.batchId();
+      if (!batchId || disposed) return;
+      try {
+        const response = await fetch(`/api/batch/${encodeURIComponent(batchId)}`);
+        if (response.status === 404) {
+          stopPolling();
+          return;
+        }
+        if (!response.ok) throw new Error(`batch status ${response.status}`);
+        status = await response.json();
+        render2();
+        if (batchGroupTerminal(status)) {
+          stopPolling();
+          options.onSettled?.();
+          return;
+        }
+      } catch {
+      }
+      if (!disposed) {
+        timerId = window.setTimeout(() => void poll(), POLL_INTERVAL_MS);
+      }
+    }
+    async function retryFailed(batchId) {
+      try {
+        const response = await fetch(`/api/batch/${encodeURIComponent(batchId)}/retry-failed`, { method: "POST" });
+        if (!response.ok) throw new Error(`retry ${response.status}`);
+        stopPolling();
+        status = null;
+        render2();
+        void poll();
+      } catch {
+      }
+    }
+    return {
+      sync() {
+        const batchId = options.batchId();
+        if (!batchId) {
+          stopPolling();
+          status = null;
+          removeBanner();
+          return;
+        }
+        render2();
+        if (timerId === null && !(status && batchGroupTerminal(status))) {
+          void poll();
+        }
+      },
+      dispose() {
+        disposed = true;
+        stopPolling();
+        removeBanner();
+      }
+    };
   }
 
   // codex_image/webui/frontend/src/history-context-menu.ts
@@ -23587,7 +23709,8 @@
     "orientation",
     "backend",
     "provider",
-    "archived"
+    "archived",
+    "batch_id"
   ];
   var HISTORY_ORGANIZER_QUERY_KEYS = [
     "favorite",
@@ -23947,6 +24070,7 @@
       backend: "",
       provider: "",
       archived: "",
+      batch_id: "",
       sort: "newest",
       view: "grid"
     };
@@ -24006,7 +24130,8 @@
         orientation: "history.orientation",
         backend: "history.backend",
         provider: "history.provider",
-        archived: "history.archived"
+        archived: "history.archived",
+        batch_id: "history.batch"
       };
       return translate(translationKeys[key2]);
     }
@@ -24111,6 +24236,7 @@
       renderHistoryActiveFilters();
       updateHistoryUrl();
       void options.loadTasks({ reset: true });
+      options.filteringChanged?.();
     }
     function removeHistoryActiveFilterById(id) {
       const snapshot = currentHistoryActiveFilterSnapshot();
@@ -24369,6 +24495,7 @@
       renderHistoryActiveFilters();
       updateHistoryUrl();
       void options.loadTasks({ reset: true });
+      options.filteringChanged?.();
     }
     function historyTagMutationErrorMessage(error) {
       if (error instanceof HistoryOrganizationRequestError && error.status === 409) {
@@ -24525,6 +24652,7 @@
       syncHistorySortMode();
       updateHistoryUrl();
       void options.loadTasks({ reset: true });
+      options.filteringChanged?.();
     }
     function historyPageQueryInput(cursor, direction = "next", anchorTaskId = "") {
       const filters2 = {};
@@ -24575,6 +24703,7 @@
       renderHistoryActiveFilters();
       updateHistoryUrl();
       void options.loadTasks({ reset: true });
+      options.filteringChanged?.();
     }
     let searchTimer = 0;
     let bound = false;
@@ -24597,6 +24726,7 @@
           renderHistoryActiveFilters();
           updateHistoryUrl();
           void options.loadTasks({ reset: true });
+          options.filteringChanged?.();
         }, 180);
       }, { signal: lifetime2.signal });
       els11.searchClear?.addEventListener("click", () => {
@@ -24608,6 +24738,7 @@
         renderHistoryActiveFilters();
         updateHistoryUrl();
         void options.loadTasks({ reset: true });
+        options.filteringChanged?.();
       }, { signal: lifetime2.signal });
       els11.sortToggle?.addEventListener("click", (event) => {
         const target = event.target;
@@ -26967,23 +27098,6 @@
       taskHistoryBottomAnchors: document.querySelector("#taskHistoryBottomAnchors"),
       taskHistoryLibrarySlot: document.querySelector("#taskHistoryLibrarySlot"),
       archiveButton: document.querySelector("#archiveButton"),
-      batchPanel: document.querySelector("#batchPanel"),
-      batchPanelToggle: document.querySelector("#batchPanelToggle"),
-      batchPanelBody: document.querySelector("#batchPanelBody"),
-      batchStyleChips: document.querySelector("#batchStyleChips"),
-      batchStylePicker: document.querySelector("#batchStylePicker"),
-      batchStyleCount: document.querySelector("#batchStyleCount"),
-      batchTemplateChips: document.querySelector("#batchTemplateChips"),
-      batchTemplatePicker: document.querySelector("#batchTemplatePicker"),
-      batchTemplateCount: document.querySelector("#batchTemplateCount"),
-      batchRatioPreview: document.querySelector("#batchRatioPreview"),
-      batchSubmitButton: document.querySelector("#batchSubmitButton"),
-      batchTracker: document.querySelector("#batchTracker"),
-      batchTrackerProgress: document.querySelector("#batchTrackerProgress"),
-      batchTrackerGrid: document.querySelector("#batchTrackerGrid"),
-      batchRetryFailedButton: document.querySelector("#batchRetryFailedButton"),
-      batchTrackerClose: document.querySelector("#batchTrackerClose"),
-      batchHistoryFilterLink: document.querySelector("#batchHistoryFilterLink"),
       batchCancelTasksButton: document.querySelector("#batchCancelTasksButton"),
       batchManageButton: document.querySelector("#batchManageButton"),
       batchToolbar: document.querySelector("#batchToolbar"),
@@ -27628,13 +27742,10 @@
   function createDefaultState() {
     return {
       mode: "generate",
-      batchPanelOpen: false,
       batchStyleIds: [],
       batchTemplateIds: [],
       batchSubmitting: false,
-      batchActiveBatchId: null,
-      batchActiveStatus: null,
-      batchPollTimerId: null,
+      batchLastBatchId: null,
       images: [],
       referenceFiles: [],
       tasks: [],
@@ -36932,6 +37043,17 @@
     backupDialog: document.querySelector("#historyBackupDialog"),
     importDialog: document.querySelector("#historyImportDialog")
   };
+  var batchProgress = createHistoryBatchProgressController({
+    batchId: () => filters.snapshot().batch_id || "",
+    insertBefore: document.querySelector(".history-toolbar"),
+    onSettled: () => {
+      void filters.loadSummary();
+      void list.refreshMountedTasks?.();
+    }
+  });
+  function syncBatchProgress() {
+    batchProgress.sync();
+  }
   function applyHistoryLocale() {
     document.title = historyDocumentTitle();
   }
@@ -37303,6 +37425,7 @@
     els10.refresh?.addEventListener("click", () => {
       void filters.loadSummary();
       void list.loadTasks({ reset: true });
+      syncBatchProgress();
     }, { signal: lifetime.signal });
     els10.taskList?.addEventListener("dragstart", (event) => {
       const target = event.target;
@@ -37332,6 +37455,7 @@
       }
       contextMenu.rerenderHistoryContextMenu();
       renderBulkToolbar();
+      syncBatchProgress();
       transfers.renderLocale();
       list.setLoadMoreState(list.status().loading ? translate("history.loadingMore") : list.status().exhausted ? translate("history.noMore") : "", {
         hidden: !list.status().loading && !list.status().exhausted,
@@ -37409,6 +37533,7 @@
       },
       clearSnapshot: clearHistoryLocationSnapshot
     });
+    syncBatchProgress();
     await transfers.resume();
     if (selection.snapshot().selectedTaskId) {
       void details.loadTaskDetail(selection.snapshot().selectedTaskId);
@@ -37421,6 +37546,7 @@
     historyPositionSaveController.flush();
     transfers.dispose();
     filters.dispose();
+    batchProgress.dispose();
     list.dispose();
     details.dispose();
     contextMenu.dispose();
@@ -37440,7 +37566,8 @@
     loadTasks: (options) => list.loadTasks(options),
     scheduleLayout: () => layout.scheduleHistoryGridLayout(),
     loadedTasks: () => list.summaries(),
-    applyOrganizations: (organizations) => list.applyHistoryOrganizations(organizations)
+    applyOrganizations: (organizations) => list.applyHistoryOrganizations(organizations),
+    filteringChanged: () => syncBatchProgress()
   });
   var historyPositionSaveController = createHistoryPositionSaveController({
     requestFrame: (callback) => window.requestAnimationFrame(callback),

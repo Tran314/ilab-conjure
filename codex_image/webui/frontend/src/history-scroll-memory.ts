@@ -18,6 +18,7 @@ export const HISTORY_FILTER_QUERY_KEYS = [
   "backend",
   "provider",
   "archived",
+  "batch_id",
 ] as const;
 
 export const HISTORY_ORGANIZER_QUERY_KEYS = [

@@ -18,7 +18,7 @@ _HISTORY_SELECT_SQL = (
     "terminal_at, status, mode, size, quality, prompt_mode, "
     "ratio, orientation, backend, provider, archived_at, "
     "generated_count, failed_count, total_count, thumbnail_url, "
-    "prompt_preview from task_index"
+    "prompt_preview, batch_id, batch_index, batch_size from task_index"
 )
 
 
@@ -36,6 +36,7 @@ class HistoryFilter:
     backend: str = ""
     provider: str = ""
     archived: bool | None = None
+    batch_id: str = ""
     favorite: bool | None = None
     tag_ids: tuple[str, ...] = ()
     untagged: bool = False
@@ -115,6 +116,7 @@ class HistoryQueryService:
         backend: str = "",
         provider: str = "",
         archived: bool | None = None,
+        batch_id: str = "",
         favorite: bool | None = None,
         tag_ids: list[str] | None = None,
         untagged: bool = False,
@@ -136,6 +138,7 @@ class HistoryQueryService:
             backend=backend,
             provider=provider,
             archived=archived,
+            batch_id=batch_id,
             favorite=favorite,
             tag_ids=tuple(tag_ids or ()),
             untagged=untagged,
@@ -614,6 +617,7 @@ def _history_filter_values(filters: HistoryFilter) -> dict[str, Any]:
         "backend": filters.backend,
         "provider": filters.provider,
         "archived": filters.archived,
+        "batch_id": filters.batch_id,
         "favorite": filters.favorite,
         "tag_ids": list(filters.tag_ids),
         "untagged": filters.untagged,
@@ -656,6 +660,9 @@ def _history_row_response(row: sqlite3.Row) -> dict[str, Any]:
         "total_count": int(row["total_count"]),
         "thumbnail_url": str(row["thumbnail_url"]),
         "prompt_preview": str(row["prompt_preview"]),
+        "batch_id": str(row["batch_id"]),
+        "batch_index": int(row["batch_index"]),
+        "batch_size": int(row["batch_size"]),
     }
 
 
@@ -735,6 +742,7 @@ def _history_where(
     backend: str,
     provider: str,
     archived: bool | None,
+    batch_id: str,
     favorite: bool | None,
     tag_ids: list[str],
     untagged: bool,
@@ -777,6 +785,9 @@ def _history_where(
         where.append("archived_at != ''")
     elif archived is False:
         where.append("archived_at = ''")
+    if batch_id:
+        where.append("batch_id = ?")
+        params.append(batch_id)
     if favorite is True:
         where.append(
             """

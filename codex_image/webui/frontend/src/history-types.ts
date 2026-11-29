@@ -41,6 +41,9 @@ export type HistoryTask = HistoryOrganization & {
   total_count: number;
   thumbnail_url: string;
   prompt_preview: string;
+  batch_id: string;
+  batch_index: number;
+  batch_size: number;
 };
 
 export type HistoryFilterKey = (typeof HISTORY_FILTER_QUERY_KEYS)[number];

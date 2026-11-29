@@ -34,13 +34,10 @@ export function defaultGalleryCategories() {
 export function createDefaultState(): WebUIState {
   return {
   mode: "generate",
-  batchPanelOpen: false,
   batchStyleIds: [],
   batchTemplateIds: [],
   batchSubmitting: false,
-  batchActiveBatchId: null,
-  batchActiveStatus: null,
-  batchPollTimerId: null,
+  batchLastBatchId: null,
   images: [],
   referenceFiles: [],
   tasks: [],

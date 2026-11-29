@@ -18,6 +18,7 @@ export function createHistoryFiltersController(options: {
   scheduleLayout(): void;
   loadedTasks(): HistoryTask[];
   applyOrganizations(organizations: Record<string, HistoryOrganization>): void
+  filteringChanged?: () => void;
 }) {
   const els = {
     mobileFiltersButton: document.querySelector<HTMLButtonElement>("#historyMobileFiltersButton"),
@@ -61,6 +62,7 @@ export function createHistoryFiltersController(options: {
     backend: "",
     provider: "",
     archived: "",
+    batch_id: "",
     sort: "newest",
     view: "grid" as HistoryViewMode,
   };
@@ -128,6 +130,7 @@ export function createHistoryFiltersController(options: {
       backend: "history.backend",
       provider: "history.provider",
       archived: "history.archived",
+      batch_id: "history.batch",
     };
     return translate(translationKeys[key]);
   }
@@ -253,6 +256,7 @@ export function createHistoryFiltersController(options: {
     renderHistoryActiveFilters();
     updateHistoryUrl();
     void options.loadTasks({ reset: true });
+    options.filteringChanged?.();
   }
 
   function removeHistoryActiveFilterById(id: string): void {
@@ -537,6 +541,7 @@ export function createHistoryFiltersController(options: {
     renderHistoryActiveFilters();
     updateHistoryUrl();
     void options.loadTasks({ reset: true });
+    options.filteringChanged?.();
   }
 
   function historyTagMutationErrorMessage(
@@ -720,6 +725,7 @@ export function createHistoryFiltersController(options: {
     syncHistorySortMode();
     updateHistoryUrl();
     void options.loadTasks({ reset: true });
+    options.filteringChanged?.();
   }
 
   function historyPageQueryInput(
@@ -783,6 +789,7 @@ export function createHistoryFiltersController(options: {
     renderHistoryActiveFilters();
     updateHistoryUrl();
     void options.loadTasks({ reset: true });
+    options.filteringChanged?.();
   }
   let searchTimer = 0;
   let bound = false;
@@ -805,6 +812,7 @@ export function createHistoryFiltersController(options: {
         renderHistoryActiveFilters();
         updateHistoryUrl();
         void options.loadTasks({ reset: true });
+        options.filteringChanged?.();
       }, 180);
     }, { signal: lifetime.signal });
     els.searchClear?.addEventListener("click", () => {
@@ -816,6 +824,7 @@ export function createHistoryFiltersController(options: {
       renderHistoryActiveFilters();
       updateHistoryUrl();
       void options.loadTasks({ reset: true });
+      options.filteringChanged?.();
     }, { signal: lifetime.signal });
     els.sortToggle?.addEventListener("click", (event) => {
       const target = event.target as HTMLElement | null;

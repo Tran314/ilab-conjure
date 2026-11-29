@@ -1,7 +1,7 @@
 import { historyCardTagsHtml, historyFavoriteButtonHtml } from "./history-organization";
 import { escapeHtml, facetDisplayValue, formatDate, formatHistorySizeLabel, historyTaskAccessibleLabel, historyTaskGeneratedCount, historyTaskSourceLabel, historyTaskStackDepth, historyTaskStackLayers, historyThumbnailRatioStyle, historyThumbnailUrl } from "./history-presentation";
 import type { HistoryTask } from "./history-types";
-import { translate } from "./i18n";
+import { formatTranslation, translate } from "./i18n";
 import { historyEmptyImageLabel } from "./history-thumbnail-state";
 
 export function historyTaskCardHtml(task: HistoryTask, selection: { selectedTaskIds: ReadonlySet<string>; selectedTaskId: string }): string {
@@ -15,6 +15,9 @@ export function historyTaskCardHtml(task: HistoryTask, selection: { selectedTask
     ? `<img data-history-thumbnail class="transparency-grid" src="${escapeHtml(thumbnailUrl)}" alt="" loading="lazy" decoding="async" draggable="false">`
     : "";
   const counts = `${task.generated_count || 0}/${task.total_count || 0}`;
+  const batchBadge = task.batch_id
+    ? `<span class="history-batch-badge" data-history-batch-id="${escapeHtml(task.batch_id)}" title="${escapeHtml(formatTranslation("history.batchBadgeTitle", { batch: task.batch_id }))}">${escapeHtml(translate("history.batchBadge"))}${task.batch_size ? ` ${task.batch_index}/${task.batch_size}` : ""}</span>`
+    : "";
   const selected = selection.selectedTaskIds.has(task.task_id)
     || selection.selectedTaskId === task.task_id;
   const active = selection.selectedTaskId === task.task_id;
@@ -57,6 +60,7 @@ export function historyTaskCardHtml(task: HistoryTask, selection: { selectedTask
       ${ratioStyle}
     >
       ${favoriteButton}
+      ${batchBadge}
       <button class="history-task-open" type="button" data-history-task-id="${taskId}" aria-label="${escapeHtml(accessibleLabel)}" aria-pressed="${selected ? "true" : "false"}">
         <span class="history-task-thumb">
           ${stackLayers}

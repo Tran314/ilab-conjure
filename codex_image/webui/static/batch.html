@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#457B66" />
+  <title>批量编排 - iLab CONJURE</title>
+  <link rel="icon" type="image/svg+xml" href="/static/brand/favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <script src="/static/pwa.js?v=pwa-1" defer></script>
+  <script>
+    (() => {
+      const key = "codex-image-theme-preference";
+      const valid = new Set(["system", "light", "dark"]);
+      let preference = "system";
+      try {
+        const stored = localStorage.getItem(key);
+        if (valid.has(stored)) preference = stored;
+      } catch {
+        preference = "system";
+      }
+      const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)")?.matches;
+      document.documentElement.dataset.theme =
+        preference === "system" ? (systemDark ? "dark" : "light") : preference;
+      document.documentElement.dataset.themePreference = preference;
+    })();
+  </script>
+    <link rel="stylesheet" href="/static/styles.css?v=runtime-923" />
+</head>
+<body>
+  <main class="batch-page">
+    <header class="top-nav history-top-nav">
+      <div class="nav-actions">
+        <a class="ghost-button history-mobile-home" href="/" aria-label="返回生成页" title="返回生成页" data-i18n-attr="aria-label:history.backToGenerator;title:history.backToGenerator">
+          <svg class="history-toolbar-button-icon" data-ui-icon="arrow-left" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#arrow-left"/></svg>
+        </a>
+        <button id="queueButton" class="queue-button queue-status-chip" type="button" aria-label="队列状态：暂无排队" title="跳转到进行中任务" data-i18n-attr="aria-label:queue.emptyAria;title:queue.jumpTitle">
+          <span id="queueStatusText" data-i18n="queue.empty">暂无排队</span>
+        </button>
+        <button id="taskNotificationButton" class="queue-button task-notification-button" type="button" aria-controls="taskNotificationCenter" aria-expanded="false" aria-label="任务通知" title="任务通知" data-i18n-attr="aria-label:notifications.title;title:notifications.title">
+          <svg class="task-notification-icon" data-ui-icon="bell" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#bell"/></svg>
+          <span id="taskNotificationBadge" class="task-notification-dot hidden" aria-hidden="true"></span>
+        </button>
+        <div id="themeSwitcher" class="theme-switcher" aria-label="主题模式" data-i18n-attr="aria-label:theme.label">
+          <button class="theme-option" data-theme-option="system" type="button" aria-pressed="true" data-i18n="theme.system">跟随</button>
+          <button class="theme-option" data-theme-option="light" type="button" aria-pressed="false" data-i18n="theme.light">浅色</button>
+          <button class="theme-option" data-theme-option="dark" type="button" aria-pressed="false" data-i18n="theme.dark">深色</button>
+        </div>
+        <a id="githubLink" class="queue-button github-link" href="https://github.com/Tran314/ilab-conjure" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
+          <svg class="github-link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.4.7-4.1-1.5-4.1-1.5-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.3 11.3 0 0 1 6 0C16.8 4.7 17.8 5 17.8 5c.6 1.6.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.8c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/>
+          </svg>
+        </a>
+        <div class="generation-provider-control">
+          <div class="generation-provider-select-shell">
+            <span class="generation-provider-label" data-i18n="modelSelection.provider">供应商</span>
+            <select id="generationProviderSelect" aria-label="生成供应商" data-i18n-attr="aria-label:modelSelection.provider" disabled>
+              <option value="" data-i18n="modelSelection.catalogUnavailable">模型目录不可用</option>
+            </select>
+          </div>
+          <button id="generationProviderSettingsButton" class="auth-source-settings-button" type="button" aria-label="打开供应商设置" title="打开供应商设置" data-i18n-attr="aria-label:modelSelection.openSettings;title:modelSelection.openSettings">
+            <svg class="auth-source-settings-icon" data-ui-icon="settings" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#settings"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="taskNotificationCenter" class="task-notification-center hidden" role="dialog" aria-hidden="true" aria-label="任务通知" data-i18n-attr="aria-label:notifications.title">
+        <div class="task-notification-center-header">
+          <strong data-i18n="notifications.title">任务通知</strong>
+          <span id="taskNotificationUnreadSummary" class="task-notification-unread-summary hidden" aria-live="polite"></span>
+          <button id="taskNotificationClearButton" class="ghost-button text-sm" type="button" data-i18n="action.clear">清空</button>
+        </div>
+        <div id="taskNotificationList" class="task-notification-list"></div>
+      </div>
+    </header>
+
+    <div class="batch-main">
+      <div class="batch-intro">
+        <div>
+          <h1 data-i18n="batch.title">批量编排</h1>
+          <p data-i18n="batch.intro">款式图 × 模板图笛卡尔批量生成</p>
+        </div>
+        <a class="ghost-button batch-home-link" href="/" data-i18n="history.backToGenerator">返回生成页</a>
+      </div>
+
+      <section class="panel" aria-label="模型" data-i18n-attr="aria-label:batch.modelSection">
+        <div class="batch-model-row">
+          <div
+            id="modelFamilyOptions"
+            class="model-family-segments radio-group"
+            role="radiogroup"
+            aria-label="模型系列"
+            data-i18n-attr="aria-label:modelSelection.family"
+          ></div>
+          <div class="field concrete-model-field">
+            <select id="concreteModelSelect" class="control" aria-label="具体型号" data-i18n-attr="aria-label:modelSelection.concreteModel" disabled></select>
+            <div id="concreteModelOptions" class="radio-group concrete-model-options hidden" role="group" aria-label="具体型号" data-i18n-attr="aria-label:modelSelection.concreteModel"></div>
+          </div>
+        </div>
+        <div id="batchParameterGrid" class="model-parameter-grid"></div>
+      </section>
+
+      <div class="batch-panes">
+        <section class="panel batch-pane batch-pane-style">
+          <div class="batch-pane-heading">
+            <h3 data-i18n="batch.styleTitle">款式图（参考）</h3>
+            <span id="batchStyleCount" class="batch-count">0</span>
+          </div>
+          <div id="batchStylePicker" class="gallery-picker" role="group" aria-label="款式图图库" data-i18n-attr="aria-label:batch.stylePicker"></div>
+        </section>
+        <section class="panel batch-pane batch-pane-template">
+          <div class="batch-pane-heading">
+            <h3 data-i18n="batch.templateTitle">模板图（目标）</h3>
+            <span id="batchTemplateCount" class="batch-count">0</span>
+          </div>
+          <div id="batchTemplatePicker" class="gallery-picker" role="group" aria-label="模板图图库" data-i18n-attr="aria-label:batch.templatePicker"></div>
+        </section>
+      </div>
+
+      <section class="panel batch-compose" aria-label="提示词" data-i18n-attr="aria-label:prompt.title">
+        <label for="batchPromptInput" data-i18n="prompt.title">提示词</label>
+        <textarea id="batchPromptInput" class="control" rows="4" data-i18n-attr="placeholder:batch.promptPlaceholder" placeholder="所有组合共用的提示词"></textarea>
+      </section>
+
+      <div class="batch-footer">
+        <span id="batchRatioPreview" class="batch-ratio-preview" aria-live="polite"></span>
+        <a id="batchHistoryLink" class="batch-history-link" href="/history" hidden></a>
+        <div class="batch-footer-actions">
+          <button id="batchClearSelectionButton" class="ghost-button text-sm" type="button" data-i18n="action.clear">清空</button>
+          <button id="batchSubmitButton" class="run-button batch-submit-button" type="button" disabled data-i18n="batch.submit">批量生成</button>
+        </div>
+      </div>
+      <div id="statusText" class="status-text" aria-live="polite"></div>
+    </div>
+  </main>
+  <div id="systemSettingsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-label="系统设置" data-i18n-attr="aria-label:systemSettings.title">
+    <div class="modal-panel system-settings-modal-panel">
+      <div class="modal-heading">
+        <div>
+          <h2 data-i18n="systemSettings.title">系统设置</h2>
+        </div>
+        <button id="systemSettingsModalClose" class="ghost-button drawer-close-button" type="button" aria-label="关闭系统设置面板" title="关闭" data-i18n-attr="aria-label:close.systemSettings;title:action.close">
+          <svg class="drawer-close-icon" data-ui-icon="close" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#close"/></svg>
+        </button>
+      </div>
+      <div id="systemSettingsTabs" class="system-settings-tabs" role="tablist" aria-label="系统设置选项" data-i18n-attr="aria-label:systemSettings.tabsLabel">
+        <button id="systemSettingsApiTab" class="system-settings-tab active" type="button" role="tab" aria-selected="true" aria-controls="systemSettingsApiPanel" data-system-settings-tab="api" data-i18n="systemSettings.apiTab">API 设置</button>
+        <button id="systemSettingsNetworkTab" class="system-settings-tab" type="button" role="tab" aria-selected="false" aria-controls="systemSettingsNetworkPanel" data-system-settings-tab="network" data-i18n="systemSettings.networkTab">网络</button>
+        <button id="systemSettingsLanguageTab" class="system-settings-tab" type="button" role="tab" aria-selected="false" aria-controls="systemSettingsLanguagePanel" data-system-settings-tab="language" data-i18n="systemSettings.languageTab">语言 / Language</button>
+        <button id="systemSettingsStorageTab" class="system-settings-tab" type="button" role="tab" aria-selected="false" aria-controls="systemSettingsStoragePanel" data-system-settings-tab="storage" data-i18n="systemSettings.storageTab">存储与通知</button>
+      </div>
+      <section id="systemSettingsApiPanel" class="system-settings-section" role="tabpanel" aria-labelledby="systemSettingsApiTab">
+        <div id="apiProviderSection" class="api-provider-section">
+          <div class="api-provider-section-header">
+            <div class="api-provider-section-title">
+              <span data-i18n="apiSettings.providers">API 供应商</span>
+              <span id="apiProviderCount" class="api-provider-count">0 个</span>
+            </div>
+            <div class="api-provider-toolbar">
+              <button id="sortApiProvidersButton" class="ghost-button text-sm api-provider-sort-toggle hidden" type="button" data-i18n="apiSettings.sortProviders">排序</button>
+              <button id="addApiProviderButton" class="api-provider-add-button" type="button">
+                <svg data-ui-icon="plus" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#plus"/></svg>
+                <span data-i18n="apiSettings.newProviderAction">新建供应商</span>
+              </button>
+            </div>
+          </div>
+          <label id="apiProviderSearchField" class="api-provider-search hidden">
+            <svg data-ui-icon="search" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#search"/></svg>
+            <input
+              id="apiProviderSearch"
+              class="control"
+              type="search"
+              autocomplete="off"
+              placeholder="搜索供应商名称"
+              aria-label="搜索供应商名称"
+              data-i18n-attr="placeholder:apiSettings.searchProviders;aria-label:apiSettings.searchProviders"
+            />
+          </label>
+          <div class="system-settings-scroll api-provider-browse-scroll">
+            <div class="api-provider-choice-grid">
+              <div id="apiProviderList" class="api-provider-list" role="listbox" aria-label="API 供应商" data-i18n-attr="aria-label:apiSettings.providers"></div>
+            </div>
+          </div>
+          <select id="apiProvider" class="hidden" aria-hidden="true"></select>
+          <div id="apiProviderDetail" class="api-provider-detail-panel">
+            <strong id="apiProviderDetailName" class="api-provider-detail-name"></strong>
+            <dl class="api-provider-detail-grid">
+              <div>
+                <dt>Base URL</dt>
+                <dd id="apiProviderDetailBaseUrl">https://api.openai.com/v1</dd>
+              </div>
+              <div>
+                <dt>API Key</dt>
+                <dd id="apiProviderDetailKey" data-i18n="apiSettings.keyNotSet">未设置 API Key</dd>
+              </div>
+              <div>
+                <dt data-i18n="apiSettings.concurrencyShort">并发</dt>
+                <dd id="apiProviderDetailConcurrency">4</dd>
+              </div>
+            </dl>
+            <div class="api-provider-detail-actions">
+              <button id="editApiProviderButton" class="ghost-button" type="button" data-i18n="action.edit">编辑</button>
+              <button id="copyApiProviderButton" class="ghost-button" type="button" data-i18n="apiSettings.copyProvider">复制</button>
+              <button id="deleteApiProviderButton" class="ghost-button danger-button" type="button" data-i18n="action.delete">删除</button>
+            </div>
+          </div>
+        </div>
+        <div class="system-settings-scroll api-provider-editor-scroll">
+          <div id="apiProviderEditor" class="api-provider-editor hidden" aria-hidden="true">
+            <div class="api-provider-editor-heading">
+              <span id="apiProviderEditorTitle" data-i18n="apiSettings.editProvider">编辑供应商</span>
+            </div>
+            <div class="api-settings-grid compact-api-settings-grid">
+              <div class="field api-provider-name-field">
+                <span id="apiProviderNameFieldLabel" data-i18n="apiSettings.providerName">供应商名称</span>
+                <div class="api-provider-name-inputs">
+                  <label class="api-provider-icon-input">
+                    <span data-i18n="apiSettings.providerIcon">Emoji 图标</span>
+                    <input id="apiProviderIconEmoji" type="text" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="🪄" aria-label="Emoji 图标" title="可选，例如 🪄" data-i18n-attr="aria-label:apiSettings.providerIcon;title:apiSettings.providerIconPlaceholder" />
+                  </label>
+                  <input id="apiProviderName" class="control" type="text" autocomplete="off" placeholder="OpenAI" aria-labelledby="apiProviderNameFieldLabel" />
+                </div>
+              </div>
+              <label class="field api-concurrency-field">
+                <span data-i18n="apiSettings.concurrency">并发上限</span>
+                <input id="apiImagesConcurrency" class="control" type="number" min="1" max="32" step="1" value="4" />
+              </label>
+              <label class="field api-base-url-field">
+                <span>Base URL</span>
+                <input id="apiBaseUrl" class="control" type="url" autocomplete="off" placeholder="https://api.openai.com/v1" />
+              </label>
+              <label class="field api-key-field">
+                <span>API Key</span>
+                <div class="api-key-input-wrap">
+                  <input id="apiKey" name="provider-api-key" class="control" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="sk-..." />
+                  <button
+                    id="apiKeyRevealButton"
+                    class="api-key-reveal-button"
+                    type="button"
+                    aria-label="显示 API Key"
+                    title="显示 API Key"
+                    aria-pressed="false"
+                    data-i18n-attr="aria-label:apiSettings.showApiKey;title:apiSettings.showApiKey"
+                  >
+                    <svg class="api-key-reveal-icon" data-ui-icon="eye" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#eye"/></svg>
+                  </button>
+                </div>
+              </label>
+              <section class="provider-bindings-editor" aria-labelledby="providerBindingsTitle">
+                <div class="provider-bindings-header">
+                  <div class="provider-bindings-title-row">
+                    <strong id="providerBindingsTitle"><span data-i18n="apiSettings.modelBindings">模型</span> <span id="providerBindingsCount"></span></strong>
+                    <button id="addProviderBindingButton" class="ghost-button provider-binding-add" type="button">
+                      <span data-i18n="apiSettings.addModelBinding">添加模型</span>
+                    </button>
+                  </div>
+                </div>
+                <div id="apiProviderBindings" class="provider-bindings-list"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+        <div id="apiSettingsActions" class="settings-modal-actions settings-status-only">
+          <p id="apiSettingsStatus" class="api-settings-feedback settings-action-status" aria-live="polite"></p>
+        </div>
+        <div class="api-provider-editor-actions settings-save-actions">
+          <button id="cancelApiProviderEditButton" class="ghost-button" type="button" data-i18n="action.cancel">取消</button>
+          <button id="saveApiProviderEditButton" class="run-button" type="button" data-i18n="action.save">保存</button>
+        </div>
+      </section>
+      <section id="systemSettingsNetworkPanel" class="system-settings-section" role="tabpanel" aria-labelledby="systemSettingsNetworkTab" hidden aria-hidden="true">
+        <div class="system-settings-scroll">
+          <div class="lan-access-panel">
+            <label class="web-search-toggle lan-access-toggle">
+              <span id="lanAccessLabel" data-i18n="lanAccess.label">允许局域网访问</span>
+              <input id="lanAccessEnabled" type="checkbox" role="switch" aria-labelledby="lanAccessLabel" aria-describedby="lanAccessHelp lanAccessStatus" disabled />
+              <span class="web-search-toggle-track" aria-hidden="true"></span>
+            </label>
+            <p id="lanAccessHelp" class="lan-access-help" data-i18n="lanAccess.help">无需登录。同一网络中的用户共用任务、图库和供应商，也可以修改设置和删除任务。</p>
+            <p id="lanAccessStatus" class="settings-action-status" role="status" data-i18n="lanAccess.loading">正在读取访问设置…</p>
+            <div id="lanAccessAddresses" class="lan-access-addresses" hidden></div>
+          </div>
+          <div class="network-egress-panel">
+            <div class="field">
+              <span id="networkEgressModeLabel" data-i18n="networkEgress.mode">网络出口</span>
+              <div class="network-egress-mode-selector" role="group" aria-labelledby="networkEgressModeLabel">
+                <button class="network-egress-mode-button active" type="button" aria-pressed="true" data-network-egress-mode="system" data-i18n="networkEgress.system">系统</button>
+                <button class="network-egress-mode-button" type="button" aria-pressed="false" data-network-egress-mode="direct" data-i18n="networkEgress.direct">直连</button>
+                <button class="network-egress-mode-button" type="button" aria-pressed="false" data-network-egress-mode="custom" data-i18n="networkEgress.custom">自定义</button>
+              </div>
+              <input id="networkEgressMode" type="hidden" value="system" />
+            </div>
+            <label id="networkEgressCustomProxyField" class="field" hidden>
+              <span data-i18n="networkEgress.customProxy">自定义代理地址</span>
+              <input id="networkEgressCustomProxy" class="control" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://127.0.0.1:7890" />
+            </label>
+            <label class="web-search-toggle network-fake-ip-toggle">
+              <span id="networkEgressFakeIpDnsLabel" data-i18n="networkEgress.fakeIpDnsFallback">图片下载兼容 Fake-IP DNS</span>
+              <input id="networkEgressFakeIpDnsFallback" type="checkbox" role="switch" aria-labelledby="networkEgressFakeIpDnsLabel" aria-describedby="networkEgressFakeIpDnsHelp" disabled />
+              <span class="web-search-toggle-track" aria-hidden="true"></span>
+            </label>
+            <p id="networkEgressFakeIpDnsHelp" class="network-request-policy-help" data-i18n="networkEgress.fakeIpDnsHelp">遇到 Fake-IP 时，通过 Cloudflare DNS 查询图片域名的真实公网地址。仅影响之后开始的图片下载，不改变局域网 DNS；不会发送密钥、提示词或完整图片链接。</p>
+            <p id="networkEgressCurrentRoute" class="network-egress-current-route" data-i18n="networkEgress.currentRoute">当前出口：系统</p>
+          </div>
+        </div>
+        <div class="settings-modal-actions settings-save-actions network-egress-actions">
+          <p id="networkEgressStatus" class="settings-action-status network-egress-feedback" aria-live="polite"></p>
+          <button id="testNetworkEgressButton" class="ghost-button" type="button" data-i18n="networkEgress.test">检测连接</button>
+          <button id="saveNetworkEgressButton" class="run-button" type="button" data-i18n="networkEgress.save">保存并应用</button>
+        </div>
+      </section>
+      <section id="systemSettingsLanguagePanel" class="system-settings-section" role="tabpanel" aria-labelledby="systemSettingsLanguageTab" hidden aria-hidden="true">
+        <div class="system-settings-scroll">
+          <div class="language-settings-panel">
+            <div class="field language-select-field">
+              <span id="languageSelectLabel" data-i18n="settings.language">界面语言</span>
+              <select id="languageSelect" class="control" autocomplete="off" aria-labelledby="languageSelectLabel" aria-describedby="languageSettingsCopy languageSettingsStatus">
+                <option value="zh-CN">简体中文</option>
+                <option value="zh-TW">正體中文</option>
+                <option value="zh-HK">繁体中文</option>
+                <option value="ja">日本語</option>
+                <option value="ko">한국어</option>
+                <option value="en">English</option>
+                <option value="vi">Tiếng Việt</option>
+                <option value="es">Español</option>
+                <option value="pt">Português</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+                <option value="ru">Русский</option>
+                <option value="it">Italiano</option>
+                <option value="hi">हिन्दी</option>
+              </select>
+              <span id="languageSettingsCopy" class="field-hint" data-i18n="settings.languageCopy">首次启动会自动跟随浏览器语言，手动选择后会记住偏好。</span>
+            </div>
+            <p id="languageSettingsStatus" class="settings-action-status language-settings-status" data-i18n="languageSettings.instantStatus" aria-live="polite">切换后立即生效</p>
+          </div>
+        </div>
+      </section>
+      <section id="systemSettingsStoragePanel" class="system-settings-section" role="tabpanel" aria-labelledby="systemSettingsStorageTab" hidden aria-hidden="true">
+        <div class="system-settings-scroll">
+          <div class="settings-path-grid">
+            <label class="field">
+              <span data-i18n="settings.inputRoot">输入目录</span>
+              <input id="settingsInputRoot" class="control" type="text" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span data-i18n="settings.outputRoot">输出目录</span>
+              <input id="settingsOutputRoot" class="control" type="text" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span data-i18n="settings.galleryRoot">公用图库目录</span>
+              <input id="settingsGalleryRoot" class="control" type="text" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span data-i18n="settings.sourceDataRoot">源数据目录</span>
+              <input id="settingsSourceDataRoot" class="control" type="text" autocomplete="off" />
+            </label>
+          </div>
+          <p class="field-hint storage-path-hint" data-i18n="settings.pathChangeHint">更改路径不会搬迁旧数据。搬迁前请备份并退出应用，再完整复制相关目录。</p>
+          <details id="settingsPreviousPaths" class="storage-previous-paths" hidden>
+            <summary data-i18n="settings.previousPaths">找不到旧数据？查看原默认目录</summary>
+            <p class="field-hint" data-i18n="settings.previousPathsHelp">以下目录仍然存在。如需查看其中的历史，请将对应路径改回原目录并重启；不要覆盖已有目标数据。</p>
+            <dl id="settingsPreviousPathsList"></dl>
+          </details>
+          <div class="notification-options-panel" aria-label="任务通知设置">
+            <div class="notification-options-copy">
+              <strong data-i18n="notifications.title">任务通知</strong>
+              <span data-i18n="settings.notificationsCopy">任务完成或失败时提醒，系统通知需手动开启。</span>
+            </div>
+            <label class="notification-option-row">
+              <span data-i18n="settings.inAppNotification">站内通知</span>
+              <input id="taskNotificationInApp" type="checkbox" checked />
+            </label>
+            <label class="notification-option-row">
+              <span data-i18n="settings.systemNotification">系统通知</span>
+              <input id="taskNotificationSystem" type="checkbox" />
+            </label>
+          </div>
+        </div>
+        <div class="settings-modal-actions settings-save-actions">
+          <p id="settingsStatus" class="settings-action-status" data-i18n="settings.status" aria-live="polite">保存存储路径后重启 WebUI 生效</p>
+          <button id="saveSettingsButton" class="run-button" type="button" data-i18n="settings.save">保存设置</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div id="taskNotificationToastRegion" class="task-notification-toast-region" aria-live="polite"></div>
+  <script src="/static/batch.js?v=batch-1"></script>
+</body>
+</html>

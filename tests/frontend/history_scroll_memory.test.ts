@@ -261,6 +261,7 @@ test("memory filter keys stay aligned with history page URL filters", () => {
     "backend",
     "provider",
     "archived",
+    "batch_id",
   ]);
   assert.deepEqual([...HISTORY_ORGANIZER_QUERY_KEYS], [
     "favorite",

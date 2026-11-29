@@ -20,6 +20,7 @@ const populated: HistoryActiveFilterSnapshot = {
     backend: "openai_images",
     provider: "provider-a",
     archived: "false",
+    batch_id: "batch-1",
   },
   organization: {
     favorite: true,
@@ -42,6 +43,7 @@ test("collects search, facet, favorite, and unique tag filters in stable order",
       "filter:backend",
       "filter:provider",
       "filter:archived",
+      "filter:batch_id",
       "favorite",
       "tag:tag-a",
       "tag:tag-b",
@@ -88,6 +90,7 @@ test("clear all removes search and every filter without carrying view state", ()
       backend: "",
       provider: "",
       archived: "",
+      batch_id: "",
     },
     organization: {
       favorite: false,
