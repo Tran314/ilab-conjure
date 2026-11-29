@@ -50,6 +50,11 @@ if (-not $PythonSha256 -and $PythonVersion -eq "3.14.10") {
 if ($PythonSha256 -notmatch '^[0-9a-fA-F]{64}$') {
   throw "A verified -PythonSha256 is required for this Python version."
 }
+# Cross-build support: on non-Windows hosts the embedded python.exe runs
+# through Wine and the Rust launcher cross-compiles to x86_64-pc-windows-gnu.
+# Windows-host behavior below is unchanged; every branch is $IsWindows-gated.
+$CrossBuild = -not $IsWindows
+
 
 $AppItems = @(
   "codex_image",
@@ -172,7 +177,30 @@ if (-not $HasImportSite) {
 Set-Content -Path $PythonPathFile.FullName -Value $NextPathLines -Encoding ASCII
 
 $PythonExe = Join-Path $PythonDir "python.exe"
-& $PythonExe (Join-Path $AppDir "codex_image\runtime_security.py")
+# Cross-build: python.exe is a Windows binary; under Wine it only understands
+# Windows-style paths, so path arguments must be translated to Z:\... form.
+function ConvertTo-WindowsPythonPath {
+  param([string]$Path)
+  if (-not $CrossBuild) {
+    return $Path
+  }
+  return (($Path -replace "/", "\") -replace "^\\", "Z:\")
+}
+
+# Args must pass through verbatim: python flags like -m/-e/-c collide with
+# PowerShell common parameters, so this is a simple function reading $args
+# instead of a declared param block.
+function Invoke-PackagedPython {
+  if ($CrossBuild) {
+    if (-not $env:WINELOADER) {
+      throw "Cross-build requires WINELOADER pointing at a wine64 binary."
+    }
+    & $env:WINELOADER $PythonExe @args
+  } else {
+    & $PythonExe @args
+  }
+}
+& Invoke-PackagedPython (ConvertTo-WindowsPythonPath (Join-Path $AppDir "codex_image\runtime_security.py"))
 if ($LASTEXITCODE -ne 0) { throw "Python security baseline check failed." }
 $PipWheelPath = Join-Path $CacheDir "pip-26.2.2-py3-none-any.whl"
 if (-not (Test-Path $PipWheelPath)) {
@@ -183,38 +211,46 @@ if ((Get-FileHash -Path $PipWheelPath -Algorithm SHA256).Hash -ne $PipWheelSha25
 }
 $env:PIP_DISABLE_PIP_VERSION_CHECK = "1"
 $env:PIP_NO_CACHE_DIR = "1"
-& $PythonExe -m zipfile -e $PipWheelPath (Join-Path $PythonDir "Lib\site-packages")
+& Invoke-PackagedPython -m zipfile -e (ConvertTo-WindowsPythonPath $PipWheelPath) (ConvertTo-WindowsPythonPath (Join-Path $PythonDir "Lib\site-packages"))
 if ($LASTEXITCODE -ne 0) { throw "Could not bootstrap the verified pip wheel." }
-& $PythonExe -m pip --version
+& Invoke-PackagedPython -m pip --version
 if ($LASTEXITCODE -ne 0) { throw "Could not run pip." }
-& $PythonExe -m pip install --require-hashes --no-warn-script-location -r (Join-Path $AppDir "requirements-webui.txt")
+& Invoke-PackagedPython -m pip install --require-hashes --no-warn-script-location -r (ConvertTo-WindowsPythonPath (Join-Path $AppDir "requirements-webui.txt"))
 if ($LASTEXITCODE -ne 0) { throw "Runtime dependency installation failed." }
 $CertifiCaBundle = Join-Path $PythonDir "Lib\site-packages\certifi\cacert.pem"
 if (-not (Test-Path $CertifiCaBundle)) {
   throw "certifi CA bundle was not installed at $CertifiCaBundle"
 }
-& $PythonExe -m pip freeze | Set-Content -Path (Join-Path $BundleRoot "python-requirements.lock.txt") -Encoding UTF8
+& Invoke-PackagedPython -m pip freeze | Set-Content -Path (Join-Path $BundleRoot "python-requirements.lock.txt") -Encoding UTF8
 if ($LASTEXITCODE -ne 0) { throw "Runtime dependency inventory failed." }
-& $PythonExe -c "import fastapi, uvicorn, multipart, httpx, PIL; import portable_webui_app; print('portable import ok')"
+& Invoke-PackagedPython -c "import fastapi, uvicorn, multipart, httpx, PIL; import portable_webui_app; print('portable import ok')"
 if ($LASTEXITCODE -ne 0) { throw "Packaged application import check failed." }
-& $PythonExe (Join-Path $ScriptDir "..\cleanup-runtime.py") `
-  --app-dir $AppDir `
-  --runtime-dir $PythonDir `
+& Invoke-PackagedPython (ConvertTo-WindowsPythonPath (Join-Path $ScriptDir "..\cleanup-runtime.py")) `
+  --app-dir (ConvertTo-WindowsPythonPath $AppDir) `
+  --runtime-dir (ConvertTo-WindowsPythonPath $PythonDir) `
   --platform windows
 if ($LASTEXITCODE -ne 0) { throw "Packaged runtime cleanup failed." }
-& $PythonExe (Join-Path $AppDir "codex_image\runtime_security.py") --runtime
+& Invoke-PackagedPython (ConvertTo-WindowsPythonPath (Join-Path $AppDir "codex_image\runtime_security.py")) --runtime
 if ($LASTEXITCODE -ne 0) { throw "Packaged runtime security check failed." }
-& $PythonExe -m codex_image.dependency_check --requirements (Join-Path $AppDir "requirements-webui.txt")
+& Invoke-PackagedPython -m codex_image.dependency_check --requirements (ConvertTo-WindowsPythonPath (Join-Path $AppDir "requirements-webui.txt"))
 if ($LASTEXITCODE -ne 0) { throw "Trimmed runtime dependency check failed." }
 
 if ($null -eq (Get-Command cargo -ErrorAction SilentlyContinue)) {
   throw "cargo was not found. Install Rust toolchain before building the portable tray launcher."
 }
-& cargo build --manifest-path (Join-Path $RepoRoot "launcher\Cargo.toml") --release --locked
+# Cross-build: on non-Windows hosts target x86_64-pc-windows-gnu so cargo
+# emits a real Windows PE; on Windows the host target layout is unchanged.
+$CargoTargetArgs = @()
+$LauncherTargetDir = "launcher\target\release"
+if ($CrossBuild) {
+  $CargoTargetArgs = @("--target", "x86_64-pc-windows-gnu")
+  $LauncherTargetDir = "launcher\target\x86_64-pc-windows-gnu\release"
+}
+& cargo build --manifest-path (Join-Path $RepoRoot "launcher\Cargo.toml") --release --locked @CargoTargetArgs
 if ($LASTEXITCODE -ne 0) {
   throw "Rust tray launcher build failed."
 }
-$LauncherExe = Join-Path $RepoRoot "launcher\target\release\ilab-conjure-launcher.exe"
+$LauncherExe = Join-Path $RepoRoot (Join-Path $LauncherTargetDir "ilab-conjure-launcher.exe")
 if (-not (Test-Path $LauncherExe)) {
   throw "Rust tray launcher binary was not found at $LauncherExe"
 }
