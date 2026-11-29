@@ -31,9 +31,9 @@ export async function refreshHealth(): Promise<void> {
     if (!state.generationCatalog) state.authAvailable = !state.generationCatalogError && Boolean(data.auth_available);
     state.authStatus = data.auth || null;
     renderAuthSource(state.authStatus);
-    els.apiStatus.className = `status-dot ${state.authAvailable ? "ok" : "error"}`;
+  if (els.apiStatus) els.apiStatus.className = `status-dot ${state.authAvailable ? "ok" : "error"}`;
     if (state.generationCatalog) getLegacyBridge().methods.renderProviderSelection?.();
-    els.runButton.disabled = !state.authAvailable;
+    if (els.runButton) els.runButton.disabled = !state.authAvailable;
     if (!state.authAvailable && !state.generationCatalog && !state.generationCatalogError) {
       setStatus(translate("auth.missingCodexSession"), "error");
       if (els.statusText) els.statusText.dataset.statusSource = "codex-health";
@@ -46,8 +46,8 @@ export async function refreshHealth(): Promise<void> {
       updateRequestPreview();
     } else {
       state.authAvailable = false;
-      els.apiStatus.className = "status-dot error";
-      els.runButton.disabled = true;
+      if (els.apiStatus) els.apiStatus.className = "status-dot error";
+      if (els.runButton) els.runButton.disabled = true;
     }
     setStatus(error.message, "error");
     if (els.statusText) els.statusText.dataset.statusSource = "service-health";
@@ -74,8 +74,8 @@ async function applyAuthSource(source: any): Promise<boolean> {
     renderAuthSource(data);
     if (state.generationCatalog) getLegacyBridge().methods.renderProviderSelection?.();
     getLegacyBridge().methods.updateModeSpecificSettings?.();
-    els.apiStatus.className = `status-dot ${state.authAvailable ? "ok" : "error"}`;
-    els.runButton.disabled = !state.authAvailable;
+    if (els.apiStatus) els.apiStatus.className = `status-dot ${state.authAvailable ? "ok" : "error"}`;
+    if (els.runButton) els.runButton.disabled = !state.authAvailable;
     setStatus(authSourceDetailText(data), state.authAvailable ? "ok" : "error");
     updateRequestPreview();
     return true;

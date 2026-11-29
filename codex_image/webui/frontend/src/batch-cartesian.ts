@@ -35,19 +35,87 @@ import { initSegmentedIndicatorFeature } from "./segmented-indicator";
 import { bindSharedTopNavSettingsEvents } from "./event-bindings";
 import { initializeLegacyBridge } from "./bootstrap";
 import { getLegacyBridge } from "./state";
+import { syncReferenceFileAvailability } from "./reference-file-inputs";
+import { registerRunButtonLabelMethod, syncRunButtonLabel, setMode } from "./form-controls";
+import {
+  cleanupSessionSelections,
+  isTaskArchived,
+  migrateLegacyArchivedTasks,
+} from "./task-archive-controls";
+import { imageFileFromUrl, revokeTaskUploadPreviewUrls, revokeUploadPreviewUrls } from "./upload-preview-urls";
+import { escapeHtml } from "./webui-utils";
+
+// Wiring contract for the batch page (audit-driven, see PR description):
+// the realtime task stream + provider/model pipeline run on this page exactly
+// as on the main page, so every bridge method those shared modules call must
+// resolve to either the real implementation or a deliberately annotated noop.
+// The audit collected every legacyMethod()/methods.X reference in modules
+// reachable from this entry and compared them against the bridge surface;
+// the groupings below are the result. Nothing may stay a bootstrap proxy —
+// an unresolved proxy throws "not initialized" mid-boot and aborts the init
+// pass, which is how the prompt editor/uploaders vanished under slow timing.
 
 initializeLegacyBridge();
 
 const bridge = getLegacyBridge();
 const methods = bridge.methods;
 
-// Composer-coupled legacy methods collapse to no-ops on this page: there is no
-// prompt editor, image strip, task list or preview surface here.
 Object.assign(methods, {
+  // ── Real implementations, shared semantics with the main page ──────────
+  //
+  // Reference-file availability: the real sync from reference-file-inputs.ts.
+  // api-mode-settings calls it on every provider/model/auth-source change. It
+  // only annotates the composer upload tile (absent here, fully guarded), but
+  // bridging it for real keeps the provider-selection pipeline crashing no
+  // longer and keeps semantics identical if batch ever mounts the tile.
+  syncReferenceFileAvailability,
+  // Task-stream support functions with page-independent semantics. The batch
+  // results grid reads state.tasks populated through the realtime stream, so
+  // these must do their real work: preview-url revocation prevents blob-url
+  // leaks; archive migration + session-selection cleanup keep state consistent;
+  // imageFileFromUrl backs the lightbox "add to input" path.
+  revokeTaskUploadPreviewUrls,
+  revokeUploadPreviewUrls,
+  imageFileFromUrl,
+  cleanupSessionSelections,
+  isTaskArchived,
+  migrateLegacyArchivedTasks,
+  // Pure escaping helper: queue/task-derived render queue rows into DOM
+  // surfaces that exist on this page, so the real implementation is required —
+  // a noop would inject raw HTML.
+  escapeHtml,
+  // Run-button label: the real implementation is element-guarded (#runButton
+  // is absent here, so it no-ops by construction). Registered again below via
+  // registerRunButtonLabelMethod for clarity; assigning it here keeps the
+  // method table complete in one place.
+  syncRunButtonLabel,
+  // Mode reader/writer: batch submits in generate mode from persisted drafts;
+  // the real setter only touches [data-mode] buttons (none here) and state.
+  setMode,
+  // Task-viewed semantics identical everywhere; view tracking drives the
+  // unread badges of the unified history page as well.
+  taskHasViewableUpdate: (task: any) => {
+    const status = String(task?.status || "");
+    return ["completed", "failed", "partial_failed"].includes(status)
+      || Boolean(task?.output_url)
+      || Boolean(task?.output_urls?.length)
+      || Boolean(task?.outputs?.length);
+  },
+  markTaskViewed: () => {},
+  //
+  // ── Deliberate no-ops: composer-only surfaces ──────────────────────────
+  //
+  // Prompt editor, image strip, composer task list/preview pane and archive
+  // modal do not exist in batch.html. Rendering them is meaningless, so these
+  // stay noop — safe because their only effect is DOM writes into missing
+  // containers; state mutations happen in the real pipeline above.
   updateRequestPreview: () => {},
   updateModeSpecificSettings: () => {},
   renderImageStrip: () => {},
   renderTasks: () => {},
+  renderPreview: () => {},
+  renderArchiveButton: () => {},
+  renderArchiveModal: () => {},
   refreshOutputSettingsLock: () => {},
   isOutputSettingsLocked: () => false,
   reconcileTaskParameterInspection: () => {},
@@ -71,9 +139,21 @@ Object.assign(methods, {
   closeImageEditor: () => {},
   clearTaskParameterInspection: () => {},
   clearReferenceFiles: () => {},
+  // Composer prompt text belongs to the single-task composer; batch reads its
+  // own #batchPromptInput at submit time.
+  getPromptText: () => "",
+  setPromptText: () => {},
+  updatePromptCount: () => {},
   // The GPT legacy control readers belong to the single-task composer; the
   // batch page submits from persisted parameter drafts only.
   currentTaskParams: () => ({}),
+  // Card-view internals are closures inside the task-list-render feature,
+  // which never initializes here. The elapsed-tick helpers that call them
+  // iterate composer card DOM that does not exist, so a noop is unreachable
+  // in practice; they must still resolve so a stray call cannot throw.
+  taskCardRuntimeText: () => "",
+  taskMetaDetailsText: () => "",
+  taskStatusAccessibleLabel: () => "",
   finishBatchMarqueeSelection: () => {},
   handlePromptDocumentClick: () => {},
   handleGalleryDocumentClick: () => {},
@@ -85,11 +165,23 @@ Object.assign(methods, {
   hidePromptSnippetSelectionButton: () => {},
   closePromptTemplateDrawer: () => {},
   closeApiSettingsModal: () => {},
+  // Gallery drawer + output-settings lock popovers are composer surfaces.
+  renderGalleryGrid: () => {},
+  resetGalleryGridTransition: () => {},
+  showLockedOutputSettings: () => {},
+  // Composer draft preview payload builder: only used by the composer's
+  // request JSON preview pane.
+  buildPreviewRequest: () => ({}),
+  setExpandedTaskGroupKey: () => {},
   // Task-stream methods come from the real tasks feature below: the results
   // grid needs state.tasks populated by the realtime stream. Only the
   // composer-coupled render surfaces stay stubbed.
   notifyTaskUpdate: () => {},
 });
+// syncRunButtonLabel is the element-guarded real implementation imported
+// above; it was already assigned in the method table. This call documents the
+// registration contract shared with pages that skip initFormControlsFeature.
+registerRunButtonLabelMethod();
 
 // Real task snapshot/update pipeline: writes state.tasks from the realtime
 // stream, re-rendering the results grid after each application. The sidebar /

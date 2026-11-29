@@ -28754,9 +28754,9 @@
       if (!state3.generationCatalog) state3.authAvailable = !state3.generationCatalogError && Boolean(data.auth_available);
       state3.authStatus = data.auth || null;
       renderAuthSource(state3.authStatus);
-      els5.apiStatus.className = `status-dot ${state3.authAvailable ? "ok" : "error"}`;
+      if (els5.apiStatus) els5.apiStatus.className = `status-dot ${state3.authAvailable ? "ok" : "error"}`;
       if (state3.generationCatalog) getLegacyBridge().methods.renderProviderSelection?.();
-      els5.runButton.disabled = !state3.authAvailable;
+      if (els5.runButton) els5.runButton.disabled = !state3.authAvailable;
       if (!state3.authAvailable && !state3.generationCatalog && !state3.generationCatalogError) {
         setStatus2(translate("auth.missingCodexSession"), "error");
         if (els5.statusText) els5.statusText.dataset.statusSource = "codex-health";
@@ -28769,8 +28769,8 @@
         updateRequestPreview2();
       } else {
         state3.authAvailable = false;
-        els5.apiStatus.className = "status-dot error";
-        els5.runButton.disabled = true;
+        if (els5.apiStatus) els5.apiStatus.className = "status-dot error";
+        if (els5.runButton) els5.runButton.disabled = true;
       }
       setStatus2(error.message, "error");
       if (els5.statusText) els5.statusText.dataset.statusSource = "service-health";
@@ -28796,8 +28796,8 @@
       renderAuthSource(data);
       if (state3.generationCatalog) getLegacyBridge().methods.renderProviderSelection?.();
       getLegacyBridge().methods.updateModeSpecificSettings?.();
-      els5.apiStatus.className = `status-dot ${state3.authAvailable ? "ok" : "error"}`;
-      els5.runButton.disabled = !state3.authAvailable;
+      if (els5.apiStatus) els5.apiStatus.className = `status-dot ${state3.authAvailable ? "ok" : "error"}`;
+      if (els5.runButton) els5.runButton.disabled = !state3.authAvailable;
       setStatus2(authSourceDetailText(data), state3.authAvailable ? "ok" : "error");
       updateRequestPreview2();
       return true;

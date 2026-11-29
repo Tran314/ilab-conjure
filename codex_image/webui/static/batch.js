@@ -1,11 +1,11 @@
 (() => {
   // codex_image/webui/frontend/src/state.ts
   function getLegacyBridge() {
-    const bridge13 = window.__codexImageWebUI;
-    if (!bridge13) {
+    const bridge16 = window.__codexImageWebUI;
+    if (!bridge16) {
       throw new Error("WebUI legacy bridge is not initialized");
     }
-    return bridge13;
+    return bridge16;
   }
   function getState() {
     return getLegacyBridge().state;
@@ -20943,15 +20943,15 @@
     return source.kind === "upload" ? { kind: "local", id: imageReferenceKey(source) } : { kind: source.kind, id: source.id };
   }
   function captureImageMentions() {
-    const { els: els13, state: state9, methods: methods2 } = getLegacyBridge();
-    if (!els13.promptEditor) return null;
+    const { els: els17, state: state12, methods: methods2 } = getLegacyBridge();
+    if (!els17.promptEditor) return null;
     const mentions = [];
     let marker = "\0image-mention:";
     while (methods2.getPromptText().includes(marker)) marker += ":";
-    const marked = methods2.promptTextFromNode(els13.promptEditor, (chip) => {
+    const marked = methods2.promptTextFromNode(els17.promptEditor, (chip) => {
       const key2 = chip.dataset.imageRefKey;
       const stored = chip.dataset.imageRefSource ? JSON.parse(chip.dataset.imageRefSource) : null;
-      const source = !stored?.missing && state9.images.find((item) => key2 ? imageReferenceKey(item) === key2 : item.kind === "gallery" && item.id === chip.dataset.galleryId);
+      const source = !stored?.missing && state12.images.find((item) => key2 ? imageReferenceKey(item) === key2 : item.kind === "gallery" && item.id === chip.dataset.galleryId);
       const pointer = source ? sourcePointer(source) : stored || { kind: "gallery", id: chip.dataset.galleryId };
       const text = (chip.dataset.imageRefText || `@${chip.dataset.galleryName}`).replace(/\u00a0/g, " ").replace(/\r\n?/g, "\n");
       mentions.push({ text, source: pointer });
@@ -20978,8 +20978,8 @@
   var baseline = "";
   var drafts = [];
   function capture() {
-    const { state: state9, methods: methods2 } = getLegacyBridge();
-    return { prompt: methods2.getPromptText?.() || "", prompt_image_mentions: captureImageMentions(), images: (state9.images || []).map((item) => ({ ...item })), files: (state9.referenceFiles || []).map((item) => ({ ...item })), mode: state9.mode };
+    const { state: state12, methods: methods2 } = getLegacyBridge();
+    return { prompt: methods2.getPromptText?.() || "", prompt_image_mentions: captureImageMentions(), images: (state12.images || []).map((item) => ({ ...item })), files: (state12.referenceFiles || []).map((item) => ({ ...item })), mode: state12.mode };
   }
   function key(draft) {
     return JSON.stringify([draft.prompt, draft.prompt_image_mentions, draft.images.map((item) => [item.id, item.name, item.file ? null : item.previewUrl, item.file?.size, item.file?.lastModified, item.markupFile?.size, item.markupFile?.lastModified]), draft.files.map((item) => [item.id, item.filename, item.file?.size, item.file?.lastModified, item.markupFile?.size, item.markupFile?.lastModified]), draft.mode]);
@@ -21025,76 +21025,76 @@
       "#promptTemplateDrawer.open, #galleryDrawer.open, .modal-overlay:not(.hidden), .prompt-popover:not(.hidden), .confirm-popover:not(.hidden), .compression-popover:not(.hidden), .task-notification-center:not(.hidden)"
     ));
   }
-  function handleRunTaskShortcut(event, els13, methods2) {
+  function handleRunTaskShortcut(event, els17, methods2) {
     if (!isRunTaskShortcut(event)) return;
-    if (hasOpenShortcutBlockingLayer() || els13.runButton.disabled) return;
+    if (hasOpenShortcutBlockingLayer() || els17.runButton.disabled) return;
     event.preventDefault();
     void call(methods2, "runTask");
   }
   var systemSettingsBackdropPointerDown = false;
-  function bindSharedTopNavSettingsEvents(els13, methods2) {
-    els13.systemSettingsModalClose?.addEventListener("click", () => call(methods2, "closeSystemSettingsModal"));
-    els13.systemSettingsModal?.addEventListener("pointerdown", (event) => {
-      systemSettingsBackdropPointerDown = event.target === els13.systemSettingsModal;
+  function bindSharedTopNavSettingsEvents(els17, methods2) {
+    els17.systemSettingsModalClose?.addEventListener("click", () => call(methods2, "closeSystemSettingsModal"));
+    els17.systemSettingsModal?.addEventListener("pointerdown", (event) => {
+      systemSettingsBackdropPointerDown = event.target === els17.systemSettingsModal;
     });
-    els13.systemSettingsModal?.addEventListener("click", (event) => {
-      if (event.target === els13.systemSettingsModal && systemSettingsBackdropPointerDown) {
+    els17.systemSettingsModal?.addEventListener("click", (event) => {
+      if (event.target === els17.systemSettingsModal && systemSettingsBackdropPointerDown) {
         call(methods2, "closeSystemSettingsModal");
       }
       systemSettingsBackdropPointerDown = false;
     });
-    els13.saveSettingsButton?.addEventListener("click", () => call(methods2, "saveSettings"));
-    els13.authSourceGroup?.addEventListener("click", (event) => call(methods2, "handleAuthSourceClick", event));
-    els13.modelFamilyOptions?.addEventListener("click", (event) => {
+    els17.saveSettingsButton?.addEventListener("click", () => call(methods2, "saveSettings"));
+    els17.authSourceGroup?.addEventListener("click", (event) => call(methods2, "handleAuthSourceClick", event));
+    els17.modelFamilyOptions?.addEventListener("click", (event) => {
       const item = event.target?.closest?.("[data-family-id]");
       if (item?.dataset.familyId) call(methods2, "selectModelFamily", item.dataset.familyId);
     });
-    els13.modelFamilyOptions?.addEventListener("keydown", (event) => call(methods2, "handleModelFamilyOptionsKeydown", event));
-    els13.concreteModelSelect?.addEventListener("change", () => call(methods2, "selectConcreteModel", els13.concreteModelSelect.value));
-    els13.generationProviderSelect?.addEventListener("change", () => call(methods2, "selectGenerationProvider", els13.generationProviderSelect.value));
-    els13.generationProviderSettingsButton?.addEventListener("click", () => call(methods2, "openGenerationProviderSettings"));
-    els13.apiProviderQuick?.addEventListener("change", () => {
-      call(methods2, "selectApiProvider", els13.apiProviderQuick?.value || call(methods2, "currentApiProviderId"));
+    els17.modelFamilyOptions?.addEventListener("keydown", (event) => call(methods2, "handleModelFamilyOptionsKeydown", event));
+    els17.concreteModelSelect?.addEventListener("change", () => call(methods2, "selectConcreteModel", els17.concreteModelSelect.value));
+    els17.generationProviderSelect?.addEventListener("change", () => call(methods2, "selectGenerationProvider", els17.generationProviderSelect.value));
+    els17.generationProviderSettingsButton?.addEventListener("click", () => call(methods2, "openGenerationProviderSettings"));
+    els17.apiProviderQuick?.addEventListener("change", () => {
+      call(methods2, "selectApiProvider", els17.apiProviderQuick?.value || call(methods2, "currentApiProviderId"));
     });
-    els13.apiProvider?.addEventListener("change", () => {
-      call(methods2, "selectApiProvider", els13.apiProvider?.value || call(methods2, "currentApiProviderId"));
+    els17.apiProvider?.addEventListener("change", () => {
+      call(methods2, "selectApiProvider", els17.apiProvider?.value || call(methods2, "currentApiProviderId"));
     });
-    els13.apiProviderSearch?.addEventListener("input", () => call(methods2, "renderApiProviderList"));
-    els13.apiProviderList?.addEventListener("click", (event) => {
+    els17.apiProviderSearch?.addEventListener("input", () => call(methods2, "renderApiProviderList"));
+    els17.apiProviderList?.addEventListener("click", (event) => {
       if (event.target?.closest?.("[data-api-provider-sort-handle]")) return;
       const button = event.target?.closest?.("[data-api-provider-id]");
       if (!button) return;
       call(methods2, "selectApiProvider", button.dataset.apiProviderId);
     });
-    els13.editApiProviderButton?.addEventListener("click", () => call(methods2, "editApiProvider"));
-    els13.copyApiProviderButton?.addEventListener("click", () => call(methods2, "copyApiProvider"));
-    els13.addApiProviderButton?.addEventListener("click", () => call(methods2, "addApiProvider"));
-    els13.sortApiProvidersButton?.addEventListener("click", () => call(methods2, "toggleApiProviderSortMode"));
-    els13.deleteApiProviderButton?.addEventListener("click", () => call(methods2, "confirmDeleteApiProvider", els13.deleteApiProviderButton));
-    els13.cancelApiProviderEditButton?.addEventListener("click", () => call(methods2, "cancelApiProviderEdit"));
-    els13.saveApiProviderEditButton?.addEventListener("click", () => call(methods2, "saveApiProviderEdit"));
-    els13.addProviderBindingButton?.addEventListener("click", () => call(methods2, "addProviderBinding"));
-    els13.apiProviderBindings?.addEventListener("click", (event) => {
+    els17.editApiProviderButton?.addEventListener("click", () => call(methods2, "editApiProvider"));
+    els17.copyApiProviderButton?.addEventListener("click", () => call(methods2, "copyApiProvider"));
+    els17.addApiProviderButton?.addEventListener("click", () => call(methods2, "addApiProvider"));
+    els17.sortApiProvidersButton?.addEventListener("click", () => call(methods2, "toggleApiProviderSortMode"));
+    els17.deleteApiProviderButton?.addEventListener("click", () => call(methods2, "confirmDeleteApiProvider", els17.deleteApiProviderButton));
+    els17.cancelApiProviderEditButton?.addEventListener("click", () => call(methods2, "cancelApiProviderEdit"));
+    els17.saveApiProviderEditButton?.addEventListener("click", () => call(methods2, "saveApiProviderEdit"));
+    els17.addProviderBindingButton?.addEventListener("click", () => call(methods2, "addProviderBinding"));
+    els17.apiProviderBindings?.addEventListener("click", (event) => {
       const button = event.target?.closest?.("[data-remove-provider-binding]");
       if (button?.dataset.removeProviderBinding) call(methods2, "removeProviderBinding", button.dataset.removeProviderBinding);
     });
-    els13.apiProviderBindings?.addEventListener("change", (event) => call(methods2, "handleProviderBindingEditorChange", event));
-    els13.apiKeyRevealButton?.addEventListener("pointerdown", (event) => call(methods2, "revealApiKeyWhilePressed", event));
-    els13.apiKeyRevealButton?.addEventListener("pointerup", () => call(methods2, "hideApiKeyReveal"));
-    els13.apiKeyRevealButton?.addEventListener("pointercancel", () => call(methods2, "hideApiKeyReveal"));
-    els13.apiKeyRevealButton?.addEventListener("pointerleave", () => call(methods2, "hideApiKeyReveal"));
-    els13.apiKeyRevealButton?.addEventListener("blur", () => call(methods2, "hideApiKeyReveal"));
-    els13.apiKeyRevealButton?.addEventListener("keydown", (event) => {
+    els17.apiProviderBindings?.addEventListener("change", (event) => call(methods2, "handleProviderBindingEditorChange", event));
+    els17.apiKeyRevealButton?.addEventListener("pointerdown", (event) => call(methods2, "revealApiKeyWhilePressed", event));
+    els17.apiKeyRevealButton?.addEventListener("pointerup", () => call(methods2, "hideApiKeyReveal"));
+    els17.apiKeyRevealButton?.addEventListener("pointercancel", () => call(methods2, "hideApiKeyReveal"));
+    els17.apiKeyRevealButton?.addEventListener("pointerleave", () => call(methods2, "hideApiKeyReveal"));
+    els17.apiKeyRevealButton?.addEventListener("blur", () => call(methods2, "hideApiKeyReveal"));
+    els17.apiKeyRevealButton?.addEventListener("keydown", (event) => {
       if (event.key === " " || event.key === "Enter") call(methods2, "revealApiKeyWhilePressed", event);
     });
-    els13.apiKeyRevealButton?.addEventListener("keyup", () => call(methods2, "hideApiKeyReveal"));
-    els13.apiKey?.addEventListener("input", () => call(methods2, "updateApiKeyRevealButton"));
+    els17.apiKeyRevealButton?.addEventListener("keyup", () => call(methods2, "hideApiKeyReveal"));
+    els17.apiKey?.addEventListener("input", () => call(methods2, "updateApiKeyRevealButton"));
     call(methods2, "bindOverlayPopoverEvents");
   }
-  function bindWebUIEvents(state9, els13, methods2) {
+  function bindWebUIEvents(state12, els17, methods2) {
     call(methods2, "bindShellUiEvents");
     call(methods2, "bindFormControlEvents");
-    els13.clearPromptButton.addEventListener("click", () => {
+    els17.clearPromptButton.addEventListener("click", () => {
       preserveComposerDraft();
       call(methods2, "setPromptText", "");
       markComposerBaseline();
@@ -21102,33 +21102,33 @@
       call(methods2, "updatePromptCount");
       call(methods2, "updateRequestPreview");
     });
-    els13.quickGalleryRail?.addEventListener("mouseover", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
-    els13.quickGalleryRail?.addEventListener("focusin", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
-    els13.quickGalleryRail?.addEventListener("click", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
-    els13.quickGalleryList?.addEventListener("scroll", () => call(methods2, "scheduleQuickGalleryFocusUpdate"));
-    els13.quickGalleryList?.addEventListener("wheel", (event) => call(methods2, "handleQuickGalleryBoundaryWheel", event), { passive: false });
-    els13.addGalleryCategoryButton?.addEventListener("click", () => call(methods2, "createGalleryCategory"));
-    els13.addToGalleryClose?.addEventListener("click", () => call(methods2, "closeAddToGallery"));
-    els13.addToGalleryModal?.addEventListener("click", (event) => {
-      if (event.target === els13.addToGalleryModal) call(methods2, "closeAddToGallery");
+    els17.quickGalleryRail?.addEventListener("mouseover", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
+    els17.quickGalleryRail?.addEventListener("focusin", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
+    els17.quickGalleryRail?.addEventListener("click", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
+    els17.quickGalleryList?.addEventListener("scroll", () => call(methods2, "scheduleQuickGalleryFocusUpdate"));
+    els17.quickGalleryList?.addEventListener("wheel", (event) => call(methods2, "handleQuickGalleryBoundaryWheel", event), { passive: false });
+    els17.addGalleryCategoryButton?.addEventListener("click", () => call(methods2, "createGalleryCategory"));
+    els17.addToGalleryClose?.addEventListener("click", () => call(methods2, "closeAddToGallery"));
+    els17.addToGalleryModal?.addEventListener("click", (event) => {
+      if (event.target === els17.addToGalleryModal) call(methods2, "closeAddToGallery");
     });
-    els13.saveToGalleryButton?.addEventListener("click", () => call(methods2, "saveUploadToGallery"));
-    bindSharedTopNavSettingsEvents(els13, methods2);
-    els13.generationAvailabilityAction?.addEventListener("click", async () => {
-      if (state9.generationCatalog) {
+    els17.saveToGalleryButton?.addEventListener("click", () => call(methods2, "saveUploadToGallery"));
+    bindSharedTopNavSettingsEvents(els17, methods2);
+    els17.generationAvailabilityAction?.addEventListener("click", async () => {
+      if (state12.generationCatalog) {
         call(methods2, "openGenerationProviderSettings");
         return;
       }
-      els13.generationAvailabilityAction.disabled = true;
+      els17.generationAvailabilityAction.disabled = true;
       try {
         await call(methods2, "refreshGenerationCatalog");
       } finally {
-        els13.generationAvailabilityAction.disabled = false;
+        els17.generationAvailabilityAction.disabled = false;
       }
     });
-    els13.runButton.addEventListener("click", () => call(methods2, "runTask"));
-    document.addEventListener("keydown", (event) => handleRunTaskShortcut(event, els13, methods2));
-    els13.refreshButton.addEventListener("click", () => {
+    els17.runButton.addEventListener("click", () => call(methods2, "runTask"));
+    document.addEventListener("keydown", (event) => handleRunTaskShortcut(event, els17, methods2));
+    els17.refreshButton.addEventListener("click", () => {
       void handleRefreshButtonClick(methods2);
     });
     call(methods2, "bindTaskListControlEvents");
@@ -21138,8 +21138,8 @@
   function call2(methods2, name, ...args) {
     return methods2[name]?.(...args);
   }
-  function bootWebUI(state9, els13, methods2) {
-    bindWebUIEvents(state9, els13, methods2);
+  function bootWebUI(state12, els17, methods2) {
+    bindWebUIEvents(state12, els17, methods2);
     call2(methods2, "restoreThemePreference");
     call2(methods2, "restoreSidebarWidth");
     call2(methods2, "restoreMainModel");
@@ -21542,9 +21542,9 @@
   }
 
   // codex_image/webui/frontend/src/legacy-bridge.ts
-  function installLegacyBridge(bridge13) {
-    window.__codexImageWebUI = bridge13;
-    return bridge13;
+  function installLegacyBridge(bridge16) {
+    window.__codexImageWebUI = bridge16;
+    return bridge16;
   }
   function bindBridgeMethod(name, options = {}) {
     const proxy2 = (...args) => {
@@ -21561,122 +21561,122 @@
   }
 
   // codex_image/webui/frontend/src/task-list-state.ts
-  function setTasks(state9, tasks) {
-    state9.tasks = tasks;
+  function setTasks(state12, tasks) {
+    state12.tasks = tasks;
   }
-  function unshiftTask(state9, task) {
-    state9.tasks.unshift(task);
+  function unshiftTask(state12, task) {
+    state12.tasks.unshift(task);
   }
-  function pushTask(state9, task) {
-    state9.tasks.push(task);
+  function pushTask(state12, task) {
+    state12.tasks.push(task);
   }
-  function mapTasks(state9, map) {
-    state9.tasks = state9.tasks.map(map);
+  function mapTasks(state12, map) {
+    state12.tasks = state12.tasks.map(map);
   }
-  function upsertTask(state9, task, isOlder) {
+  function upsertTask(state12, task, isOlder) {
     if (!task?.task_id) return "invalid";
     const taskId = String(task.task_id);
-    const previousIndex = state9.tasks.findIndex((item) => String(item?.task_id) === taskId);
+    const previousIndex = state12.tasks.findIndex((item) => String(item?.task_id) === taskId);
     if (previousIndex === -1) {
-      state9.tasks.unshift(task);
+      state12.tasks.unshift(task);
       return "inserted";
     }
-    if (isOlder(state9.tasks[previousIndex], task)) return "stale";
-    state9.tasks = state9.tasks.map((item, index) => index === previousIndex ? task : item);
+    if (isOlder(state12.tasks[previousIndex], task)) return "stale";
+    state12.tasks = state12.tasks.map((item, index) => index === previousIndex ? task : item);
     return "replaced";
   }
-  function selectTask(state9, taskId) {
-    state9.selectedTaskId = taskId;
+  function selectTask(state12, taskId) {
+    state12.selectedTaskId = taskId;
   }
-  function setPendingTaskId(state9, taskId) {
-    state9.pendingTaskId = taskId;
+  function setPendingTaskId(state12, taskId) {
+    state12.pendingTaskId = taskId;
   }
-  function invalidateHistoryTaskReveal(state9) {
-    state9.historyTaskReveal = null;
-    state9.historyTaskRevealSeq += 1;
+  function invalidateHistoryTaskReveal(state12) {
+    state12.historyTaskReveal = null;
+    state12.historyTaskRevealSeq += 1;
   }
-  function activateHistoryTaskReveal(state9, reveal) {
-    state9.historyTaskReveal = reveal;
+  function activateHistoryTaskReveal(state12, reveal) {
+    state12.historyTaskReveal = reveal;
   }
-  function invalidateTasksRenderKey(state9) {
-    state9.tasksRenderKey = null;
+  function invalidateTasksRenderKey(state12) {
+    state12.tasksRenderKey = null;
   }
-  function bumpTasksRequestSeq(state9) {
-    state9.tasksRequestSeq += 1;
-    return state9.tasksRequestSeq;
+  function bumpTasksRequestSeq(state12) {
+    state12.tasksRequestSeq += 1;
+    return state12.tasksRequestSeq;
   }
-  function applyQueueStateToSlice(state9, queue) {
-    state9.queue = queue;
+  function applyQueueStateToSlice(state12, queue) {
+    state12.queue = queue;
   }
-  function setQueueRenderKey(state9, key2) {
-    state9.queueRenderKey = key2;
+  function setQueueRenderKey(state12, key2) {
+    state12.queueRenderKey = key2;
   }
-  function bumpQueueRequestSeq(state9) {
-    state9.queueRequestSeq += 1;
-    return state9.queueRequestSeq;
+  function bumpQueueRequestSeq(state12) {
+    state12.queueRequestSeq += 1;
+    return state12.queueRequestSeq;
   }
-  function setQueueDispatchSyncTimerId(state9, timerId) {
-    state9.queueDispatchSyncTimerId = timerId;
+  function setQueueDispatchSyncTimerId(state12, timerId) {
+    state12.queueDispatchSyncTimerId = timerId;
   }
-  function setRealtimeSource(state9, source) {
-    state9.realtimeSource = source;
+  function setRealtimeSource(state12, source) {
+    state12.realtimeSource = source;
   }
-  function setRealtimeSnapshotNeedsArchiveMigration(state9, needs) {
-    state9.realtimeSnapshotNeedsArchiveMigration = needs;
+  function setRealtimeSnapshotNeedsArchiveMigration(state12, needs) {
+    state12.realtimeSnapshotNeedsArchiveMigration = needs;
   }
-  function applySidebarGroupSnapshot(state9, taskGroups) {
-    state9.taskSidebarGroupLoadError = null;
-    state9.taskSidebarGroupCounts = Object.fromEntries(
+  function applySidebarGroupSnapshot(state12, taskGroups) {
+    state12.taskSidebarGroupLoadError = null;
+    state12.taskSidebarGroupCounts = Object.fromEntries(
       taskGroups.map((group) => [String(group?.key || ""), Math.max(0, Number(group?.count || 0))])
     );
-    state9.taskSidebarGroupLoadedCounts = Object.fromEntries(
+    state12.taskSidebarGroupLoadedCounts = Object.fromEntries(
       taskGroups.map((group) => [String(group?.key || ""), Array.isArray(group?.tasks) ? group.tasks.length : 0])
     );
   }
-  function setSidebarGroupLoading(state9, key2) {
-    state9.taskSidebarGroupLoading = key2;
+  function setSidebarGroupLoading(state12, key2) {
+    state12.taskSidebarGroupLoading = key2;
   }
-  function setSidebarGroupLoadError(state9, key2) {
-    state9.taskSidebarGroupLoadError = key2;
+  function setSidebarGroupLoadError(state12, key2) {
+    state12.taskSidebarGroupLoadError = key2;
   }
-  function setSidebarGroupCount(state9, key2, count) {
-    state9.taskSidebarGroupCounts[key2] = count;
+  function setSidebarGroupCount(state12, key2, count) {
+    state12.taskSidebarGroupCounts[key2] = count;
   }
-  function setSidebarGroupLoadedCount(state9, key2, count) {
-    state9.taskSidebarGroupLoadedCounts[key2] = count;
+  function setSidebarGroupLoadedCount(state12, key2, count) {
+    state12.taskSidebarGroupLoadedCounts[key2] = count;
   }
-  function clearExpandedTaskGroupAnimationPending(state9) {
-    state9.expandedTaskGroupAnimationPending = false;
+  function clearExpandedTaskGroupAnimationPending(state12) {
+    state12.expandedTaskGroupAnimationPending = false;
   }
-  function applyTaskSearchHistoryResults(state9, tasks, resultIds, query) {
-    state9.tasks = tasks;
-    state9.taskSearchHistoryResultIds = resultIds;
-    state9.taskSearchHistoryResultQuery = query;
-    state9.tasksRenderKey = null;
+  function applyTaskSearchHistoryResults(state12, tasks, resultIds, query) {
+    state12.tasks = tasks;
+    state12.taskSearchHistoryResultIds = resultIds;
+    state12.taskSearchHistoryResultQuery = query;
+    state12.tasksRenderKey = null;
   }
-  function clearTaskSearchHistoryResultsInState(state9, keep) {
-    const previousResultIds = new Set((state9.taskSearchHistoryResultIds || []).map(String));
+  function clearTaskSearchHistoryResultsInState(state12, keep) {
+    const previousResultIds = new Set((state12.taskSearchHistoryResultIds || []).map(String));
     if (!previousResultIds.size) return;
-    state9.tasks = state9.tasks.filter((task) => {
+    state12.tasks = state12.tasks.filter((task) => {
       const taskId = String(task?.task_id || "");
       return !previousResultIds.has(taskId) || keep(task);
     });
-    state9.taskSearchHistoryResultIds = [];
-    state9.taskSearchHistoryResultQuery = "";
-    state9.tasksRenderKey = null;
+    state12.taskSearchHistoryResultIds = [];
+    state12.taskSearchHistoryResultQuery = "";
+    state12.tasksRenderKey = null;
   }
-  function startRunFeedbackInState(state9, { actionLabel, startedAt, timerId }) {
-    state9.runFeedbackAction = actionLabel;
-    state9.runStartedAt = startedAt;
-    state9.runTimerId = timerId;
+  function startRunFeedbackInState(state12, { actionLabel, startedAt, timerId }) {
+    state12.runFeedbackAction = actionLabel;
+    state12.runStartedAt = startedAt;
+    state12.runTimerId = timerId;
   }
-  function stopRunFeedbackInState(state9) {
-    state9.runTimerId = null;
-    state9.runStartedAt = null;
-    state9.runFeedbackAction = null;
+  function stopRunFeedbackInState(state12) {
+    state12.runTimerId = null;
+    state12.runStartedAt = null;
+    state12.runFeedbackAction = null;
   }
-  function setUiClockTimerId(state9, timerId) {
-    state9.uiClockTimerId = timerId;
+  function setUiClockTimerId(state12, timerId) {
+    state12.uiClockTimerId = timerId;
   }
 
   // codex_image/webui/frontend/src/task-cancellation.ts
@@ -21696,32 +21696,32 @@
     const incomingTime = Date.parse(incoming?.updated_at || incoming?.created_at || "");
     return Number.isFinite(previousTime) && Number.isFinite(incomingTime) && incomingTime < previousTime;
   }
-  function versionState(state9, version) {
+  function versionState(state12, version) {
     if (!version || !version.instance || !Number.isSafeInteger(version.revision) || version.revision < 1) return null;
-    let current = syncStates.get(state9);
+    let current = syncStates.get(state12);
     if (current?.retired.has(version.instance)) return false;
     if (!current || current.instance !== version.instance) {
       const retired = current?.retired || /* @__PURE__ */ new Set();
       if (current) retired.add(current.instance);
       current = { instance: version.instance, retired, queue: 0, tasks: 0, lastChange: 0, changes: /* @__PURE__ */ new Map() };
-      syncStates.set(state9, current);
+      syncStates.set(state12, current);
     }
     return current;
   }
-  function acceptQueueSnapshot(state9, version) {
-    const current = versionState(state9, version);
+  function acceptQueueSnapshot(state12, version) {
+    const current = versionState(state12, version);
     if (current === false) return false;
     if (!current || !version) return true;
     if (version.revision < Math.max(current.queue, current.tasks, current.lastChange)) return false;
     current.queue = version.revision;
     return true;
   }
-  function queueSnapshotIsNewer(state9, version) {
-    const current = versionState(state9, version);
+  function queueSnapshotIsNewer(state12, version) {
+    const current = versionState(state12, version);
     return current === null || Boolean(current && version && current.queue > version.revision);
   }
-  function reconcileTaskSnapshot(state9, tasks, version) {
-    const current = versionState(state9, version);
+  function reconcileTaskSnapshot(state12, tasks, version) {
+    const current = versionState(state12, version);
     if (current === false) return null;
     if (!current || !version) return tasks;
     if (version.revision < current.tasks) return null;
@@ -21741,8 +21741,8 @@
     }
     return reconciled;
   }
-  function acceptTaskUpdate(state9, task, version) {
-    const current = versionState(state9, version);
+  function acceptTaskUpdate(state12, task, version) {
+    const current = versionState(state12, version);
     if (current === false || !task?.task_id) return false;
     if (!current || !version) return true;
     const id = String(task.task_id);
@@ -21780,17 +21780,17 @@
   var getPromptText = (...args) => legacyMethod("getPromptText", ...args);
   var syncRunButtonLabel = (...args) => legacyMethod("syncRunButtonLabel", ...args);
   function updateTaskInState(task) {
-    const state9 = getLegacyBridge().state;
+    const state12 = getLegacyBridge().state;
     if (!task?.task_id) return false;
     const taskId = String(task.task_id);
-    const previousTask = state9.tasks.find((item) => String(item.task_id) === taskId);
+    const previousTask = state12.tasks.find((item) => String(item.task_id) === taskId);
     if (previousTask?.local_pending && !taskUpdateIsOlder(previousTask, task)) {
       revokeTaskUploadPreviewUrls(previousTask);
     }
-    const result = upsertTask(state9, task, taskUpdateIsOlder);
+    const result = upsertTask(state12, task, taskUpdateIsOlder);
     if (result === "stale" || result === "invalid") return false;
-    if (result === "replaced" && state9.pendingTaskId && String(state9.pendingTaskId) === taskId && !task.local_pending) {
-      setPendingTaskId(state9, null);
+    if (result === "replaced" && state12.pendingTaskId && String(state12.pendingTaskId) === taskId && !task.local_pending) {
+      setPendingTaskId(state12, null);
     }
     return true;
   }
@@ -21816,25 +21816,25 @@
   }
   var uiClockVisibilityBound = false;
   function startUiClock() {
-    const state9 = getLegacyBridge().state;
+    const state12 = getLegacyBridge().state;
     if (!uiClockVisibilityBound) {
       uiClockVisibilityBound = true;
       document.addEventListener("visibilitychange", handleUiClockVisibilityChange);
     }
-    if (state9.uiClockTimerId || document.hidden) return;
-    setUiClockTimerId(state9, window.setInterval(updateElapsedDisplays, 100));
+    if (state12.uiClockTimerId || document.hidden) return;
+    setUiClockTimerId(state12, window.setInterval(updateElapsedDisplays, 100));
   }
   function handleUiClockVisibilityChange() {
-    const state9 = getLegacyBridge().state;
+    const state12 = getLegacyBridge().state;
     if (document.hidden) {
-      if (state9.uiClockTimerId) {
-        window.clearInterval(state9.uiClockTimerId);
-        setUiClockTimerId(state9, null);
+      if (state12.uiClockTimerId) {
+        window.clearInterval(state12.uiClockTimerId);
+        setUiClockTimerId(state12, null);
       }
       return;
     }
-    if (!state9.uiClockTimerId) {
-      setUiClockTimerId(state9, window.setInterval(updateElapsedDisplays, 100));
+    if (!state12.uiClockTimerId) {
+      setUiClockTimerId(state12, window.setInterval(updateElapsedDisplays, 100));
       updateElapsedDisplays();
     }
   }
@@ -21874,12 +21874,12 @@
     });
   }
   function updateTaskElapsedDisplays() {
-    const { state: state9, els: els13 } = getLegacyBridge();
-    const activeTasks = state9.tasks.filter((task) => taskNeedsElapsedTick(task));
+    const { state: state12, els: els17 } = getLegacyBridge();
+    const activeTasks = state12.tasks.filter((task) => taskNeedsElapsedTick(task));
     if (!activeTasks.length) return;
     const tasksById = new Map(activeTasks.map((task) => [String(task.task_id || ""), task]));
     const visited = /* @__PURE__ */ new Set();
-    for (const root of /* @__PURE__ */ new Set([els13.taskActiveList, els13.taskList])) {
+    for (const root of /* @__PURE__ */ new Set([els17.taskActiveList, els17.taskList])) {
       if (!(root instanceof HTMLElement)) continue;
       root.querySelectorAll(".task-card[data-task-id]").forEach((card) => {
         if (visited.has(card)) return;
@@ -21890,9 +21890,9 @@
     }
   }
   function updatePreviewElapsedDisplay() {
-    const { els: els13 } = getLegacyBridge();
-    if (!els13.previewGrid) return;
-    els13.previewGrid.querySelectorAll("[data-preview-elapsed]").forEach((element) => {
+    const { els: els17 } = getLegacyBridge();
+    if (!els17.previewGrid) return;
+    els17.previewGrid.querySelectorAll("[data-preview-elapsed]").forEach((element) => {
       updateElapsedTimerElement(element, elapsedMillisecondsSince(element.dataset.previewStart));
     });
   }
@@ -21928,59 +21928,59 @@
     }
   }
   function updatePromptCount() {
-    const { els: els13 } = getLegacyBridge();
-    if (!els13.charCount) return;
-    els13.charCount.textContent = `${getPromptText().length}`;
+    const { els: els17 } = getLegacyBridge();
+    if (!els17.charCount) return;
+    els17.charCount.textContent = `${getPromptText().length}`;
     if (getPromptText().trim()) {
-      els13.promptEditor?.removeAttribute("aria-invalid");
+      els17.promptEditor?.removeAttribute("aria-invalid");
       const fieldError = document.getElementById("promptValidationError");
       if (fieldError) fieldError.hidden = true;
-      if (els13.statusText?.textContent === translate("status.emptyPrompt")) {
-        els13.statusText.textContent = "";
-        els13.statusText.classList.remove("error");
+      if (els17.statusText?.textContent === translate("status.emptyPrompt")) {
+        els17.statusText.textContent = "";
+        els17.statusText.classList.remove("error");
       }
     }
   }
   function addPendingTask(task) {
-    const state9 = getLegacyBridge().state;
-    invalidateHistoryTaskReveal(state9);
-    setPendingTaskId(state9, task.task_id);
-    selectTask(state9, task.task_id);
-    setTasks(state9, [task, ...state9.tasks.filter((item) => item.task_id !== task.task_id)]);
+    const state12 = getLegacyBridge().state;
+    invalidateHistoryTaskReveal(state12);
+    setPendingTaskId(state12, task.task_id);
+    selectTask(state12, task.task_id);
+    setTasks(state12, [task, ...state12.tasks.filter((item) => item.task_id !== task.task_id)]);
     renderTasks();
     renderPreview(task);
   }
   function replacePendingTask(pendingTaskId, completedTask) {
-    const state9 = getLegacyBridge().state;
-    const currentTask = state9.tasks.find((task) => task.task_id === completedTask.task_id && !task.local_pending);
+    const state12 = getLegacyBridge().state;
+    const currentTask = state12.tasks.find((task) => task.task_id === completedTask.task_id && !task.local_pending);
     if (currentTask && taskUpdateIsOlder(currentTask, completedTask)) completedTask = currentTask;
-    const removedPendingTasks = state9.tasks.filter((task) => task?.local_pending && (task.task_id === completedTask.task_id || task.task_id === pendingTaskId));
-    setTasks(state9, [
+    const removedPendingTasks = state12.tasks.filter((task) => task?.local_pending && (task.task_id === completedTask.task_id || task.task_id === pendingTaskId));
+    setTasks(state12, [
       completedTask,
-      ...state9.tasks.filter((task) => task.task_id !== completedTask.task_id && task.task_id !== pendingTaskId)
+      ...state12.tasks.filter((task) => task.task_id !== completedTask.task_id && task.task_id !== pendingTaskId)
     ]);
     removedPendingTasks.forEach(revokeTaskUploadPreviewUrls);
-    selectTask(state9, completedTask.task_id);
-    setPendingTaskId(state9, null);
+    selectTask(state12, completedTask.task_id);
+    setPendingTaskId(state12, null);
     renderTasks();
     renderPreview(completedTask);
   }
   function markPendingTaskFailed(pendingTaskId, message) {
-    const state9 = getLegacyBridge().state;
-    const task = state9.tasks.find((item) => item.task_id === pendingTaskId);
+    const state12 = getLegacyBridge().state;
+    const task = state12.tasks.find((item) => item.task_id === pendingTaskId);
     if (!task) return;
     task.status = "failed";
     task.error = message;
     task.updated_at = (/* @__PURE__ */ new Date()).toISOString();
-    selectTask(state9, pendingTaskId);
-    setPendingTaskId(state9, null);
+    selectTask(state12, pendingTaskId);
+    setPendingTaskId(state12, null);
     renderTasks();
     renderPreview(task);
   }
   function startRunFeedback(task, actionLabel = null) {
-    const { state: state9 } = getLegacyBridge();
+    const { state: state12 } = getLegacyBridge();
     stopRunFeedback();
-    startRunFeedbackInState(state9, {
+    startRunFeedbackInState(state12, {
       actionLabel,
       startedAt: timestampMs(task.started_at || task.created_at) || Date.now(),
       timerId: window.setInterval(updateRunFeedback, 100)
@@ -21988,22 +21988,22 @@
     updateRunFeedback();
   }
   function updateRunFeedback() {
-    const { state: state9 } = getLegacyBridge();
-    if (!state9.runStartedAt) return;
-    const elapsed = formatDurationTenths(elapsedMillisecondsSince(state9.runStartedAt));
-    const action = state9.runFeedbackAction || (state9.mode === "edit" ? translate("runFeedback.editing") : translate("runFeedback.generating"));
+    const { state: state12 } = getLegacyBridge();
+    if (!state12.runStartedAt) return;
+    const elapsed = formatDurationTenths(elapsedMillisecondsSince(state12.runStartedAt));
+    const action = state12.runFeedbackAction || (state12.mode === "edit" ? translate("runFeedback.editing") : translate("runFeedback.generating"));
     setStatus(formatTranslation("runFeedback.status", { action, elapsed }), "running");
     updateElapsedDisplays();
-    if (state9.selectedTaskId === state9.pendingTaskId) {
+    if (state12.selectedTaskId === state12.pendingTaskId) {
       renderPreview();
     }
   }
   function stopRunFeedback() {
-    const { state: state9 } = getLegacyBridge();
-    if (state9.runTimerId) {
-      window.clearInterval(state9.runTimerId);
+    const { state: state12 } = getLegacyBridge();
+    if (state12.runTimerId) {
+      window.clearInterval(state12.runTimerId);
     }
-    stopRunFeedbackInState(state9);
+    stopRunFeedbackInState(state12);
     syncRunButtonLabel();
   }
 
@@ -23220,26 +23220,26 @@
   // codex_image/webui/frontend/src/background-controls.ts
   var transparentPreference = false;
   function setBackgroundControl(value) {
-    const { els: els13 } = getLegacyBridge();
+    const { els: els17 } = getLegacyBridge();
     const background = value === "transparent" || value === "opaque" ? value : "auto";
     transparentPreference = background === "transparent";
-    if (els13.background) els13.background.value = background;
-    if (els13.transparentBackground) els13.transparentBackground.checked = background === "transparent";
+    if (els17.background) els17.background.value = background;
+    if (els17.transparentBackground) els17.transparentBackground.checked = background === "transparent";
   }
   function updateTransparencyControls() {
-    const { els: els13, state: state9 } = getLegacyBridge();
-    if (!els13.transparentBackground) return;
-    const supported = isGptImageModel(state9.generationCatalog, state9.selectedModelId);
-    const formatSupported = ["png", "webp", "svg"].includes(els13.outputFormat?.value || "png");
-    if (els13.background?.value === "transparent") transparentPreference = true;
+    const { els: els17, state: state12 } = getLegacyBridge();
+    if (!els17.transparentBackground) return;
+    const supported = isGptImageModel(state12.generationCatalog, state12.selectedModelId);
+    const formatSupported = ["png", "webp", "svg"].includes(els17.outputFormat?.value || "png");
+    if (els17.background?.value === "transparent") transparentPreference = true;
     const enabled = supported && formatSupported && transparentPreference;
-    if (supported && els13.background) {
-      if (enabled) els13.background.value = "transparent";
-      else if (els13.background.value === "transparent") els13.background.value = "auto";
+    if (supported && els17.background) {
+      if (enabled) els17.background.value = "transparent";
+      else if (els17.background.value === "transparent") els17.background.value = "auto";
     }
-    els13.transparentBackground.checked = enabled;
-    els13.transparentBackground.disabled = !supported || !formatSupported;
-    els13.transparentBackgroundField?.classList.toggle("hidden", !supported || gptModelAtLeast26(state9.generationCatalog, state9.selectedModelId) && !formatSupported);
+    els17.transparentBackground.checked = enabled;
+    els17.transparentBackground.disabled = !supported || !formatSupported;
+    els17.transparentBackgroundField?.classList.toggle("hidden", !supported || gptModelAtLeast26(state12.generationCatalog, state12.selectedModelId) && !formatSupported);
     const label = document.getElementById("transparentBackgroundLabel");
     const labelKey = formatSupported ? "output.transparentBackground" : "output.transparencyUnavailable";
     if (label) {
@@ -23247,8 +23247,8 @@
       label.textContent = translate(labelKey);
       label.title = label.textContent;
     }
-    if (els13.transparentBackgroundField) {
-      els13.transparentBackgroundField.title = formatSupported ? "" : translate("output.transparencyFormat");
+    if (els17.transparentBackgroundField) {
+      els17.transparentBackgroundField.title = formatSupported ? "" : translate("output.transparencyFormat");
     }
   }
 
@@ -23793,23 +23793,23 @@
     return eligible[0]?.id ?? null;
   }
   function selectedProviderBinding() {
-    const { state: state9 } = getLegacyBridge();
-    const provider = state9.generationCatalog?.providers.find((item) => item.id === state9.selectedProviderId);
-    const candidates = provider?.bindings.filter((binding) => binding.canonical_model_id === state9.selectedModelId && binding.operations.includes(state9.mode) && binding.available !== false) || [];
-    return candidates.find((binding) => binding.id === state9.selectedProviderBindingId) || candidates[0] || null;
+    const { state: state12 } = getLegacyBridge();
+    const provider = state12.generationCatalog?.providers.find((item) => item.id === state12.selectedProviderId);
+    const candidates = provider?.bindings.filter((binding) => binding.canonical_model_id === state12.selectedModelId && binding.operations.includes(state12.mode) && binding.available !== false) || [];
+    return candidates.find((binding) => binding.id === state12.selectedProviderBindingId) || candidates[0] || null;
   }
   function syncCodexCatalogMode(mode) {
-    const { state: state9 } = getLegacyBridge();
-    const catalog = state9.generationCatalog;
+    const { state: state12 } = getLegacyBridge();
+    const catalog = state12.generationCatalog;
     if (!catalog) return;
     catalog.codex.mode = mode;
-    if (state9.selectedProviderId !== "codex") return;
+    if (state12.selectedProviderId !== "codex") return;
     const selected = preferredProviderBinding(
-      eligibleProviderBindings(catalog, state9.selectedModelId, state9.mode),
+      eligibleProviderBindings(catalog, state12.selectedModelId, state12.mode),
       "codex",
       mode
     );
-    if (selected) state9.selectedProviderBindingId = selected.binding.id;
+    if (selected) state12.selectedProviderBindingId = selected.binding.id;
     renderProviderSelection();
   }
   function settingsTabForProvider(_providerId) {
@@ -23833,20 +23833,20 @@
     }
   }
   function renderProviderSelection() {
-    const { state: state9, els: els13 } = getLegacyBridge();
-    const select = els13.generationProviderSelect;
-    const catalog = state9.generationCatalog;
-    const entries = catalog ? providerMenuBindings(catalog, state9.selectedModelId, state9.mode) : [];
+    const { state: state12, els: els17 } = getLegacyBridge();
+    const select = els17.generationProviderSelect;
+    const catalog = state12.generationCatalog;
+    const entries = catalog ? providerMenuBindings(catalog, state12.selectedModelId, state12.mode) : [];
     const resolved = catalog ? resolveProviderSelection(
-      entries.filter((entry) => entry.binding.canonical_model_id === state9.selectedModelId),
-      state9.lastProviderSelectionByModel[state9.selectedModelId || ""],
-      state9.lastProviderByModel[state9.selectedModelId || ""],
-      catalog.default_provider_by_model[state9.selectedModelId || ""],
+      entries.filter((entry) => entry.binding.canonical_model_id === state12.selectedModelId),
+      state12.lastProviderSelectionByModel[state12.selectedModelId || ""],
+      state12.lastProviderByModel[state12.selectedModelId || ""],
+      catalog.default_provider_by_model[state12.selectedModelId || ""],
       catalog.codex.mode
     ) : null;
-    state9.selectedProviderId = resolved?.provider.id || null;
-    state9.selectedProviderBindingId = resolved?.binding.id || null;
-    state9.authAvailable = Boolean(resolved);
+    state12.selectedProviderId = resolved?.provider.id || null;
+    state12.selectedProviderBindingId = resolved?.binding.id || null;
+    state12.authAvailable = Boolean(resolved);
     if (select) {
       select.replaceChildren();
       if (!resolved) {
@@ -23871,35 +23871,35 @@
       select.setAttribute("aria-invalid", resolved ? "false" : "true");
       syncThemedSelect(select);
     }
-    if ((catalog || state9.generationCatalogError) && els13.statusText?.dataset.statusSource === "codex-health") {
+    if ((catalog || state12.generationCatalogError) && els17.statusText?.dataset.statusSource === "codex-health") {
       getLegacyBridge().methods.setStatus?.("", "");
     }
-    if (els13.runButton) els13.runButton.disabled = !resolved;
-    if (els13.generationAvailabilityNotice) {
-      els13.generationAvailabilityNotice.hidden = Boolean(resolved) || !catalog && !state9.generationCatalogError;
-      els13.generationAvailabilityMessage.textContent = translate(catalog ? "modelSelection.setupRequired" : "modelSelection.catalogLoadFailed");
-      els13.generationAvailabilityAction.textContent = translate(catalog ? "modelSelection.openSettings" : "action.refresh");
+    if (els17.runButton) els17.runButton.disabled = !resolved;
+    if (els17.generationAvailabilityNotice) {
+      els17.generationAvailabilityNotice.hidden = Boolean(resolved) || !catalog && !state12.generationCatalogError;
+      els17.generationAvailabilityMessage.textContent = translate(catalog ? "modelSelection.setupRequired" : "modelSelection.catalogLoadFailed");
+      els17.generationAvailabilityAction.textContent = translate(catalog ? "modelSelection.openSettings" : "action.refresh");
     }
   }
   function selectGenerationProvider(selectionOrProviderId) {
-    const { state: state9 } = getLegacyBridge();
-    const catalog = state9.generationCatalog;
-    if (!catalog || !state9.selectedModelId) return;
-    const entries = providerMenuBindings(catalog, state9.selectedModelId, state9.mode);
-    const selected = entries.find((entry) => entry.selectionKey === selectionOrProviderId) || preferredProviderBinding(entries.filter((entry) => entry.binding.canonical_model_id === state9.selectedModelId), selectionOrProviderId, catalog.codex.mode) || preferredProviderBinding(entries, selectionOrProviderId, catalog.codex.mode);
+    const { state: state12 } = getLegacyBridge();
+    const catalog = state12.generationCatalog;
+    if (!catalog || !state12.selectedModelId) return;
+    const entries = providerMenuBindings(catalog, state12.selectedModelId, state12.mode);
+    const selected = entries.find((entry) => entry.selectionKey === selectionOrProviderId) || preferredProviderBinding(entries.filter((entry) => entry.binding.canonical_model_id === state12.selectedModelId), selectionOrProviderId, catalog.codex.mode) || preferredProviderBinding(entries, selectionOrProviderId, catalog.codex.mode);
     if (!selected) {
       renderProviderSelection();
       return;
     }
     const modelId = selected.binding.canonical_model_id;
-    state9.lastProviderByModel[modelId] = selected.provider.id;
-    state9.lastProviderSelectionByModel[modelId] = selected.selectionKey;
-    if (modelId !== state9.selectedModelId) {
+    state12.lastProviderByModel[modelId] = selected.provider.id;
+    state12.lastProviderSelectionByModel[modelId] = selected.selectionKey;
+    if (modelId !== state12.selectedModelId) {
       getLegacyBridge().methods.selectConcreteModel?.(modelId);
       return;
     }
-    state9.selectedProviderId = selected.provider.id;
-    state9.selectedProviderBindingId = selected.binding.id;
+    state12.selectedProviderId = selected.provider.id;
+    state12.selectedProviderBindingId = selected.binding.id;
     getLegacyBridge().methods.persistModelSelection?.();
     renderProviderSelection();
     getLegacyBridge().methods.updateModeSpecificSettings?.();
@@ -23921,7 +23921,7 @@
 
   // codex_image/webui/frontend/src/gpt-model-controls.ts
   function syncGptModelControls(model) {
-    const { els: els13, state: state9 } = getLegacyBridge();
+    const { els: els17, state: state12 } = getLegacyBridge();
     const quality = model.parameters.find((parameter) => parameter.id === "gpt.quality");
     const format = model.parameters.find((parameter) => parameter.id === "output.format");
     const extended = !!quality?.allowed_values.includes("max");
@@ -23931,44 +23931,44 @@
     root?.classList.toggle("extended-quality", extended);
     root?.classList.toggle("image26-controls", complexity);
     document.getElementById("complexityField")?.classList.toggle("hidden", !complexity);
-    if (els13.complexity) els13.complexity.disabled = !complexity;
+    if (els17.complexity) els17.complexity.disabled = !complexity;
     document.querySelectorAll("#qualityGroup [data-val]").forEach((button) => {
       const supported = quality?.allowed_values.includes(button.dataset.val) ?? true;
       button.hidden = !supported;
       button.classList.toggle("hidden", !supported);
       button.disabled = !supported;
     });
-    for (const option2 of Array.from(els13.quality?.options || [])) {
+    for (const option2 of Array.from(els17.quality?.options || [])) {
       option2.disabled = !(quality?.allowed_values.includes(option2.value) ?? true);
     }
-    const select = els13.outputFormat;
+    const select = els17.outputFormat;
     if (!select) return;
     for (const option2 of Array.from(select.options)) {
       const supported = format?.allowed_values.includes(option2.value) ?? ["png", "jpeg", "webp"].includes(option2.value);
       option2.hidden = !supported;
-      option2.disabled = !supported || state9.mode === "edit" && ["svg", "gif"].includes(option2.value);
+      option2.disabled = !supported || state12.mode === "edit" && ["svg", "gif"].includes(option2.value);
     }
     if (select.selectedOptions[0]?.disabled) select.value = "png";
     if (complexity) mountThemedSelect(select);
     select.closest(".themed-select")?.classList.toggle("hidden", !complexity);
-    els13.outputFormatGroup?.classList.toggle("hidden", complexity);
+    els17.outputFormatGroup?.classList.toggle("hidden", complexity);
     syncThemedSelect(select);
   }
 
   // codex_image/webui/frontend/src/output-size-layout.ts
   function setCustomSizeModeLayout(isCustom) {
-    const { els: els13, state: state9 } = getLegacyBridge();
+    const { els: els17, state: state12 } = getLegacyBridge();
     const preset = document.getElementById("presetSizeFields");
     if (preset) {
       preset.inert = isCustom;
       preset.setAttribute("aria-hidden", String(isCustom));
     }
-    if (els13.customSize) {
-      els13.customSize.inert = !isCustom;
-      els13.customSize.setAttribute("aria-hidden", String(!isCustom));
+    if (els17.customSize) {
+      els17.customSize.inert = !isCustom;
+      els17.customSize.setAttribute("aria-hidden", String(!isCustom));
     }
-    els13.settingsGrid?.classList.toggle("custom-size-mode", isCustom);
-    state9.customSizeMode = isCustom;
+    els17.settingsGrid?.classList.toggle("custom-size-mode", isCustom);
+    state12.customSizeMode = isCustom;
   }
 
   // codex_image/webui/frontend/src/aspect-ratio-controls.ts
@@ -24278,11 +24278,11 @@
     return Object.fromEntries(model.parameters.filter((definition) => definition.operations.includes(operation)).filter((definition) => definition.control !== "notice").filter((definition) => definition.visible_when.every((condition) => conditionMatches(condition, values))).map((definition) => [definition.id, cloneValue(values[definition.id])]));
   }
   function activeParameterValues(model) {
-    const { state: state9 } = getLegacyBridge();
+    const { state: state12 } = getLegacyBridge();
     return activeParameterValuesFor(
       model,
-      state9.mode,
-      state9.parameterDraftsByModel[model.id] || {}
+      state12.mode,
+      state12.parameterDraftsByModel[model.id] || {}
     );
   }
   function fieldShell(definition) {
@@ -24304,8 +24304,8 @@
   }
   function interactiveModel(context) {
     if (context.readOnly) return context.model;
-    const { state: state9 } = getLegacyBridge();
-    return state9.generationCatalog?.models.find((model) => model.id === state9.selectedModelId) || context.model;
+    const { state: state12 } = getLegacyBridge();
+    return state12.generationCatalog?.models.find((model) => model.id === state12.selectedModelId) || context.model;
   }
   function commitValue(context, definition, value, rerender = false) {
     if (context.readOnly) return;
@@ -24484,12 +24484,12 @@
     return renderNumeric(definition, value, context, false);
   }
   function setValidationError(modelId, parameterId, message) {
-    const { state: state9, els: els13 } = getLegacyBridge();
-    const errors = state9.parameterValidationErrorsByModel[modelId] || {};
+    const { state: state12, els: els17 } = getLegacyBridge();
+    const errors = state12.parameterValidationErrorsByModel[modelId] || {};
     if (message) errors[parameterId] = message;
     else delete errors[parameterId];
-    state9.parameterValidationErrorsByModel[modelId] = errors;
-    if (els13.runButton) els13.runButton.disabled = !state9.authAvailable || Object.keys(errors).length > 0;
+    state12.parameterValidationErrorsByModel[modelId] = errors;
+    if (els17.runButton) els17.runButton.disabled = !state12.authAvailable || Object.keys(errors).length > 0;
   }
   function renderText(definition, value, context) {
     const field = fieldShell(definition);
@@ -24762,67 +24762,67 @@
     refreshSegmentedIndicators();
   }
   function ensureModelDraft(model) {
-    const { state: state9 } = getLegacyBridge();
-    const previous = state9.parameterDraftsByModel[model.id] || {};
+    const { state: state12 } = getLegacyBridge();
+    const previous = state12.parameterDraftsByModel[model.id] || {};
     const report = initializeParameterDraft(model, previous);
-    state9.parameterDraftsByModel[model.id] = report.values;
-    state9.parameterDraftVersionsByModel[model.id] = model.version;
+    state12.parameterDraftsByModel[model.id] = report.values;
+    state12.parameterDraftVersionsByModel[model.id] = model.version;
     return report;
   }
   function renderModelParameters(model, options = { readOnly: false }) {
-    const { state: state9, els: els13 } = getLegacyBridge();
-    const root = options.root || els13.modelParameterGrid;
+    const { state: state12, els: els17 } = getLegacyBridge();
+    const root = options.root || els17.modelParameterGrid;
     if (!root) return;
     if (options.readOnly) {
-      renderParameterDefinitionsInto(root, model, options.values || {}, { readOnly: true, operation: state9.mode });
+      renderParameterDefinitionsInto(root, model, options.values || {}, { readOnly: true, operation: state12.mode });
       return;
     }
     ensureModelDraft(model);
     syncGptModelControls(model);
-    const visibility = legacyParameterVisibility(state9.generationCatalog, model.id, els13.size?.value);
+    const visibility = legacyParameterVisibility(state12.generationCatalog, model.id, els17.size?.value);
     const legacyGpt = visibility.legacyGpt;
-    state9.customSizeTransitionSeq += 1;
-    state9.customSizeMode = visibility.customSize;
+    state12.customSizeTransitionSeq += 1;
+    state12.customSizeMode = visibility.customSize;
     const legacyElements = [
       document.getElementById("outputSizeSettings"),
       document.getElementById("outputFileSettings"),
-      els13.sizeModeGroup?.closest(".custom-size-control"),
-      els13.orientation?.closest(".orientation-field"),
-      els13.resolution?.closest(".resolution-field"),
-      els13.ratio?.closest(".ratio-field"),
-      els13.quality?.closest(".quantity-quality-row"),
-      els13.outputFormatField,
-      els13.moderation?.closest(".moderation-field")
+      els17.sizeModeGroup?.closest(".custom-size-control"),
+      els17.orientation?.closest(".orientation-field"),
+      els17.resolution?.closest(".resolution-field"),
+      els17.ratio?.closest(".ratio-field"),
+      els17.quality?.closest(".quantity-quality-row"),
+      els17.outputFormatField,
+      els17.moderation?.closest(".moderation-field")
     ].filter(Boolean);
     legacyElements.forEach((element) => {
       element.classList.toggle("hidden", !legacyGpt);
     });
     setCustomSizeModeLayout(visibility.customSize);
-    els13.webSearchField?.classList.toggle("hidden", !legacyGpt);
-    els13.transparentBackgroundField?.classList.toggle("hidden", !legacyGpt);
+    els17.webSearchField?.classList.toggle("hidden", !legacyGpt);
+    els17.transparentBackgroundField?.classList.toggle("hidden", !legacyGpt);
     root.classList.toggle("hidden", legacyGpt);
     if (legacyGpt) root.replaceChildren();
     else renderInteractiveParameterDefinitionsInto(
       root,
       model,
-      state9.parameterDraftsByModel[model.id] || {},
-      state9.mode
+      state12.parameterDraftsByModel[model.id] || {},
+      state12.mode
     );
   }
   function setParameterValue(modelId, parameterId, value) {
-    const { state: state9 } = getLegacyBridge();
-    const model = state9.generationCatalog?.models.find((item) => item.id === modelId);
+    const { state: state12 } = getLegacyBridge();
+    const model = state12.generationCatalog?.models.find((item) => item.id === modelId);
     const definition = model?.parameters.find((item) => item.id === parameterId);
-    if (!model || !definition || !modelParameterValueValid(model, definition, value, state9.parameterDraftsByModel[modelId] || {})) return;
-    state9.parameterDraftsByModel[modelId] = {
-      ...state9.parameterDraftsByModel[modelId] || {},
+    if (!model || !definition || !modelParameterValueValid(model, definition, value, state12.parameterDraftsByModel[modelId] || {})) return;
+    state12.parameterDraftsByModel[modelId] = {
+      ...state12.parameterDraftsByModel[modelId] || {},
       [parameterId]: cloneValue(value)
     };
     if (definition.scope === "application") {
-      state9.generationCatalog?.models.forEach((item) => {
+      state12.generationCatalog?.models.forEach((item) => {
         if (item.parameters.some((parameter) => parameter.id === parameterId)) {
-          state9.parameterDraftsByModel[item.id] = {
-            ...state9.parameterDraftsByModel[item.id] || {},
+          state12.parameterDraftsByModel[item.id] = {
+            ...state12.parameterDraftsByModel[item.id] || {},
             [parameterId]: cloneValue(value)
           };
         }
@@ -24832,8 +24832,8 @@
     getLegacyBridge().methods.updateRequestPreview?.();
   }
   function renderCurrentModelParameters() {
-    const { state: state9 } = getLegacyBridge();
-    const model = state9.generationCatalog?.models.find((item) => item.id === state9.selectedModelId);
+    const { state: state12 } = getLegacyBridge();
+    const model = state12.generationCatalog?.models.find((item) => item.id === state12.selectedModelId);
     if (model) renderModelParameters(model, { readOnly: false });
   }
   function initModelParametersFeature() {
@@ -24908,55 +24908,55 @@
     }));
   }
   function saveCurrentModelParameterDraft() {
-    const { state: state9, methods: methods2 } = getLegacyBridge();
-    const model = state9.generationCatalog?.models.find((item) => item.id === state9.selectedModelId);
+    const { state: state12, methods: methods2 } = getLegacyBridge();
+    const model = state12.generationCatalog?.models.find((item) => item.id === state12.selectedModelId);
     if (!model || typeof methods2.currentTaskParams !== "function") return;
-    if (!isGptImageModel(state9.generationCatalog, model.id)) {
+    if (!isGptImageModel(state12.generationCatalog, model.id)) {
       methods2.persistModelSelection?.();
       return;
     }
     const values = canonicalControlValues(methods2.currentTaskParams(), methods2.selectedProviderBinding?.()?.protocol_profile || "");
     const allowed = new Set(model.parameters.map((parameter) => parameter.id));
-    state9.parameterDraftsByModel[model.id] = {
-      ...state9.parameterDraftsByModel[model.id] || {},
+    state12.parameterDraftsByModel[model.id] = {
+      ...state12.parameterDraftsByModel[model.id] || {},
       ...Object.fromEntries(Object.entries(values).filter(([id]) => allowed.has(id)))
     };
     methods2.persistModelSelection?.();
   }
   function restoreCurrentModelParameterDraft() {
-    const { state: state9, els: els13, methods: methods2 } = getLegacyBridge();
-    const modelId = state9.selectedModelId || "";
-    const model = state9.generationCatalog?.models.find((item) => item.id === modelId);
+    const { state: state12, els: els17, methods: methods2 } = getLegacyBridge();
+    const modelId = state12.selectedModelId || "";
+    const model = state12.generationCatalog?.models.find((item) => item.id === modelId);
     if (!model) return;
-    if (!isGptImageModel(state9.generationCatalog, model.id)) {
+    if (!isGptImageModel(state12.generationCatalog, model.id)) {
       renderCurrentModelParameters();
       return;
     }
     syncGptModelControls(model);
     const draft = {
       ...Object.fromEntries(model.parameters.map((parameter) => [parameter.id, parameter.default])),
-      ...state9.parameterDraftsByModel[modelId] || {}
+      ...state12.parameterDraftsByModel[modelId] || {}
     };
-    if (typeof draft["canvas.resolution"] === "string" && els13.resolution) els13.resolution.value = draft["canvas.resolution"];
-    if (typeof draft["canvas.aspect_ratio"] === "string" && els13.ratio) els13.ratio.value = draft["canvas.aspect_ratio"];
+    if (typeof draft["canvas.resolution"] === "string" && els17.resolution) els17.resolution.value = draft["canvas.resolution"];
+    if (typeof draft["canvas.aspect_ratio"] === "string" && els17.ratio) els17.ratio.value = draft["canvas.aspect_ratio"];
     if ((draft["canvas.resolution"] || draft["canvas.aspect_ratio"]) && typeof methods2.updateSizeFromPreset === "function") {
       methods2.updateSizeFromPreset();
     }
     if (typeof draft["canvas.size"] === "string") methods2.syncSizeControlsFromSize?.(draft["canvas.size"]);
-    if (typeof draft["gpt.quality"] === "string" && els13.quality) els13.quality.value = draft["gpt.quality"];
-    if (typeof draft["output.format"] === "string" && els13.outputFormat) els13.outputFormat.value = draft["output.format"];
-    if (els13.outputFormat?.selectedOptions?.[0]?.disabled) els13.outputFormat.value = "png";
-    if (els13.complexity) els13.complexity.value = String(draft["gpt.complexity"] || "high");
-    if (els13.frameCount) els13.frameCount.value = String(draft["gpt.frame_count"] ?? 9);
-    if (els13.frameDuration) els13.frameDuration.value = String(draft["gpt.frame_duration_ms"] ?? 200);
+    if (typeof draft["gpt.quality"] === "string" && els17.quality) els17.quality.value = draft["gpt.quality"];
+    if (typeof draft["output.format"] === "string" && els17.outputFormat) els17.outputFormat.value = draft["output.format"];
+    if (els17.outputFormat?.selectedOptions?.[0]?.disabled) els17.outputFormat.value = "png";
+    if (els17.complexity) els17.complexity.value = String(draft["gpt.complexity"] || "high");
+    if (els17.frameCount) els17.frameCount.value = String(draft["gpt.frame_count"] ?? 9);
+    if (els17.frameDuration) els17.frameDuration.value = String(draft["gpt.frame_duration_ms"] ?? 200);
     setBackgroundControl(draft["gpt.background"]);
-    if (typeof draft["gpt.moderation"] === "string" && els13.moderation) els13.moderation.value = draft["gpt.moderation"];
-    if (typeof draft["gpt.output_compression"] === "number" && els13.compression) els13.compression.value = String(draft["gpt.output_compression"]);
-    if (typeof draft["gpt.web_search"] === "boolean" && els13.webSearch) {
-      els13.webSearch.checked = draft["gpt.web_search"] && (methods2.selectedProviderBinding?.()?.protocol_profile || "").endsWith("_responses");
+    if (typeof draft["gpt.moderation"] === "string" && els17.moderation) els17.moderation.value = draft["gpt.moderation"];
+    if (typeof draft["gpt.output_compression"] === "number" && els17.compression) els17.compression.value = String(draft["gpt.output_compression"]);
+    if (typeof draft["gpt.web_search"] === "boolean" && els17.webSearch) {
+      els17.webSearch.checked = draft["gpt.web_search"] && (methods2.selectedProviderBinding?.()?.protocol_profile || "").endsWith("_responses");
     }
-    if (typeof draft["output.count"] === "number" && els13.nInput) els13.nInput.value = String(draft["output.count"]);
-    methods2.syncRadioButtons?.(els13.complexity, els13.quality, els13.outputFormat, els13.moderation, els13.nInput);
+    if (typeof draft["output.count"] === "number" && els17.nInput) els17.nInput.value = String(draft["output.count"]);
+    methods2.syncRadioButtons?.(els17.complexity, els17.quality, els17.outputFormat, els17.moderation, els17.nInput);
     methods2.updateQuantity?.();
     methods2.updateCompression?.();
     renderCurrentModelParameters();
@@ -24971,29 +24971,67 @@
 
   // codex_image/webui/frontend/src/generation-request.ts
   function currentGenerationSelection() {
-    const { state: state9, methods: methods2 } = getLegacyBridge();
-    const model = state9.generationCatalog?.models.find((item) => item.id === state9.selectedModelId);
-    if (!model || !state9.selectedProviderId) {
+    const { state: state12, methods: methods2 } = getLegacyBridge();
+    const model = state12.generationCatalog?.models.find((item) => item.id === state12.selectedModelId);
+    if (!model || !state12.selectedProviderId) {
       return { canonicalModelId: "", providerId: "", bindingId: "", parameters: {} };
     }
-    let draft = state9.parameterDraftsByModel[model.id] || {};
-    if (isGptImageModel(state9.generationCatalog, model.id) && typeof methods2.currentTaskParams === "function") {
+    let draft = state12.parameterDraftsByModel[model.id] || {};
+    if (isGptImageModel(state12.generationCatalog, model.id) && typeof methods2.currentTaskParams === "function") {
       draft = {
         ...draft,
         ...canonicalControlValues(methods2.currentTaskParams(), selectedProviderBinding()?.protocol_profile || "")
       };
-      state9.parameterDraftsByModel[model.id] = draft;
+      state12.parameterDraftsByModel[model.id] = draft;
     }
     return {
       canonicalModelId: model.id,
-      providerId: state9.selectedProviderId,
+      providerId: state12.selectedProviderId,
       bindingId: selectedProviderBinding()?.id || "",
-      parameters: activeParameterValuesFor(model, state9.mode, draft)
+      parameters: activeParameterValuesFor(model, state12.mode, draft)
     };
+  }
+
+  // codex_image/webui/frontend/src/execution-summary.ts
+  function updateExecutionSummary() {
+    const element = document.getElementById("executionSummary");
+    if (!element) return;
+    const selection = currentGenerationSelection();
+    const { state: state12 } = getLegacyBridge();
+    const model = state12.generationCatalog?.models.find((item) => item.id === selection.canonicalModelId);
+    const provider = state12.generationCatalog?.providers.find((item) => item.id === selection.providerId);
+    const p = selection.parameters;
+    const size = String(p["canvas.size"] || p["canvas.aspect_ratio"] || "").replace(/(\d+)x(\d+)/i, "$1 \xD7 $2");
+    const resolution = String(p["output.resolution"] || p["canvas.resolution"] || "");
+    element.textContent = [translate("ux.execution"), model?.display_name || translate("modelSelection.providerUnavailable"), provider?.name, size, resolution, formatTranslation("ux.imageCount", { count: Number(p["output.count"] || 1) }), p["gpt.background"] === "transparent" ? translate("output.transparentBackground") : ""].filter(Boolean).join(" \xB7 ");
+    element.title = element.textContent;
+    element.dataset.modelId = selection.canonicalModelId;
+    element.dataset.providerId = selection.providerId;
+    element.dataset.parameters = JSON.stringify(p);
   }
 
   // codex_image/webui/frontend/src/output-controls.ts
   var { els: els4 } = getLegacyBridge();
+  function legacyMethod4(name, ...args) {
+    const method = getLegacyBridge().methods[name];
+    if (typeof method !== "function") {
+      throw new Error("Legacy method " + name + " is not initialized");
+    }
+    return method(...args);
+  }
+  function buildPreviewRequest() {
+    return legacyMethod4("buildPreviewRequest");
+  }
+  function syncRadioButtons(...selects) {
+    selects.filter(Boolean).forEach((select) => {
+      select.dispatchEvent(new Event("change"));
+    });
+  }
+  function updateRequestPreview2() {
+    updateExecutionSummary();
+    if (!els4.requestJson) return;
+    els4.requestJson.textContent = JSON.stringify(buildPreviewRequest(), null, 2);
+  }
 
   // codex_image/webui/frontend/src/main-model-combobox.ts
   var bridge3 = getLegacyBridge();
@@ -25044,7 +25082,7 @@
   // codex_image/webui/frontend/src/api-mode-settings.ts
   var bridge4 = getLegacyBridge();
   var els6 = bridge4.els;
-  function legacyMethod4(name, ...args) {
+  function legacyMethod5(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -25052,13 +25090,13 @@
     return method(...args);
   }
   function currentAuthSource() {
-    return legacyMethod4("currentAuthSource");
+    return legacyMethod5("currentAuthSource");
   }
   function currentApiMode() {
-    return legacyMethod4("currentApiMode");
+    return legacyMethod5("currentApiMode");
   }
   function currentCodexMode() {
-    return legacyMethod4("currentCodexMode");
+    return legacyMethod5("currentCodexMode");
   }
   function setModeSpecificElementVisibility(element, visible) {
     if (!element) return;
@@ -25120,7 +25158,7 @@
     }));
     updateWebSearchAvailability(authSource);
     updateTransparencyControls();
-    legacyMethod4("syncReferenceFileAvailability");
+    legacyMethod5("syncReferenceFileAvailability");
     const refreshOutputSettingsLock = getLegacyBridge().methods.refreshOutputSettingsLock;
     if (typeof refreshOutputSettingsLock === "function") refreshOutputSettingsLock();
   }
@@ -25129,7 +25167,7 @@
   var bridge5 = getLegacyBridge();
   var state4 = bridge5.state;
   var els7 = bridge5.els;
-  function legacyMethod5(name, ...args) {
+  function legacyMethod6(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -25137,25 +25175,25 @@
     return method(...args);
   }
   function setStatus3(message, type) {
-    legacyMethod5("setStatus", message, type);
+    legacyMethod6("setStatus", message, type);
   }
   function updateRequestPreview3() {
-    legacyMethod5("updateRequestPreview");
+    legacyMethod6("updateRequestPreview");
   }
   function currentApiMode2() {
-    return legacyMethod5("currentApiMode");
+    return legacyMethod6("currentApiMode");
   }
   function currentCodexMode2() {
-    return legacyMethod5("currentCodexMode");
+    return legacyMethod6("currentCodexMode");
   }
   function currentApiProviderLabel() {
-    return legacyMethod5("currentApiProviderLabel");
+    return legacyMethod6("currentApiProviderLabel");
   }
   function apiModeLabel(mode) {
-    return legacyMethod5("apiModeLabel", mode);
+    return legacyMethod6("apiModeLabel", mode);
   }
   function codexModeLabel(mode) {
-    return legacyMethod5("codexModeLabel", mode);
+    return legacyMethod6("codexModeLabel", mode);
   }
   async function refreshHealth() {
     try {
@@ -25166,9 +25204,9 @@
       if (!state4.generationCatalog) state4.authAvailable = !state4.generationCatalogError && Boolean(data.auth_available);
       state4.authStatus = data.auth || null;
       renderAuthSource(state4.authStatus);
-      els7.apiStatus.className = `status-dot ${state4.authAvailable ? "ok" : "error"}`;
+      if (els7.apiStatus) els7.apiStatus.className = `status-dot ${state4.authAvailable ? "ok" : "error"}`;
       if (state4.generationCatalog) getLegacyBridge().methods.renderProviderSelection?.();
-      els7.runButton.disabled = !state4.authAvailable;
+      if (els7.runButton) els7.runButton.disabled = !state4.authAvailable;
       if (!state4.authAvailable && !state4.generationCatalog && !state4.generationCatalogError) {
         setStatus3(translate("auth.missingCodexSession"), "error");
         if (els7.statusText) els7.statusText.dataset.statusSource = "codex-health";
@@ -25181,8 +25219,8 @@
         updateRequestPreview3();
       } else {
         state4.authAvailable = false;
-        els7.apiStatus.className = "status-dot error";
-        els7.runButton.disabled = true;
+        if (els7.apiStatus) els7.apiStatus.className = "status-dot error";
+        if (els7.runButton) els7.runButton.disabled = true;
       }
       setStatus3(error.message, "error");
       if (els7.statusText) els7.statusText.dataset.statusSource = "service-health";
@@ -25208,8 +25246,8 @@
       renderAuthSource(data);
       if (state4.generationCatalog) getLegacyBridge().methods.renderProviderSelection?.();
       getLegacyBridge().methods.updateModeSpecificSettings?.();
-      els7.apiStatus.className = `status-dot ${state4.authAvailable ? "ok" : "error"}`;
-      els7.runButton.disabled = !state4.authAvailable;
+      if (els7.apiStatus) els7.apiStatus.className = `status-dot ${state4.authAvailable ? "ok" : "error"}`;
+      if (els7.runButton) els7.runButton.disabled = !state4.authAvailable;
       setStatus3(authSourceDetailText(data), state4.authAvailable ? "ok" : "error");
       updateRequestPreview3();
       return true;
@@ -25959,7 +25997,7 @@
 
   // codex_image/webui/frontend/src/api-provider-binding-editor.ts
   function handleProviderBindingEditorChange(event, context) {
-    const { state: state9, els: els13, updateProviderBindingCount: updateProviderBindingCount2 } = context;
+    const { state: state12, els: els17, updateProviderBindingCount: updateProviderBindingCount2 } = context;
     const target = event.target;
     const card = target?.closest("[data-binding-id]");
     if (!target || !card) return;
@@ -25991,15 +26029,15 @@
       }
       card.dataset.bindingProtocolChanged = "true";
       card.dataset.bindingCompatibilityChanged = "true";
-      if (state9.apiProviderDraftIsNew && defaultProtocol) {
+      if (state12.apiProviderDraftIsNew && defaultProtocol) {
         const suggestion = bindingTemplateSuggestion(bindingTemplateForProtocol(modelId, defaultProtocol));
-        const currentBase = String(els13.apiBaseUrl?.value || "").trim();
-        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els13.apiBaseUrl.value = suggestion.base_url;
+        const currentBase = String(els17.apiBaseUrl?.value || "").trim();
+        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els17.apiBaseUrl.value = suggestion.base_url;
       }
       const remoteInput = card.querySelector("[data-binding-remote-model]");
-      const model = state9.generationCatalog?.models.find((item) => item.id === modelId);
+      const model = state12.generationCatalog?.models.find((item) => item.id === modelId);
       const previousModelId = card.dataset.bindingPreviousModelId || card.dataset.bindingOriginalModelId || "";
-      const previousModel = state9.generationCatalog?.models.find((item) => item.id === previousModelId);
+      const previousModel = state12.generationCatalog?.models.find((item) => item.id === previousModelId);
       if (remoteInput) remoteInput.value = remoteModelAfterSelection(
         remoteInput.value,
         previousModel?.official_model_id || previousModelId,
@@ -26012,7 +26050,7 @@
     if (target.matches("[data-binding-default]")) {
       const modelId = card.querySelector("[data-binding-model]")?.value;
       if (modelId) {
-        els13.apiProviderBindings?.querySelectorAll("[data-binding-id]").forEach((item) => {
+        els17.apiProviderBindings?.querySelectorAll("[data-binding-id]").forEach((item) => {
           if (item === card) return;
           if (item.querySelector("[data-binding-model]")?.value !== modelId) return;
           const checkbox = item.querySelector("[data-binding-default]");
@@ -26036,16 +26074,16 @@
         syncThemedSelect(compatibilitySelect);
       }
       card.dataset.bindingCompatibilityChanged = "true";
-      if (state9.apiProviderDraftIsNew) {
+      if (state12.apiProviderDraftIsNew) {
         const templateId = bindingTemplateForProtocol(modelId, protocol);
         const suggestion = bindingTemplateSuggestion(templateId);
-        const currentBase = String(els13.apiBaseUrl?.value || "").trim();
-        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els13.apiBaseUrl.value = suggestion.base_url;
+        const currentBase = String(els17.apiBaseUrl?.value || "").trim();
+        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els17.apiBaseUrl.value = suggestion.base_url;
       }
     }
     if (target.matches("[data-binding-compatibility]")) {
       card.dataset.bindingCompatibilityChanged = "true";
-      if (state9.apiProviderDraftIsNew) {
+      if (state12.apiProviderDraftIsNew) {
         const modelId = card.querySelector("[data-binding-model]")?.value || "";
         const protocol = card.querySelector("[data-binding-protocol]")?.value || availableProtocolsForModel(modelId)[0];
         const templateId = bindingTemplateForCompatibility(
@@ -26054,8 +26092,8 @@
           target.value
         );
         const suggestion = bindingTemplateSuggestion(templateId);
-        const currentBase = String(els13.apiBaseUrl?.value || "").trim();
-        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els13.apiBaseUrl.value = suggestion.base_url;
+        const currentBase = String(els17.apiBaseUrl?.value || "").trim();
+        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els17.apiBaseUrl.value = suggestion.base_url;
       }
     }
     updateProviderBindingCount2();
@@ -26343,8 +26381,8 @@
     return Array.from(list.querySelectorAll(".api-provider-sort-row[data-api-provider-id]")).map((row) => row.dataset.apiProviderId || "").filter(Boolean);
   }
   function sortModeEnabled() {
-    const bridge13 = getLegacyBridge();
-    return Boolean(bridge13.state.apiProviderSortMode && providerList?.classList.contains("is-sorting"));
+    const bridge16 = getLegacyBridge();
+    return Boolean(bridge16.state.apiProviderSortMode && providerList?.classList.contains("is-sorting"));
   }
   function sameOrder(left, right) {
     return left.length === right.length && left.every((id, index) => id === right[index]);
@@ -26609,18 +26647,18 @@
     });
   }
   function selectModelFamily(familyId) {
-    const { state: state9 } = getLegacyBridge();
-    const catalog = state9.generationCatalog;
+    const { state: state12 } = getLegacyBridge();
+    const catalog = state12.generationCatalog;
     const family = catalog?.families.find((item) => item.id === familyId);
     if (!catalog || !family) return;
     const models = modelsForFamily(catalog, familyId);
-    const remembered = state9.lastModelByFamily[familyId];
+    const remembered = state12.lastModelByFamily[familyId];
     const model = models.find((item) => item.id === remembered) || models[0];
     if (!model) return;
     getLegacyBridge().methods.saveCurrentModelParameterDraft?.();
-    state9.selectedFamilyId = familyId;
-    state9.selectedModelId = model.id;
-    state9.lastModelByFamily[familyId] = model.id;
+    state12.selectedFamilyId = familyId;
+    state12.selectedModelId = model.id;
+    state12.lastModelByFamily[familyId] = model.id;
     getLegacyBridge().methods.persistModelSelection?.();
     renderModelSelectors();
     getLegacyBridge().methods.renderProviderSelection?.();
@@ -26632,24 +26670,24 @@
     focusFamilyOption(familyId);
   }
   function selectConcreteModel(modelId) {
-    const { state: state9 } = getLegacyBridge();
-    const model = state9.generationCatalog?.models.find((item) => item.id === modelId);
+    const { state: state12 } = getLegacyBridge();
+    const model = state12.generationCatalog?.models.find((item) => item.id === modelId);
     if (!model) return;
-    const sourceModel = state9.generationCatalog?.models.find((item) => item.id === state9.selectedModelId);
+    const sourceModel = state12.generationCatalog?.models.find((item) => item.id === state12.selectedModelId);
     const familyChanged = sourceModel?.family_id !== model.family_id;
     const methods2 = getLegacyBridge().methods;
     methods2.saveCurrentModelParameterDraft?.();
     if (sourceModel?.family_id === model.family_id && typeof methods2.migratePortableModelDraft === "function") {
-      state9.parameterDraftsByModel[model.id] = methods2.migratePortableModelDraft(
+      state12.parameterDraftsByModel[model.id] = methods2.migratePortableModelDraft(
         sourceModel,
         model,
-        state9.parameterDraftsByModel[sourceModel.id] || {},
-        state9.parameterDraftsByModel[model.id] || {}
+        state12.parameterDraftsByModel[sourceModel.id] || {},
+        state12.parameterDraftsByModel[model.id] || {}
       );
     }
-    state9.selectedModelId = model.id;
-    state9.selectedFamilyId = model.family_id;
-    state9.lastModelByFamily[model.family_id] = model.id;
+    state12.selectedModelId = model.id;
+    state12.selectedFamilyId = model.family_id;
+    state12.lastModelByFamily[model.family_id] = model.id;
     getLegacyBridge().methods.persistModelSelection?.();
     if (familyChanged) renderModelSelectors();
     else updateConcreteModelSelection(model.id);
@@ -26661,25 +26699,25 @@
     getLegacyBridge().methods.updateRequestPreview?.();
   }
   function updateConcreteModelSelection(modelId) {
-    const { state: state9, els: els13 } = getLegacyBridge();
-    const modelSelect = els13.concreteModelSelect;
-    const modelOptions = els13.concreteModelOptions;
+    const { state: state12, els: els17 } = getLegacyBridge();
+    const modelSelect = els17.concreteModelSelect;
+    const modelOptions = els17.concreteModelOptions;
     if (modelSelect) modelSelect.value = modelId;
     modelOptions?.querySelectorAll("[data-model-id]").forEach((button) => {
       const active = button.dataset.modelId === modelId;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
-    const model = state9.generationCatalog?.models.find((item) => item.id === modelId);
+    const model = state12.generationCatalog?.models.find((item) => item.id === modelId);
     if (modelSelect) modelSelect.title = model?.display_name || "";
     refreshSegmentedIndicators();
   }
   function renderModelSelectors() {
-    const { state: state9, els: els13 } = getLegacyBridge();
-    const catalog = state9.generationCatalog;
-    const familyOptions = els13.modelFamilyOptions;
-    const modelSelect = els13.concreteModelSelect;
-    const modelOptions = els13.concreteModelOptions;
+    const { state: state12, els: els17 } = getLegacyBridge();
+    const catalog = state12.generationCatalog;
+    const familyOptions = els17.modelFamilyOptions;
+    const modelSelect = els17.concreteModelSelect;
+    const modelOptions = els17.concreteModelOptions;
     const modelField = modelSelect?.closest(".concrete-model-field");
     if (!catalog) {
       if (familyOptions) {
@@ -26692,7 +26730,7 @@
       modelField?.classList.add("hidden");
       return;
     }
-    const selectedFamily = catalog.families.find((family) => family.id === state9.selectedFamilyId);
+    const selectedFamily = catalog.families.find((family) => family.id === state12.selectedFamilyId);
     if (familyOptions) {
       familyOptions.querySelectorAll("[data-family-id]").forEach((item) => item.remove());
       familyOptions.removeAttribute("aria-disabled");
@@ -26700,7 +26738,7 @@
         const item = document.createElement("button");
         item.type = "button";
         item.role = "radio";
-        const active = family.id === state9.selectedFamilyId;
+        const active = family.id === state12.selectedFamilyId;
         item.className = `model-family-segment radio-btn${active ? " active" : ""}`;
         item.dataset.familyId = family.id;
         item.title = family.display_name;
@@ -26718,7 +26756,7 @@
       });
     }
     if (modelSelect && selectedFamily) {
-      const familyModels = modelsForFamily(catalog, selectedFamily.id).filter((model) => selectedFamily.id !== "gpt-image" || model.id === "gpt-image-2" || model.id === state9.selectedModelId || catalog.providers.some((provider) => provider.bindings.some((binding) => binding.canonical_model_id === model.id && binding.operations.includes(state9.mode))));
+      const familyModels = modelsForFamily(catalog, selectedFamily.id).filter((model) => selectedFamily.id !== "gpt-image" || model.id === "gpt-image-2" || model.id === state12.selectedModelId || catalog.providers.some((provider) => provider.bindings.some((binding) => binding.canonical_model_id === model.id && binding.operations.includes(state12.mode))));
       const gptVersions = selectedFamily.id === "gpt-image";
       const expanded = !gptVersions && usesExpandedConcreteModelOptions(familyModels);
       modelField?.classList.toggle("hidden", gptVersions || !expanded);
@@ -26730,9 +26768,9 @@
         option2.title = model.display_name;
         modelSelect.append(option2);
       });
-      modelSelect.value = state9.selectedModelId || "";
+      modelSelect.value = state12.selectedModelId || "";
       modelSelect.disabled = modelSelect.options.length === 0;
-      modelSelect.title = catalog.models.find((model) => model.id === state9.selectedModelId)?.display_name || "";
+      modelSelect.title = catalog.models.find((model) => model.id === state12.selectedModelId)?.display_name || "";
       modelSelect.classList.toggle("hidden", expanded);
       if (modelOptions) {
         modelOptions.replaceChildren();
@@ -26740,7 +26778,7 @@
         if (expanded) {
           familyModels.forEach((model) => {
             const button = document.createElement("button");
-            const active = model.id === state9.selectedModelId;
+            const active = model.id === state12.selectedModelId;
             button.type = "button";
             button.className = `radio-btn${active ? " active" : ""}`;
             button.dataset.modelId = model.id;
@@ -26810,26 +26848,26 @@
   function restoreModelSelection() {
     try {
       const stored = JSON.parse(localStorage.getItem(MODEL_SELECTION_STORAGE_KEY) || "{}");
-      const { state: state9 } = getLegacyBridge();
-      state9.selectedModelId = typeof stored.selectedModelId === "string" ? stored.selectedModelId : null;
-      state9.lastModelByFamily = stringRecord(stored.lastModelByFamily);
-      state9.lastProviderByModel = stringRecord(stored.lastProviderByModel);
-      state9.lastProviderSelectionByModel = stringRecord(stored.lastProviderSelectionByModel);
-      state9.parameterDraftsByModel = draftRecord(stored.parameterDraftsByModel);
-      state9.parameterDraftVersionsByModel = positiveIntegerRecord(stored.parameterDraftVersionsByModel);
+      const { state: state12 } = getLegacyBridge();
+      state12.selectedModelId = typeof stored.selectedModelId === "string" ? stored.selectedModelId : null;
+      state12.lastModelByFamily = stringRecord(stored.lastModelByFamily);
+      state12.lastProviderByModel = stringRecord(stored.lastProviderByModel);
+      state12.lastProviderSelectionByModel = stringRecord(stored.lastProviderSelectionByModel);
+      state12.parameterDraftsByModel = draftRecord(stored.parameterDraftsByModel);
+      state12.parameterDraftVersionsByModel = positiveIntegerRecord(stored.parameterDraftVersionsByModel);
     } catch {
       localStorage.removeItem(MODEL_SELECTION_STORAGE_KEY);
     }
   }
   function persistModelSelection() {
-    const { state: state9 } = getLegacyBridge();
+    const { state: state12 } = getLegacyBridge();
     const stored = {
-      ...state9.selectedModelId ? { selectedModelId: state9.selectedModelId } : {},
-      lastModelByFamily: stringRecord(state9.lastModelByFamily),
-      lastProviderByModel: stringRecord(state9.lastProviderByModel),
-      lastProviderSelectionByModel: stringRecord(state9.lastProviderSelectionByModel),
-      parameterDraftsByModel: draftRecord(state9.parameterDraftsByModel),
-      parameterDraftVersionsByModel: positiveIntegerRecord(state9.parameterDraftVersionsByModel)
+      ...state12.selectedModelId ? { selectedModelId: state12.selectedModelId } : {},
+      lastModelByFamily: stringRecord(state12.lastModelByFamily),
+      lastProviderByModel: stringRecord(state12.lastProviderByModel),
+      lastProviderSelectionByModel: stringRecord(state12.lastProviderSelectionByModel),
+      parameterDraftsByModel: draftRecord(state12.parameterDraftsByModel),
+      parameterDraftVersionsByModel: positiveIntegerRecord(state12.parameterDraftVersionsByModel)
     };
     localStorage.setItem(MODEL_SELECTION_STORAGE_KEY, JSON.stringify(stored));
   }
@@ -26913,76 +26951,76 @@
     };
   }
   async function refreshGenerationCatalog() {
-    const { state: state9 } = getLegacyBridge();
+    const { state: state12 } = getLegacyBridge();
     let followedBindingModel = false;
     try {
       const response = await fetch("/api/generation-catalog", { headers: { Accept: "application/json" } });
       const payload = await response.json();
       if (!response.ok || !isGenerationCatalog(payload)) throw new Error("generation catalog unavailable");
       const previousBinding = selectedProviderBinding();
-      const updatedBinding = payload.providers.find((provider) => provider.id === state9.selectedProviderId)?.bindings.find((binding) => binding.id === previousBinding?.id);
-      const sourceModel = state9.generationCatalog?.models.find((model) => model.id === state9.selectedModelId);
+      const updatedBinding = payload.providers.find((provider) => provider.id === state12.selectedProviderId)?.bindings.find((binding) => binding.id === previousBinding?.id);
+      const sourceModel = state12.generationCatalog?.models.find((model) => model.id === state12.selectedModelId);
       const targetModel = payload.models.find((model) => model.id === updatedBinding?.canonical_model_id);
-      const updatedEntry = targetModel && eligibleProviderBindings(payload, targetModel.id, state9.mode).find((entry) => entry.provider.id === state9.selectedProviderId && entry.binding.id === previousBinding?.id);
+      const updatedEntry = targetModel && eligibleProviderBindings(payload, targetModel.id, state12.mode).find((entry) => entry.provider.id === state12.selectedProviderId && entry.binding.id === previousBinding?.id);
       if (sourceModel && targetModel && updatedEntry && sourceModel.id !== targetModel.id) {
         saveCurrentModelParameterDraft();
         if (sourceModel.family_id === targetModel.family_id) {
-          state9.parameterDraftsByModel[targetModel.id] = migratePortableModelDraft(
+          state12.parameterDraftsByModel[targetModel.id] = migratePortableModelDraft(
             sourceModel,
             targetModel,
-            state9.parameterDraftsByModel[sourceModel.id] || {},
-            state9.parameterDraftsByModel[targetModel.id] || {}
+            state12.parameterDraftsByModel[sourceModel.id] || {},
+            state12.parameterDraftsByModel[targetModel.id] || {}
           );
         }
-        state9.selectedModelId = targetModel.id;
-        state9.lastModelByFamily[targetModel.family_id] = targetModel.id;
-        state9.lastProviderByModel[targetModel.id] = updatedEntry.provider.id;
-        state9.lastProviderSelectionByModel[targetModel.id] = updatedEntry.selectionKey;
+        state12.selectedModelId = targetModel.id;
+        state12.lastModelByFamily[targetModel.family_id] = targetModel.id;
+        state12.lastProviderByModel[targetModel.id] = updatedEntry.provider.id;
+        state12.lastProviderSelectionByModel[targetModel.id] = updatedEntry.selectionKey;
         followedBindingModel = true;
       }
-      state9.generationCatalog = payload;
-      state9.generationCatalogError = null;
+      state12.generationCatalog = payload;
+      state12.generationCatalogError = null;
       const selection = initialCatalogSelection(
         payload,
-        state9.selectedModelId,
-        state9.lastProviderByModel,
-        state9.mode,
-        state9.lastProviderSelectionByModel
+        state12.selectedModelId,
+        state12.lastProviderByModel,
+        state12.mode,
+        state12.lastProviderSelectionByModel
       );
-      if (!followedBindingModel && selection.modelId !== state9.selectedModelId && isGptImageModel(payload, state9.selectedModelId) && isGptImageModel(payload, selection.modelId)) {
-        const previousModel = payload.models.find((model) => model.id === state9.selectedModelId);
+      if (!followedBindingModel && selection.modelId !== state12.selectedModelId && isGptImageModel(payload, state12.selectedModelId) && isGptImageModel(payload, selection.modelId)) {
+        const previousModel = payload.models.find((model) => model.id === state12.selectedModelId);
         const restoredModel = payload.models.find((model) => model.id === selection.modelId);
         if (previousModel) {
-          state9.parameterDraftsByModel[restoredModel.id] = migratePortableModelDraft(
+          state12.parameterDraftsByModel[restoredModel.id] = migratePortableModelDraft(
             previousModel,
             restoredModel,
-            state9.parameterDraftsByModel[previousModel.id] || {},
-            state9.parameterDraftsByModel[restoredModel.id] || {}
+            state12.parameterDraftsByModel[previousModel.id] || {},
+            state12.parameterDraftsByModel[restoredModel.id] || {}
           );
         }
-        state9.lastModelByFamily[restoredModel.family_id] = restoredModel.id;
+        state12.lastModelByFamily[restoredModel.family_id] = restoredModel.id;
         followedBindingModel = true;
       }
-      state9.selectedFamilyId = selection.familyId;
-      state9.selectedModelId = selection.modelId;
-      state9.selectedProviderId = selection.providerId;
-      state9.selectedProviderBindingId = selection.bindingId;
+      state12.selectedFamilyId = selection.familyId;
+      state12.selectedModelId = selection.modelId;
+      state12.selectedProviderId = selection.providerId;
+      state12.selectedProviderBindingId = selection.bindingId;
       if (selection.modelId && selection.providerId && selection.bindingId) {
-        state9.lastProviderByModel[selection.modelId] = selection.providerId;
-        state9.lastProviderSelectionByModel[selection.modelId] = `${selection.providerId}::${selection.bindingId}`;
+        state12.lastProviderByModel[selection.modelId] = selection.providerId;
+        state12.lastProviderSelectionByModel[selection.modelId] = `${selection.providerId}::${selection.bindingId}`;
       }
       persistModelSelection();
     } catch (error) {
-      state9.generationCatalog = null;
-      state9.generationCatalogError = error instanceof Error ? error.message : "generation catalog unavailable";
-      state9.selectedFamilyId = null;
-      state9.selectedModelId = null;
-      state9.selectedProviderId = null;
-      state9.selectedProviderBindingId = null;
+      state12.generationCatalog = null;
+      state12.generationCatalogError = error instanceof Error ? error.message : "generation catalog unavailable";
+      state12.selectedFamilyId = null;
+      state12.selectedModelId = null;
+      state12.selectedProviderId = null;
+      state12.selectedProviderBindingId = null;
     }
     renderModelSelectors();
     renderProviderSelection();
-    if (state9.generationCatalog && (followedBindingModel || !getLegacyBridge().methods.isOutputSettingsLocked?.())) {
+    if (state12.generationCatalog && (followedBindingModel || !getLegacyBridge().methods.isOutputSettingsLocked?.())) {
       getLegacyBridge().methods.restoreCurrentModelParameterDraft?.();
     }
     if (followedBindingModel) {
@@ -27023,12 +27061,12 @@
     return void 0;
   }
   function systemSettingsPanel() {
-    const { els: els13 } = getLegacyBridge();
-    return els13.systemSettingsModal?.querySelector(".system-settings-modal-panel") || null;
+    const { els: els17 } = getLegacyBridge();
+    return els17.systemSettingsModal?.querySelector(".system-settings-modal-panel") || null;
   }
   function shouldAnimateSystemSettingsHeight() {
-    const { els: els13 } = getLegacyBridge();
-    if (els13.systemSettingsModal?.classList.contains("hidden")) return false;
+    const { els: els17 } = getLegacyBridge();
+    if (els17.systemSettingsModal?.classList.contains("hidden")) return false;
     return !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   }
   function clearSystemSettingsHeightAnimation(panel) {
@@ -27042,8 +27080,8 @@
     panel.style.height = "";
   }
   function positionSystemSettingsModal() {
-    const { els: els13 } = getLegacyBridge();
-    const modal = els13.systemSettingsModal;
+    const { els: els17 } = getLegacyBridge();
+    const modal = els17.systemSettingsModal;
     const panel = systemSettingsPanel();
     if (!modal || !panel || modal.classList.contains("hidden")) return;
     const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
@@ -27094,13 +27132,13 @@
   }
   function setSystemSettingsTab(tab, options = {}) {
     const selected = normalizedTab(tab);
-    const { els: els13 } = getLegacyBridge();
-    if (userConfigBackupViewIsOpen()) userConfigBackupScrollTop = els13.userConfigBackupView.scrollTop;
+    const { els: els17 } = getLegacyBridge();
+    if (userConfigBackupViewIsOpen()) userConfigBackupScrollTop = els17.userConfigBackupView.scrollTop;
     const panel = systemSettingsPanel();
     const animateHeight = Boolean(panel && shouldAnimateSystemSettingsHeight());
     const beforeHeight = animateHeight && panel ? panel.getBoundingClientRect().height : 0;
     if (animateHeight && panel) clearSystemSettingsHeightAnimation(panel);
-    const buttons = Array.from(els13.systemSettingsTabs?.querySelectorAll("[data-system-settings-tab]") || []);
+    const buttons = Array.from(els17.systemSettingsTabs?.querySelectorAll("[data-system-settings-tab]") || []);
     buttons.forEach((button) => {
       const active = button.dataset.systemSettingsTab === selected;
       button.classList.toggle("active", active);
@@ -27108,17 +27146,17 @@
       button.tabIndex = active ? 0 : -1;
     });
     [
-      ["api", els13.systemSettingsApiPanel],
-      ["network", els13.systemSettingsNetworkPanel],
-      ["language", els13.systemSettingsLanguagePanel],
-      ["storage", els13.systemSettingsStoragePanel]
+      ["api", els17.systemSettingsApiPanel],
+      ["network", els17.systemSettingsNetworkPanel],
+      ["language", els17.systemSettingsLanguagePanel],
+      ["storage", els17.systemSettingsStoragePanel]
     ].forEach(([name, panel2]) => {
       if (!panel2) return;
       const active = name === selected;
       panel2.hidden = !active;
       panel2.setAttribute("aria-hidden", active ? "false" : "true");
     });
-    if (selected === "storage" && userConfigBackupOpen) els13.userConfigBackupView.scrollTop = userConfigBackupScrollTop;
+    if (selected === "storage" && userConfigBackupOpen) els17.userConfigBackupView.scrollTop = userConfigBackupScrollTop;
     if (options.refresh === false) return;
     if (selected === "storage" && !userConfigBackupOpen) maybeCall("refreshSettings");
     if (selected === "network") {
@@ -27136,25 +27174,25 @@
     if (animateHeight && panel) animateSystemSettingsPanelHeight(panel, beforeHeight);
   }
   function userConfigBackupViewIsOpen() {
-    const { els: els13 } = getLegacyBridge();
-    return userConfigBackupOpen && !els13.systemSettingsStoragePanel?.hidden && !els13.systemSettingsModal?.classList.contains("hidden");
+    const { els: els17 } = getLegacyBridge();
+    return userConfigBackupOpen && !els17.systemSettingsStoragePanel?.hidden && !els17.systemSettingsModal?.classList.contains("hidden");
   }
   function showStorageChild(backup) {
-    const { els: els13 } = getLegacyBridge();
-    for (const child of Array.from(els13.systemSettingsStoragePanel?.children || [])) {
+    const { els: els17 } = getLegacyBridge();
+    for (const child of Array.from(els17.systemSettingsStoragePanel?.children || [])) {
       if (!(child instanceof HTMLElement)) continue;
-      const visible = child === els13.userConfigBackupView === backup;
+      const visible = child === els17.userConfigBackupView === backup;
       child.hidden = !visible;
       child.inert = !visible;
       child.setAttribute("aria-hidden", String(!visible));
     }
   }
   function openUserConfigBackupView(trigger) {
-    const { els: els13 } = getLegacyBridge();
+    const { els: els17 } = getLegacyBridge();
     setSystemSettingsTab("storage", { refresh: false });
     if (userConfigBackupOpen) return;
     userConfigBackupTrigger = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    const scroll = els13.systemSettingsStoragePanel?.querySelector(".system-settings-scroll");
+    const scroll = els17.systemSettingsStoragePanel?.querySelector(".system-settings-scroll");
     storagePanelScrollTop = Number(scroll?.scrollTop || 0);
     const panel = systemSettingsPanel();
     const animateHeight = Boolean(panel && shouldAnimateSystemSettingsHeight());
@@ -27162,27 +27200,27 @@
     if (animateHeight && panel) clearSystemSettingsHeightAnimation(panel);
     userConfigBackupOpen = true;
     showStorageChild(true);
-    els13.userConfigBackupView.scrollTop = userConfigBackupScrollTop;
+    els17.userConfigBackupView.scrollTop = userConfigBackupScrollTop;
     if (!userConfigBackupControllerActive) {
       userConfigBackupControllerActive = true;
       maybeCall("openUserConfigBackupController");
     }
     refreshSegmentedIndicators();
     if (animateHeight && panel) animateSystemSettingsPanelHeight(panel, beforeHeight);
-    els13.userConfigBackupBackButton?.focus({ preventScroll: true });
+    els17.userConfigBackupBackButton?.focus({ preventScroll: true });
   }
   function closeUserConfigBackupView(options = {}) {
     if (!userConfigBackupOpen) return true;
-    const { els: els13 } = getLegacyBridge();
+    const { els: els17 } = getLegacyBridge();
     const panel = systemSettingsPanel();
     const animateHeight = Boolean(panel && shouldAnimateSystemSettingsHeight());
     const beforeHeight = animateHeight && panel ? panel.getBoundingClientRect().height : 0;
     if (animateHeight && panel) clearSystemSettingsHeightAnimation(panel);
-    if (userConfigBackupViewIsOpen()) userConfigBackupScrollTop = els13.userConfigBackupView.scrollTop;
+    if (userConfigBackupViewIsOpen()) userConfigBackupScrollTop = els17.userConfigBackupView.scrollTop;
     userConfigBackupOpen = false;
     showStorageChild(false);
     setSystemSettingsTab("storage", { refresh: false });
-    const scroll = els13.systemSettingsStoragePanel?.querySelector(".system-settings-scroll");
+    const scroll = els17.systemSettingsStoragePanel?.querySelector(".system-settings-scroll");
     if (scroll) scroll.scrollTop = storagePanelScrollTop;
     refreshSegmentedIndicators();
     if (animateHeight && panel) animateSystemSettingsPanelHeight(panel, beforeHeight);
@@ -27193,8 +27231,8 @@
     return true;
   }
   function openSystemSettingsModal(tab = "api") {
-    const { els: els13 } = getLegacyBridge();
-    const modal = els13.systemSettingsModal;
+    const { els: els17 } = getLegacyBridge();
+    const modal = els17.systemSettingsModal;
     const wasHidden = modal?.classList.contains("hidden") ?? true;
     if (wasHidden) {
       const activeElement = document.activeElement;
@@ -27211,8 +27249,8 @@
     closeUserConfigBackupView({ restoreFocus: false });
     if (userConfigBackupControllerActive) maybeCall("closeUserConfigBackupController");
     userConfigBackupControllerActive = false;
-    const { els: els13 } = getLegacyBridge();
-    const modal = els13.systemSettingsModal;
+    const { els: els17 } = getLegacyBridge();
+    const modal = els17.systemSettingsModal;
     const activeElement = document.activeElement;
     if (modal && activeElement instanceof HTMLElement && modal.contains(activeElement)) {
       const returnFocus = systemSettingsReturnFocus;
@@ -27271,11 +27309,11 @@
   function initSystemSettingsFeature() {
     if (systemSettingsFeatureInitialized) return;
     systemSettingsFeatureInitialized = true;
-    const { els: els13 } = getLegacyBridge();
-    els13.systemSettingsTabs?.addEventListener("click", handleSystemSettingsTabClick);
-    els13.systemSettingsTabs?.addEventListener("keydown", handleSystemSettingsTabKeydown);
-    els13.openUserConfigBackupButton?.addEventListener("click", handleUserConfigBackupEntry);
-    els13.userConfigBackupBackButton?.addEventListener("click", () => closeUserConfigBackupView());
+    const { els: els17 } = getLegacyBridge();
+    els17.systemSettingsTabs?.addEventListener("click", handleSystemSettingsTabClick);
+    els17.systemSettingsTabs?.addEventListener("keydown", handleSystemSettingsTabKeydown);
+    els17.openUserConfigBackupButton?.addEventListener("click", handleUserConfigBackupEntry);
+    els17.userConfigBackupBackButton?.addEventListener("click", () => closeUserConfigBackupView());
     window.addEventListener("resize", handleSystemSettingsResize);
     document.addEventListener("keydown", handleSystemSettingsKeydown, true);
     Object.assign(getLegacyBridge().methods, {
@@ -27295,7 +27333,7 @@
   var els8 = bridge6.els;
   var apiSettingsAutosaveTimerId = null;
   var apiSettingsSaving = false;
-  function legacyMethod6(name, ...args) {
+  function legacyMethod7(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -27303,16 +27341,16 @@
     return method(...args);
   }
   function setStatus4(message, type) {
-    legacyMethod6("setStatus", message, type);
+    legacyMethod7("setStatus", message, type);
   }
   function updateRequestPreview4() {
-    legacyMethod6("updateRequestPreview");
+    legacyMethod7("updateRequestPreview");
   }
   function closePromptPopover3() {
-    legacyMethod6("closePromptPopover");
+    legacyMethod7("closePromptPopover");
   }
   function openConfirmPopover2(...args) {
-    legacyMethod6("openConfirmPopover", ...args);
+    legacyMethod7("openConfirmPopover", ...args);
   }
   function appendProviderIdentity(target, provider, className) {
     const icon = String(provider?.icon_emoji || "").trim();
@@ -27819,7 +27857,7 @@
       populateApiSettingsForm();
       scrollActiveApiProviderCardIntoView(provider.id, "nearest");
       persistApiSettings();
-      legacyMethod6("selectGenerationProvider", provider.id);
+      legacyMethod7("selectGenerationProvider", provider.id);
       renderAuthSourceAfterProviderChange();
       if (providerChanged) queueApiSettingsAutosave({ silent: true });
     };
@@ -27964,8 +28002,8 @@
     updateProviderBindingCount();
   }
   function renderAuthSourceAfterProviderChange() {
-    legacyMethod6("renderAuthSource", state5.authStatus);
-    legacyMethod6("renderProviderSelection");
+    legacyMethod7("renderAuthSource", state5.authStatus);
+    legacyMethod7("renderProviderSelection");
     updateModeSpecificSettings();
     updateRequestPreview4();
   }
@@ -28016,9 +28054,9 @@
     const normalized = normalizeCodexMode(mode);
     void anchor;
     state5.apiSettings = normalizeApiSettings({ ...state5.apiSettings, codex_mode: normalized });
-    legacyMethod6("syncCodexCatalogMode", normalized);
-    legacyMethod6("selectGenerationProvider", providerBindingSelectionKey("codex", `codex-gpt-image-2-${normalized}`));
-    legacyMethod6("renderProviderSelection");
+    legacyMethod7("syncCodexCatalogMode", normalized);
+    legacyMethod7("selectGenerationProvider", providerBindingSelectionKey("codex", `codex-gpt-image-2-${normalized}`));
+    legacyMethod7("renderProviderSelection");
     updateModeSpecificSettings();
     updateRequestPreview4();
     persistApiSettings();
@@ -28260,21 +28298,21 @@
   function initApiSettingsFeature() {
     if (apiSettingsFeatureInitialized) return;
     apiSettingsFeatureInitialized = true;
-    const { els: els13, state: state9 } = getLegacyBridge();
+    const { els: els17, state: state12 } = getLegacyBridge();
     initProviderModelDiscovery({
-      container: els13.apiProviderBindings,
-      connectionInputs: [els13.apiBaseUrl, els13.apiKey],
+      container: els17.apiProviderBindings,
+      connectionInputs: [els17.apiBaseUrl, els17.apiKey],
       getConnection: () => ({
-        provider_id: String(state9.apiProviderDraft?.id || ""),
-        api_key_source_provider_id: String(state9.apiProviderDraft?.api_key_source_provider_id || ""),
-        base_url: String(els13.apiBaseUrl?.value || "").trim(),
-        api_key: String(els13.apiKey?.value || "").trim()
+        provider_id: String(state12.apiProviderDraft?.id || ""),
+        api_key_source_provider_id: String(state12.apiProviderDraft?.api_key_source_provider_id || ""),
+        base_url: String(els17.apiBaseUrl?.value || "").trim(),
+        api_key: String(els17.apiKey?.value || "").trim()
       })
     });
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
-      const bridge13 = getLegacyBridge();
-      renderAuthSource(bridge13.state.authStatus);
-      if (!bridge13.els.systemSettingsModal?.classList.contains("hidden") && !bridge13.els.systemSettingsApiPanel?.hidden) {
+      const bridge16 = getLegacyBridge();
+      renderAuthSource(bridge16.state.authStatus);
+      if (!bridge16.els.systemSettingsModal?.classList.contains("hidden") && !bridge16.els.systemSettingsApiPanel?.hidden) {
         setApiSettingsFeedback("", "");
       }
     });
@@ -28351,60 +28389,60 @@
   function defaultTaskNotificationSettings() {
     return { inApp: true, system: false };
   }
-  function openNotificationCenterState(state9) {
-    state9.taskNotificationCenterOpen = true;
-    state9.taskNotifications = state9.taskNotifications.map((notification) => ({
+  function openNotificationCenterState(state12) {
+    state12.taskNotificationCenterOpen = true;
+    state12.taskNotifications = state12.taskNotifications.map((notification) => ({
       ...notification,
       unread: false
     }));
   }
-  function closeNotificationCenterState(state9) {
-    if (!state9.taskNotificationCenterOpen) return false;
-    state9.taskNotificationCenterOpen = false;
+  function closeNotificationCenterState(state12) {
+    if (!state12.taskNotificationCenterOpen) return false;
+    state12.taskNotificationCenterOpen = false;
     return true;
   }
-  function addTaskNotificationToState(state9, notification) {
-    state9.taskNotifications = [notification, ...state9.taskNotifications].slice(0, MAX_TASK_NOTIFICATIONS);
+  function addTaskNotificationToState(state12, notification) {
+    state12.taskNotifications = [notification, ...state12.taskNotifications].slice(0, MAX_TASK_NOTIFICATIONS);
   }
-  function clearTaskNotificationsInState(state9) {
-    state9.taskNotifications = [];
+  function clearTaskNotificationsInState(state12) {
+    state12.taskNotifications = [];
   }
-  function markTaskNotificationReadInState(state9, notificationId) {
-    state9.taskNotifications = state9.taskNotifications.map((notification) => notification.id === notificationId ? { ...notification, unread: false } : notification);
+  function markTaskNotificationReadInState(state12, notificationId) {
+    state12.taskNotifications = state12.taskNotifications.map((notification) => notification.id === notificationId ? { ...notification, unread: false } : notification);
   }
-  function unreadTaskNotificationCount(state9) {
-    return state9.taskNotifications.filter((notification) => notification.unread).length;
+  function unreadTaskNotificationCount(state12) {
+    return state12.taskNotifications.filter((notification) => notification.unread).length;
   }
-  function syncUnreadTaskNotificationCount(state9) {
-    const count = unreadTaskNotificationCount(state9);
-    state9.taskNotificationUnreadCount = count;
+  function syncUnreadTaskNotificationCount(state12) {
+    const count = unreadTaskNotificationCount(state12);
+    state12.taskNotificationUnreadCount = count;
     return count;
   }
-  function setTaskNotificationSettings(state9, patch) {
-    state9.taskNotificationSettings = { ...state9.taskNotificationSettings, ...patch };
+  function setTaskNotificationSettings(state12, patch) {
+    state12.taskNotificationSettings = { ...state12.taskNotificationSettings, ...patch };
   }
-  function restoreTaskNotificationSettingsInState(state9, stored, systemPermissionGranted) {
-    state9.taskNotificationSettings = {
+  function restoreTaskNotificationSettingsInState(state12, stored, systemPermissionGranted) {
+    state12.taskNotificationSettings = {
       inApp: stored.inApp !== false,
       system: stored.system === true && systemPermissionGranted
     };
   }
-  function registerTaskNotificationToastTimer(state9, timerId) {
-    state9.taskNotificationToastTimerIds.push(timerId);
+  function registerTaskNotificationToastTimer(state12, timerId) {
+    state12.taskNotificationToastTimerIds.push(timerId);
   }
-  function unregisterTaskNotificationToastTimer(state9, timerId) {
-    state9.taskNotificationToastTimerIds = state9.taskNotificationToastTimerIds.filter((id) => id !== timerId);
+  function unregisterTaskNotificationToastTimer(state12, timerId) {
+    state12.taskNotificationToastTimerIds = state12.taskNotificationToastTimerIds.filter((id) => id !== timerId);
   }
-  function rememberTaskNotificationKey(state9, key2) {
-    state9.taskNotificationSeenKeys.add(key2);
-    while (state9.taskNotificationSeenKeys.size > MAX_SEEN_TASK_NOTIFICATION_KEYS) {
-      const firstKey = state9.taskNotificationSeenKeys.values().next().value;
+  function rememberTaskNotificationKey(state12, key2) {
+    state12.taskNotificationSeenKeys.add(key2);
+    while (state12.taskNotificationSeenKeys.size > MAX_SEEN_TASK_NOTIFICATION_KEYS) {
+      const firstKey = state12.taskNotificationSeenKeys.values().next().value;
       if (typeof firstKey !== "string") break;
-      state9.taskNotificationSeenKeys.delete(firstKey);
+      state12.taskNotificationSeenKeys.delete(firstKey);
     }
   }
-  function restoreTaskNotificationSeenKeysInState(state9, stored) {
-    state9.taskNotificationSeenKeys = new Set(
+  function restoreTaskNotificationSeenKeysInState(state12, stored) {
+    state12.taskNotificationSeenKeys = new Set(
       Array.isArray(stored) ? stored.filter((key2) => typeof key2 === "string") : []
     );
   }
@@ -28482,36 +28520,36 @@
     openTaskNotificationCenter();
   }
   function renderTaskNotifications() {
-    const bridge13 = getLegacyBridge();
-    const state9 = bridge13.state;
-    const els13 = bridge13.els;
-    const unreadCount = syncUnreadTaskNotificationCount(state9);
+    const bridge16 = getLegacyBridge();
+    const state12 = bridge16.state;
+    const els17 = bridge16.els;
+    const unreadCount = syncUnreadTaskNotificationCount(state12);
     const unreadLabel = unreadCount > 0 ? formatTranslation("notifications.unread", { count: unreadCount }) : translate("notifications.title");
-    if (els13.taskNotificationBadge) {
-      els13.taskNotificationBadge.textContent = "";
-      els13.taskNotificationBadge.setAttribute("aria-hidden", "true");
-      els13.taskNotificationBadge.classList.toggle("hidden", unreadCount === 0);
+    if (els17.taskNotificationBadge) {
+      els17.taskNotificationBadge.textContent = "";
+      els17.taskNotificationBadge.setAttribute("aria-hidden", "true");
+      els17.taskNotificationBadge.classList.toggle("hidden", unreadCount === 0);
     }
-    if (els13.taskNotificationButton) {
-      els13.taskNotificationButton.classList.toggle("has-unread", unreadCount > 0);
-      els13.taskNotificationButton.setAttribute("aria-label", unreadLabel);
-      els13.taskNotificationButton.title = unreadLabel;
-      els13.taskNotificationButton.setAttribute("aria-expanded", state9.taskNotificationCenterOpen ? "true" : "false");
+    if (els17.taskNotificationButton) {
+      els17.taskNotificationButton.classList.toggle("has-unread", unreadCount > 0);
+      els17.taskNotificationButton.setAttribute("aria-label", unreadLabel);
+      els17.taskNotificationButton.title = unreadLabel;
+      els17.taskNotificationButton.setAttribute("aria-expanded", state12.taskNotificationCenterOpen ? "true" : "false");
     }
-    if (els13.taskNotificationUnreadSummary) {
-      els13.taskNotificationUnreadSummary.textContent = formatTranslation("notifications.unreadSummary", { count: unreadCount });
-      els13.taskNotificationUnreadSummary.classList.toggle("hidden", unreadCount === 0);
+    if (els17.taskNotificationUnreadSummary) {
+      els17.taskNotificationUnreadSummary.textContent = formatTranslation("notifications.unreadSummary", { count: unreadCount });
+      els17.taskNotificationUnreadSummary.classList.toggle("hidden", unreadCount === 0);
     }
-    if (els13.taskNotificationCenter) {
-      els13.taskNotificationCenter.classList.toggle("hidden", !state9.taskNotificationCenterOpen);
-      els13.taskNotificationCenter.setAttribute("aria-hidden", state9.taskNotificationCenterOpen ? "false" : "true");
+    if (els17.taskNotificationCenter) {
+      els17.taskNotificationCenter.classList.toggle("hidden", !state12.taskNotificationCenterOpen);
+      els17.taskNotificationCenter.setAttribute("aria-hidden", state12.taskNotificationCenterOpen ? "false" : "true");
     }
-    if (!els13.taskNotificationList) return;
-    if (!state9.taskNotifications.length) {
-      els13.taskNotificationList.innerHTML = `<div class="task-notification-empty">${translate("notifications.empty")}</div>`;
+    if (!els17.taskNotificationList) return;
+    if (!state12.taskNotifications.length) {
+      els17.taskNotificationList.innerHTML = `<div class="task-notification-empty">${translate("notifications.empty")}</div>`;
       return;
     }
-    els13.taskNotificationList.innerHTML = state9.taskNotifications.map((notification) => taskNotificationItemHtml(notification)).join("");
+    els17.taskNotificationList.innerHTML = state12.taskNotifications.map((notification) => taskNotificationItemHtml(notification)).join("");
   }
   async function requestSystemNotificationPermission() {
     if (typeof Notification === "undefined") {
@@ -28532,23 +28570,23 @@
     return true;
   }
   function bindTaskNotificationEvents() {
-    const els13 = getLegacyBridge().els;
-    els13.taskNotificationButton?.addEventListener("click", (event) => {
+    const els17 = getLegacyBridge().els;
+    els17.taskNotificationButton?.addEventListener("click", (event) => {
       event.stopPropagation();
       toggleTaskNotificationCenter();
     });
-    els13.taskNotificationClearButton?.addEventListener("click", (event) => {
+    els17.taskNotificationClearButton?.addEventListener("click", (event) => {
       event.stopPropagation();
       clearTaskNotifications();
     });
-    els13.taskNotificationList?.addEventListener("click", (event) => {
+    els17.taskNotificationList?.addEventListener("click", (event) => {
       const item = eventTargetElement(event)?.closest("[data-task-notification-id]");
       if (!(item instanceof HTMLElement)) return;
       const notification = notificationById(item.dataset.taskNotificationId);
       if (notification) void openNotificationTask(notification);
     });
-    els13.taskNotificationInApp?.addEventListener("change", handleTaskNotificationInAppChange);
-    els13.taskNotificationSystem?.addEventListener("change", (event) => {
+    els17.taskNotificationInApp?.addEventListener("change", handleTaskNotificationInAppChange);
+    els17.taskNotificationSystem?.addEventListener("change", (event) => {
       void handleTaskNotificationSystemChange(event);
     });
     document.addEventListener("click", handleTaskNotificationDocumentClick);
@@ -28563,22 +28601,22 @@
   async function handleTaskNotificationSystemChange(event) {
     const input = event.currentTarget;
     if (!(input instanceof HTMLInputElement)) return;
-    const state9 = getLegacyBridge().state;
+    const state12 = getLegacyBridge().state;
     if (!input.checked) {
-      setTaskNotificationSettings(state9, { system: false });
+      setTaskNotificationSettings(state12, { system: false });
       persistTaskNotificationSettings();
       return;
     }
     const granted = await requestSystemNotificationPermission();
-    setTaskNotificationSettings(state9, { system: granted });
+    setTaskNotificationSettings(state12, { system: granted });
     input.checked = granted;
     persistTaskNotificationSettings();
   }
   function handleTaskNotificationDocumentClick(event) {
     const target = event.target;
-    const els13 = getLegacyBridge().els;
+    const els17 = getLegacyBridge().els;
     if (!(target instanceof Node)) return;
-    if (els13.taskNotificationCenter?.contains(target) || els13.taskNotificationButton?.contains(target)) return;
+    if (els17.taskNotificationCenter?.contains(target) || els17.taskNotificationButton?.contains(target)) return;
     closeTaskNotificationCenter();
   }
   function handleTaskNotificationKeydown(event) {
@@ -28593,8 +28631,8 @@
     renderTaskNotifications();
   }
   function showTaskNotificationToast(notification) {
-    const bridge13 = getLegacyBridge();
-    const region = bridge13.els.taskNotificationToastRegion;
+    const bridge16 = getLegacyBridge();
+    const region = bridge16.els.taskNotificationToastRegion;
     if (!region) return;
     const toast = document.createElement("button");
     toast.type = "button";
@@ -28608,9 +28646,9 @@
     region.prepend(toast);
     const timerId = window.setTimeout(() => {
       toast.remove();
-      unregisterTaskNotificationToastTimer(bridge13.state, timerId);
+      unregisterTaskNotificationToastTimer(bridge16.state, timerId);
     }, TASK_NOTIFICATION_TOAST_MS);
-    registerTaskNotificationToastTimer(bridge13.state, timerId);
+    registerTaskNotificationToastTimer(bridge16.state, timerId);
   }
   function sendSystemTaskNotification(notification) {
     const settings = getLegacyBridge().state.taskNotificationSettings;
@@ -28625,8 +28663,8 @@
     };
   }
   async function openNotificationTask(notification) {
-    const bridge13 = getLegacyBridge();
-    const task = bridge13.state.tasks.find((item) => String(item.task_id) === String(notification.task_id));
+    const bridge16 = getLegacyBridge();
+    const task = bridge16.state.tasks.find((item) => String(item.task_id) === String(notification.task_id));
     markTaskNotificationRead(notification.id);
     closeTaskNotificationCenter();
     if (!task) {
@@ -28635,7 +28673,7 @@
     }
     window.focus();
     try {
-      const selectTask2 = bridge13.methods.selectTask;
+      const selectTask2 = bridge16.methods.selectTask;
       if (typeof selectTask2 !== "function") throw new Error("selectTask is unavailable");
       await selectTask2(task.task_id);
     } catch {
@@ -28702,8 +28740,8 @@
     return notification.message;
   }
   function firstTaskThumbnailUrl(task) {
-    const bridge13 = getLegacyBridge();
-    const urls = bridge13.methods.taskThumbnailUrls?.(task);
+    const bridge16 = getLegacyBridge();
+    const urls = bridge16.methods.taskThumbnailUrls?.(task);
     if (Array.isArray(urls) && urls[0]) return String(urls[0]);
     if (Array.isArray(task.thumbnail_urls) && task.thumbnail_urls[0]) return String(task.thumbnail_urls[0]);
     const output = Array.isArray(task.outputs) ? task.outputs.find((record) => record?.status === "completed") : null;
@@ -28756,16 +28794,16 @@
     persistTaskNotificationSeenKeys();
   }
   function restoreTaskNotificationSettings() {
-    const state9 = getLegacyBridge().state;
+    const state12 = getLegacyBridge().state;
     try {
       const stored = JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SETTINGS_KEY) || "{}");
       restoreTaskNotificationSettingsInState(
-        state9,
+        state12,
         stored,
         typeof Notification !== "undefined" && Notification.permission === "granted"
       );
     } catch {
-      state9.taskNotificationSettings = defaultTaskNotificationSettings();
+      state12.taskNotificationSettings = defaultTaskNotificationSettings();
     }
     persistTaskNotificationSettings();
     syncTaskNotificationSettingsInputs();
@@ -28778,21 +28816,21 @@
     syncTaskNotificationSettingsInputs();
   }
   function syncTaskNotificationSettingsInputs() {
-    const bridge13 = getLegacyBridge();
-    const settings = bridge13.state.taskNotificationSettings;
-    if (bridge13.els.taskNotificationInApp instanceof HTMLInputElement) {
-      bridge13.els.taskNotificationInApp.checked = settings.inApp;
+    const bridge16 = getLegacyBridge();
+    const settings = bridge16.state.taskNotificationSettings;
+    if (bridge16.els.taskNotificationInApp instanceof HTMLInputElement) {
+      bridge16.els.taskNotificationInApp.checked = settings.inApp;
     }
-    if (bridge13.els.taskNotificationSystem instanceof HTMLInputElement) {
-      bridge13.els.taskNotificationSystem.checked = settings.system;
+    if (bridge16.els.taskNotificationSystem instanceof HTMLInputElement) {
+      bridge16.els.taskNotificationSystem.checked = settings.system;
     }
   }
   function restoreTaskNotificationSeenKeys() {
-    const state9 = getLegacyBridge().state;
+    const state12 = getLegacyBridge().state;
     try {
-      restoreTaskNotificationSeenKeysInState(state9, JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SEEN_KEY) || "[]"));
+      restoreTaskNotificationSeenKeysInState(state12, JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SEEN_KEY) || "[]"));
     } catch {
-      state9.taskNotificationSeenKeys = /* @__PURE__ */ new Set();
+      state12.taskNotificationSeenKeys = /* @__PURE__ */ new Set();
     }
   }
   function persistTaskNotificationSeenKeys() {
@@ -28872,7 +28910,7 @@
     details.hidden = !list.childElementCount;
     if (details.hidden) details.open = false;
   }
-  function legacyMethod7(name, ...args) {
+  function legacyMethod8(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -28880,10 +28918,10 @@
     return method(...args);
   }
   function setStatus6(message, type) {
-    legacyMethod7("setStatus", message, type);
+    legacyMethod8("setStatus", message, type);
   }
   function closePromptPopover4() {
-    legacyMethod7("closePromptPopover");
+    legacyMethod8("closePromptPopover");
   }
   async function refreshSettings(options = {}) {
     if (!els9.settingsInputRoot) return;
@@ -29021,13 +29059,13 @@
   var lastRenderedNetworkForm = null;
   var restoredNetworkDraft = false;
   function networkFormSnapshot() {
-    const { els: els13 } = getLegacyBridge();
+    const { els: els17 } = getLegacyBridge();
     return JSON.stringify([
-      els13.networkEgressMode?.value,
-      els13.networkEgressCustomProxy?.value,
-      els13.networkEgressTimeoutMinutes?.value,
-      els13.networkEgressRetryCount?.value,
-      els13.networkEgressFakeIpDnsFallback?.checked
+      els17.networkEgressMode?.value,
+      els17.networkEgressCustomProxy?.value,
+      els17.networkEgressTimeoutMinutes?.value,
+      els17.networkEgressRetryCount?.value,
+      els17.networkEgressFakeIpDnsFallback?.checked
     ]);
   }
   function normalizedMode(value) {
@@ -29037,32 +29075,32 @@
     return `networkEgress.${mode}`;
   }
   function setNetworkEgressFeedback(message, type = "") {
-    const { els: els13 } = getLegacyBridge();
-    if (!els13.networkEgressStatus) return;
-    els13.networkEgressStatus.textContent = message;
-    els13.networkEgressStatus.classList.toggle("ok", type === "ok");
-    els13.networkEgressStatus.classList.toggle("error", type === "error");
-    els13.networkEgressStatus.classList.toggle("running", type === "running");
+    const { els: els17 } = getLegacyBridge();
+    if (!els17.networkEgressStatus) return;
+    els17.networkEgressStatus.textContent = message;
+    els17.networkEgressStatus.classList.toggle("ok", type === "ok");
+    els17.networkEgressStatus.classList.toggle("error", type === "error");
+    els17.networkEgressStatus.classList.toggle("running", type === "running");
   }
   function selectedNetworkEgressMode() {
-    const { els: els13 } = getLegacyBridge();
-    return normalizedMode(els13.networkEgressMode?.value);
+    const { els: els17 } = getLegacyBridge();
+    return normalizedMode(els17.networkEgressMode?.value);
   }
   function clearNetworkRequestPolicyError(field) {
-    const { els: els13 } = getLegacyBridge();
+    const { els: els17 } = getLegacyBridge();
     const fields = field ? [field] : ["timeout", "retry"];
     fields.forEach((name) => {
-      const input = name === "timeout" ? els13.networkEgressTimeoutMinutes : els13.networkEgressRetryCount;
-      const error = name === "timeout" ? els13.networkEgressTimeoutError : els13.networkEgressRetryError;
+      const input = name === "timeout" ? els17.networkEgressTimeoutMinutes : els17.networkEgressRetryCount;
+      const error = name === "timeout" ? els17.networkEgressTimeoutError : els17.networkEgressRetryError;
       input?.removeAttribute("aria-invalid");
       if (error) error.hidden = true;
     });
   }
   function showNetworkRequestPolicyError(result) {
-    const { els: els13 } = getLegacyBridge();
+    const { els: els17 } = getLegacyBridge();
     clearNetworkRequestPolicyError();
-    const input = result.field === "timeout" ? els13.networkEgressTimeoutMinutes : els13.networkEgressRetryCount;
-    const error = result.field === "timeout" ? els13.networkEgressTimeoutError : els13.networkEgressRetryError;
+    const input = result.field === "timeout" ? els17.networkEgressTimeoutMinutes : els17.networkEgressRetryCount;
+    const error = result.field === "timeout" ? els17.networkEgressTimeoutError : els17.networkEgressRetryError;
     input?.setAttribute("aria-invalid", "true");
     if (error) {
       error.textContent = translate(result.errorKey);
@@ -29071,58 +29109,58 @@
     input?.focus();
   }
   function renderNetworkEgressMode(mode) {
-    const { els: els13 } = getLegacyBridge();
-    if (els13.networkEgressMode) els13.networkEgressMode.value = mode;
+    const { els: els17 } = getLegacyBridge();
+    if (els17.networkEgressMode) els17.networkEgressMode.value = mode;
     const buttons = Array.from(
-      els13.systemSettingsNetworkPanel?.querySelectorAll("[data-network-egress-mode]") || []
+      els17.systemSettingsNetworkPanel?.querySelectorAll("[data-network-egress-mode]") || []
     );
     buttons.forEach((button) => {
       const active = button.dataset.networkEgressMode === mode;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
-    if (els13.networkEgressCustomProxyField) {
-      els13.networkEgressCustomProxyField.hidden = mode !== "custom";
+    if (els17.networkEgressCustomProxyField) {
+      els17.networkEgressCustomProxyField.hidden = mode !== "custom";
     }
   }
   function renderNetworkEgress(payload, preserveDraft = false) {
-    const { els: els13 } = getLegacyBridge();
+    const { els: els17 } = getLegacyBridge();
     const keepDraft = preserveDraft && lastRenderedNetworkForm !== null && networkFormSnapshot() !== lastRenderedNetworkForm;
     currentNetworkEgress = payload;
     if (!keepDraft) {
       const mode = normalizedMode(payload.settings?.mode);
       renderNetworkEgressMode(mode);
-      if (els13.networkEgressCustomProxy) {
-        els13.networkEgressCustomProxy.value = payload.settings?.custom_proxy_url || "";
+      if (els17.networkEgressCustomProxy) {
+        els17.networkEgressCustomProxy.value = payload.settings?.custom_proxy_url || "";
       }
-      if (els13.networkEgressTimeoutMinutes) {
-        els13.networkEgressTimeoutMinutes.value = String(
+      if (els17.networkEgressTimeoutMinutes) {
+        els17.networkEgressTimeoutMinutes.value = String(
           editableTimeoutMinutes(payload.settings?.image_request_timeout_seconds)
         );
       }
-      if (els13.networkEgressRetryCount) {
-        els13.networkEgressRetryCount.value = String(
+      if (els17.networkEgressRetryCount) {
+        els17.networkEgressRetryCount.value = String(
           payload.settings?.image_request_retry_count ?? 2
         );
       }
-      if (els13.networkEgressFakeIpDnsFallback) {
-        els13.networkEgressFakeIpDnsFallback.checked = payload.settings?.asset_fake_ip_dns_fallback === true;
-        els13.networkEgressFakeIpDnsFallback.disabled = false;
+      if (els17.networkEgressFakeIpDnsFallback) {
+        els17.networkEgressFakeIpDnsFallback.checked = payload.settings?.asset_fake_ip_dns_fallback === true;
+        els17.networkEgressFakeIpDnsFallback.disabled = false;
       }
       clearNetworkRequestPolicyError();
       lastRenderedNetworkForm = networkFormSnapshot();
       restoredNetworkDraft = false;
     }
-    if (els13.networkEgressCompatibilityNotice) {
+    if (els17.networkEgressCompatibilityNotice) {
       const environmentFallback = payload.resolved?.image_request_timeout_source === "environment";
-      els13.networkEgressCompatibilityNotice.hidden = !environmentFallback;
-      els13.networkEgressCompatibilityNotice.textContent = environmentFallback ? formatTranslation("networkEgress.environmentTimeoutActive", {
+      els17.networkEgressCompatibilityNotice.hidden = !environmentFallback;
+      els17.networkEgressCompatibilityNotice.textContent = environmentFallback ? formatTranslation("networkEgress.environmentTimeoutActive", {
         seconds: payload.resolved.image_request_timeout_seconds
       }) : "";
     }
-    if (els13.networkEgressCurrentRoute) {
+    if (els17.networkEgressCurrentRoute) {
       const resolvedMode = normalizedMode(payload.resolved?.mode);
-      els13.networkEgressCurrentRoute.textContent = formatTranslation(
+      els17.networkEgressCurrentRoute.textContent = formatTranslation(
         "networkEgress.currentRoute",
         { route: translate(modeTranslationKey(resolvedMode)) }
       );
@@ -29130,25 +29168,25 @@
     return keepDraft;
   }
   function networkEgressRouteFormPayload() {
-    const { els: els13 } = getLegacyBridge();
+    const { els: els17 } = getLegacyBridge();
     return {
       mode: selectedNetworkEgressMode(),
-      custom_proxy_url: String(els13.networkEgressCustomProxy?.value || "").trim()
+      custom_proxy_url: String(els17.networkEgressCustomProxy?.value || "").trim()
     };
   }
   function networkEgressFormPayload() {
-    const { els: els13 } = getLegacyBridge();
+    const { els: els17 } = getLegacyBridge();
     const routePayload = networkEgressRouteFormPayload();
     const commonPayload = {
       ...routePayload,
-      asset_fake_ip_dns_fallback: els13.networkEgressFakeIpDnsFallback?.checked === true
+      asset_fake_ip_dns_fallback: els17.networkEgressFakeIpDnsFallback?.checked === true
     };
-    if (!els13.networkEgressTimeoutMinutes && !els13.networkEgressRetryCount) {
+    if (!els17.networkEgressTimeoutMinutes && !els17.networkEgressRetryCount) {
       return { ok: true, payload: commonPayload };
     }
     const policy = parseNetworkRequestPolicy(
-      String(els13.networkEgressTimeoutMinutes?.value || ""),
-      String(els13.networkEgressRetryCount?.value || "")
+      String(els17.networkEgressTimeoutMinutes?.value || ""),
+      String(els17.networkEgressRetryCount?.value || "")
     );
     if (!policy.ok) return policy;
     return {
@@ -29184,8 +29222,8 @@
     }
   }
   async function saveNetworkEgress() {
-    const { els: els13 } = getLegacyBridge();
-    if (!els13.saveNetworkEgressButton) return;
+    const { els: els17 } = getLegacyBridge();
+    if (!els17.saveNetworkEgressButton) return;
     const routePayload = networkEgressRouteFormPayload();
     if (!networkEgressPayloadIsValid(routePayload)) {
       setNetworkEgressFeedback(translate("networkEgress.saveFailed"), "error");
@@ -29198,8 +29236,8 @@
       return;
     }
     clearNetworkRequestPolicyError();
-    els13.saveNetworkEgressButton.disabled = true;
-    if (els13.networkEgressFakeIpDnsFallback) els13.networkEgressFakeIpDnsFallback.disabled = true;
+    els17.saveNetworkEgressButton.disabled = true;
+    if (els17.networkEgressFakeIpDnsFallback) els17.networkEgressFakeIpDnsFallback.disabled = true;
     try {
       const response = await fetch("/api/network-egress", {
         method: "PATCH",
@@ -29216,22 +29254,22 @@
         "error"
       );
     } finally {
-      els13.saveNetworkEgressButton.disabled = false;
-      if (els13.networkEgressFakeIpDnsFallback) els13.networkEgressFakeIpDnsFallback.disabled = false;
+      els17.saveNetworkEgressButton.disabled = false;
+      if (els17.networkEgressFakeIpDnsFallback) els17.networkEgressFakeIpDnsFallback.disabled = false;
     }
   }
   async function testNetworkEgress() {
-    const { els: els13, state: state9 } = getLegacyBridge();
-    if (!els13.testNetworkEgressButton) return;
+    const { els: els17, state: state12 } = getLegacyBridge();
+    if (!els17.testNetworkEgressButton) return;
     const routePayload = networkEgressRouteFormPayload();
     if (!networkEgressPayloadIsValid(routePayload)) {
       setNetworkEgressFeedback(translate("networkEgress.testFailed"), "error");
       return;
     }
-    els13.testNetworkEgressButton.disabled = true;
+    els17.testNetworkEgressButton.disabled = true;
     setNetworkEgressFeedback(translate("networkEgress.test"), "running");
     try {
-      const selectedProviderId = String(state9.selectedProviderId || "").trim();
+      const selectedProviderId = String(state12.selectedProviderId || "").trim();
       const payload = networkEgressRoutePayload(routePayload);
       const testPayload = {
         ...payload,
@@ -29259,7 +29297,7 @@
         "error"
       );
     } finally {
-      els13.testNetworkEgressButton.disabled = false;
+      els17.testNetworkEgressButton.disabled = false;
     }
   }
   function handleNetworkEgressModeClick(event) {
@@ -29272,17 +29310,17 @@
   function initNetworkEgressSettingsFeature() {
     if (networkEgressFeatureInitialized) return;
     networkEgressFeatureInitialized = true;
-    const { els: els13 } = getLegacyBridge();
-    els13.systemSettingsNetworkPanel?.addEventListener(
+    const { els: els17 } = getLegacyBridge();
+    els17.systemSettingsNetworkPanel?.addEventListener(
       "click",
       handleNetworkEgressModeClick
     );
-    els13.testNetworkEgressButton?.addEventListener("click", testNetworkEgress);
-    els13.saveNetworkEgressButton?.addEventListener("click", saveNetworkEgress);
-    els13.networkEgressTimeoutMinutes?.addEventListener("input", () => {
+    els17.testNetworkEgressButton?.addEventListener("click", testNetworkEgress);
+    els17.saveNetworkEgressButton?.addEventListener("click", saveNetworkEgress);
+    els17.networkEgressTimeoutMinutes?.addEventListener("input", () => {
       clearNetworkRequestPolicyError("timeout");
     });
-    els13.networkEgressRetryCount?.addEventListener("input", () => {
+    els17.networkEgressRetryCount?.addEventListener("input", () => {
       clearNetworkRequestPolicyError("retry");
     });
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
@@ -29302,10 +29340,10 @@
   var saving = false;
   var initialized2 = false;
   function feedback(message, error = false) {
-    const { els: els13 } = getLegacyBridge();
-    if (!els13.lanAccessStatus) return;
-    els13.lanAccessStatus.textContent = message;
-    els13.lanAccessStatus.classList.toggle("error", error);
+    const { els: els17 } = getLegacyBridge();
+    if (!els17.lanAccessStatus) return;
+    els17.lanAccessStatus.textContent = message;
+    els17.lanAccessStatus.classList.toggle("error", error);
   }
   async function copyAddress(input, button) {
     try {
@@ -29324,15 +29362,15 @@
     }
   }
   function render(settings) {
-    const { els: els13 } = getLegacyBridge();
+    const { els: els17 } = getLegacyBridge();
     currentSettings = settings;
-    if (els13.lanAccessEnabled) els13.lanAccessEnabled.checked = settings.enabled;
+    if (els17.lanAccessEnabled) els17.lanAccessEnabled.checked = settings.enabled;
     const key2 = settings.host_override ? "hostOverride" : settings.restart_required ? settings.enabled ? "pendingEnable" : "pendingDisable" : settings.active ? "active" : "localOnly";
     feedback(translate(`lanAccess.${key2}`));
-    if (!els13.lanAccessAddresses) return;
-    els13.lanAccessAddresses.replaceChildren();
-    els13.lanAccessAddresses.hidden = !settings.enabled && !settings.active;
-    if (els13.lanAccessAddresses.hidden) return;
+    if (!els17.lanAccessAddresses) return;
+    els17.lanAccessAddresses.replaceChildren();
+    els17.lanAccessAddresses.hidden = !settings.enabled && !settings.active;
+    if (els17.lanAccessAddresses.hidden) return;
     const addresses = settings.addresses.filter((address) => {
       try {
         return !/^198\.(18|19)\./.test(new URL(address).hostname);
@@ -29344,7 +29382,7 @@
       const note = document.createElement("p");
       note.className = "lan-access-help";
       note.textContent = translate("lanAccess.noAddress");
-      els13.lanAccessAddresses.append(note);
+      els17.lanAccessAddresses.append(note);
     }
     for (const address of addresses) {
       const row = document.createElement("div");
@@ -29361,14 +29399,14 @@
       button.setAttribute("aria-label", formatTranslation("lanAccess.copyAddress", { address }));
       button.addEventListener("click", () => void copyAddress(input, button));
       row.append(input, button);
-      els13.lanAccessAddresses.append(row);
+      els17.lanAccessAddresses.append(row);
     }
   }
   async function refreshLanAccess() {
     if (saving) return;
     const sequence = ++requestSequence;
-    const { els: els13 } = getLegacyBridge();
-    if (els13.lanAccessEnabled) els13.lanAccessEnabled.disabled = true;
+    const { els: els17 } = getLegacyBridge();
+    if (els17.lanAccessEnabled) els17.lanAccessEnabled.disabled = true;
     try {
       const response = await fetch("/api/lan-access");
       if (!response.ok) throw new Error("read failed");
@@ -29377,19 +29415,19 @@
     } catch {
       if (sequence === requestSequence) feedback(translate("lanAccess.failed"), true);
     } finally {
-      if (sequence === requestSequence && els13.lanAccessEnabled) {
-        els13.lanAccessEnabled.disabled = currentSettings === null;
+      if (sequence === requestSequence && els17.lanAccessEnabled) {
+        els17.lanAccessEnabled.disabled = currentSettings === null;
       }
     }
   }
   async function saveLanAccess() {
-    const { els: els13 } = getLegacyBridge();
-    if (saving || !els13.lanAccessEnabled || !currentSettings) return;
+    const { els: els17 } = getLegacyBridge();
+    if (saving || !els17.lanAccessEnabled || !currentSettings) return;
     saving = true;
-    const restoreFocus = document.activeElement === els13.lanAccessEnabled;
+    const restoreFocus = document.activeElement === els17.lanAccessEnabled;
     ++requestSequence;
-    els13.lanAccessEnabled.disabled = true;
-    const enabled = els13.lanAccessEnabled.checked;
+    els17.lanAccessEnabled.disabled = true;
+    const enabled = els17.lanAccessEnabled.checked;
     feedback(translate("lanAccess.saving"));
     try {
       const response = await fetch("/api/lan-access", {
@@ -29400,19 +29438,19 @@
       if (!response.ok) throw new Error("save failed");
       render(await response.json());
     } catch {
-      els13.lanAccessEnabled.checked = currentSettings.enabled;
+      els17.lanAccessEnabled.checked = currentSettings.enabled;
       feedback(translate("lanAccess.failed"), true);
     } finally {
       saving = false;
-      els13.lanAccessEnabled.disabled = false;
-      if (restoreFocus && document.activeElement === document.body) els13.lanAccessEnabled.focus();
+      els17.lanAccessEnabled.disabled = false;
+      if (restoreFocus && document.activeElement === document.body) els17.lanAccessEnabled.focus();
     }
   }
   function initLanAccessSettingsFeature() {
     if (initialized2) return;
     initialized2 = true;
-    const { els: els13, methods: methods2 } = getLegacyBridge();
-    els13.lanAccessEnabled?.addEventListener("change", () => void saveLanAccess());
+    const { els: els17, methods: methods2 } = getLegacyBridge();
+    els17.lanAccessEnabled?.addEventListener("change", () => void saveLanAccess());
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
       if (currentSettings && !saving) render(currentSettings);
     });
@@ -29523,7 +29561,7 @@
   var galleryCategoryDropTargetId = null;
   var galleryCategoryDropPlacement = "after";
   var galleryCategoryOriginalOrder = [];
-  function legacyMethod8(name, ...args) {
+  function legacyMethod9(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -29531,34 +29569,34 @@
     return method(...args);
   }
   function escapeHtml4(value) {
-    return legacyMethod8("escapeHtml", value);
+    return legacyMethod9("escapeHtml", value);
   }
   function setStatus7(message, type) {
-    legacyMethod8("setStatus", message, type);
+    legacyMethod9("setStatus", message, type);
   }
   function openConfirmPopover3(anchor, options) {
-    legacyMethod8("openConfirmPopover", anchor, options);
+    legacyMethod9("openConfirmPopover", anchor, options);
   }
   function closeConfirmPopover2() {
-    legacyMethod8("closeConfirmPopover");
+    legacyMethod9("closeConfirmPopover");
   }
   function closeGalleryEditPopover2() {
-    legacyMethod8("closeGalleryEditPopover");
+    legacyMethod9("closeGalleryEditPopover");
   }
   function renderQuickGalleryDock() {
-    legacyMethod8("renderQuickGalleryDock");
+    legacyMethod9("renderQuickGalleryDock");
   }
   function renderGalleryGrid(options) {
-    legacyMethod8("renderGalleryGrid", options);
+    legacyMethod9("renderGalleryGrid", options);
   }
   function renderImageStrip2() {
-    legacyMethod8("renderImageStrip");
+    legacyMethod9("renderImageStrip");
   }
   function updateRequestPreview5() {
-    legacyMethod8("updateRequestPreview");
+    legacyMethod9("updateRequestPreview");
   }
   function refreshGallery() {
-    return legacyMethod8("refreshGallery");
+    return legacyMethod9("refreshGallery");
   }
   function cssEscape2(value) {
     const text = String(value || "");
@@ -30059,7 +30097,7 @@
   var galleryFeatureInitialized = false;
   var galleryFeatureEventsBound = false;
   var lastGalleryTrigger = null;
-  function legacyMethod9(name, ...args) {
+  function legacyMethod10(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -30067,31 +30105,31 @@
     return method(...args);
   }
   function setStatus8(message, type) {
-    legacyMethod9("setStatus", message, type);
+    legacyMethod10("setStatus", message, type);
   }
   function closeConfirmPopover3() {
-    legacyMethod9("closeConfirmPopover");
+    legacyMethod10("closeConfirmPopover");
   }
-  var defaultGalleryCategories3 = () => legacyMethod9("defaultGalleryCategories");
-  var normalizeGalleryCategories2 = (categories) => legacyMethod9("normalizeGalleryCategories", categories);
+  var defaultGalleryCategories3 = () => legacyMethod10("defaultGalleryCategories");
+  var normalizeGalleryCategories2 = (categories) => legacyMethod10("normalizeGalleryCategories", categories);
   var ensureActiveGalleryCategory2 = () => {
-    legacyMethod9("ensureActiveGalleryCategory");
+    legacyMethod10("ensureActiveGalleryCategory");
   };
   var renderGalleryCategoryControls2 = () => {
-    legacyMethod9("renderGalleryCategoryControls");
+    legacyMethod10("renderGalleryCategoryControls");
   };
-  var findGalleryCategory2 = (categoryId) => legacyMethod9("findGalleryCategory", categoryId);
+  var findGalleryCategory2 = (categoryId) => legacyMethod10("findGalleryCategory", categoryId);
   var renderQuickGalleryDock2 = () => {
-    legacyMethod9("renderQuickGalleryDock");
+    legacyMethod10("renderQuickGalleryDock");
   };
   var renderGalleryGrid2 = (options) => {
-    legacyMethod9("renderGalleryGrid", options);
+    legacyMethod10("renderGalleryGrid", options);
   };
   var resetGalleryGridTransition = (invalidate) => {
-    legacyMethod9("resetGalleryGridTransition", invalidate);
+    legacyMethod10("resetGalleryGridTransition", invalidate);
   };
   var closeGalleryEditPopover3 = () => {
-    legacyMethod9("closeGalleryEditPopover");
+    legacyMethod10("closeGalleryEditPopover");
   };
   function sortGalleryItems(items) {
     const categories = normalizeGalleryCategories2(state7.galleryCategories);
@@ -30142,7 +30180,7 @@
     }
   }
   async function openGallery(category) {
-    legacyMethod9("closePromptTemplateDrawer", { restoreFocus: false });
+    legacyMethod10("closePromptTemplateDrawer", { restoreFocus: false });
     lastGalleryTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : els11.galleryManageButton;
     state7.activeGalleryCategory = findGalleryCategory2(category) ? category : state7.galleryCategories[0]?.id || "portrait";
     await refreshGallery2();
@@ -30267,14 +30305,14 @@
     window.updateQueueElapsedDisplays = updateQueueElapsedDisplays;
   }
   function bindQueueControls() {
-    const els13 = getEls();
-    els13.queueButton?.addEventListener("click", jumpToActiveTaskGroup);
+    const els17 = getEls();
+    els17.queueButton?.addEventListener("click", jumpToActiveTaskGroup);
   }
   function startRealtimeUpdates({ migrateLegacyArchives = false } = {}) {
-    const state9 = getState();
+    const state12 = getState();
     closeRealtimeUpdates();
     realtimeUpdatesEnabled = true;
-    setRealtimeSnapshotNeedsArchiveMigration(state9, migrateLegacyArchives);
+    setRealtimeSnapshotNeedsArchiveMigration(state12, migrateLegacyArchives);
     if (!window.EventSource) {
       realtimeConnectionNeedsResync = true;
       void requestRealtimeResync();
@@ -30284,13 +30322,13 @@
     return true;
   }
   function connectRealtimeSource() {
-    const state9 = getState();
-    state9.realtimeSource?.close();
+    const state12 = getState();
+    state12.realtimeSource?.close();
     const source = new EventSource(REALTIME_EVENTS_URL);
-    setRealtimeSource(state9, source);
+    setRealtimeSource(state12, source);
     resetRealtimeWatchdog(source);
     source.onopen = () => {
-      if (state9.realtimeSource !== source) return;
+      if (state12.realtimeSource !== source) return;
       resetRealtimeWatchdog(source);
       if (!realtimeConnectionNeedsResync) return;
       realtimeConnectionNeedsResync = false;
@@ -30301,19 +30339,19 @@
       clearRealtimeReconnectStatus();
     };
     source.addEventListener("heartbeat", () => {
-      if (state9.realtimeSource === source) resetRealtimeWatchdog(source);
+      if (state12.realtimeSource === source) resetRealtimeWatchdog(source);
     });
     source.onmessage = (event) => {
-      if (state9.realtimeSource !== source) return;
+      if (state12.realtimeSource !== source) return;
       resetRealtimeWatchdog(source);
       handleRealtimeMessage(event).catch((error) => {
-        if (state9.realtimeSource !== source) return;
+        if (state12.realtimeSource !== source) return;
         console.error(error);
         getLegacyBridge().methods.setStatus(errorMessage(error, translate("queue.realtimeUpdateFailed")), "error");
       });
     };
     source.onerror = () => {
-      if (state9.realtimeSource !== source) return;
+      if (state12.realtimeSource !== source) return;
       realtimeConnectionNeedsResync = true;
       void requestRealtimeResync();
       if (!realtimePollingHealthy) {
@@ -30352,7 +30390,7 @@
     realtimeResyncPromise = null;
   }
   function closeRealtimeUpdates() {
-    const state9 = getState();
+    const state12 = getState();
     realtimeUpdatesEnabled = false;
     realtimePollingHealthy = false;
     realtimeConnectionNeedsResync = false;
@@ -30360,17 +30398,17 @@
     stopRealtimeFallback();
     if (realtimeWatchdogTimerId !== null) window.clearTimeout(realtimeWatchdogTimerId);
     realtimeWatchdogTimerId = null;
-    if (!state9.realtimeSource) return;
-    state9.realtimeSource.close();
-    setRealtimeSource(state9, null);
+    if (!state12.realtimeSource) return;
+    state12.realtimeSource.close();
+    setRealtimeSource(state12, null);
   }
   async function resyncRealtimeState(signal) {
-    const bridge13 = getLegacyBridge();
-    const state9 = bridge13.state;
-    const shouldMigrateArchives = state9.realtimeSnapshotNeedsArchiveMigration;
+    const bridge16 = getLegacyBridge();
+    const state12 = bridge16.state;
+    const shouldMigrateArchives = state12.realtimeSnapshotNeedsArchiveMigration;
     await refreshQueue({ signal, throwOnError: true });
     signal.throwIfAborted();
-    await bridge13.methods.refreshTasks({ migrateLegacyArchives: shouldMigrateArchives, signal });
+    await bridge16.methods.refreshTasks({ migrateLegacyArchives: shouldMigrateArchives, signal });
   }
   function requestRealtimeResync() {
     realtimeResyncRequested = true;
@@ -30398,23 +30436,23 @@
         if (generation !== realtimeGeneration) return;
         if (realtimeConnectionNeedsResync) {
           realtimePollingHealthy = true;
-          const bridge13 = getLegacyBridge();
-          if (["", translate("status.waiting"), translate("queue.realtimeDisconnected")].includes(bridge13.els.statusText?.textContent || "")) {
-            bridge13.methods.setStatus(translate("queue.realtimePolling"), "");
+          const bridge16 = getLegacyBridge();
+          if (["", translate("status.waiting"), translate("queue.realtimeDisconnected")].includes(bridge16.els.statusText?.textContent || "")) {
+            bridge16.methods.setStatus(translate("queue.realtimePolling"), "");
           }
         }
       }
     })().catch((error) => {
       if (generation !== realtimeGeneration) return;
-      const bridge13 = getLegacyBridge();
+      const bridge16 = getLegacyBridge();
       if (realtimeConnectionNeedsResync) {
         realtimePollingHealthy = false;
-        bridge13.methods.setStatus(translate("queue.realtimeDisconnected"), "error");
+        bridge16.methods.setStatus(translate("queue.realtimeDisconnected"), "error");
         return;
       }
       if (error instanceof DOMException && error.name === "AbortError") return;
       console.error(error);
-      bridge13.methods.setStatus(errorMessage(error, translate("queue.realtimeUpdateFailed")), "error");
+      bridge16.methods.setStatus(errorMessage(error, translate("queue.realtimeUpdateFailed")), "error");
     }).finally(() => {
       if (generation !== realtimeGeneration) return;
       realtimeResyncPromise = null;
@@ -30424,9 +30462,9 @@
     return resyncPromise;
   }
   function clearRealtimeReconnectStatus() {
-    const bridge13 = getLegacyBridge();
-    if (![translate("queue.realtimeDisconnected"), translate("queue.realtimePolling")].includes(bridge13.els.statusText?.textContent || "")) return;
-    bridge13.methods.setStatus("", "");
+    const bridge16 = getLegacyBridge();
+    if (![translate("queue.realtimeDisconnected"), translate("queue.realtimePolling")].includes(bridge16.els.statusText?.textContent || "")) return;
+    bridge16.methods.setStatus("", "");
   }
   async function handleRealtimeMessage(event) {
     if (!event.data) return;
@@ -30435,33 +30473,33 @@
   }
   async function handleRealtimePayload(payload, { signal } = {}) {
     signal?.throwIfAborted();
-    const bridge13 = getLegacyBridge();
-    const state9 = bridge13.state;
+    const bridge16 = getLegacyBridge();
+    const state12 = bridge16.state;
     if (payload?.type === "snapshot") {
       applyQueueState(payload.queue, { sync: payload.sync });
-      await bridge13.methods.applyTasksSnapshot(payload.tasks || [], {
-        migrateLegacyArchives: state9.realtimeSnapshotNeedsArchiveMigration,
+      await bridge16.methods.applyTasksSnapshot(payload.tasks || [], {
+        migrateLegacyArchives: state12.realtimeSnapshotNeedsArchiveMigration,
         ...payload.task_groups ? { taskGroups: payload.task_groups } : {},
         sync: payload.sync,
         signal
       });
       signal?.throwIfAborted();
-      if (acceptQueueSnapshot(state9, payload.sync)) applyQueueTasks(state9.queue);
+      if (acceptQueueSnapshot(state12, payload.sync)) applyQueueTasks(state12.queue);
       return;
     }
     if (payload?.type === "queue") {
       const updatedTasks = payload.tasks || [];
-      const queueMutated = Boolean(payload.queue?.updated_at && payload.queue.updated_at !== state9.queue.updated_at);
+      const queueMutated = Boolean(payload.queue?.updated_at && payload.queue.updated_at !== state12.queue.updated_at);
       applyQueueState(payload.queue, { deferTaskListRender: true, sync: payload.sync });
       await applyRealtimeTaskPayloads(updatedTasks, payload.sync);
-      if (!acceptQueueSnapshot(state9, payload.sync)) return;
+      if (!acceptQueueSnapshot(state12, payload.sync)) return;
       if (queueMutated && !updatedTasks.length && !queueTaskCount(payload.queue)) {
-        await bridge13.methods.refreshTasks({ signal });
+        await bridge16.methods.refreshTasks({ signal });
         return;
       }
-      applyQueueTasks(state9.queue);
+      applyQueueTasks(state12.queue);
       if (!updatedTasks.length && !queueTaskCount(payload.queue)) {
-        bridge13.methods.renderTasks?.({ preserveScroll: true });
+        bridge16.methods.renderTasks?.({ preserveScroll: true });
       }
       return;
     }
@@ -30470,39 +30508,39 @@
     }
   }
   async function applyRealtimeTaskPayloads(tasks, sync) {
-    const bridge13 = getLegacyBridge();
-    const state9 = bridge13.state;
+    const bridge16 = getLegacyBridge();
+    const state12 = bridge16.state;
     for (const task of tasks) {
-      if (!acceptTaskUpdate(state9, task, sync)) continue;
-      const previousTask = state9.tasks.find((item) => String(item.task_id) === String(task?.task_id));
-      bridge13.methods.notifyTaskUpdate?.(previousTask, task);
-      await bridge13.methods.applyTaskUpdate(task);
+      if (!acceptTaskUpdate(state12, task, sync)) continue;
+      const previousTask = state12.tasks.find((item) => String(item.task_id) === String(task?.task_id));
+      bridge16.methods.notifyTaskUpdate?.(previousTask, task);
+      await bridge16.methods.applyTaskUpdate(task);
     }
   }
   async function refreshQueue({ signal, throwOnError = false } = {}) {
-    const bridge13 = getLegacyBridge();
-    const state9 = bridge13.state;
-    let requestSeq = bumpQueueRequestSeq(state9);
+    const bridge16 = getLegacyBridge();
+    const state12 = bridge16.state;
+    let requestSeq = bumpQueueRequestSeq(state12);
     const generation = realtimeGeneration;
-    let expectedQueue = state9.queue;
+    let expectedQueue = state12.queue;
     try {
       const response = await fetch("/api/queue", { signal: signal ?? null });
       const data = await response.json();
       signal?.throwIfAborted();
-      if (requestSeq !== state9.queueRequestSeq) return;
+      if (requestSeq !== state12.queueRequestSeq) return;
       if (!response.ok) {
         throw new Error(data.detail || translate("queue.readFailed"));
       }
-      if (!acceptQueueSnapshot(state9, data.sync)) return;
+      if (!acceptQueueSnapshot(state12, data.sync)) return;
       const applying = handleRealtimePayload({ type: "queue", queue: data, sync: data.sync }, { signal });
-      expectedQueue = state9.queue;
-      requestSeq = state9.queueRequestSeq;
+      expectedQueue = state12.queue;
+      requestSeq = state12.queueRequestSeq;
       await applying;
     } catch (error) {
       if (signal?.aborted) throw error;
-      if (requestSeq !== state9.queueRequestSeq || generation !== realtimeGeneration || state9.queue !== expectedQueue) return;
+      if (requestSeq !== state12.queueRequestSeq || generation !== realtimeGeneration || state12.queue !== expectedQueue) return;
       if (throwOnError) throw error;
-      bridge13.methods.setStatus(errorMessage(error, translate("queue.readFailed")), "error");
+      bridge16.methods.setStatus(errorMessage(error, translate("queue.readFailed")), "error");
     }
   }
   function defaultQueueState() {
@@ -30521,18 +30559,18 @@
     bumpQueueRequestSeq(getState());
   }
   function applyQueueState(queue, { deferTaskListRender = false, sync } = {}) {
-    const state9 = getState();
-    if (!acceptQueueSnapshot(state9, sync)) return;
+    const state12 = getState();
+    if (!acceptQueueSnapshot(state12, sync)) return;
     if (!sync) invalidateQueueRequests();
-    applyQueueStateToSlice(state9, normalizeQueueState(queue));
+    applyQueueStateToSlice(state12, normalizeQueueState(queue));
     renderQueue({ deferTaskListRender });
   }
   function renderQueue({ deferTaskListRender = false } = {}) {
-    const bridge13 = getLegacyBridge();
-    const state9 = bridge13.state;
-    const summary = state9.queue.summary || {};
-    const waitingCount = Number(summary.waiting_count ?? state9.queue.waiting.length ?? 0);
-    const runningCount = Number(summary.running_count ?? state9.queue.running.length ?? 0);
+    const bridge16 = getLegacyBridge();
+    const state12 = bridge16.state;
+    const summary = state12.queue.summary || {};
+    const waitingCount = Number(summary.waiting_count ?? state12.queue.waiting.length ?? 0);
+    const runningCount = Number(summary.running_count ?? state12.queue.running.length ?? 0);
     const channelCount = Number(summary.channel_count ?? 0);
     const usableChannelCount = Number(summary.usable_channel_count ?? channelCount);
     const dispatchPending = isQueueDispatchPending();
@@ -30543,18 +30581,18 @@
       usableChannelCount,
       dispatchPending
     });
-    bridge13.methods.updateDocumentTitle();
+    bridge16.methods.updateDocumentTitle();
     if (dispatchPending) {
       scheduleQueueDispatchSync();
     } else {
       clearQueueDispatchSync();
     }
     const nextRenderKey = queueListRenderKey();
-    if (state9.queueRenderKey === nextRenderKey) {
+    if (state12.queueRenderKey === nextRenderKey) {
       updateQueueElapsedDisplays();
       return;
     }
-    setQueueRenderKey(state9, nextRenderKey);
+    setQueueRenderKey(state12, nextRenderKey);
     if (!deferTaskListRender) {
       renderActiveTaskGroupForQueueChange();
     }
@@ -30563,8 +30601,8 @@
     return (Array.isArray(queue?.waiting) ? queue.waiting.length : 0) + (Array.isArray(queue?.running) ? queue.running.length : 0);
   }
   function renderActiveTaskGroupForQueueChange() {
-    const bridge13 = getLegacyBridge();
-    bridge13.methods.renderTasks?.({ preserveScroll: true });
+    const bridge16 = getLegacyBridge();
+    bridge16.methods.renderTasks?.({ preserveScroll: true });
   }
   function renderQueueStatusChip({
     waitingCount,
@@ -30573,56 +30611,56 @@
     usableChannelCount,
     dispatchPending
   }) {
-    const els13 = getEls();
+    const els17 = getEls();
     const total = waitingCount + runningCount;
     const channelText = usableChannelCount === channelCount ? formatTranslation("queue.channel", { count: channelCount }) : formatTranslation("queue.availableChannels", { usable: usableChannelCount, total: channelCount });
     const text = dispatchPending ? formatTranslation("queue.dispatching", { waiting: waitingCount }) : total ? formatTranslation("queue.runningWaiting", { running: runningCount, waiting: waitingCount }) : translate("queue.empty");
     const label = total ? formatTranslation("queue.statusLabel", { text, channelText }) : translate("queue.emptyAria");
-    if (els13.queueStatusText) els13.queueStatusText.textContent = text;
-    if (els13.queueButton) {
-      els13.queueButton.setAttribute("aria-label", label);
-      els13.queueButton.title = total ? translate("queue.jumpTitle") : translate("queue.emptyTitle");
-      els13.queueButton.classList.toggle("has-queue", total > 0 || dispatchPending);
+    if (els17.queueStatusText) els17.queueStatusText.textContent = text;
+    if (els17.queueButton) {
+      els17.queueButton.setAttribute("aria-label", label);
+      els17.queueButton.title = total ? translate("queue.jumpTitle") : translate("queue.emptyTitle");
+      els17.queueButton.classList.toggle("has-queue", total > 0 || dispatchPending);
     }
   }
   function jumpToActiveTaskGroup() {
-    const bridge13 = getLegacyBridge();
-    const state9 = bridge13.state;
-    const hasActiveTasks = Boolean((state9.queue.running || []).length || (state9.queue.waiting || []).length);
-    bridge13.methods.openCompactTasks?.();
+    const bridge16 = getLegacyBridge();
+    const state12 = bridge16.state;
+    const hasActiveTasks = Boolean((state12.queue.running || []).length || (state12.queue.waiting || []).length);
+    bridge16.methods.openCompactTasks?.();
     if (!hasActiveTasks) return;
-    bridge13.methods.revealActiveTaskGroup?.();
+    bridge16.methods.revealActiveTaskGroup?.();
   }
   function isQueueDispatchPending() {
-    const state9 = getState();
-    const summary = state9.queue.summary || {};
-    const waitingCount = Number(summary.waiting_count ?? state9.queue.waiting.length ?? 0);
-    const runningCount = Number(summary.running_count ?? state9.queue.running.length ?? 0);
+    const state12 = getState();
+    const summary = state12.queue.summary || {};
+    const waitingCount = Number(summary.waiting_count ?? state12.queue.waiting.length ?? 0);
+    const runningCount = Number(summary.running_count ?? state12.queue.running.length ?? 0);
     const channelCount = Number(summary.channel_count ?? 0);
     const usableChannelCount = Number(summary.usable_channel_count ?? channelCount);
     return waitingCount > 0 && runningCount === 0 && usableChannelCount > 0;
   }
   function scheduleQueueDispatchSync() {
-    const state9 = getState();
-    if (state9.queueDispatchSyncTimerId) return;
-    setQueueDispatchSyncTimerId(state9, window.setTimeout(() => {
-      setQueueDispatchSyncTimerId(state9, null);
+    const state12 = getState();
+    if (state12.queueDispatchSyncTimerId) return;
+    setQueueDispatchSyncTimerId(state12, window.setTimeout(() => {
+      setQueueDispatchSyncTimerId(state12, null);
       if (isQueueDispatchPending()) {
         void refreshQueue();
       }
     }, QUEUE_DISPATCH_RESYNC_DELAY_MS));
   }
   function clearQueueDispatchSync() {
-    const state9 = getState();
-    if (!state9.queueDispatchSyncTimerId) return;
-    window.clearTimeout(state9.queueDispatchSyncTimerId);
-    setQueueDispatchSyncTimerId(state9, null);
+    const state12 = getState();
+    if (!state12.queueDispatchSyncTimerId) return;
+    window.clearTimeout(state12.queueDispatchSyncTimerId);
+    setQueueDispatchSyncTimerId(state12, null);
   }
   function queueListRenderKey() {
-    const state9 = getState();
+    const state12 = getState();
     return JSON.stringify({
-      summary: state9.queue.summary || {},
-      running: (state9.queue.running || []).map((task) => [
+      summary: state12.queue.summary || {},
+      running: (state12.queue.running || []).map((task) => [
         task.task_id,
         task.status,
         task.viewed_at,
@@ -30632,7 +30670,7 @@
         task.started_at,
         task.attempts
       ]),
-      waiting: (state9.queue.waiting || []).map((task) => [
+      waiting: (state12.queue.waiting || []).map((task) => [
         task.task_id,
         task.status,
         task.prompt,
@@ -30642,7 +30680,7 @@
     });
   }
   function applyQueueTasks(queue) {
-    const bridge13 = getLegacyBridge();
+    const bridge16 = getLegacyBridge();
     const tasks = [
       ...Array.isArray(queue?.waiting) ? queue.waiting : [],
       ...Array.isArray(queue?.running) ? queue.running : []
@@ -30651,37 +30689,37 @@
     const needsTaskReconcile = activeTasksNeedQueueReconcile(queueTaskIds);
     if (!tasks.length) {
       if (needsTaskReconcile) {
-        void bridge13.methods.refreshTasks();
+        void bridge16.methods.refreshTasks();
       }
       return;
     }
     let changed = false;
     tasks.forEach((task) => {
-      const previousTask = bridge13.state.tasks.find((item) => String(item.task_id) === String(task.task_id));
-      bridge13.methods.notifyTaskUpdate?.(previousTask, task);
-      changed = bridge13.methods.updateTaskInState(task) || changed;
-      if (String(task.task_id) === String(bridge13.state.selectedTaskId) && bridge13.methods.taskHasViewableUpdate(task)) {
-        void bridge13.methods.markTaskViewed(task.task_id);
+      const previousTask = bridge16.state.tasks.find((item) => String(item.task_id) === String(task.task_id));
+      bridge16.methods.notifyTaskUpdate?.(previousTask, task);
+      changed = bridge16.methods.updateTaskInState(task) || changed;
+      if (String(task.task_id) === String(bridge16.state.selectedTaskId) && bridge16.methods.taskHasViewableUpdate(task)) {
+        void bridge16.methods.markTaskViewed(task.task_id);
       }
     });
     if (!changed) {
       if (needsTaskReconcile) {
-        void bridge13.methods.refreshTasks();
+        void bridge16.methods.refreshTasks();
       }
       return;
     }
-    bridge13.methods.cleanupSessionSelections();
-    bridge13.methods.renderTasks({ preserveScroll: true });
-    bridge13.methods.renderArchiveButton();
-    bridge13.methods.renderArchiveModal();
-    bridge13.methods.renderPreview();
+    bridge16.methods.cleanupSessionSelections();
+    bridge16.methods.renderTasks({ preserveScroll: true });
+    bridge16.methods.renderArchiveButton();
+    bridge16.methods.renderArchiveModal();
+    bridge16.methods.renderPreview();
     if (needsTaskReconcile) {
-      void bridge13.methods.refreshTasks();
+      void bridge16.methods.refreshTasks();
     }
   }
   function activeTasksNeedQueueReconcile(queueTaskIds) {
-    const bridge13 = getLegacyBridge();
-    return bridge13.state.tasks.some((task) => {
+    const bridge16 = getLegacyBridge();
+    return bridge16.state.tasks.some((task) => {
       const taskId = String(task?.task_id || "");
       if (!taskId || queueTaskIds.has(taskId) || task?.local_pending) return false;
       const status = String(task?.status || "");
@@ -30696,30 +30734,30 @@
   }
 
   // codex_image/webui/frontend/src/batch-cartesian-state.ts
-  function clearBatchSelection(state9, side) {
+  function clearBatchSelection(state12, side) {
     if (!side || side === "style") {
-      state9.batchStyleIds = [];
-      state9.batchStyleSources = [];
+      state12.batchStyleIds = [];
+      state12.batchStyleSources = [];
     }
     if (!side || side === "template") {
-      state9.batchTemplateIds = [];
-      state9.batchTemplateSources = [];
+      state12.batchTemplateIds = [];
+      state12.batchTemplateSources = [];
     }
   }
-  function setBatchSideSources(state9, side, sources) {
+  function setBatchSideSources(state12, side, sources) {
     if (side === "style") {
-      state9.batchStyleSources = sources.slice();
-      state9.batchStyleIds = sources.map((source) => source.key);
+      state12.batchStyleSources = sources.slice();
+      state12.batchStyleIds = sources.map((source) => source.key);
       return;
     }
-    state9.batchTemplateSources = sources.slice();
-    state9.batchTemplateIds = sources.map((source) => source.key);
+    state12.batchTemplateSources = sources.slice();
+    state12.batchTemplateIds = sources.map((source) => source.key);
   }
-  function batchCombinationCount(state9) {
-    return state9.batchStyleIds.length * state9.batchTemplateIds.length;
+  function batchCombinationCount(state12) {
+    return state12.batchStyleIds.length * state12.batchTemplateIds.length;
   }
-  function setBatchSubmitting(state9, submitting) {
-    state9.batchSubmitting = submitting;
+  function setBatchSubmitting(state12, submitting) {
+    state12.batchSubmitting = submitting;
   }
 
   // codex_image/webui/frontend/src/upload-thumbnails.ts
@@ -31454,11 +31492,11 @@
   function slice() {
     return bridge10().state;
   }
-  function legacyMethod10(name, ...args) {
+  function legacyMethod11(name, ...args) {
     return bridge10().methods[name]?.(...args);
   }
   function setStatus9(message, type) {
-    legacyMethod10("setStatus", message, type);
+    legacyMethod11("setStatus", message, type);
   }
   function batchCombinationPreviewText(styleCount, templateCount) {
     return formatTranslation("batch.ratioPreview", {
@@ -31472,7 +31510,7 @@
     return Array.isArray(items) ? items : [];
   }
   function categoryLabel2(categoryId) {
-    return String(legacyMethod10("categoryLabel", categoryId) || categoryId);
+    return String(legacyMethod11("categoryLabel", categoryId) || categoryId);
   }
   function promptInput() {
     return document.querySelector("#batchPromptInput");
@@ -31626,13 +31664,13 @@
     }
   }
   function renderModelSelector() {
-    legacyMethod10("renderModelSelectors");
+    legacyMethod11("renderModelSelectors");
   }
   function renderParameterGrid() {
-    const state9 = bridge10().state;
+    const state12 = bridge10().state;
     const root = parameterGridRoot();
     if (!root) return;
-    const model = state9.generationCatalog?.models.find((item) => item.id === state9.selectedModelId);
+    const model = state12.generationCatalog?.models.find((item) => item.id === state12.selectedModelId);
     if (!model) {
       root.replaceChildren();
       return;
@@ -31640,19 +31678,19 @@
     renderInteractiveParameterDefinitionsInto(
       root,
       model,
-      state9.parameterDraftsByModel[model.id] || {},
-      state9.mode
+      state12.parameterDraftsByModel[model.id] || {},
+      state12.mode
     );
   }
   function renderBatchOrchestrator() {
-    const state9 = bridge10().state;
+    const state12 = bridge10().state;
     const styleRoot = document.querySelector("#batchStyleUploader");
     const templateRoot = document.querySelector("#batchTemplateUploader");
     if (!styleRoot || !templateRoot) return;
     if (!styleUploader) styleUploader = makeUploader("style", styleRoot);
     if (!templateUploader) templateUploader = makeUploader("template", templateRoot);
-    const styleCount = state9.batchStyleIds.length;
-    const templateCount = state9.batchTemplateIds.length;
+    const styleCount = state12.batchStyleIds.length;
+    const templateCount = state12.batchTemplateIds.length;
     const total = batchCombinationCount(slice());
     const countTargets = [
       ["#batchStyleCount", styleCount],
@@ -31668,7 +31706,7 @@
     }
     const submitButton = document.querySelector("#batchSubmitButton");
     if (submitButton) {
-      submitButton.disabled = !total || state9.batchSubmitting || !state9.authAvailable;
+      submitButton.disabled = !total || state12.batchSubmitting || !state12.authAvailable;
     }
     renderLastBatchIndicator();
     syncResultsGrid();
@@ -31712,8 +31750,8 @@
     return entries;
   }
   async function submitBatch() {
-    const state9 = bridge10().state;
-    if (state9.batchSubmitting) return;
+    const state12 = bridge10().state;
+    if (state12.batchSubmitting) return;
     const prompt = (promptInput()?.value || "").trim();
     if (!prompt) {
       setStatus9(translate("status.emptyPrompt"), "error");
@@ -31726,7 +31764,7 @@
       setStatus9(translate("batch.selectionRequired"), "error");
       return;
     }
-    if (!state9.selectedModelId || !state9.selectedProviderId || !state9.authAvailable) {
+    if (!state12.selectedModelId || !state12.selectedProviderId || !state12.authAvailable) {
       setStatus9(translate("modelSelection.providerUnavailable"), "error");
       return;
     }
@@ -31745,7 +31783,7 @@
         binding_id: selection.bindingId,
         parameters_json: JSON.stringify(selection.parameters)
       };
-      if (isGptImageModel(state9.generationCatalog, state9.selectedModelId)) {
+      if (isGptImageModel(state12.generationCatalog, state12.selectedModelId)) {
         payload.main_model = "";
         payload.prompt_fidelity = "strict";
       }
@@ -31785,7 +31823,7 @@
     const total = batchCombinationCount(slice());
     const submitButton = document.querySelector("#batchSubmitButton");
     if (total > BATCH_CONFIRM_THRESHOLD && submitButton) {
-      legacyMethod10("openConfirmPopover", submitButton, {
+      legacyMethod11("openConfirmPopover", submitButton, {
         title: translate("batch.confirmTitle"),
         message: formatTranslation("batch.confirmMessage", { total }),
         confirmText: translate("batch.submit"),
@@ -31863,9 +31901,9 @@
     }
     return { found: true, targetIndex, offsets };
   }
-  function historyTaskRevealLayoutReady(state9) {
+  function historyTaskRevealLayoutReady(state12) {
     return Boolean(
-      state9.cardFound && state9.groupRenderComplete && state9.groupLayoutStable
+      state12.cardFound && state12.groupRenderComplete && state12.groupLayoutStable
     );
   }
 
@@ -31873,24 +31911,24 @@
   var bridge11 = getLegacyBridge();
   var state8 = bridge11.state;
   var els12 = bridge11.els;
-  function legacyMethod11(name, ...args) {
+  function legacyMethod12(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
     }
     return method(...args);
   }
-  var updateTaskInState2 = (...args) => legacyMethod11("updateTaskInState", ...args);
-  var cleanupSessionSelections = (...args) => legacyMethod11("cleanupSessionSelections", ...args);
-  var renderTasks3 = (...args) => legacyMethod11("renderTasks", ...args);
-  var renderArchiveButton = (...args) => legacyMethod11("renderArchiveButton", ...args);
-  var renderArchiveModal = (...args) => legacyMethod11("renderArchiveModal", ...args);
-  var renderPreview3 = (...args) => legacyMethod11("renderPreview", ...args);
-  var migrateLegacyArchivedTasks = (...args) => legacyMethod11("migrateLegacyArchivedTasks", ...args);
-  var revokeTaskUploadPreviewUrls2 = (...args) => legacyMethod11("revokeTaskUploadPreviewUrls", ...args);
-  var taskHasViewableUpdate = (...args) => legacyMethod11("taskHasViewableUpdate", ...args);
-  var markTaskViewed = (...args) => legacyMethod11("markTaskViewed", ...args);
-  var ensureSelectedTaskDetail = (...args) => legacyMethod11("ensureSelectedTaskDetail", ...args);
+  var updateTaskInState2 = (...args) => legacyMethod12("updateTaskInState", ...args);
+  var cleanupSessionSelections = (...args) => legacyMethod12("cleanupSessionSelections", ...args);
+  var renderTasks3 = (...args) => legacyMethod12("renderTasks", ...args);
+  var renderArchiveButton = (...args) => legacyMethod12("renderArchiveButton", ...args);
+  var renderArchiveModal = (...args) => legacyMethod12("renderArchiveModal", ...args);
+  var renderPreview3 = (...args) => legacyMethod12("renderPreview", ...args);
+  var migrateLegacyArchivedTasks = (...args) => legacyMethod12("migrateLegacyArchivedTasks", ...args);
+  var revokeTaskUploadPreviewUrls2 = (...args) => legacyMethod12("revokeTaskUploadPreviewUrls", ...args);
+  var taskHasViewableUpdate = (...args) => legacyMethod12("taskHasViewableUpdate", ...args);
+  var markTaskViewed = (...args) => legacyMethod12("markTaskViewed", ...args);
+  var ensureSelectedTaskDetail = (...args) => legacyMethod12("ensureSelectedTaskDetail", ...args);
   var TASK_SEARCH_HISTORY_LIMIT = 100;
   var TASK_SEARCH_HISTORY_DEBOUNCE_MS = 180;
   var TASK_SIDEBAR_GROUP_PAGE_SIZE = 50;
@@ -32202,7 +32240,7 @@
       activateTransientHistoryTaskReveal(reveal);
     }
     if (sequence !== state8.historyTaskRevealSeq || state8.historyTaskReveal !== reveal) return false;
-    legacyMethod11("setExpandedTaskGroupKey", reveal.groupKey, { immediate: true });
+    legacyMethod12("setExpandedTaskGroupKey", reveal.groupKey, { immediate: true });
     clearExpandedTaskGroupAnimationPending(state8);
     invalidateTasksRenderKey(state8);
     renderTasks3();
@@ -32426,7 +32464,7 @@
       "21:9": [3808, 1632]
     }
   };
-  function legacyMethod12(name, ...args) {
+  function legacyMethod13(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -32434,7 +32472,7 @@
     return method(...args);
   }
   function escapeHtml5(...args) {
-    return legacyMethod12("escapeHtml", ...args);
+    return legacyMethod13("escapeHtml", ...args);
   }
   function taskRatio(task) {
     const dimensions = taskSizeDimensions(task);
@@ -32789,13 +32827,13 @@
   function compressedTaskImageState(states) {
     if (states.includes("failed")) return "failed";
     if (states.includes("running")) return "running";
-    if (states.length && states.every((state9) => state9 === "completed")) return "completed";
+    if (states.length && states.every((state12) => state12 === "completed")) return "completed";
     if (states.includes("queued")) return "queued";
     return "waiting";
   }
   function taskImageStatusCounts(states) {
-    return states.reduce((counts, state9) => {
-      counts[state9] = (counts[state9] || 0) + 1;
+    return states.reduce((counts, state12) => {
+      counts[state12] = (counts[state12] || 0) + 1;
       return counts;
     }, { completed: 0, failed: 0, running: 0, queued: 0, waiting: 0 });
   }
@@ -33870,7 +33908,7 @@
 
   // codex_image/webui/frontend/src/lightbox.ts
   var lightboxFeatureInitialized = false;
-  function legacyMethod13(name, ...args) {
+  function legacyMethod14(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -33902,13 +33940,13 @@
     }
     if (feedback2) feedback2.textContent = translate("ux.addingReference");
     try {
-      legacyMethod13("setStatus", translate("ux.addingReference"), "");
-      const file = await legacyMethod13("imageFileFromUrl", url, "preview-" + Date.now());
-      await legacyMethod13("addImageFiles", [file]);
-      legacyMethod13("setStatus", translate("ux.referenceAdded"), "ok");
+      legacyMethod14("setStatus", translate("ux.addingReference"), "");
+      const file = await legacyMethod14("imageFileFromUrl", url, "preview-" + Date.now());
+      await legacyMethod14("addImageFiles", [file]);
+      legacyMethod14("setStatus", translate("ux.referenceAdded"), "ok");
       if (feedback2) feedback2.textContent = translate("ux.referenceAdded");
     } catch (error) {
-      legacyMethod13("setStatus", `${translate("ux.referenceFailed")} ${error instanceof Error ? error.message : ""}`, "error");
+      legacyMethod14("setStatus", `${translate("ux.referenceFailed")} ${error instanceof Error ? error.message : ""}`, "error");
       if (feedback2) feedback2.textContent = translate("ux.referenceFailed");
     } finally {
       if (anchor) {
@@ -33928,11 +33966,545 @@
     });
   }
 
+  // codex_image/webui/frontend/src/reference-file-icons.ts
+  var FAMILY_EXTENSIONS = {
+    pdf: ["pdf"],
+    spreadsheet: ["xla", "xlb", "xlc", "xlm", "xls", "xlt", "xlw", "xlsx", "csv", "tsv", "iif"],
+    document: ["doc", "docx", "dot", "odt", "rtf", "wiz"],
+    presentation: ["pot", "ppa", "pps", "ppt", "pwz", "pptx"],
+    code: ["asm", "bat", "c", "cc", "conf", "cpp", "css", "cxx", "def", "h", "hh", "in", "js", "mjs", "pl", "py", "s", "sql"],
+    data: ["dic", "htm", "html", "json", "ksh", "list", "log", "markdown", "md", "mht", "mhtml", "mime", "nws", "rst", "srt", "text", "txt", "vtt", "xml"],
+    mail: ["eml", "ics", "ifb", "vcf"]
+  };
+  var FAMILY_COLORS = {
+    pdf: "#d37a70",
+    spreadsheet: "#64a982",
+    document: "#6e9cc7",
+    presentation: "#c79862",
+    code: "#9385c9",
+    data: "#6fa4a2",
+    mail: "#879993"
+  };
+  var LABEL_OVERRIDES = {
+    markdown: "MKDN",
+    mhtml: "MHTL"
+  };
+  var ICON_SPECS = new Map(
+    Object.entries(FAMILY_EXTENSIONS).flatMap(
+      ([family, extensions]) => extensions.map((extension) => [extension, Object.freeze({
+        extension,
+        label: LABEL_OVERRIDES[extension] || extension.toUpperCase(),
+        family,
+        color: FAMILY_COLORS[family]
+      })])
+    )
+  );
+  var FALLBACK_SPEC = Object.freeze({
+    extension: "",
+    label: "FILE",
+    family: "mail",
+    color: "#879993"
+  });
+  var REFERENCE_FILE_ICON_EXTENSIONS = Object.freeze([...ICON_SPECS.keys()]);
+  function referenceFileExtension(filename) {
+    const value = String(filename || "");
+    const separator = value.lastIndexOf(".");
+    return separator >= 0 ? value.slice(separator + 1).toLowerCase() : "";
+  }
+  function referenceFileIconSpec(filename) {
+    return ICON_SPECS.get(referenceFileExtension(filename)) || FALLBACK_SPEC;
+  }
+  function referenceFileIconSvgMarkup(filename) {
+    const spec = referenceFileIconSpec(filename);
+    const fontSize = spec.label.length > 3 ? 4.5 : 5.3;
+    return `<svg class="reference-file-format-icon" viewBox="0 0 24 28" aria-hidden="true" focusable="false" style="color:${spec.color}">
+    <rect x="3" y="2" width="18" height="24" rx="4" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-opacity=".62"></rect>
+    <path d="M3 6a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4" fill="currentColor"></path>
+    <text x="12" y="17" text-anchor="middle" fill="currentColor" font-size="${fontSize}" font-weight="800" font-family="Arial, sans-serif">${spec.label}</text>
+  </svg>`;
+  }
+
+  // codex_image/webui/frontend/src/reference-file-inputs.ts
+  var requirementActionVisible = false;
+  var requirementFeedback = null;
+  function legacyMethod15(name, ...args) {
+    return getLegacyBridge().methods[name]?.(...args);
+  }
+  function responsesEnabled() {
+    const authSource = legacyMethod15("currentAuthSource") || "codex";
+    return authSource === "api" ? legacyMethod15("currentApiMode") === "responses" : legacyMethod15("currentCodexMode") === "responses";
+  }
+  function renderFormatIcon(target, filename) {
+    target.className = "reference-file-icon";
+    target.setAttribute("aria-hidden", "true");
+    target.innerHTML = referenceFileIconSvgMarkup(filename);
+  }
+  function activateResponsesRequirementAction() {
+    if ((legacyMethod15("currentAuthSource") || "codex") === "api") {
+      legacyMethod15("openApiSettingsModal");
+      return;
+    }
+    legacyMethod15("selectCodexMode", "responses");
+    requirementActionVisible = false;
+    renderReferenceFiles();
+    syncReferenceFileAvailability();
+    legacyMethod15("setStatus", translate("referenceFiles.responsesEnabled"), "ok");
+  }
+  function removeReferenceFile(index) {
+    const state12 = getState();
+    if (!Number.isInteger(index) || index < 0 || index >= state12.referenceFiles.length) return;
+    state12.referenceFiles.splice(index, 1);
+    renderReferenceFiles();
+    legacyMethod15("updateRequestPreview");
+  }
+  function renderReferenceFiles() {
+    const els17 = getEls();
+    const container = els17.referenceFileSelection;
+    if (!container) return;
+    requirementFeedback?.remove();
+    requirementFeedback = null;
+    container.replaceChildren();
+    const sources = getState().referenceFiles;
+    requirementActionVisible = sources.length > 0 && !responsesEnabled();
+    if (!sources.length && !requirementActionVisible) {
+      container.classList.add("hidden");
+      legacyMethod15("updateImageStripDensity");
+      return;
+    }
+    container.classList.toggle("hidden", !sources.length);
+    if (requirementActionVisible) {
+      const feedback2 = document.createElement("div");
+      feedback2.className = "reference-file-requirement";
+      const message = document.createElement("span");
+      message.textContent = translate("referenceFiles.requiresResponses");
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "ghost-button text-sm";
+      action.textContent = (legacyMethod15("currentAuthSource") || "codex") === "api" ? translate("referenceFiles.openApiSettings") : translate("referenceFiles.switchToResponses");
+      action.addEventListener("click", activateResponsesRequirementAction);
+      feedback2.append(message);
+      const state12 = getState();
+      const compatible = state12.generationCatalog ? (legacyMethod15("eligibleProviderBindings", state12.generationCatalog, state12.selectedModelId, state12.mode) || []).filter((entry) => entry.binding.protocol_profile.endsWith("_responses")) : [];
+      if (compatible.length) {
+        const select = document.createElement("select");
+        select.className = "control reference-file-provider";
+        select.setAttribute("aria-label", translate("referenceFiles.chooseResponses"));
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = translate("referenceFiles.chooseResponses");
+        select.append(placeholder);
+        compatible.forEach((entry) => {
+          const option2 = document.createElement("option");
+          option2.value = entry.selectionKey;
+          option2.textContent = entry.binding.display_name || entry.provider.name;
+          select.append(option2);
+        });
+        select.addEventListener("change", () => {
+          if (!select.value) return;
+          legacyMethod15("selectGenerationProvider", select.value);
+          syncReferenceFileAvailability();
+        });
+        feedback2.append(select);
+      } else feedback2.append(action);
+      els17.imageUploaderGrid?.after(feedback2);
+      requirementFeedback = feedback2;
+    }
+    sources.forEach((source, index) => {
+      const tile = document.createElement("div");
+      tile.className = `reference-file-thumb thumb reference-file-${source.family}${source.missing ? " is-missing" : ""}`;
+      tile.title = source.filename;
+      tile.tabIndex = 0;
+      tile.setAttribute("aria-label", source.filename);
+      const icon = document.createElement("span");
+      renderFormatIcon(icon, source.filename);
+      const name = document.createElement("span");
+      name.className = "reference-file-name";
+      name.textContent = source.filename;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "thumb-remove reference-file-remove";
+      remove.setAttribute("aria-label", formatTranslation("referenceFiles.remove", { filename: source.filename }));
+      remove.title = translate("action.remove");
+      remove.innerHTML = '<span class="thumb-remove-icon" aria-hidden="true"><svg data-ui-icon="close" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#close"/></svg></span>';
+      remove.addEventListener("click", () => removeReferenceFile(index));
+      tile.append(icon, name, remove);
+      container.append(tile);
+    });
+    legacyMethod15("updateImageStripDensity");
+    if (requirementActionVisible) {
+      els17.imageUploaderGrid?.classList.add("has-inputs");
+    }
+  }
+  function syncReferenceFileAvailability() {
+    const supported = responsesEnabled();
+    const binding = legacyMethod15("selectedProviderBinding");
+    const showFileHint = Boolean(binding?.protocol_profile?.endsWith("_responses"));
+    const upload = getEls().imageUploadSource;
+    const title = upload?.querySelector(".upload-title-full");
+    const titleKey = showFileHint ? "imageInput.uploadFull" : "imageInput.uploadImages";
+    if (title) {
+      title.dataset.i18n = titleKey;
+      title.textContent = translate(titleKey);
+    }
+    const ariaKey = showFileHint ? "imageInput.uploadAria" : "imageInput.uploadImages";
+    upload?.setAttribute("data-i18n-attr", `aria-label:${ariaKey}`);
+    upload?.setAttribute("aria-label", translate(ariaKey));
+    upload?.querySelector(".upload-subtitle")?.classList.toggle("hidden", !showFileHint);
+    if (supported && requirementActionVisible) {
+      requirementActionVisible = false;
+      renderReferenceFiles();
+      const status = getEls().statusText;
+      if (status?.textContent === translate("referenceFiles.requiresResponses")) {
+        legacyMethod15("setStatus", translate("status.waiting"), "");
+      }
+    } else if (!supported && getState().referenceFiles.length) {
+      renderReferenceFiles();
+    }
+  }
+
+  // codex_image/webui/frontend/src/size-presets.ts
+  var GPT_IMAGE_2_MIN_PIXELS = 655360;
+  var GPT_IMAGE_2_MAX_PIXELS = 8294400;
+  var GPT_IMAGE_2_MAX_LONG_SHORT_RATIO = 3;
+  var { els: els13 } = getLegacyBridge();
+  function normalizeCustomDimension(value) {
+    const rawValue = String(value ?? "").trim();
+    if (!rawValue) return null;
+    const numericValue = Number(rawValue);
+    if (!Number.isInteger(numericValue)) return null;
+    return numericValue;
+  }
+  function customDimensionValue(input) {
+    return normalizeCustomDimension(input?.value);
+  }
+  function customSizeValidationMessage(width = customDimensionValue(els13.customWidth), height = customDimensionValue(els13.customHeight)) {
+    if (width === null || height === null) return translate("output.customSizeRequired");
+    if (width < 16 || width > 3840 || height < 16 || height > 3840) return translate("output.customSizeBounds");
+    if (width % 16 !== 0 || height % 16 !== 0) return translate("output.customSizeMultiple");
+    if (gptModelAtLeast26(getLegacyBridge().state.generationCatalog, getLegacyBridge().state.selectedModelId) && els13.outputFormat?.value === "gif") return "";
+    if (Math.max(width, height) / Math.min(width, height) > GPT_IMAGE_2_MAX_LONG_SHORT_RATIO) return translate("output.customSizeRatio");
+    const totalPixels = width * height;
+    if (totalPixels < GPT_IMAGE_2_MIN_PIXELS || totalPixels > GPT_IMAGE_2_MAX_PIXELS) return translate("output.customSizePixels");
+    return "";
+  }
+
+  // codex_image/webui/frontend/src/size-suggestion.ts
+  function suggestLegalSize(width, height) {
+    const w = Number.isFinite(width) && width > 0 ? width : 1024;
+    const h = Number.isFinite(height) && height > 0 ? height : 1024;
+    const ratio = Math.min(3, Math.max(1 / 3, w / h));
+    const pixels = Math.min(8294400, Math.max(655360, w * h));
+    let best = { width: 1024, height: 1024, score: Infinity };
+    for (let x = 16; x <= 3840; x += 16) {
+      const min = Math.ceil(Math.max(16, x / 3, 655360 / x) / 16) * 16;
+      const max = Math.floor(Math.min(3840, x * 3, 8294400 / x) / 16) * 16;
+      for (let y = min; y <= max; y += 16) {
+        const score = 8 * Math.abs(Math.log(x / y / ratio)) + Math.abs(Math.log(x * y / pixels));
+        if (score < best.score) best = { width: x, height: y, score };
+      }
+    }
+    return { width: best.width, height: best.height };
+  }
+
+  // codex_image/webui/frontend/src/custom-size-controls.ts
+  var bridge12 = getLegacyBridge();
+  var state9 = bridge12.state;
+  var els14 = bridge12.els;
+  function saveCurrentModelParameterDraft2() {
+    bridge12.methods.saveCurrentModelParameterDraft?.();
+  }
+  function updateCustomRatioFieldState() {
+    const locked = Boolean(state9.customAspectRatioLocked);
+    els14.customRatioField?.classList.toggle("active", locked);
+  }
+  document.addEventListener(LOCALE_CHANGE_EVENT, updateCustomSize);
+  function updateCustomSize() {
+    const isCustom = els14.size?.value === "custom";
+    setCustomSizeModeLayout(isCustom);
+    if (els14.customSizeToggle) els14.customSizeToggle.checked = isCustom;
+    els14.sizeModeGroup?.querySelectorAll("[data-custom-size-mode]").forEach((button) => {
+      const active = button.dataset.customSizeMode === (isCustom ? "custom" : "preset");
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    const message = isCustom ? customSizeValidationMessage() : "";
+    const previousError = els14.customSizeHint?.textContent;
+    [els14.customWidth, els14.customHeight].forEach((input) => {
+      input?.setAttribute("aria-invalid", String(Boolean(message)));
+      input?.setAttribute("aria-describedby", "customSizeHint");
+    });
+    if (!message && els14.statusText?.textContent === previousError) {
+      els14.statusText.textContent = "";
+      els14.statusText.classList.remove("error");
+    }
+    let suggestion = document.getElementById("customSizeSuggestion");
+    if (!suggestion && els14.customSizeHint) {
+      suggestion = document.createElement("button");
+      suggestion.id = "customSizeSuggestion";
+      suggestion.type = "button";
+      suggestion.className = "ghost-button text-sm";
+      els14.customSizeHint.after(suggestion);
+    }
+    if (suggestion) {
+      suggestion.hidden = !message;
+      if (message) {
+        const next = suggestLegalSize(Number(els14.customWidth?.value), Number(els14.customHeight?.value));
+        suggestion.textContent = formatTranslation("ux.useSize", next);
+        suggestion.onclick = () => {
+          els14.customWidth.value = String(next.width);
+          els14.customHeight.value = String(next.height);
+          updateCustomSize();
+          updateRequestPreview2();
+          saveCurrentModelParameterDraft2();
+        };
+      }
+    }
+    els14.customSize?.classList.toggle("has-error", Boolean(message));
+    if (els14.customSizeHint) {
+      els14.customSizeHint.textContent = message || formatTranslation("output.customSizeHint");
+    }
+    updateCustomRatioFieldState();
+  }
+
+  // codex_image/webui/frontend/src/form-controls.ts
+  var bridge13 = getLegacyBridge();
+  var state10 = bridge13.state;
+  var els15 = bridge13.els;
+  function syncRunButtonLabel2() {
+    if (!els15.runButton || state10.runTimerId) return;
+    const mode = state10.mode === "edit" ? "edit" : "generate";
+    els15.runButton.textContent = translate(mode === "edit" ? "prompt.runEdit" : "prompt.run");
+    els15.runButton.title = translate(mode === "edit" ? "prompt.runEditTitle" : "prompt.runTitle");
+  }
+  function setMode2(mode) {
+    saveCurrentModelParameterDraft();
+    state10.mode = mode;
+    document.querySelectorAll("[data-mode]").forEach((button) => {
+      button.classList.toggle("active", button.dataset.mode === mode);
+    });
+    if (!state10.runTimerId) {
+      syncRunButtonLabel2();
+    }
+    syncRadioButtons(els15.quality, els15.outputFormat, els15.moderation);
+    bridge13.methods.renderProviderSelection?.();
+    restoreCurrentModelParameterDraft();
+    bridge13.methods.updateModeSpecificSettings?.();
+    bridge13.methods.updateRequestPreview?.();
+  }
+  function registerRunButtonLabelMethod() {
+    Object.assign(getLegacyBridge().methods, { syncRunButtonLabel: syncRunButtonLabel2 });
+  }
+
+  // codex_image/webui/frontend/src/task-archive-controls.ts
+  var bridge14 = getLegacyBridge();
+  var state11 = bridge14.state;
+  var els16 = bridge14.els;
+  var ARCHIVED_TASKS_STORAGE_KEY = "codex-image-archived-task-ids";
+  function taskArchived(task) {
+    return Boolean(task?.archived_at);
+  }
+  function clearLegacyArchivedTasks() {
+    try {
+      localStorage.removeItem(ARCHIVED_TASKS_STORAGE_KEY);
+    } catch {
+    }
+    state11.legacyArchivedTaskIds = [];
+  }
+  function isTaskArchived(taskId) {
+    const id = String(taskId);
+    const task = state11.tasks.find((item) => String(item.task_id) === id);
+    return taskArchived(task) || state11.legacyArchivedTaskIds.includes(id);
+  }
+  function replaceTask(updatedTask) {
+    if (!updatedTask?.task_id) return;
+    state11.tasks = state11.tasks.map((task) => String(task.task_id) === String(updatedTask.task_id) ? updatedTask : task);
+  }
+  function cleanupSessionSelections2() {
+    if (state11.batchSelectionIncludesUnloaded) return;
+    const taskIds = new Set(state11.tasks.map((task) => String(task.task_id)));
+    state11.batchSelectedTaskIds = state11.batchSelectedTaskIds.filter((taskId) => {
+      return taskIds.has(String(taskId)) && !isTaskArchived(taskId);
+    });
+  }
+  async function setTaskArchiveState(taskId, archived) {
+    const response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}/archive`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ archived })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || (archived ? translate("archive.archiveFailed") : translate("archive.restoreFailed")));
+    return data.task;
+  }
+  var legacyArchiveMigration = null;
+  function migrateLegacyArchivedTasks2() {
+    if (!legacyArchiveMigration) {
+      legacyArchiveMigration = migrateLegacyArchivedTasksOnce().finally(() => {
+        legacyArchiveMigration = null;
+      });
+    }
+    return legacyArchiveMigration;
+  }
+  async function migrateLegacyArchivedTasksOnce() {
+    const ids = state11.legacyArchivedTaskIds.filter((taskId) => {
+      const task = state11.tasks.find((item) => String(item.task_id) === String(taskId));
+      return task && !taskArchived(task);
+    });
+    if (!ids.length) {
+      clearLegacyArchivedTasks();
+      return true;
+    }
+    const results = await Promise.allSettled(ids.map((taskId) => setTaskArchiveState(taskId, true)));
+    let hasFailure = false;
+    results.forEach((result) => {
+      if (result.status === "fulfilled") {
+        replaceTask(result.value);
+      } else {
+        hasFailure = true;
+      }
+    });
+    if (!hasFailure) {
+      clearLegacyArchivedTasks();
+    }
+    return !hasFailure;
+  }
+
+  // codex_image/webui/frontend/src/upload-preview-urls.ts
+  function sourcePreviewUrl(source) {
+    if (!source) return "";
+    if (source.kind === "upload") return source.previewUrl;
+    return source.image_url || source.previewUrl || "";
+  }
+  function sourceListUsesPreviewUrl(sources, previewUrl, ignoredSources = /* @__PURE__ */ new Set()) {
+    return Array.isArray(sources) && sources.some((source) => {
+      if (!source || ignoredSources.has(source)) return false;
+      if (typeof source === "string") return source === previewUrl;
+      return sourcePreviewUrl(source) === previewUrl || source.preview_url === previewUrl;
+    });
+  }
+  function uploadPreviewUrlInUse(previewUrl, options = {}) {
+    const state12 = getState();
+    if (!previewUrl) return false;
+    const ignoredCurrentSources = options.ignoredCurrentSources || /* @__PURE__ */ new Set();
+    const ignoredTasks = options.ignoredTasks || /* @__PURE__ */ new Set();
+    if (sourceListUsesPreviewUrl(state12.images, previewUrl, ignoredCurrentSources)) return true;
+    return state12.tasks.some((task) => {
+      if (!task || ignoredTasks.has(task)) return false;
+      return task.preview_url === previewUrl || sourceListUsesPreviewUrl(task.local_input_files, previewUrl) || sourceListUsesPreviewUrl(task.input_sources, previewUrl);
+    });
+  }
+  function revokeUploadPreviewUrl(source, options = {}) {
+    if (!source || source.kind !== "upload" || !source.previewUrl?.startsWith("blob:")) return;
+    if (uploadPreviewUrlInUse(source.previewUrl, options)) return;
+    URL.revokeObjectURL(source.previewUrl);
+  }
+  function revokeUploadPreviewUrls2(sources) {
+    const uploadSources = (Array.isArray(sources) ? sources : []).filter((source) => source?.kind === "upload");
+    const ignoredCurrentSources = new Set(uploadSources);
+    uploadSources.forEach((source) => revokeUploadPreviewUrl(source, { ignoredCurrentSources }));
+  }
+  function taskUploadSources(task) {
+    const sources = [];
+    const seenPreviewUrls = /* @__PURE__ */ new Set();
+    [task?.local_input_files, task?.input_sources].forEach((list) => {
+      if (!Array.isArray(list)) return;
+      list.forEach((source) => {
+        if (!source || source.kind !== "upload" || !source.previewUrl) return;
+        if (seenPreviewUrls.has(source.previewUrl)) return;
+        seenPreviewUrls.add(source.previewUrl);
+        sources.push(source);
+      });
+    });
+    return sources;
+  }
+  function revokeTaskUploadPreviewUrls3(task) {
+    if (!task) return;
+    const ignoredTasks = /* @__PURE__ */ new Set([task]);
+    taskUploadSources(task).forEach((source) => revokeUploadPreviewUrl(source, { ignoredTasks }));
+  }
+  function imageExtensionFromType(type) {
+    const normalized = String(type || "").toLowerCase();
+    if (normalized === "image/jpeg") return "jpg";
+    if (normalized === "image/webp") return "webp";
+    if (normalized === "image/gif") return "gif";
+    return "png";
+  }
+  function filenameFromImageUrl(url, fallback) {
+    try {
+      const pathname = new URL(url, window.location.origin).pathname;
+      const filename = decodeURIComponent(pathname.split("/").filter(Boolean).pop() || "");
+      return filename || fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  function ensureImageFilenameExtension(filename, type) {
+    const clean = String(filename || "").replace(/[\\/:*?"<>|]+/g, "-").trim() || "reference.png";
+    if (/\.(png|jpe?g|webp|gif)$/i.test(clean)) return clean;
+    return `${clean}.${imageExtensionFromType(type)}`;
+  }
+  async function imageFileFromUrl(url, fallbackName) {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(formatTranslation("referenceCollector.readFailed", { status: response.status }));
+    }
+    const blob = await response.blob();
+    const type = blob.type || "image/png";
+    const filename = ensureImageFilenameExtension(filenameFromImageUrl(url, fallbackName), type);
+    return new File([blob], filename, { type });
+  }
+
   // codex_image/webui/frontend/src/batch-cartesian.ts
   initializeLegacyBridge();
-  var bridge12 = getLegacyBridge();
-  var methods = bridge12.methods;
+  var bridge15 = getLegacyBridge();
+  var methods = bridge15.methods;
   Object.assign(methods, {
+    // ── Real implementations, shared semantics with the main page ──────────
+    //
+    // Reference-file availability: the real sync from reference-file-inputs.ts.
+    // api-mode-settings calls it on every provider/model/auth-source change. It
+    // only annotates the composer upload tile (absent here, fully guarded), but
+    // bridging it for real keeps the provider-selection pipeline crashing no
+    // longer and keeps semantics identical if batch ever mounts the tile.
+    syncReferenceFileAvailability,
+    // Task-stream support functions with page-independent semantics. The batch
+    // results grid reads state.tasks populated through the realtime stream, so
+    // these must do their real work: preview-url revocation prevents blob-url
+    // leaks; archive migration + session-selection cleanup keep state consistent;
+    // imageFileFromUrl backs the lightbox "add to input" path.
+    revokeTaskUploadPreviewUrls: revokeTaskUploadPreviewUrls3,
+    revokeUploadPreviewUrls: revokeUploadPreviewUrls2,
+    imageFileFromUrl,
+    cleanupSessionSelections: cleanupSessionSelections2,
+    isTaskArchived,
+    migrateLegacyArchivedTasks: migrateLegacyArchivedTasks2,
+    // Pure escaping helper: queue/task-derived render queue rows into DOM
+    // surfaces that exist on this page, so the real implementation is required —
+    // a noop would inject raw HTML.
+    escapeHtml,
+    // Run-button label: the real implementation is element-guarded (#runButton
+    // is absent here, so it no-ops by construction). Registered again below via
+    // registerRunButtonLabelMethod for clarity; assigning it here keeps the
+    // method table complete in one place.
+    syncRunButtonLabel: syncRunButtonLabel2,
+    // Mode reader/writer: batch submits in generate mode from persisted drafts;
+    // the real setter only touches [data-mode] buttons (none here) and state.
+    setMode: setMode2,
+    // Task-viewed semantics identical everywhere; view tracking drives the
+    // unread badges of the unified history page as well.
+    taskHasViewableUpdate: (task) => {
+      const status = String(task?.status || "");
+      return ["completed", "failed", "partial_failed"].includes(status) || Boolean(task?.output_url) || Boolean(task?.output_urls?.length) || Boolean(task?.outputs?.length);
+    },
+    markTaskViewed: () => {
+    },
+    //
+    // ── Deliberate no-ops: composer-only surfaces ──────────────────────────
+    //
+    // Prompt editor, image strip, composer task list/preview pane and archive
+    // modal do not exist in batch.html. Rendering them is meaningless, so these
+    // stay noop — safe because their only effect is DOM writes into missing
+    // containers; state mutations happen in the real pipeline above.
     updateRequestPreview: () => {
     },
     updateModeSpecificSettings: () => {
@@ -33940,6 +34512,12 @@
     renderImageStrip: () => {
     },
     renderTasks: () => {
+    },
+    renderPreview: () => {
+    },
+    renderArchiveButton: () => {
+    },
+    renderArchiveModal: () => {
     },
     refreshOutputSettingsLock: () => {
     },
@@ -33986,9 +34564,23 @@
     },
     clearReferenceFiles: () => {
     },
+    // Composer prompt text belongs to the single-task composer; batch reads its
+    // own #batchPromptInput at submit time.
+    getPromptText: () => "",
+    setPromptText: () => {
+    },
+    updatePromptCount: () => {
+    },
     // The GPT legacy control readers belong to the single-task composer; the
     // batch page submits from persisted parameter drafts only.
     currentTaskParams: () => ({}),
+    // Card-view internals are closures inside the task-list-render feature,
+    // which never initializes here. The elapsed-tick helpers that call them
+    // iterate composer card DOM that does not exist, so a noop is unreachable
+    // in practice; they must still resolve so a stray call cannot throw.
+    taskCardRuntimeText: () => "",
+    taskMetaDetailsText: () => "",
+    taskStatusAccessibleLabel: () => "",
     finishBatchMarqueeSelection: () => {
     },
     handlePromptDocumentClick: () => {
@@ -34010,12 +34602,25 @@
     },
     closeApiSettingsModal: () => {
     },
+    // Gallery drawer + output-settings lock popovers are composer surfaces.
+    renderGalleryGrid: () => {
+    },
+    resetGalleryGridTransition: () => {
+    },
+    showLockedOutputSettings: () => {
+    },
+    // Composer draft preview payload builder: only used by the composer's
+    // request JSON preview pane.
+    buildPreviewRequest: () => ({}),
+    setExpandedTaskGroupKey: () => {
+    },
     // Task-stream methods come from the real tasks feature below: the results
     // grid needs state.tasks populated by the realtime stream. Only the
     // composer-coupled render surfaces stay stubbed.
     notifyTaskUpdate: () => {
     }
   });
+  registerRunButtonLabelMethod();
   initTaskDerivedFeature();
   initTaskFeature();
   initLightboxFeature();
@@ -34056,7 +34661,7 @@
   initSegmentedIndicatorFeature();
   initMobileShell();
   methods.bindShellUiEvents?.();
-  bindSharedTopNavSettingsEvents(bridge12.els, methods);
+  bindSharedTopNavSettingsEvents(bridge15.els, methods);
   methods.restoreThemePreference?.();
   methods.restoreApiSettings?.();
   methods.restoreModelSelection?.();

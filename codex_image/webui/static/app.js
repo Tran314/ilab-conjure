@@ -25302,6 +25302,91 @@
     }
   }
 
+  // codex_image/webui/frontend/src/upload-preview-urls.ts
+  function sourcePreviewUrl(source) {
+    if (!source) return "";
+    if (source.kind === "upload") return source.previewUrl;
+    return source.image_url || source.previewUrl || "";
+  }
+  function sourceListUsesPreviewUrl(sources, previewUrl, ignoredSources = /* @__PURE__ */ new Set()) {
+    return Array.isArray(sources) && sources.some((source) => {
+      if (!source || ignoredSources.has(source)) return false;
+      if (typeof source === "string") return source === previewUrl;
+      return sourcePreviewUrl(source) === previewUrl || source.preview_url === previewUrl;
+    });
+  }
+  function uploadPreviewUrlInUse(previewUrl, options = {}) {
+    const state33 = getState();
+    if (!previewUrl) return false;
+    const ignoredCurrentSources = options.ignoredCurrentSources || /* @__PURE__ */ new Set();
+    const ignoredTasks = options.ignoredTasks || /* @__PURE__ */ new Set();
+    if (sourceListUsesPreviewUrl(state33.images, previewUrl, ignoredCurrentSources)) return true;
+    return state33.tasks.some((task) => {
+      if (!task || ignoredTasks.has(task)) return false;
+      return task.preview_url === previewUrl || sourceListUsesPreviewUrl(task.local_input_files, previewUrl) || sourceListUsesPreviewUrl(task.input_sources, previewUrl);
+    });
+  }
+  function revokeUploadPreviewUrl(source, options = {}) {
+    if (!source || source.kind !== "upload" || !source.previewUrl?.startsWith("blob:")) return;
+    if (uploadPreviewUrlInUse(source.previewUrl, options)) return;
+    URL.revokeObjectURL(source.previewUrl);
+  }
+  function revokeUploadPreviewUrls(sources) {
+    const uploadSources = (Array.isArray(sources) ? sources : []).filter((source) => source?.kind === "upload");
+    const ignoredCurrentSources = new Set(uploadSources);
+    uploadSources.forEach((source) => revokeUploadPreviewUrl(source, { ignoredCurrentSources }));
+  }
+  function taskUploadSources(task) {
+    const sources = [];
+    const seenPreviewUrls = /* @__PURE__ */ new Set();
+    [task?.local_input_files, task?.input_sources].forEach((list) => {
+      if (!Array.isArray(list)) return;
+      list.forEach((source) => {
+        if (!source || source.kind !== "upload" || !source.previewUrl) return;
+        if (seenPreviewUrls.has(source.previewUrl)) return;
+        seenPreviewUrls.add(source.previewUrl);
+        sources.push(source);
+      });
+    });
+    return sources;
+  }
+  function revokeTaskUploadPreviewUrls2(task) {
+    if (!task) return;
+    const ignoredTasks = /* @__PURE__ */ new Set([task]);
+    taskUploadSources(task).forEach((source) => revokeUploadPreviewUrl(source, { ignoredTasks }));
+  }
+  function imageExtensionFromType(type) {
+    const normalized = String(type || "").toLowerCase();
+    if (normalized === "image/jpeg") return "jpg";
+    if (normalized === "image/webp") return "webp";
+    if (normalized === "image/gif") return "gif";
+    return "png";
+  }
+  function filenameFromImageUrl(url, fallback) {
+    try {
+      const pathname = new URL(url, window.location.origin).pathname;
+      const filename = decodeURIComponent(pathname.split("/").filter(Boolean).pop() || "");
+      return filename || fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  function ensureImageFilenameExtension(filename, type) {
+    const clean2 = String(filename || "").replace(/[\\/:*?"<>|]+/g, "-").trim() || "reference.png";
+    if (/\.(png|jpe?g|webp|gif)$/i.test(clean2)) return clean2;
+    return `${clean2}.${imageExtensionFromType(type)}`;
+  }
+  async function imageFileFromUrl(url, fallbackName) {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(formatTranslation("referenceCollector.readFailed", { status: response.status }));
+    }
+    const blob = await response.blob();
+    const type = blob.type || "image/png";
+    const filename = ensureImageFilenameExtension(filenameFromImageUrl(url, fallbackName), type);
+    return new File([blob], filename, { type });
+  }
+
   // codex_image/webui/frontend/src/input-sources.ts
   var inputSourcesFeatureInitialized = false;
   var HISTORY_REFERENCE_HANDOFF_KEY = "codex-image-history-reference-handoff";
@@ -25355,58 +25440,6 @@
       previewUrl: item.image_url || "",
       missing: Boolean(item.missing)
     };
-  }
-  function sourcePreviewUrl(source) {
-    if (!source) return "";
-    if (source.kind === "upload") return source.previewUrl;
-    return source.image_url || source.previewUrl || "";
-  }
-  function sourceListUsesPreviewUrl(sources, previewUrl, ignoredSources = /* @__PURE__ */ new Set()) {
-    return Array.isArray(sources) && sources.some((source) => {
-      if (!source || ignoredSources.has(source)) return false;
-      if (typeof source === "string") return source === previewUrl;
-      return sourcePreviewUrl(source) === previewUrl || source.preview_url === previewUrl;
-    });
-  }
-  function uploadPreviewUrlInUse(previewUrl, options = {}) {
-    const state33 = getState();
-    if (!previewUrl) return false;
-    const ignoredCurrentSources = options.ignoredCurrentSources || /* @__PURE__ */ new Set();
-    const ignoredTasks = options.ignoredTasks || /* @__PURE__ */ new Set();
-    if (sourceListUsesPreviewUrl(state33.images, previewUrl, ignoredCurrentSources)) return true;
-    return state33.tasks.some((task) => {
-      if (!task || ignoredTasks.has(task)) return false;
-      return task.preview_url === previewUrl || sourceListUsesPreviewUrl(task.local_input_files, previewUrl) || sourceListUsesPreviewUrl(task.input_sources, previewUrl);
-    });
-  }
-  function revokeUploadPreviewUrl(source, options = {}) {
-    if (!source || source.kind !== "upload" || !source.previewUrl?.startsWith("blob:")) return;
-    if (uploadPreviewUrlInUse(source.previewUrl, options)) return;
-    URL.revokeObjectURL(source.previewUrl);
-  }
-  function revokeUploadPreviewUrls(sources) {
-    const uploadSources = (Array.isArray(sources) ? sources : []).filter((source) => source?.kind === "upload");
-    const ignoredCurrentSources = new Set(uploadSources);
-    uploadSources.forEach((source) => revokeUploadPreviewUrl(source, { ignoredCurrentSources }));
-  }
-  function taskUploadSources(task) {
-    const sources = [];
-    const seenPreviewUrls = /* @__PURE__ */ new Set();
-    [task?.local_input_files, task?.input_sources].forEach((list) => {
-      if (!Array.isArray(list)) return;
-      list.forEach((source) => {
-        if (!source || source.kind !== "upload" || !source.previewUrl) return;
-        if (seenPreviewUrls.has(source.previewUrl)) return;
-        seenPreviewUrls.add(source.previewUrl);
-        sources.push(source);
-      });
-    });
-    return sources;
-  }
-  function revokeTaskUploadPreviewUrls2(task) {
-    if (!task) return;
-    const ignoredTasks = /* @__PURE__ */ new Set([task]);
-    taskUploadSources(task).forEach((source) => revokeUploadPreviewUrl(source, { ignoredTasks }));
   }
   function sourceName(source) {
     if (!source) return "";
@@ -25698,37 +25731,6 @@
   function restoreCollectedReferences() {
     getState().collectedReferences = readStagedReferences();
     renderReferenceCollector();
-  }
-  function imageExtensionFromType(type) {
-    const normalized = String(type || "").toLowerCase();
-    if (normalized === "image/jpeg") return "jpg";
-    if (normalized === "image/webp") return "webp";
-    if (normalized === "image/gif") return "gif";
-    return "png";
-  }
-  function filenameFromImageUrl(url, fallback) {
-    try {
-      const pathname = new URL(url, window.location.origin).pathname;
-      const filename = decodeURIComponent(pathname.split("/").filter(Boolean).pop() || "");
-      return filename || fallback;
-    } catch {
-      return fallback;
-    }
-  }
-  function ensureImageFilenameExtension(filename, type) {
-    const clean2 = String(filename || "").replace(/[\\/:*?"<>|]+/g, "-").trim() || "reference.png";
-    if (/\.(png|jpe?g|webp|gif)$/i.test(clean2)) return clean2;
-    return `${clean2}.${imageExtensionFromType(type)}`;
-  }
-  async function imageFileFromUrl(url, fallbackName) {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(formatTranslation("referenceCollector.readFailed", { status: response.status }));
-    }
-    const blob = await response.blob();
-    const type = blob.type || "image/png";
-    const filename = ensureImageFilenameExtension(filenameFromImageUrl(url, fallbackName), type);
-    return new File([blob], filename, { type });
   }
   function collectedReferenceFilename(item, index) {
     return ensureImageFilenameExtension(item?.name || `collected-reference-${index + 1}`, "image/png");
@@ -42342,9 +42344,9 @@ ${hint}` : hint);
       if (!state9.generationCatalog) state9.authAvailable = !state9.generationCatalogError && Boolean(data.auth_available);
       state9.authStatus = data.auth || null;
       renderAuthSource(state9.authStatus);
-      els11.apiStatus.className = `status-dot ${state9.authAvailable ? "ok" : "error"}`;
+      if (els11.apiStatus) els11.apiStatus.className = `status-dot ${state9.authAvailable ? "ok" : "error"}`;
       if (state9.generationCatalog) getLegacyBridge().methods.renderProviderSelection?.();
-      els11.runButton.disabled = !state9.authAvailable;
+      if (els11.runButton) els11.runButton.disabled = !state9.authAvailable;
       if (!state9.authAvailable && !state9.generationCatalog && !state9.generationCatalogError) {
         setStatus7(translate("auth.missingCodexSession"), "error");
         if (els11.statusText) els11.statusText.dataset.statusSource = "codex-health";
@@ -42357,8 +42359,8 @@ ${hint}` : hint);
         updateRequestPreview5();
       } else {
         state9.authAvailable = false;
-        els11.apiStatus.className = "status-dot error";
-        els11.runButton.disabled = true;
+        if (els11.apiStatus) els11.apiStatus.className = "status-dot error";
+        if (els11.runButton) els11.runButton.disabled = true;
       }
       setStatus7(error.message, "error");
       if (els11.statusText) els11.statusText.dataset.statusSource = "service-health";
@@ -42384,8 +42386,8 @@ ${hint}` : hint);
       renderAuthSource(data);
       if (state9.generationCatalog) getLegacyBridge().methods.renderProviderSelection?.();
       getLegacyBridge().methods.updateModeSpecificSettings?.();
-      els11.apiStatus.className = `status-dot ${state9.authAvailable ? "ok" : "error"}`;
-      els11.runButton.disabled = !state9.authAvailable;
+      if (els11.apiStatus) els11.apiStatus.className = `status-dot ${state9.authAvailable ? "ok" : "error"}`;
+      if (els11.runButton) els11.runButton.disabled = !state9.authAvailable;
       setStatus7(authSourceDetailText(data), state9.authAvailable ? "ok" : "error");
       updateRequestPreview5();
       return true;
