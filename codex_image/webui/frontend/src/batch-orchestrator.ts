@@ -15,7 +15,7 @@ import {
   type BatchSide,
   type BatchSourceRef,
 } from "./batch-cartesian-state";
-import { createImageUploader, type ImageUploaderHandle, type ImageUploaderSource } from "./image-uploader";
+import { createImageUploader, uploaderAssetSource, type ImageUploaderHandle, type ImageUploaderSource, type UploaderDrawerElements, type UploaderDrawerContext } from "./image-uploader";
 import { createResultsGrid, type ResultsGridHandle, type ResultsGridTask } from "./results-grid";
 import { currentGenerationSelection } from "./generation-request";
 import { renderInteractiveParameterDefinitionsInto } from "./model-parameters";
@@ -86,7 +86,44 @@ let initialized = false;
 
 function imageSourceKey(source: ImageUploaderSource): string {
   if (source.kind === "upload") return `upload:${source.file?.name || ""}:${source.file?.size || 0}:${source.file?.lastModified || 0}`;
+  if (source.kind === "asset") return `asset:${source.id || ""}`;
   return `${source.kind}:${source.id || ""}`;
+}
+
+// Recent-asset dock → style-side uploader: mirrors the main page's
+// addReferenceAssetInput dedupe (asset id present → skip), minus the
+// composer-only setMode/render calls. Returns true when the asset was added.
+export function addBatchRecentAsset(item: Record<string, unknown>): boolean {
+  if (!item?.id) return false;
+  const current = uploaderSources.get("style") || [];
+  if (current.some((source) => source.kind === "asset" && String(source.id) === String(item.id))) {
+    return false;
+  }
+  const before = current.length;
+  styleUploader?.addSources([uploaderAssetSource(item)]);
+  return (uploaderSources.get("style") || []).length > before;
+}
+
+// Template-side drawer enhancement: a whole-category group-select button.
+// Clicking it appends every gallery item of the active category to the
+// template side (deduped, capped at the side limit); each then pairs with
+// every style-side image in the cartesian expansion. Single-card toggling
+// remains available alongside it.
+function enhanceTemplateDrawer(elements: UploaderDrawerElements, context: UploaderDrawerContext): void {
+  const button = elements.drawerGroupButton;
+  if (!button) return;
+  const category = context.categories.find((candidate) => candidate.id === context.activeCategory);
+  const items = galleryItems().filter((item) => item.category === context.activeCategory);
+  button.textContent = context.activeCategory
+    ? formatTranslation("batch.selectCategoryGroup", { category: category?.name || context.activeCategory, count: items.length })
+    : translate("batch.selectCategoryGroupEmpty");
+  button.disabled = !context.activeCategory || !items.length;
+  button.addEventListener("click", () => {
+    const added = templateUploader?.addGalleryCategoryGroup(context.activeCategory) || 0;
+    if (added > 0) {
+      setStatus(formatTranslation("batch.categoryGroupAdded", { count: added }), "ok");
+    }
+  });
 }
 
 function makeUploader(side: BatchSide, root: HTMLElement): ImageUploaderHandle {
@@ -105,6 +142,7 @@ function makeUploader(side: BatchSide, root: HTMLElement): ImageUploaderHandle {
       uploaderSources.set(side, sources.slice());
       renderBatchOrchestrator();
     },
+    ...(side === "template" ? { drawerEnhancer: enhanceTemplateDrawer } : {}),
   });
 }
 
@@ -334,6 +372,8 @@ async function serializeSideSources(sources: ImageUploaderSource[]): Promise<Arr
       });
     } else if (source.kind === "gallery" && source.id) {
       entries.push({ kind: "gallery", id: String(source.id) });
+    } else if (source.kind === "asset" && source.id) {
+      entries.push({ kind: "asset", id: String(source.id) });
     }
   }
   return entries;

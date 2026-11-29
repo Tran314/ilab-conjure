@@ -5,15 +5,17 @@
 // cartesian side. It manages its own per-instance source list and never
 // touches the composer's `state.images`, so the main page behavior is
 // unchanged (the main page keeps using input-sources.ts/image-strip.ts).
-// Sources produced here reuse the exact `gallerySource`/`uploadSource`
-// shapes of input-sources.ts so batch submission can post them verbatim.
+// `uploadSource` shapes of input-sources.ts so batch submission can post
+// them verbatim; the asset kind only enters through `addSources` (e.g. the
+// batch page's recent-asset dock), never through the built-in
+// upload/gallery controls.
 import { formatTranslation, translate, LOCALE_CHANGE_EVENT } from "./i18n";
 import { uploadThumbnailUrl } from "./upload-thumbnails";
 import { escapeHtml } from "./webui-utils";
 import { getLegacyBridge } from "./state";
 
 export interface ImageUploaderSource {
-  kind: "upload" | "gallery";
+  kind: "upload" | "gallery" | "asset";
   id?: string;
   name: string;
   category?: string;
@@ -38,6 +40,15 @@ export interface CreateImageUploaderOptions {
   categories?: () => Array<{ id: string; name: string }>;
   // Cap on selectable images (batch cartesian side limits: 10 per side).
   maxImages?: number;
+  // Inject externally produced sources (e.g. a recent-asset dock): appended
+  // with gallery/asset id dedupe under the same per-side cap as the built-in
+  // pickers. Optional; the batch page wires the history image picker into
+  // the style side through this.
+  onAddSources?: (incoming: ImageUploaderSource[]) => void;
+  // Optional drawer customization: keeps this component generic while pages
+  // add entries such as the batch template side's whole-category selection.
+  // Receives the rendered drawer elements plus the current category context.
+  drawerEnhancer?: (elements: UploaderDrawerElements, context: UploaderDrawerContext) => void;
 }
 
 export interface ImageUploaderHandle {
@@ -45,6 +56,23 @@ export interface ImageUploaderHandle {
   render(): void;
   refreshGallery(): void;
   destroy(): void;
+  // Batch-only extensions: external additions (recent assets) and the
+  // whole-category convenience pick reusing the same dedupe/cap pipeline.
+  addSources(incoming: ImageUploaderSource[]): void;
+  addGalleryCategoryGroup(categoryId: string): number;
+}
+
+export interface UploaderDrawerContext {
+  categories: Array<{ id: string; name: string }>;
+  activeCategory: string;
+}
+
+export interface UploaderDrawerElements {
+  drawer: HTMLElement;
+  drawerBackdrop: HTMLElement;
+  drawerTabs: HTMLElement;
+  drawerGrid: HTMLElement;
+  drawerGroupButton?: HTMLButtonElement;
 }
 
 const svgUse = (icon: string) =>
@@ -65,6 +93,22 @@ function uploaderGallerySource(item: any, categoryLabel: (id: string) => string)
     category_name: item.category_name || categoryLabel(item.category),
     image_url: item.image_url || "",
     previewUrl: item.image_url || "",
+    missing: Boolean(item.missing),
+  };
+}
+
+// Same shape as input-sources.ts assetSource: recent reference assets the
+// batch page injects through `addSources`.
+export function uploaderAssetSource(item: Record<string, unknown>): ImageUploaderSource {
+  return {
+    kind: "asset",
+    id: String(item.id || ""),
+    name: String(item.name || item.filename || ""),
+    filename: String(item.filename || ""),
+    mime_type: String(item.mime_type || ""),
+    image_url: String(item.image_url || ""),
+    thumbnail_url: String(item.thumbnail_url || ""),
+    previewUrl: String(item.thumbnail_url || item.image_url || ""),
     missing: Boolean(item.missing),
   };
 }
@@ -150,6 +194,7 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
       </div>
       <div class="gallery-drawer-category-tabs" data-uploader-drawer-tabs></div>
       <div class="image-uploader-drawer-grid" data-uploader-drawer-grid></div>
+      <div class="image-uploader-drawer-footer" data-uploader-drawer-footer hidden></div>
     </div>
   `;
 
@@ -161,6 +206,10 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
   const drawerBackdrop = root.querySelector<HTMLElement>("[data-uploader-drawer-backdrop]")!;
   const drawerTabs = root.querySelector<HTMLElement>("[data-uploader-drawer-tabs]")!;
   const drawerGrid = root.querySelector<HTMLElement>("[data-uploader-drawer-grid]")!;
+
+  const drawerFooter = root.querySelector<HTMLElement>("[data-uploader-drawer-footer]")!;
+
+  let drawerGroupButton: HTMLButtonElement | null = null;
 
   const notifyChange = () => {
     render();
@@ -229,6 +278,42 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
     notifyChange();
   }
 
+  // External additions (recent-asset dock, whole-category picks): dedupe by
+  // durable id, append under the same cap, then re-render via notifyChange.
+  function addSources(incoming: ImageUploaderSource[]): void {
+    const candidates = Array.isArray(incoming) ? incoming : [];
+    if (!candidates.length) return;
+    const existingIds = new Set(
+      sources.filter((source) => source.id).map((source) => String(source.id)),
+    );
+    let appended = 0;
+    let skippedLimit = false;
+    for (const source of candidates) {
+      const id = String(source?.id || "");
+      if (id && existingIds.has(id)) continue;
+      if (sources.length >= maxImages) { skippedLimit = true; break; }
+      sources.push(source);
+      if (id) existingIds.add(id);
+      appended += 1;
+    }
+    if (!appended && !skippedLimit) return;
+    if (skippedLimit) {
+      setStatus(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
+    }
+    if (appended) notifyChange();
+  }
+
+  // Whole-category pick: every gallery item of the active category joins this
+  // side's selection (deduped, capped). The cartesian expansion then pairs
+  // each of them with every style-side image — group select is a convenience
+  // over toggling each card, not a new source type.
+  function addGalleryCategoryGroup(categoryId: string): number {
+    const picked = itemsInCategory(categoryId).map((item) => uploaderGallerySource(item, options.categoryLabel));
+    const before = sources.length;
+    addSources(picked);
+    return sources.length - before;
+  }
+
   function removeAt(index: number): void {
     const removed = sources[index];
     if (!removed) return;
@@ -250,12 +335,12 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
     thumbItems.innerHTML = "";
     sources.forEach((source, index) => {
       const wrapper = document.createElement("div");
-      wrapper.className = `thumb ${source.kind === "gallery" ? "gallery-thumb" : "upload-thumb"}${source.missing ? " missing-thumb" : ""}`;
+      wrapper.className = `thumb ${source.kind === "gallery" ? "gallery-thumb" : source.kind === "asset" ? "asset-thumb" : "upload-thumb"}${source.missing ? " missing-thumb" : ""}`;
       const image = document.createElement("img");
       const isUploadedImage = source.kind === "upload" && source.file instanceof File;
       const preserveAnimation = isUploadedImage && (/^image\/gif$/i.test(source.file!.type) || /\.gif$/i.test(source.file!.name));
-      if (source.kind === "gallery") {
-        image.src = source.image_url || source.previewUrl || "";
+      if (source.kind === "gallery" || source.kind === "asset") {
+        image.src = source.thumbnail_url || source.image_url || source.previewUrl || "";
       } else if (isUploadedImage && !preserveAnimation) {
         if (source.thumbnail_url) {
           image.src = source.thumbnail_url;
@@ -281,7 +366,9 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
       badge.className = "thumb-badge";
       badge.textContent = source.kind === "gallery"
         ? options.categoryLabel(String(source.category || ""))
-        : translate("imageInput.uploadBadge");
+        : source.kind === "asset"
+          ? translate("imageInput.recentBadge")
+          : translate("imageInput.uploadBadge");
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "thumb-remove";
@@ -314,6 +401,24 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
       });
     });
 
+    // Drawer customization hook (e.g. the batch template pane's whole-category
+    // group-select button): the enhancer mounts controls into the footer and
+    // may replace the shared group button for its own wiring.
+    drawerFooter.innerHTML = "";
+    drawerFooter.hidden = !options.drawerEnhancer;
+    drawerGroupButton = null;
+    if (options.drawerEnhancer) {
+      drawerGroupButton = document.createElement("button");
+      drawerGroupButton.type = "button";
+      drawerGroupButton.className = "ghost-button text-sm image-uploader-drawer-group-button";
+      drawerFooter.appendChild(drawerGroupButton);
+      options.drawerEnhancer(
+        { drawer, drawerBackdrop, drawerTabs, drawerGrid, drawerGroupButton },
+        { categories: cats, activeCategory },
+      );
+    }
+
+
     const items = itemsInCategory(activeCategory);
     if (!items.length) {
       drawerGrid.innerHTML = `<div class="image-uploader-drawer-empty">${escapeHtml(formatTranslation("quickGallery.empty", { category: options.categoryLabel(activeCategory) || activeCategory }))}</div>`;
@@ -334,6 +439,7 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
       });
     });
   }
+
 
   function openDrawer(): void {
     drawerOpen = true;
@@ -473,6 +579,8 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
     refreshGallery: () => {
       if (drawerOpen) renderDrawer();
     },
+    addSources,
+    addGalleryCategoryGroup,
     destroy: () => {
       destroyed = true;
       sources.forEach(revokeUploadPreview);
