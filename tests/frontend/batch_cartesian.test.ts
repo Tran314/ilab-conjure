@@ -5,6 +5,7 @@ import {
   batchCombinationCount,
   batchGroupTerminal,
   clearBatchSelection,
+  setBatchSideSources,
   toggleBatchSelection,
   type BatchCartesianStateSlice,
 } from "../../codex_image/webui/frontend/src/batch-cartesian-state";
@@ -13,6 +14,8 @@ function freshSlice(): BatchCartesianStateSlice {
   return {
     batchStyleIds: [],
     batchTemplateIds: [],
+    batchStyleSources: [],
+    batchTemplateSources: [],
     batchSubmitting: false,
     batchLastBatchId: null,
   };
@@ -40,6 +43,22 @@ test("batch selection toggles dedupe per side and computes the cartesian count",
   assert.equal(batchCombinationCount(slice), 0);
   clearBatchSelection(slice);
   assert.deepEqual(slice.batchStyleIds, []);
+});
+
+test("batch side sources sync the id list and clear together", () => {
+  const slice = freshSlice();
+  setBatchSideSources(slice, "style", [
+    { kind: "gallery", key: "gallery:g1" },
+    { kind: "upload", key: "upload:a.png:10:5" },
+  ]);
+  assert.deepEqual(slice.batchStyleIds, ["gallery:g1", "upload:a.png:10:5"]);
+  assert.equal(slice.batchStyleSources.length, 2);
+  setBatchSideSources(slice, "template", [{ kind: "gallery", key: "gallery:t1" }]);
+  assert.equal(batchCombinationCount(slice), 2);
+  clearBatchSelection(slice, "style");
+  assert.deepEqual(slice.batchStyleIds, []);
+  assert.deepEqual(slice.batchStyleSources, []);
+  assert.deepEqual(slice.batchTemplateIds, ["gallery:t1"]);
 });
 
 test("batch group terminal detection drives retry availability", () => {

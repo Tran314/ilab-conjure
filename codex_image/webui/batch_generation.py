@@ -18,35 +18,40 @@ MAX_BATCH_TEMPLATE_ASSETS = 10
 MAX_BATCH_TASKS = 100
 
 
-def normalize_batch_asset_ids(values: Any, *, field: str) -> list[str]:
-    """Validate one side of the cartesian input as a deduped asset-id list."""
+def normalize_batch_image_ids(values: Any, *, field: str) -> list[str]:
+    """Validate one side of the cartesian input as a deduped image-id list.
+
+    Gallery item ids and reference asset ids both flow through here — uploads
+    are committed to the reference asset store before expansion, so every id
+    is content-addressed regardless of which store owns the record.
+    """
     if not isinstance(values, list):
-        raise ValueError(f"{field} must be a list of reference asset ids")
+        raise ValueError(f"{field} must be a list of image ids")
     ids: list[str] = []
     seen: set[str] = set()
     for item in values:
-        asset_id = str(item or "").strip()
-        if not asset_id or asset_id in seen:
+        image_id = str(item or "").strip()
+        if not image_id or image_id in seen:
             continue
-        seen.add(asset_id)
-        ids.append(asset_id)
+        seen.add(image_id)
+        ids.append(image_id)
     if not ids:
         raise ValueError(f"{field} must select at least one image")
-    limit = MAX_BATCH_REFERENCE_ASSETS if field == "reference_asset_ids" else MAX_BATCH_TEMPLATE_ASSETS
+    limit = MAX_BATCH_REFERENCE_ASSETS if field == "reference_image_ids" else MAX_BATCH_TEMPLATE_ASSETS
     if len(ids) > limit:
         raise ValueError(f"{field} supports at most {limit} images")
     return ids
 
 
 def cartesian_pairs(
-    reference_asset_ids: list[str],
-    template_asset_ids: list[str],
+    reference_image_ids: list[str],
+    template_image_ids: list[str],
 ) -> list[tuple[str, str]]:
     """Expand the full cartesian product, style-major ordering."""
     return [
         (reference_id, template_id)
-        for reference_id in reference_asset_ids
-        for template_id in template_asset_ids
+        for reference_id in reference_image_ids
+        for template_id in template_image_ids
     ]
 
 
@@ -54,11 +59,19 @@ def new_batch_id() -> str:
     return uuid.uuid4().hex
 
 
-def batch_reference_image_order(pair: tuple[str, str]) -> list[dict[str, str]]:
-    """Fixed reference order for one combination: style first, template second."""
+def batch_reference_image_order(
+    pair: tuple[str, str],
+    kinds: dict[str, str],
+) -> list[dict[str, str]]:
+    """Fixed reference order for one combination: style first, template second.
+
+    ``kinds`` maps every image id to its durable store (``"gallery"`` or
+    ``"asset"``) — uploads are committed as reference assets, gallery picks
+    stay gallery refs.
+    """
     return [
-        {"kind": "gallery", "id": pair[0]},
-        {"kind": "gallery", "id": pair[1]},
+        {"kind": kinds[pair[0]], "id": pair[0]},
+        {"kind": kinds[pair[1]], "id": pair[1]},
     ]
 
 

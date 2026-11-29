@@ -1,8 +1,9 @@
 // Batch cartesian page bootstrap: independent page at /batch that shares the
 // main composer's model/provider selection and parameter drafts through the
 // generation-catalog slice (localStorage persistence) — it never touches the
-// single-task composer inputs. Gallery multi-select runs through the shared
-// gallery-picker component; batch progress and retry live in the unified
+// single-task composer inputs. Image input for both cartesian sides runs
+// through the reusable uploader component (same interaction as the main
+// composer's reference input); batch progress and retry live in the unified
 // history page, not here.
 import "../legacy-app.js";
 import { initOverlayFocus } from "./overlay-focus";
@@ -26,7 +27,7 @@ import { initModelParametersFeature } from "./model-parameters";
 import { initGalleryCategoriesFeature } from "./gallery-categories";
 import { initGalleryFeature } from "./gallery";
 import { initializeQueueFeature } from "./queue";
-import { initBatchOrchestratorPage, renderBatchOrchestrator } from "./batch-orchestrator";
+import { initBatchOrchestratorPage, refreshBatchUploaderGalleries, renderBatchOrchestrator } from "./batch-orchestrator";
 import { initSegmentedIndicatorFeature } from "./segmented-indicator";
 import { bindSharedTopNavSettingsEvents } from "./event-bindings";
 import { initializeLegacyBridge } from "./bootstrap";
@@ -120,7 +121,10 @@ methods.refreshSettings?.();
 methods.refreshApiSettings?.();
 void methods.refreshGenerationCatalog?.().then?.(() => renderBatchOrchestrator());
 void methods.refreshHealth?.().then?.(() => renderBatchOrchestrator());
-void methods.refreshGallery?.()?.then?.(() => renderBatchOrchestrator());
+void methods.refreshGallery?.()?.then?.(() => {
+  refreshBatchUploaderGalleries();
+  renderBatchOrchestrator();
+});
 methods.openSystemSettingsFromUrl?.();
 
 const realtimeStarted = window.startRealtimeUpdates?.();
