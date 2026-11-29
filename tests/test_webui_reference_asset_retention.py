@@ -133,7 +133,7 @@ class ReferenceAssetSubmissionRetentionTests(unittest.TestCase):
 
         for mode in ("generate", "edit"):
             with self.subTest(mode=mode), self.fixture(protected="") as case:
-                with patch.object(generation, "_persist_generation_submission", side_effect=RuntimeError("synthetic disk failure")):
+                with patch.object(generation, "persist_generation_submission", side_effect=RuntimeError("synthetic disk failure")):
                     with self.assertRaisesRegex(RuntimeError, "synthetic disk failure"):
                         case.submit(mode, "CF")
                 assets = case.app.state.reference_asset_storage

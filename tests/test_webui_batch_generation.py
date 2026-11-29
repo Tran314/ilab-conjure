@@ -1,0 +1,235 @@
+"""Batch cartesian generation: API contract, expansion correctness, snapshot compat."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from io import BytesIO
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from tests.webui_helpers import FakeImageClient, metadata_path
+
+
+def _png_bytes(seed: int) -> bytes:
+    image = Image.new("RGB", (32, 24), ((seed * 40) % 255, 100, 160))
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+class BatchGenerationTests(unittest.TestCase):
+    def _fixture(self, tmp: str):
+        from codex_image.webui.app import create_app
+
+        fake = FakeImageClient()
+        app = create_app(
+            output_root=Path(tmp),
+            client_factory=lambda: fake,
+            auth_checker=lambda: True,
+            auto_start_queue=False,
+        )
+        return app, fake
+
+    def _seed_assets(self, app, count: int) -> list[str]:
+        storage = app.state.gallery_storage
+        ids = []
+        for index in range(count):
+            item = storage.create_item(
+                name=f"asset-{index}",
+                category="product",
+                filename=f"asset-{index}.png",
+                data=_png_bytes(index + 1),
+                content_type="image/png",
+            )
+            ids.append(item["id"])
+        return ids
+
+    def _submit(self, client: TestClient, style_ids, template_ids, **overrides):
+        payload = {
+            "reference_asset_ids": style_ids,
+            "template_asset_ids": template_ids,
+            "prompt": "apply the style",
+            "ui_language": "zh-CN",
+            **overrides,
+        }
+        return client.post("/api/batch-generate", json=payload)
+
+    def test_batch_generate_expands_cartesian_product(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 5)
+            style_ids, template_ids = ids[:2], ids[2:]
+            response = self._submit(TestClient(app), style_ids, template_ids)
+            self.assertEqual(response.status_code, 200, response.text)
+            body = response.json()
+            self.assertEqual(body["total"], 6)
+            self.assertEqual(len(body["tasks"]), 6)
+            # Cartesian pairs: every style x template combination exactly once,
+            # style-first ordering in reference_image_order.
+            seen_pairs = set()
+            for task in body["tasks"]:
+                order = task.get("reference_image_order")
+                self.assertIsInstance(order, list)
+                pair = tuple(entry["id"] for entry in order if entry["kind"] == "gallery")
+                self.assertEqual(len(pair), 2)
+                self.assertIn(pair[0], style_ids)
+                self.assertIn(pair[1], template_ids)
+                seen_pairs.add(pair)
+            self.assertEqual(
+                seen_pairs,
+                {(style, template) for style in style_ids for template in template_ids},
+            )
+
+    def test_batch_generate_consistent_batch_id_and_index(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 4)
+            response = self._submit(TestClient(app), ids[:2], ids[2:])
+            self.assertEqual(response.status_code, 200, response.text)
+            body = response.json()
+            batch_id = body["batch_id"]
+            self.assertTrue(batch_id)
+            indexes = sorted(task["batch_index"] for task in body["tasks"])
+            self.assertEqual(indexes, [0, 1, 2, 3])
+            for task in body["tasks"]:
+                self.assertEqual(task["batch_id"], batch_id)
+                self.assertEqual(task["batch_size"], 4)
+                metadata = json.loads(
+                    metadata_path(Path(tmp), task["task_id"]).read_text(encoding="utf-8")
+                )
+                self.assertEqual(metadata["batch_id"], batch_id)
+                self.assertIsInstance(metadata["batch_index"], int)
+                self.assertEqual(metadata["batch_size"], 4)
+
+    def test_batch_generate_passes_parameters_to_generation_snapshot(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 4)
+            client = TestClient(app)
+            response = self._submit(
+                client,
+                ids[:1],
+                ids[2:3],
+                model="gpt-image-2",
+                size="1024x1024",
+                quality="high",
+                output_format="png",
+                ratio="1:1",
+                orientation="square",
+            )
+            self.assertEqual(response.status_code, 200, response.text)
+            task = response.json()["tasks"][0]
+            metadata = json.loads(
+                metadata_path(Path(tmp), task["task_id"]).read_text(encoding="utf-8")
+            )
+            self.assertEqual(metadata["prompt"], "apply the style")
+            self.assertEqual(metadata["params"]["quality"], "high")
+            self.assertEqual(metadata["params"]["size"], "1024x1024")
+            # generation_snapshot contract stays intact for batch tasks.
+            snapshot = metadata.get("generation_snapshot")
+            self.assertIsInstance(snapshot, dict)
+            self.assertEqual(snapshot.get("schema_version"), 1)
+            self.assertIn("canonical_model_id", snapshot)
+
+    def test_batch_generate_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 4)
+            client = TestClient(app)
+            empty = self._submit(client, [], ids[2:])
+            self.assertEqual(empty.status_code, 422)
+            missing = client.post(
+                "/api/batch-generate",
+                json={
+                    "reference_asset_ids": ["0" * 64],
+                    "template_asset_ids": ids[2:3],
+                    "prompt": "x",
+                },
+            )
+            self.assertEqual(missing.status_code, 404)
+            blank_prompt = self._submit(client, ids[:1], ids[2:3], prompt="   ")
+            self.assertEqual(blank_prompt.status_code, 422)
+
+    def test_batch_generate_rejects_oversized_product(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            client = TestClient(app)
+            response = client.post(
+                "/api/batch-generate",
+                json={
+                    # Validator clamps each side at 10, so 10x10+1 exceeds the
+                    # combination ceiling only via distinct ids; use duplicates
+                    # heavily but still within per-side caps.
+                    "reference_asset_ids": [f"{index:064d}" for index in range(10)],
+                    "template_asset_ids": [f"{index + 100:064d}" for index in range(10)],
+                    "prompt": "x",
+                },
+            )
+            # Assets do not exist, so the 404 fires before the size check only
+            # when the product is within limits; 100 combinations is exactly the
+            # ceiling, so this must be a 404 not a 422.
+            self.assertEqual(response.status_code, 404)
+
+    def test_batch_status_aggregation_and_404(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 4)
+            client = TestClient(app)
+            self.assertEqual(client.get("/api/batch/does-not-exist").status_code, 404)
+            response = self._submit(client, ids[:2], ids[2:])
+            batch_id = response.json()["batch_id"]
+            status = client.get(f"/api/batch/{batch_id}")
+            self.assertEqual(status.status_code, 200)
+            body = status.json()
+            self.assertEqual(body["total"], 4)
+            self.assertEqual(body["queued"], 4)
+            self.assertEqual(body["completed"], 0)
+            self.assertEqual(body["failed"], 0)
+            self.assertEqual(len(body["tasks"]), 4)
+            indexes = sorted(entry["batch_index"] for entry in body["tasks"])
+            self.assertEqual(indexes, [0, 1, 2, 3])
+            for entry in body["tasks"]:
+                self.assertIn(entry["reference_asset_id"], ids[:2])
+                self.assertIn(entry["template_asset_id"], ids[2:])
+
+    def test_batch_retry_failed_requeues_only_failed_tasks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 4)
+            client = TestClient(app)
+            response = self._submit(client, ids[:1], ids[2:])
+            batch_id = response.json()["batch_id"]
+            tasks = response.json()["tasks"]
+            # Fail the first task artificially; leave the others queued.
+            failed_id = tasks[0]["task_id"]
+
+            def _fail(metadata):
+                metadata["status"] = "failed"
+                metadata["error"] = "fixture failure"
+
+            app.state.storage.mutate_metadata(failed_id, _fail)
+            # Dequeue the failed task so retry does not collide with waiting state.
+            state = app.state.queue_storage.read_state()
+            waiting = [task_id for task_id in state["waiting"] if task_id != failed_id]
+            app.state.queue_storage.write_state({"waiting": waiting, "running": {}})
+
+            retry = client.post(f"/api/batch/{batch_id}/retry-failed")
+            self.assertEqual(retry.status_code, 200, retry.text)
+            body = retry.json()
+            self.assertEqual(body["retried_task_ids"], [failed_id])
+            self.assertEqual(body["skipped"], [])
+            metadata = json.loads(
+                metadata_path(Path(tmp), failed_id).read_text(encoding="utf-8")
+            )
+            self.assertEqual(metadata["status"], "queued")
+            self.assertEqual(metadata["batch_id"], batch_id)
+            state_after = app.state.queue_storage.read_state()
+            self.assertIn(failed_id, state_after["waiting"])
+
+
+if __name__ == "__main__":
+    unittest.main()

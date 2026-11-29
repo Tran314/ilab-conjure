@@ -123,7 +123,7 @@ class PreparedGenerationSubmission:
     prompt_locale: str
 
 
-def _request_auth_source(ctx: WebUIContext, provider_id: str | None) -> str:
+def request_auth_source(ctx: WebUIContext, provider_id: str | None) -> str:
     explicit = str(provider_id or "").strip()
     if explicit:
         return "codex" if explicit == "codex" else "api"
@@ -132,7 +132,7 @@ def _request_auth_source(ctx: WebUIContext, provider_id: str | None) -> str:
     return ctx.auth_settings.read_source()
 
 
-def _codex_mode_for_binding(
+def codex_mode_for_binding(
     provider_id: str | None,
     binding_id: str | None,
     fallback: str | None,
@@ -262,7 +262,7 @@ def _enqueue_generation(
     ctx.route_helpers["wake_queue_worker"]()
 
 
-def _prepare_generation_submission(
+def prepare_generation_submission(
     ctx: WebUIContext,
     *,
     operation: str,
@@ -480,7 +480,7 @@ def _prepare_generation_submission(
     )
 
 
-def _persist_generation_submission(
+def persist_generation_submission(
     ctx: WebUIContext,
     *,
     prepared: PreparedGenerationSubmission,
@@ -712,7 +712,7 @@ def _prepared_reference_asset(image: ValidatedRasterImage) -> dict[str, Any]:
     }
 
 
-def _commit_reference_assets(
+def commit_reference_assets(
     ctx: WebUIContext,
     *,
     uploads: list[ValidatedRasterImage],
@@ -770,7 +770,7 @@ def _predicted_reference_data_urls(
     return data_urls
 
 
-def _validate_task_image_resources(
+def validate_task_image_resources(
     *,
     reference_assets: list[dict[str, Any]],
     gallery_refs: list[dict[str, Any]],
@@ -860,7 +860,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
         reference_files: list[UploadFile] | None = File(None),
     ) -> dict[str, Any]:
         explicit_form_fields = frozenset(str(key) for key in (await request.form()).keys())
-        auth_source = _request_auth_source(ctx, provider_id)
+        auth_source = request_auth_source(ctx, provider_id)
         if auth_source == "codex" and not ctx.route_helpers["codex_auth_checker"]():
             raise HTTPException(status_code=401, detail="Codex auth is not available")
         main_model = effective_reference_file_main_model(main_model)
@@ -869,7 +869,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
         effective_api_provider_id = h["request_api_provider_id"](auth_source, provider_hint)
         effective_api_provider_name = h["request_api_provider_name"](auth_source, effective_api_provider_id)
         effective_api_mode = h["request_api_mode"](auth_source, api_mode, effective_api_provider_id)
-        effective_codex_mode = _codex_mode_for_binding(
+        effective_codex_mode = codex_mode_for_binding(
             provider_id,
             binding_id,
             h["request_codex_mode"](auth_source, codex_mode),
@@ -919,7 +919,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
             predicted_assets = h["dedupe_reference_assets"](
                 predicted_uploaded_assets + selected_assets
             )
-            _validate_task_image_resources(
+            validate_task_image_resources(
                 reference_assets=predicted_assets,
                 gallery_refs=gallery_refs,
             )
@@ -937,7 +937,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
             all_reference_data_urls = ordered_reference_data_urls(
                 predicted_assets, reference_data_urls, gallery_refs, gallery_data_urls, image_order,
             )
-            prepared_submission = _prepare_generation_submission(
+            prepared_submission = prepare_generation_submission(
                 ctx,
                 operation="generate",
                 prompt=prompt,
@@ -977,7 +977,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
             )
 
             with ctx.reference_asset_storage.protect_submission(item["id"] for item in predicted_assets):
-                reference_assets = _commit_reference_assets(
+                reference_assets = commit_reference_assets(
                     ctx,
                     uploads=uploaded_images,
                     predicted_assets=predicted_assets,
@@ -987,7 +987,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
                     prepared_reference_files,
                 )
                 task = ctx.storage.create_task("generate")
-                return _persist_generation_submission(
+                return persist_generation_submission(
                     ctx,
                     prepared=prepared_submission,
                     operation="generate",
@@ -1048,7 +1048,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
         reference_files: list[UploadFile] | None = File(None),
     ) -> dict[str, Any]:
         explicit_form_fields = frozenset(str(key) for key in (await request.form()).keys())
-        auth_source = _request_auth_source(ctx, provider_id)
+        auth_source = request_auth_source(ctx, provider_id)
         if auth_source == "codex" and not ctx.route_helpers["codex_auth_checker"]():
             raise HTTPException(status_code=401, detail="Codex auth is not available")
         main_model = effective_reference_file_main_model(main_model)
@@ -1057,7 +1057,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
         effective_api_provider_id = h["request_api_provider_id"](auth_source, provider_hint)
         effective_api_provider_name = h["request_api_provider_name"](auth_source, effective_api_provider_id)
         effective_api_mode = h["request_api_mode"](auth_source, api_mode, effective_api_provider_id)
-        effective_codex_mode = _codex_mode_for_binding(
+        effective_codex_mode = codex_mode_for_binding(
             provider_id,
             binding_id,
             h["request_codex_mode"](auth_source, codex_mode),
@@ -1120,7 +1120,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
             )
             if not predicted_assets and not gallery_refs:
                 raise HTTPException(status_code=400, detail="At least one image is required")
-            _validate_task_image_resources(
+            validate_task_image_resources(
                 reference_assets=predicted_assets,
                 gallery_refs=gallery_refs,
                 mask=prepared_mask,
@@ -1150,7 +1150,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
                 else None
             )
             effective_input_fidelity = input_fidelity if image_model_supports_input_fidelity(model) else None
-            prepared_submission = _prepare_generation_submission(
+            prepared_submission = prepare_generation_submission(
                 ctx,
                 operation="edit",
                 prompt=prompt,
@@ -1191,7 +1191,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
             )
 
             with ctx.reference_asset_storage.protect_submission(item["id"] for item in predicted_assets):
-                reference_assets = _commit_reference_assets(
+                reference_assets = commit_reference_assets(
                     ctx,
                     uploads=uploaded_images,
                     predicted_assets=predicted_assets,
@@ -1220,7 +1220,7 @@ def register_generation_routes(app: FastAPI, ctx: WebUIContext) -> None:
                                             kind="markup", index=1).name
                     if prepared_markup is not None else None
                 )
-                return _persist_generation_submission(
+                return persist_generation_submission(
                     ctx,
                     prepared=prepared_submission,
                     operation="edit",

@@ -7212,6 +7212,230 @@ select.themed-select-native {
 .prompt-reference-help summary:hover { background: var(--surface-soft); }
 .prompt-reference-help p { position: absolute; z-index: 15; top: 100%; left: -80px; width: min(280px, 65vw); margin: 4px 0 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-popover); line-height: 1.6; }
 
+/* source: styles/65-batch-cartesian.css */
+/* Batch cartesian orchestration panel */
+.batch-panel .batch-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.batch-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.batch-panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.batch-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.batch-pane-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.batch-pane-heading h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.batch-count {
+  font-size: 12px;
+  color: var(--text-muted, #888);
+}
+
+.batch-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 28px;
+}
+
+.batch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 2px;
+  border: 1px solid var(--border, #444);
+  border-radius: 14px;
+  background: var(--surface-2, #2a2a2a);
+  font-size: 12px;
+  max-width: 180px;
+}
+
+.batch-chip img {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  border-radius: 11px;
+}
+
+.batch-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 110px;
+}
+
+.batch-chip-remove {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 2px;
+  color: var(--text-muted, #888);
+}
+
+.batch-chip-remove:hover {
+  color: var(--danger, #e06565);
+}
+
+.batch-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 4px;
+  max-height: 132px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--border, #444);
+  border-radius: 6px;
+}
+
+.batch-picker-item {
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.batch-picker-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.batch-picker-item.selected {
+  border-color: var(--accent, #4c9e7f);
+}
+
+.batch-picker-empty {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--text-muted, #888);
+  padding: 8px 4px;
+}
+
+.batch-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.batch-ratio-preview {
+  font-size: 13px;
+  color: var(--text-muted, #888);
+}
+
+.batch-submit-button {
+  padding: 8px 18px;
+}
+
+.batch-tracker {
+  border: 1px solid var(--border, #444);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.batch-tracker-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.batch-tracker-progress {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.batch-tracker-close {
+  padding: 0 6px;
+}
+
+.batch-tracker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 6px;
+}
+
+.batch-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 3px;
+  border: 1px solid var(--border, #444);
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  background: none;
+  color: inherit;
+}
+
+.batch-cell-status {
+  font-weight: 600;
+}
+
+.batch-cell[data-status="completed"] .batch-cell-status { color: var(--ok, #4caf7d); }
+.batch-cell[data-status="failed"] .batch-cell-status,
+.batch-cell[data-status="partial_failed"] .batch-cell-status { color: var(--danger, #e06565); }
+.batch-cell[data-status="running"] .batch-cell-status { color: var(--accent, #4c9e7f); }
+
+.batch-cell-pair {
+  display: flex;
+  gap: 2px;
+}
+
+.batch-cell-pair img {
+  width: 26px;
+  height: 26px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.batch-history-link {
+  align-self: flex-start;
+}
+
+@media (max-width: 720px) {
+  .batch-panes {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* source: styles/70-output-settings.css */
 /* Output Settings Lock */
 .output-panel {

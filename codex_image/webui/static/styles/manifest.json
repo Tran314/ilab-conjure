@@ -7,6 +7,7 @@
   "40-controls.css",
   "50-image-input-gallery.css",
   "60-prompt.css",
+  "65-batch-cartesian.css",
   "70-output-settings.css",
   "71-preview-results.css",
   "72-queue-modals.css",
