@@ -82,6 +82,111 @@
         <a class="ghost-button batch-home-link" href="/" data-i18n="history.backToGenerator">返回生成页</a>
       </div>
 
+      <div class="batch-shell">
+        <!-- Left history sidebar: same component/data as the main page sidebar. -->
+        <aside id="sidebar" class="sidebar batch-sidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-search">
+              <input id="taskSearch" type="search" name="task-history-search" inputmode="search" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="搜索对话..." readonly data-i18n-attr="placeholder:sidebar.searchPlaceholder" />
+              <button id="taskSearchClearButton" class="task-search-clear-button" type="button" aria-label="清空" title="清空" data-i18n-attr="aria-label:action.clear;title:action.clear" hidden>
+                <svg data-ui-icon="close" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#close"/></svg>
+              </button>
+              <button id="taskFilterButton" class="task-filter-button" type="button" aria-label="任务筛选" aria-expanded="false" aria-controls="taskFilterPopover" title="任务筛选" data-i18n-attr="aria-label:sidebar.filters;title:sidebar.filters">
+                <svg class="task-filter-icon" data-ui-icon="filter" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#filter"/></svg>
+                <span id="taskFilterActiveCount" class="task-filter-active-count" hidden></span>
+              </button>
+              <div id="taskFilterPopover" class="task-filter-panel" role="dialog" aria-label="任务筛选" data-i18n-attr="aria-label:sidebar.filters" hidden>
+                <div class="task-filter-popover-header">
+                  <span data-i18n="sidebar.filters">任务筛选</span>
+                  <button id="taskFilterClearButton" class="ghost-button text-sm task-filter-clear-button" type="button" aria-label="清空" data-i18n="action.clear" data-i18n-attr="aria-label:action.clear">清空</button>
+                </div>
+                <div class="sidebar-filter-grid">
+                  <select id="taskStatusFilter" class="task-filter-select" aria-label="按状态筛选">
+                    <option value="" data-i18n="sidebar.allStatuses">全部状态</option>
+                    <option value="completed" data-i18n="taskStatus.completed">已完成</option>
+                    <option value="partial_failed" data-i18n="taskStatus.partialFailed">部分失败</option>
+                    <option value="failed" data-i18n="taskStatus.failed">失败</option>
+                  </select>
+                  <select id="taskRatioFilter" class="task-filter-select" aria-label="按比例筛选">
+                    <option value="" data-i18n="sidebar.allRatios">全部比例</option>
+                    <option value="1:1">1:1</option><option value="4:5">4:5</option><option value="5:4">5:4</option>
+                    <option value="3:4">3:4</option><option value="4:3">4:3</option><option value="2:3">2:3</option>
+                    <option value="3:2">3:2</option><option value="9:16">9:16</option><option value="16:9">16:9</option>
+                    <option value="9:21">9:21</option><option value="21:9">21:9</option>
+                  </select>
+                  <select id="taskOrientationFilter" class="task-filter-select" aria-label="按方向筛选">
+                    <option value="" data-i18n="sidebar.allOrientations">全部方向</option>
+                    <option value="square" data-i18n="output.square">方形</option>
+                    <option value="portrait" data-i18n="output.portrait">竖图</option>
+                    <option value="landscape" data-i18n="output.landscape">横图</option>
+                  </select>
+                  <select id="taskPromptFidelityFilter" class="task-filter-select" aria-label="按提示词处理筛选">
+                    <option value="" data-i18n="sidebar.allModes">全部模式</option>
+                    <option value="original" data-i18n="output.modeOriginal">原文</option>
+                    <option value="strict" data-i18n="output.modeStrict">保真</option>
+                    <option value="off" data-i18n="output.modeCreative">自动</option>
+                  </select>
+                  <select id="taskResolutionFilter" class="task-filter-select" aria-label="按分辨率筛选">
+                    <option value="" data-i18n="sidebar.allResolutions">全部分辨率</option>
+                    <option value="standard">1K</option><option value="2k">2K</option><option value="4k">4K</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="task-history-shell">
+            <div class="task-history-tools">
+              <div class="task-history-actions">
+                <button id="batchCancelTasksButton" class="ghost-button icon-button task-history-batch-button danger-button hidden" type="button" data-i18n="batch.cancelTasksShortcut" hidden>批量取消</button>
+                <button id="batchManageButton" class="ghost-button icon-button task-history-batch-button" type="button" aria-pressed="false" data-i18n="footer.batch">批量管理</button>
+              </div>
+            </div>
+            <div id="batchToolbar" class="batch-toolbar hidden" aria-live="polite">
+              <div id="batchSelectedCount" class="batch-selected-count" data-i18n="batch.selected">已选择 0 个</div>
+              <div class="batch-toolbar-actions">
+                <button id="batchSelectGroupButton" class="ghost-button text-sm" type="button">
+                  <svg class="button-icon" data-ui-icon="check-square" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use class="batch-select-mark" href="/static/icons/ui.svg?v=1#check-square"/><use class="batch-clear-mark" href="/static/icons/ui.svg?v=1#minus-square"/></svg>
+                  <span data-batch-selection-label data-i18n="batch.selectCurrentGroup">全选本组</span>
+                </button>
+                <button id="batchSelectWaitingButton" class="ghost-button text-sm" type="button">
+                  <svg class="button-icon" data-ui-icon="clock" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use class="batch-select-mark" href="/static/icons/ui.svg?v=1#clock"/><use class="batch-clear-mark" href="/static/icons/ui.svg?v=1#minus-square"/></svg>
+                  <span data-batch-selection-label data-i18n="batch.selectWaiting">全选等待中</span>
+                </button>
+                <button id="batchArchiveButton" class="ghost-button text-sm" type="button" disabled>
+                  <svg class="button-icon" data-ui-icon="archive" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#archive"/></svg>
+                  <span data-i18n="action.archive">归档</span>
+                </button>
+                <button id="batchDeleteButton" class="ghost-button text-sm danger-button" type="button" disabled>
+                  <svg class="button-icon" data-ui-icon="trash" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#trash"/></svg>
+                  <span data-i18n="action.delete">删除</span>
+                </button>
+                <button id="batchCancelSelectedButton" class="ghost-button text-sm danger-button" type="button" disabled>
+                  <svg class="button-icon" data-ui-icon="cancel" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use class="batch-cancel-mark" href="/static/icons/ui.svg?v=1#cancel"/></svg>
+                  <span data-i18n="batch.cancelSelected">取消任务</span>
+                </button>
+              </div>
+            </div>
+            <div id="taskActiveList" class="task-active-list hidden" aria-label="进行中任务" data-i18n-attr="aria-label:sidebar.activeTasks"></div>
+            <div id="taskHistoryTopAnchors" class="task-history-anchor-rail task-history-anchor-rail-top hidden" aria-label="顶部时间导航" data-i18n-attr="aria-label:sidebar.topAnchors"></div>
+            <div id="taskHistoryCurrentAnchor" class="task-history-current-anchor hidden"></div>
+            <div class="sidebar-content">
+              <button id="taskLatestButton" class="task-latest-button hidden" type="button" aria-label="回到最新任务" title="回到最新任务" hidden>
+                <svg class="task-latest-icon" data-ui-icon="chevron-up" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#chevron-up"/></svg>
+                <span id="taskLatestBadge" class="task-latest-badge" aria-hidden="true" hidden></span>
+              </button>
+              <div id="taskList" class="task-list"></div>
+            </div>
+            <div id="taskHistoryBottomAnchors" class="task-history-anchor-rail task-history-anchor-rail-bottom hidden" aria-label="底部时间导航" data-i18n-attr="aria-label:sidebar.bottomAnchors"></div>
+            <div id="taskHistoryLibrarySlot" class="task-history-library-slot">
+              <a class="task-history-library-card" href="/history"><span data-i18n="footer.historyLibrary">历史库</span></a>
+            </div>
+          </div>
+          <div id="taskQueueDragLayer" class="task-queue-drag-layer"></div>
+          <div id="sidebarResizeHandle" class="sidebar-resize-handle" role="separator" aria-orientation="vertical" aria-label="调整侧栏宽度" data-i18n-attr="aria-label:sidebar.resize" tabindex="0"></div>
+        </aside>
+        <div id="sidebarResizeShield" class="sidebar-resize-shield" hidden></div>
+
       <div class="batch-dashboard">
         <div class="batch-col batch-results-col">
           <section class="panel preview-panel batch-results-panel" aria-label="生成结果" data-i18n-attr="aria-label:preview.title">
@@ -150,6 +255,7 @@
       </div>
       <div id="statusText" class="status-text" aria-live="polite"></div>
         </div>
+      </div>
       </div>
     </div>
   </main>

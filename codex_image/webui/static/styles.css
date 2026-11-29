@@ -7556,6 +7556,48 @@ select.themed-select-native {
   color: var(--color-primary, #457b66);
 }
 
+/* The batch page embeds the main-page sidebar (task search/filters/history
+   list) as its left column: sidebar | composer controls | results, matching
+   the generator's sidebar | composer | preview arrangement. The sidebar is a
+   flex sibling of the dashboard, so the shell becomes a horizontal flex row
+   and the dashboard is recentered into the remaining width. */
+.batch-shell {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  min-height: 0;
+}
+
+.batch-shell .batch-sidebar {
+  flex-shrink: 0;
+}
+
+.batch-shell .batch-dashboard {
+  flex: 1;
+  min-width: 0;
+  padding-left: 24px;
+}
+
+/* Reorder the dashboard columns: controls (composer) center, results right. */
+.batch-dashboard .batch-controls-col {
+  order: 1;
+}
+
+.batch-dashboard .batch-results-col {
+  order: 2;
+}
+
+@media (max-width: 1100px) {
+  .batch-shell {
+    flex-direction: column;
+  }
+
+  .batch-shell .batch-dashboard {
+    padding-left: 0;
+  }
+}
+
 /* source: styles/70-output-settings.css */
 /* Output Settings Lock */
 .output-panel {

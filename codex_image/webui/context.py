@@ -166,6 +166,7 @@ class WebUIContext:
     running_worker_tasks: dict[str, Any] = field(default_factory=dict)
     api_request_semaphores: dict[str, dict[str, Any]] = field(default_factory=dict)
     api_task_slot_reservations: dict[str, dict[str, Any]] = field(default_factory=dict)
+    batch_upstream_gates: dict[str, dict[str, Any]] = field(default_factory=dict)
     responses_file_unsupported_keys: set[tuple[str, str, str, str]] = field(default_factory=set)
     route_helpers: dict[str, Any] = field(default_factory=dict)
     history_backup_accepting_jobs: bool = False

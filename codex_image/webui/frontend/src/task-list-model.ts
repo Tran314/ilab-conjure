@@ -64,7 +64,7 @@ export function createTaskListModel(dependencies: TaskListModelDependencies) {
     if (taskSearchHistoryResultMatches(taskId, normalizedQuery)) {
       return true;
     }
-    const text = `${task.task_id || ""} ${task.prompt || ""} ${task.status || ""} ${task.mode || ""} ${taskBackendLabel(task)}`.toLowerCase();
+    const text = `${task.task_id || ""} ${task.prompt || ""} ${task.status || ""} ${task.mode || ""} ${taskBackendLabel(task)} ${task.batch_id || ""}`.toLowerCase();
     return text.includes(normalizedQuery);
   }
 

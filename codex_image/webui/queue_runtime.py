@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import asyncio
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import dataclass, field, replace
 import logging
-from typing import Any, AsyncContextManager, Awaitable, Callable
+from typing import Any, AsyncContextManager, AsyncIterator, Awaitable, Callable
 
 from fastapi import FastAPI
 
@@ -782,6 +782,69 @@ def _api_provider_request_context(ctx: WebUIContext, params: dict[str, Any]) -> 
     return record["semaphore"]
 
 
+def _task_request_context(
+    ctx: WebUIContext,
+    channel: QueueChannel,
+    metadata: TaskMetadata,
+) -> Callable[[dict[str, Any]], AsyncContextManager[None]] | None:
+    """Per-call upstream request context for one queued task.
+
+    API tasks hold the provider's shared semaphore for each upstream call.
+    Batch tasks additionally hold their batch-wide serialization gate so the
+    whole batch opens upstream connections one at a time — the single-task
+    cadence — instead of a simultaneous burst across provider channels.
+    """
+    if channel.auth_source != "api":
+        return None
+    batch_gate = _batch_upstream_gate(ctx, str(metadata.get("batch_id") or ""))
+    if batch_gate is None:
+        return lambda params: _api_provider_request_context(ctx, params)
+
+    def request_context(params: dict[str, Any]) -> AsyncContextManager[None]:
+        return _combined_request_context(
+            _api_provider_request_context(ctx, params),
+            batch_gate,
+        )
+
+    return request_context
+
+
+def _batch_upstream_gate(ctx: WebUIContext, batch_id: str) -> "asyncio.Semaphore | None":
+    """Per-batch serialization gate for upstream requests.
+
+    Batch tasks fan out across provider channels, so their upstream POSTs open
+    many connections at once — relays/CDNs answer that burst by closing the
+    connection without a response (RemoteProtocolError). Serializing each
+    batch's upstream calls to one-at-a-time matches the single-task cadence
+    (one connection per generation) without touching the single-task path or
+    replaying a possibly-accepted POST.
+    """
+    clean = str(batch_id or "").strip()
+    if not clean:
+        return None
+    record = ctx.batch_upstream_gates.get(clean)
+    if not isinstance(record, dict):
+        # Bound the map: each finished batch leaves an inert semaphore behind.
+        # Once many accumulate, drop the oldest (dicts are insertion-ordered).
+        if len(ctx.batch_upstream_gates) >= 256:
+            ctx.batch_upstream_gates.pop(next(iter(ctx.batch_upstream_gates)), None)
+        record = {"semaphore": asyncio.Semaphore(1)}
+        ctx.batch_upstream_gates[clean] = record
+    else:
+        # Refresh recency so a still-draining batch isn't evicted under load.
+        ctx.batch_upstream_gates[clean] = ctx.batch_upstream_gates.pop(clean)
+    return record["semaphore"]
+
+
+@asynccontextmanager
+async def _combined_request_context(*contexts: AsyncContextManager[None]) -> AsyncIterator[None]:
+    async with AsyncExitStack() as stack:
+        for context in contexts:
+            if context is not None:
+                await stack.enter_async_context(context)
+        yield
+
+
 def _positive_int(value: Any, default: int = 1) -> int:
     try:
         number = int(value)
@@ -990,7 +1053,7 @@ async def execute_task(
                 task_id=task_id,
                 client=execution_contract.client,
                 batch_delay_seconds=batch_delay_seconds,
-                request_context=(lambda params: _api_provider_request_context(ctx, params)) if channel.auth_source == "api" else None,
+                request_context=_task_request_context(ctx, channel, metadata),
                 image_request_timeout_seconds=(
                     execution_contract.image_request_timeout_seconds
                 ),
