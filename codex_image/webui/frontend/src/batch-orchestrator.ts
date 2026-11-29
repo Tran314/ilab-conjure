@@ -16,6 +16,7 @@ import {
   type BatchSourceRef,
 } from "./batch-cartesian-state";
 import { createImageUploader, type ImageUploaderHandle, type ImageUploaderSource } from "./image-uploader";
+import { createResultsGrid, type ResultsGridHandle, type ResultsGridTask } from "./results-grid";
 import { currentGenerationSelection } from "./generation-request";
 import { renderInteractiveParameterDefinitionsInto } from "./model-parameters";
 import { isGptImageModel } from "./gpt-image-family";
@@ -60,6 +61,27 @@ function parameterGridRoot(): HTMLElement | null {
 
 let styleUploader: ImageUploaderHandle | null = null;
 let templateUploader: ImageUploaderHandle | null = null;
+const LAST_BATCH_STORAGE_KEY = "codex-image-batch-last-batch-id";
+
+function persistLastBatchId(batchId: string): void {
+  try {
+    window.sessionStorage.setItem(LAST_BATCH_STORAGE_KEY, batchId);
+  } catch {
+    // storage unavailable (private mode) — the in-memory id still works
+  }
+}
+
+function restoreLastBatchId(): string | null {
+  try {
+    return window.sessionStorage.getItem(LAST_BATCH_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+let resultsGrid: ResultsGridHandle | null = null;
+let resultsTasks: ResultsGridTask[] = [];
+let resultsPollTimerId: number | null = null;
 let initialized = false;
 
 function imageSourceKey(source: ImageUploaderSource): string {
@@ -90,6 +112,133 @@ function makeUploader(side: BatchSide, root: HTMLElement): ImageUploaderHandle {
 // serializable refs; the full objects (with File handles) live here because
 // they are inherently session-local.
 const uploaderSources = new Map<BatchSide, ImageUploaderSource[]>();
+
+function batchResultsAggregate(tasks: ResultsGridTask[]) {
+  const aggregate = { total: tasks.length, completed: 0, failed: 0, running: 0, queued: 0 };
+  for (const task of tasks) {
+    const status = String(task?.status || "");
+    if (status === "completed") aggregate.completed += 1;
+    else if (status === "failed" || status === "partial_failed") aggregate.failed += 1;
+    else if (status === "running" || status === "cancelling") aggregate.running += 1;
+    else aggregate.queued += 1;
+  }
+  return aggregate;
+}
+
+function resultsRoot(): HTMLElement | null {
+  return document.querySelector<HTMLElement>("#batchResultsGrid");
+}
+
+function ensureResultsGrid(): ResultsGridHandle | null {
+  if (resultsGrid) return resultsGrid;
+  const root = resultsRoot();
+  if (!root) return null;
+  root.innerHTML = "";
+  resultsGrid = createResultsGrid({
+    root,
+    aggregate: batchResultsAggregate,
+    onStatus: (message, type) => setStatus(message, type),
+    onStageOutput: (url, name) => {
+      // Stage an output as a new style-side reference input: the batch page has
+      // no composer collector, so the natural target is the style uploader.
+      void stageOutputIntoUploader(url, name);
+    },
+  });
+  return resultsGrid;
+}
+
+async function stageOutputIntoUploader(url: string, name: string): Promise<void> {
+  if (!styleUploader) return;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const blob = await response.blob();
+    const file = new File([blob], name || "batch-output.png", { type: blob.type || "image/png" });
+    const input = document.querySelector<HTMLInputElement>("#batchStyleUploader [data-uploader-input]");
+    if (!input) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    setStatus(formatTranslation("referenceCollector.added", { count: 1 }), "ok");
+  } catch {
+    setStatus(translate("referenceCollector.addFailed"), "error");
+  }
+}
+
+function effectiveBatchId(): string | null {
+  const current = slice().batchLastBatchId;
+  if (current) return current;
+  // Reloaded or freshly opened page: fall back to the most recent batch task
+  // the history stream has delivered, so results stay visible across restarts.
+  const tasks = bridge().state.tasks;
+  if (!Array.isArray(tasks)) return null;
+  const batched = tasks.find((task) => String(task?.batch_id || ""));
+  const fallback = batched ? String(batched.batch_id) : null;
+  if (fallback) slice().batchLastBatchId = fallback;
+  return fallback;
+}
+
+function batchTasksForResults(): ResultsGridTask[] {
+  const batchId = effectiveBatchId();
+  if (!batchId) return [];
+  const tasks = bridge().state.tasks;
+  if (!Array.isArray(tasks)) return [];
+  return tasks.filter((task) => String(task?.batch_id || "") === batchId) as unknown as ResultsGridTask[];
+}
+
+export function syncBatchResults(): void {
+  syncResultsGrid();
+  renderLastBatchIndicator();
+}
+
+function syncResultsGrid(tasks?: ResultsGridTask[]): void {
+  const grid = ensureResultsGrid();
+  if (!grid) return;
+  resultsTasks = tasks ?? batchTasksForResults();
+  grid.update(resultsTasks);
+  syncResultsPolling();
+}
+
+function syncResultsPolling(): void {
+  const aggregate = batchResultsAggregate(resultsTasks);
+  const active = Boolean(slice().batchLastBatchId) && (aggregate.running > 0 || aggregate.queued > 0);
+  if (active && resultsPollTimerId === null) {
+    resultsPollTimerId = window.setInterval(() => {
+      void pollResultsTasks();
+    }, 2500);
+  } else if (!active && resultsPollTimerId !== null) {
+    window.clearInterval(resultsPollTimerId);
+    resultsPollTimerId = null;
+  }
+}
+
+async function pollResultsTasks(): Promise<void> {
+  const batchId = slice().batchLastBatchId;
+  if (!batchId) return;
+  try {
+    const response = await fetch(`/api/batch/${encodeURIComponent(batchId)}`);
+    if (!response.ok) return;
+    // The aggregate endpoint carries task ids + statuses; detailed output urls
+    // arrive through the realtime task stream into state.tasks. Merge statuses
+    // for tasks the stream has not detailed yet.
+    const summary = await response.json();
+    const entries = Array.isArray(summary.tasks) ? summary.tasks : [];
+    const byId = new Map(batchTasksForResults().map((task) => [String(task.task_id), task]));
+    const merged: ResultsGridTask[] = entries.map((entry: Record<string, unknown>) => {
+      const existing = byId.get(String(entry.task_id || ""));
+      if (existing) return existing;
+      return {
+        task_id: String(entry.task_id || ""),
+        status: String(entry.status || "queued"),
+        batch_id: batchId,
+      } as ResultsGridTask;
+    });
+    syncResultsGrid(merged);
+  } catch {
+    // polling failure is transient; next tick retries
+  }
+}
 
 function renderModelSelector(): void {
   legacyMethod("renderModelSelectors");
@@ -144,6 +293,7 @@ export function renderBatchOrchestrator(): void {
     submitButton.disabled = !total || state.batchSubmitting || !state.authAvailable;
   }
   renderLastBatchIndicator();
+  syncResultsGrid();
 }
 
 export function refreshBatchUploaderGalleries(): void {
@@ -152,7 +302,7 @@ export function refreshBatchUploaderGalleries(): void {
 }
 
 function renderLastBatchIndicator(): void {
-  const batchId = slice().batchLastBatchId;
+  const batchId = effectiveBatchId();
   const link = document.querySelector<HTMLAnchorElement>("#batchHistoryLink");
   if (!link) return;
   link.hidden = !batchId;
@@ -242,6 +392,7 @@ async function submitBatch(): Promise<void> {
       );
     }
     slice().batchLastBatchId = String(data.batch_id);
+    persistLastBatchId(String(data.batch_id));
     setStatus(formatTranslation("batch.submitted", { total: data.total }), "ok");
     clearBatchSelection(slice());
     uploaderSources.clear();
@@ -250,6 +401,11 @@ async function submitBatch(): Promise<void> {
     styleUploader = null;
     templateUploader = null;
     await window.refreshQueue?.();
+    // Seed the results grid straight from the submission response so the user
+    // sees every combination as queued before realtime detail arrives.
+    if (Array.isArray(data.tasks)) {
+      syncResultsGrid(data.tasks as ResultsGridTask[]);
+    }
   } catch (error) {
     setStatus(error instanceof Error ? error.message : translate("batch.submitFailed"), "error");
   } finally {
@@ -278,6 +434,10 @@ export function initBatchOrchestratorPage(): void {
   if (initialized) return;
   initialized = true;
   document.querySelector<HTMLButtonElement>("#batchSubmitButton")?.addEventListener("click", requestBatchSubmit);
+  document.querySelector<HTMLButtonElement>("#batchResultsRefreshButton")?.addEventListener("click", () => {
+    void pollResultsTasks();
+    void window.refreshQueue?.();
+  });
   document.querySelector<HTMLButtonElement>("#batchClearSelectionButton")?.addEventListener("click", () => {
     clearBatchSelection(slice());
     uploaderSources.clear();

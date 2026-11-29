@@ -82,6 +82,26 @@
         <a class="ghost-button batch-home-link" href="/" data-i18n="history.backToGenerator">返回生成页</a>
       </div>
 
+      <div class="batch-dashboard">
+        <div class="batch-col batch-results-col">
+          <section class="panel preview-panel batch-results-panel" aria-label="生成结果" data-i18n-attr="aria-label:preview.title">
+            <div class="panel-heading preview-heading">
+              <h2 data-i18n="preview.title">预览结果</h2>
+              <div class="preview-heading-actions">
+                <a id="batchHistoryLink" class="ghost-button text-sm batch-history-link" href="/history" hidden></a>
+                <button id="batchResultsRefreshButton" class="ghost-button icon-button" type="button" aria-label="刷新" title="刷新" data-i18n-attr="aria-label:history.refresh;title:history.refresh">
+                  <svg class="button-icon" data-ui-icon="refresh" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#refresh"/></svg>
+                  <span data-i18n="history.refresh">刷新</span>
+                </button>
+              </div>
+            </div>
+            <div id="batchResultsGrid" class="preview-grid batch-results-grid">
+              <div class="empty-preview" data-i18n="preview.empty">暂无图片</div>
+            </div>
+          </section>
+        </div>
+        <div class="batch-col batch-controls-col">
+
       <section class="panel" aria-label="模型" data-i18n-attr="aria-label:batch.modelSection">
         <div class="batch-model-row">
           <div
@@ -123,13 +143,14 @@
 
       <div class="batch-footer">
         <span id="batchRatioPreview" class="batch-ratio-preview" aria-live="polite"></span>
-        <a id="batchHistoryLink" class="batch-history-link" href="/history" hidden></a>
         <div class="batch-footer-actions">
           <button id="batchClearSelectionButton" class="ghost-button text-sm" type="button" data-i18n="action.clear">清空</button>
           <button id="batchSubmitButton" class="run-button batch-submit-button" type="button" disabled data-i18n="batch.submit">批量生成</button>
         </div>
       </div>
       <div id="statusText" class="status-text" aria-live="polite"></div>
+        </div>
+      </div>
     </div>
   </main>
   <div id="systemSettingsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-label="系统设置" data-i18n-attr="aria-label:systemSettings.title">
