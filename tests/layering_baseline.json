@@ -1,0 +1,45 @@
+{
+  "_comment": "B5.1 layering pin: pre-existing webui modules that import the transport layer (codex_image.client / codex_image.http*) directly instead of going through codex_image.generation. Each entry may shrink (fewer modules) but never grow; new direct imports outside this list fail the contract test. Reasons: execution-core modules (plan_executor, execution_plan_client, queue_runtime, auth_routing, task_outputs) build/adapt provider clients at the transport boundary \u2014 migrating them to a generation-level client factory is backlog work beyond B5.1. Constants/type-only consumers (app, prompt_templates, task_enrichment, reference_file_capabilities, routes/generation) import leaf symbols (DEFAULT_* constants, ImageResult) that belong in a shared types module. network_egress/provider_model_discovery are transport-layer concerns by design (egress policy, model discovery probing).",
+  "webui_imports_transport": {
+    "app.py": [
+      "codex_image.client"
+    ],
+    "auth_routing.py": [
+      "codex_image.client"
+    ],
+    "execution_plan_client.py": [
+      "codex_image.client"
+    ],
+    "network_egress.py": [
+      "codex_image.httpx_transport"
+    ],
+    "plan_executor.py": [
+      "codex_image.client",
+      "codex_image.http_connection",
+      "codex_image.httpx_transport"
+    ],
+    "prompt_templates.py": [
+      "codex_image.client"
+    ],
+    "provider_model_discovery.py": [
+      "codex_image.http"
+    ],
+    "queue_runtime.py": [
+      "codex_image.client",
+      "codex_image.http_connection"
+    ],
+    "reference_file_capabilities.py": [
+      "codex_image.client"
+    ],
+    "routes/generation.py": [
+      "codex_image.client"
+    ],
+    "task_enrichment.py": [
+      "codex_image.client"
+    ],
+    "task_outputs.py": [
+      "codex_image.client",
+      "codex_image.http_connection"
+    ]
+  }
+}

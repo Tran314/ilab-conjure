@@ -456,6 +456,78 @@ class WebUIRefactorContractTests(unittest.TestCase):
         # would be the legacy direct-client path reappearing.
         self.assertNotIn("client=client,", source)
 
+    def test_import_layering_holds(self) -> None:
+        """B5.1 layering contract, as a pinned-maximum baseline.
+
+        Rules:
+          - codex_image.generation.* must not import codex_image.webui.*
+          - codex_image.providers.* must not import codex_image.webui.*
+          - codex_image.webui.* must not import the transport layer directly
+            (codex_image.client or codex_image.http*); execution access goes
+            through codex_image.generation.
+
+        The webui rule currently has pre-existing exceptions pinned in
+        tests/layering_baseline.json (post-B3.2 execution-core modules still
+        build/adapt provider clients at the transport boundary). The baseline
+        is a maximum: entries may disappear as modules are migrated, but no
+        new file or transport module may appear. The generation/providers
+        rules have zero exceptions — they hold today and must keep holding.
+        """
+        import json
+
+        def module_imports(path: Path) -> set[str]:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            rel = path.relative_to("codex_image").with_suffix("")
+            targets: set[str] = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom):
+                    if node.level:
+                        package_parts = list(rel.parts[:-1])
+                        if node.level > 1:
+                            package_parts = package_parts[: -(node.level - 1)]
+                        target = "codex_image." + ".".join(
+                            package_parts + (node.module.split(".") if node.module else [])
+                        )
+                    else:
+                        target = node.module or ""
+                    targets.add(target)
+                elif isinstance(node, ast.Import):
+                    for alias in node.names:
+                        targets.add(alias.name)
+            return targets
+
+        def is_transport(module: str) -> bool:
+            return (
+                module == "codex_image.client"
+                or module.startswith("codex_image.client.")
+                or module == "codex_image.http"
+                or module.startswith("codex_image.http")
+            )
+
+        violations: list[str] = []
+        for layer in ("generation", "providers"):
+            for path in sorted(Path(f"codex_image/{layer}").rglob("*.py")):
+                for module in sorted(module_imports(path)):
+                    if module == "codex_image.webui" or module.startswith("codex_image.webui."):
+                        violations.append(f"{path}: {layer} must not import {module}")
+
+        baseline = json.loads(Path("tests/layering_baseline.json").read_text(encoding="utf-8"))
+        pinned = {
+            f"webui/{name}": set(modules)
+            for name, modules in baseline["webui_imports_transport"].items()
+        }
+        for path in sorted(Path("codex_image/webui").rglob("*.py")):
+            rel = path.relative_to("codex_image").as_posix()
+            hits = sorted(m for m in module_imports(path) if is_transport(m))
+            allowed = pinned.get(rel, set())
+            for module in hits:
+                if module not in allowed:
+                    violations.append(
+                        f"{path}: webui imports transport module {module} directly "
+                        "(not pinned in tests/layering_baseline.json)"
+                    )
+        self.assertEqual([], violations)
+
     def test_no_module_adds_new_reexports(self) -> None:
         """Guard: no codex_image module may re-export names it does not define.
 
