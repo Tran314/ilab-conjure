@@ -1,5 +1,6 @@
 import { getEls } from "./dom";
 import { formatTranslation, LOCALE_CHANGE_EVENT, translate } from "./i18n";
+import { escapeHtml } from "./webui-utils";
 import { getLegacyBridge, getState } from "./state";
 import {
   applyQueueStateToSlice,
@@ -722,9 +723,7 @@ export function updateQueueElapsedDisplays(): void {
   getLegacyBridge().methods.updateTaskElapsedDisplays?.();
 }
 
-function escapeHtml(value: unknown): string {
-  return getLegacyBridge().methods.escapeHtml(value);
-}
+
 
 function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;

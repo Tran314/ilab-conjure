@@ -27,7 +27,7 @@ function taskThumbHtml(...args: any[]) { return legacyMethod("taskThumbHtml", ..
 function escapeHtml(...args: any[]) { return legacyMethod("escapeHtml", ...args); }
 function formatTaskStatus(...args: any[]) { return legacyMethod("formatTaskStatus", ...args); }
 function openTaskDeleteConfirm(...args: any[]) { return legacyMethod("openTaskDeleteConfirm", ...args); }
-function taskArchived(task: any) {
+export function taskArchived(task: any) {
   return Boolean(task?.archived_at);
 }
 
@@ -49,7 +49,7 @@ function clearLegacyArchivedTasks() {
   state.legacyArchivedTaskIds = [];
 }
 
-function isTaskArchived(taskId: any) {
+export function isTaskArchived(taskId: any) {
   const id = String(taskId);
   const task = state.tasks.find((item) => String(item.task_id) === id);
   return taskArchived(task) || state.legacyArchivedTaskIds.includes(id);
@@ -66,7 +66,7 @@ function replaceTask(updatedTask: any) {
   ));
 }
 
-function cleanupSessionSelections() {
+export function cleanupSessionSelections() {
   if (state.batchSelectionIncludesUnloaded) return;
   const taskIds = new Set(state.tasks.map((task) => String(task.task_id)));
   state.batchSelectedTaskIds = state.batchSelectedTaskIds.filter((taskId: any) => {
@@ -87,7 +87,7 @@ async function setTaskArchiveState(taskId: any, archived: any) {
 
 let legacyArchiveMigration: Promise<boolean> | null = null;
 
-function migrateLegacyArchivedTasks(): Promise<boolean> {
+export function migrateLegacyArchivedTasks(): Promise<boolean> {
   if (!legacyArchiveMigration) {
     legacyArchiveMigration = migrateLegacyArchivedTasksOnce().finally(() => {
       legacyArchiveMigration = null;

@@ -53,7 +53,7 @@ const els = bridge.els;
 let formControlsInitialized = false;
 let formControlEventsBound = false;
 
-function syncRunButtonLabel(): void {
+export function syncRunButtonLabel(): void {
   if (!els.runButton || state.runTimerId) return;
   const mode = state.mode === "edit" ? "edit" : "generate";
   els.runButton.textContent = translate(mode === "edit" ? "prompt.runEdit" : "prompt.run");
@@ -187,6 +187,15 @@ export function setMode(mode: any): void {
   restoreCurrentModelParameterDraft();
   bridge.methods.updateModeSpecificSettings?.();
   bridge.methods.updateRequestPreview?.();
+}
+
+// Batch/secondary pages never mount the composer run button, but the realtime
+// task pipeline (runtime-feedback stopRunFeedback) calls the method by name on
+// every page. Registering the element-guarded real function without the full
+// feature keeps the bridge honest: on pages with no #runButton it is a no-op
+// by construction, on the main page the full feature registration wins.
+export function registerRunButtonLabelMethod(): void {
+  Object.assign(getLegacyBridge().methods, { syncRunButtonLabel });
 }
 
 export function initFormControlsFeature(): void {
