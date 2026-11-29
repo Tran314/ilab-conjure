@@ -129,21 +129,21 @@ def _responses_sensitive_variants(value: str) -> set[str]:
     return variants
 
 
-def _collect_responses_file_data_values(value: Any) -> set[str]:
+def collect_responses_file_data_values(value: Any) -> set[str]:
     sensitive_values: set[str] = set()
     if isinstance(value, dict):
         for item_key, item_value in value.items():
             if str(item_key).lower() == "file_data":
                 for string_value in _iter_responses_string_values(item_value):
                     sensitive_values.update(_responses_sensitive_variants(string_value))
-            sensitive_values.update(_collect_responses_file_data_values(item_value))
+            sensitive_values.update(collect_responses_file_data_values(item_value))
     elif isinstance(value, list):
         for item in value:
-            sensitive_values.update(_collect_responses_file_data_values(item))
+            sensitive_values.update(collect_responses_file_data_values(item))
     return sensitive_values
 
 
-def _redact_responses_text(value: str, sensitive_values: set[str]) -> str:
+def redact_responses_text(value: str, sensitive_values: set[str]) -> str:
     redacted = value
     for sensitive_value in sorted(sensitive_values, key=len, reverse=True):
         if sensitive_value and sensitive_value != RESPONSES_SENSITIVE_MARKER:
@@ -172,26 +172,26 @@ def _redact_responses_message_from_body(
     except (json.JSONDecodeError, TypeError, ValueError):
         body_sensitive_values: set[str] = set()
     else:
-        body_sensitive_values = _collect_responses_file_data_values(parsed)
-    return _redact_responses_text(
+        body_sensitive_values = collect_responses_file_data_values(parsed)
+    return redact_responses_text(
         safe_message,
         set(sensitive_values or ()).union(body_sensitive_values),
     )
 
 
-def _redact_responses_value(
+def redact_responses_value(
     value: Any,
     *,
     key: str | None = None,
     sensitive_values: set[str] | None = None,
 ) -> Any:
     if sensitive_values is None:
-        sensitive_values = _collect_responses_file_data_values(value)
+        sensitive_values = collect_responses_file_data_values(value)
     if key is not None and key.lower() == "file_data":
         return RESPONSES_SENSITIVE_MARKER
     if isinstance(value, dict):
         return {
-            str(item_key): _redact_responses_value(
+            str(item_key): redact_responses_value(
                 item_value,
                 key=str(item_key),
                 sensitive_values=sensitive_values,
@@ -200,11 +200,11 @@ def _redact_responses_value(
         }
     if isinstance(value, list):
         return [
-            _redact_responses_value(item, sensitive_values=sensitive_values)
+            redact_responses_value(item, sensitive_values=sensitive_values)
             for item in value
         ]
     if isinstance(value, str):
-        return _redact_responses_text(value, sensitive_values)
+        return redact_responses_text(value, sensitive_values)
     return value
 
 
@@ -241,8 +241,8 @@ def safe_responses_error_message(status: int, body: str) -> str:
     except (json.JSONDecodeError, TypeError, ValueError):
         return prefix
 
-    sensitive_values = _collect_responses_file_data_values(parsed)
-    sanitized = _redact_responses_value(parsed, sensitive_values=sensitive_values)
+    sensitive_values = collect_responses_file_data_values(parsed)
+    sanitized = redact_responses_value(parsed, sensitive_values=sensitive_values)
     error = _find_responses_error(sanitized)
     summary = ""
     if isinstance(error, dict):

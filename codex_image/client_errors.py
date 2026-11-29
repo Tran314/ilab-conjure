@@ -5,14 +5,14 @@ from typing import Any
 
 from .http import HTTPResponse
 
-def _response_body_text(response: HTTPResponse) -> str:
+def response_body_text(response: HTTPResponse) -> str:
     return response.body.decode("utf-8", errors="replace")
 
 
-def _usage_limit_error(response: HTTPResponse) -> dict[str, Any] | None:
+def usage_limit_error(response: HTTPResponse) -> dict[str, Any] | None:
     if response.status != 429:
         return None
-    body_text = _response_body_text(response)
+    body_text = response_body_text(response)
     try:
         payload = json.loads(body_text)
     except json.JSONDecodeError:
@@ -48,7 +48,7 @@ def _format_reset_seconds(value: Any) -> str:
     return " ".join(parts)
 
 
-def _format_codex_usage_limit_error(error: dict[str, Any]) -> str:
+def format_codex_usage_limit_error(error: dict[str, Any]) -> str:
     message = str(error.get("message") or "The usage limit has been reached").strip()
     details: list[str] = []
     plan_type = str(error.get("plan_type") or "").strip()

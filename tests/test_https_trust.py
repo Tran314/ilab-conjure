@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 import certifi
 
-from codex_image.http import _https_ssl_context
+from codex_image.http import https_ssl_context as _https_ssl_context
 
 
 class HTTPSTrustTests(TestCase):

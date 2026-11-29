@@ -28,14 +28,10 @@ from codex_image.webui.reference_files import (
     validate_reference_file,
     validate_reference_file_total,
 )
-from codex_image.webui.storage_utils import _safe_filename
+from codex_image.webui.storage_utils import safe_filename as _safe_filename
 from codex_image.webui.storage import TaskStorage
-from codex_image.webui.task_metadata import (
-    _fail_task,
-    _write_progress_metadata,
-    _write_queued_metadata,
-    _write_running_metadata,
-)
+
+from codex_image.webui.task_outputs import fail_task as _fail_task, write_progress_metadata as _write_progress_metadata, write_queued_metadata as _write_queued_metadata, write_running_metadata as _write_running_metadata
 from tests.webui_helpers import CapturingResponsesClient, FakeImageClient, RejectingResponsesClient
 
 

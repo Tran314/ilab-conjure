@@ -6,13 +6,13 @@ from .task_index import project_task_generation_snapshot
 
 DIMENSION_SIZE_RE = re.compile(r"^\s*(\d{1,5})\s*[xX×]\s*(\d{1,5})\s*$")
 
-def _sidebar_task_card(metadata: dict[str, Any]) -> dict[str, Any]:
+def sidebar_task_card(metadata: dict[str, Any]) -> dict[str, Any]:
     task_id = str(metadata.get("task_id") or "")
     params = metadata.get("params") if isinstance(metadata.get("params"), dict) else {}
     generation_snapshot = project_task_generation_snapshot(metadata.get("generation_snapshot"))
-    size = _sidebar_display_size(metadata, params)
-    requested_size = _sidebar_requested_size(params) or size
-    thumbnail_url = _first_sidebar_thumbnail_url(metadata)
+    size = sidebar_display_size(metadata, params)
+    requested_size = sidebar_requested_size(params) or size
+    thumbnail_url = first_sidebar_thumbnail_url(metadata)
     card = {
         "task_id": task_id,
         "summary_only": True,
@@ -27,14 +27,14 @@ def _sidebar_task_card(metadata: dict[str, Any]) -> dict[str, Any]:
         "archived_at": metadata.get("archived_at") or "",
         "status": metadata.get("status") or "",
         "mode": metadata.get("mode") or "",
-        "prompt": _truncate_text(metadata.get("prompt") or metadata.get("prompt_for_model") or "", 260),
+        "prompt": truncate_text(metadata.get("prompt") or metadata.get("prompt_for_model") or "", 260),
         "output_size": size,
         "params": {
             "size": requested_size,
             "ratio": params.get("ratio") or "",
             "resolution": params.get("resolution") or "",
             "orientation": params.get("orientation") or "",
-            "n": _nonnegative_int(metadata.get("total_count") or params.get("n") or 1, 1),
+            "n": nonnegative_int(metadata.get("total_count") or params.get("n") or 1, 1),
             "prompt_fidelity": params.get("prompt_fidelity") or "",
             "api_provider_id": params.get("api_provider_id") or "",
             "api_provider_name": params.get("api_provider_name") or "",
@@ -44,41 +44,41 @@ def _sidebar_task_card(metadata: dict[str, Any]) -> dict[str, Any]:
         "requested_backend": metadata.get("requested_backend") or metadata.get("backend") or "",
         "api_provider_id": metadata.get("api_provider_id") or params.get("api_provider_id") or "",
         "api_provider_name": metadata.get("api_provider_name") or params.get("api_provider_name") or "",
-        "generated_count": _nonnegative_int(metadata.get("generated_count"), 0),
-        "failed_count": _nonnegative_int(metadata.get("failed_count"), 0),
-        "total_count": _nonnegative_int(metadata.get("total_count") or params.get("n"), 1),
-        "attempts": _nonnegative_int(metadata.get("attempts"), 0),
-        "max_attempts": _nonnegative_int(metadata.get("max_attempts"), 0),
+        "generated_count": nonnegative_int(metadata.get("generated_count"), 0),
+        "failed_count": nonnegative_int(metadata.get("failed_count"), 0),
+        "total_count": nonnegative_int(metadata.get("total_count") or params.get("n"), 1),
+        "attempts": nonnegative_int(metadata.get("attempts"), 0),
+        "max_attempts": nonnegative_int(metadata.get("max_attempts"), 0),
         "last_error": metadata.get("last_error") or metadata.get("error") or "",
         "error": metadata.get("error") or "",
         "cancel_requested": bool(metadata.get("cancel_requested")),
         "cancelled_at": metadata.get("cancelled_at") or "",
         "retrying_failed_slots": metadata.get("retrying_failed_slots") if isinstance(metadata.get("retrying_failed_slots"), list) else [],
-        "input_thumbnail_urls": _sidebar_input_thumbnail_urls(metadata),
+        "input_thumbnail_urls": sidebar_input_thumbnail_urls(metadata),
         "thumbnail_urls": [thumbnail_url] if thumbnail_url else [],
     }
     return {key: value for key, value in card.items() if value not in ("", [], {}) or key in {"task_id", "summary_only", "params"}}
 
 
-def _sidebar_display_size(metadata: dict[str, Any], params: dict[str, Any]) -> str:
+def sidebar_display_size(metadata: dict[str, Any], params: dict[str, Any]) -> str:
     for value in (
         metadata.get("output_size"),
-        _first_dimension_list_value(metadata.get("output_sizes")),
-        _first_output_dimension_value(metadata),
+        first_dimension_list_value(metadata.get("output_sizes")),
+        first_output_dimension_value(metadata),
         params.get("size"),
     ):
-        size = _normalize_dimension_size(value)
+        size = normalize_dimension_size(value)
         if size:
             return size
     requested_size = str(params.get("size") or "")
     return requested_size if requested_size and not requested_size.isdigit() else ""
 
 
-def _sidebar_requested_size(params: dict[str, Any]) -> str:
-    return _normalize_dimension_size(params.get("size"))
+def sidebar_requested_size(params: dict[str, Any]) -> str:
+    return normalize_dimension_size(params.get("size"))
 
 
-def _normalize_dimension_size(value: Any) -> str:
+def normalize_dimension_size(value: Any) -> str:
     match = DIMENSION_SIZE_RE.match(str(value or ""))
     if not match:
         return ""
@@ -89,30 +89,30 @@ def _normalize_dimension_size(value: Any) -> str:
     return f"{width}x{height}"
 
 
-def _first_dimension_list_value(value: Any) -> str:
+def first_dimension_list_value(value: Any) -> str:
     if not isinstance(value, list):
         return ""
     for item in value:
-        size = _normalize_dimension_size(item)
+        size = normalize_dimension_size(item)
         if size:
             return size
     return ""
 
 
-def _first_output_dimension_value(metadata: dict[str, Any]) -> str:
+def first_output_dimension_value(metadata: dict[str, Any]) -> str:
     outputs = metadata.get("outputs")
     if not isinstance(outputs, list):
         return ""
     for output in outputs:
         if not isinstance(output, dict):
             continue
-        size = _normalize_dimension_size(output.get("size"))
+        size = normalize_dimension_size(output.get("size"))
         if size:
             return size
     return ""
 
 
-def _sidebar_input_thumbnail_urls(metadata: dict[str, Any]) -> list[str]:
+def sidebar_input_thumbnail_urls(metadata: dict[str, Any]) -> list[str]:
     urls = metadata.get("input_thumbnail_urls")
     if isinstance(urls, list):
         clean_urls = [str(url) for url in urls if url]
@@ -136,8 +136,8 @@ def _sidebar_input_thumbnail_urls(metadata: dict[str, Any]) -> list[str]:
     return [f"/api/tasks/{task_id}/inputs/{index}/thumbnail" for index, _ in enumerate(input_files, start=1)]
 
 
-def _first_sidebar_thumbnail_url(metadata: dict[str, Any]) -> str:
-    thumbnail_route = _first_output_thumbnail_route(metadata)
+def first_sidebar_thumbnail_url(metadata: dict[str, Any]) -> str:
+    thumbnail_route = first_output_thumbnail_route(metadata)
     if thumbnail_route:
         return thumbnail_route
     thumbnail_urls = metadata.get("thumbnail_urls")
@@ -150,7 +150,7 @@ def _first_sidebar_thumbnail_url(metadata: dict[str, Any]) -> str:
         for output in outputs:
             if not isinstance(output, dict):
                 continue
-            thumbnail_url = output.get("thumbnail_url") or _output_file_url(output.get("thumbnail_file"))
+            thumbnail_url = output.get("thumbnail_url") or output_file_url(output.get("thumbnail_file"))
             if thumbnail_url:
                 return thumbnail_url
     task_id = str(metadata.get("task_id") or "")
@@ -163,7 +163,7 @@ def _first_sidebar_thumbnail_url(metadata: dict[str, Any]) -> str:
     return ""
 
 
-def _first_output_thumbnail_route(metadata: dict[str, Any]) -> str:
+def first_output_thumbnail_route(metadata: dict[str, Any]) -> str:
     task_id = str(metadata.get("task_id") or "")
     if not task_id:
         return ""
@@ -177,36 +177,36 @@ def _first_output_thumbnail_route(metadata: dict[str, Any]) -> str:
             status = str(output.get("status") or "completed")
             if status != "completed":
                 continue
-            index = _positive_int(output.get("index")) or fallback_index
+            index = positive_int(output.get("index")) or fallback_index
             if (
                 output.get("file")
                 or (index <= len(output_files) and output_files[index - 1])
-                or _is_local_output_url(output.get("url"))
-                or (index <= len(output_urls) and _is_local_output_url(output_urls[index - 1]))
+                or is_local_output_url(output.get("url"))
+                or (index <= len(output_urls) and is_local_output_url(output_urls[index - 1]))
             ):
                 return f"/api/tasks/{task_id}/outputs/{index}/sidebar-thumbnail"
     if output_files:
         return f"/api/tasks/{task_id}/outputs/1/sidebar-thumbnail"
-    if output_urls and _is_local_output_url(output_urls[0]):
+    if output_urls and is_local_output_url(output_urls[0]):
         return f"/api/tasks/{task_id}/outputs/1/sidebar-thumbnail"
     output_file = metadata.get("output_file")
     if output_file:
         return f"/api/tasks/{task_id}/outputs/1/sidebar-thumbnail"
-    if _is_local_output_url(metadata.get("output_url")):
+    if is_local_output_url(metadata.get("output_url")):
         return f"/api/tasks/{task_id}/outputs/1/sidebar-thumbnail"
     return ""
 
 
-def _is_local_output_url(value: Any) -> bool:
+def is_local_output_url(value: Any) -> bool:
     return str(value or "").startswith("/outputs/")
 
 
-def _output_file_url(filename: Any) -> str:
+def output_file_url(filename: Any) -> str:
     parts = [part for part in str(filename or "").split("/") if part]
     return "/outputs/" + "/".join(parts) if parts else ""
 
 
-def _positive_int(value: Any) -> int | None:
+def positive_int(value: Any) -> int | None:
     try:
         parsed = int(value)
     except (TypeError, ValueError):
@@ -214,14 +214,14 @@ def _positive_int(value: Any) -> int | None:
     return parsed if parsed > 0 else None
 
 
-def _truncate_text(value: Any, limit: int) -> str:
+def truncate_text(value: Any, limit: int) -> str:
     text = " ".join(str(value or "").split())
     if len(text) <= limit:
         return text
     return text[: max(0, limit - 1)].rstrip() + "…"
 
 
-def _nonnegative_int(value: Any, fallback: int) -> int:
+def nonnegative_int(value: Any, fallback: int) -> int:
     try:
         number = int(value)
     except (TypeError, ValueError):

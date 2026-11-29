@@ -12,7 +12,7 @@ from .storage import GalleryStorage, ReferenceAssetStorage
 from .task_metadata_schema import TaskMetadata
 
 
-def _input_urls(task_id: str, input_files: list[str]) -> list[str]:
+def input_urls(task_id: str, input_files: list[str]) -> list[str]:
     return [f"/inputs/{quote(filename, safe='')}" for filename in input_files]
 
 
@@ -38,14 +38,14 @@ def _output_image_route_url(task_id: str, output_index: int) -> str:
     return f"/api/tasks/{quote(task_id, safe='')}/outputs/{output_index}/image"
 
 
-def _gallery_item_response(item: dict[str, Any]) -> dict[str, Any]:
+def gallery_item_response(item: dict[str, Any]) -> dict[str, Any]:
     item_id = str(item.get("id") or "")
     enriched = dict(item)
     enriched["image_url"] = f"/api/gallery/{quote(item_id, safe='')}/image" if item_id else ""
     return enriched
 
 
-def _gallery_category_response(category: dict[str, Any]) -> dict[str, Any]:
+def gallery_category_response(category: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": category.get("id"),
         "name": category.get("name"),
@@ -55,8 +55,8 @@ def _gallery_category_response(category: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _gallery_ref_response(item: dict[str, Any]) -> dict[str, Any]:
-    response = _gallery_item_response(item)
+def gallery_ref_response(item: dict[str, Any]) -> dict[str, Any]:
+    response = gallery_item_response(item)
     return {
         "id": response.get("id"),
         "name": response.get("name"),
@@ -71,7 +71,7 @@ def _gallery_ref_response(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _reference_asset_response(item: dict[str, Any]) -> dict[str, Any]:
+def reference_asset_response(item: dict[str, Any]) -> dict[str, Any]:
     asset_id = str(item.get("id") or "")
     enriched = dict(item)
     enriched["image_url"] = f"/api/reference-assets/{quote(asset_id, safe='')}/image" if asset_id else ""
@@ -79,7 +79,7 @@ def _reference_asset_response(item: dict[str, Any]) -> dict[str, Any]:
     return enriched
 
 
-def _dedupe_preserve_order(values: list[str]) -> list[str]:
+def dedupe_preserve_order(values: list[str]) -> list[str]:
     seen: set[str] = set()
     result: list[str] = []
     for value in values:
@@ -91,7 +91,7 @@ def _dedupe_preserve_order(values: list[str]) -> list[str]:
     return result
 
 
-def _enrich_gallery_refs(gallery_refs: Any, gallery_storage: GalleryStorage | None) -> list[dict[str, Any]]:
+def enrich_gallery_refs(gallery_refs: Any, gallery_storage: GalleryStorage | None) -> list[dict[str, Any]]:
     if not isinstance(gallery_refs, list):
         return []
     enriched_refs: list[dict[str, Any]] = []
@@ -112,12 +112,12 @@ def _enrich_gallery_refs(gallery_refs: Any, gallery_storage: GalleryStorage | No
             enriched["missing"] = True
             enriched["image_url"] = ""
         else:
-            enriched.update(_gallery_ref_response(item))
+            enriched.update(gallery_ref_response(item))
         enriched_refs.append(enriched)
     return enriched_refs
 
 
-def _enrich_reference_assets(reference_assets: Any, storage: ReferenceAssetStorage | None) -> list[dict[str, Any]]:
+def enrich_reference_assets(reference_assets: Any, storage: ReferenceAssetStorage | None) -> list[dict[str, Any]]:
     if not isinstance(reference_assets, list):
         return []
     enriched: list[dict[str, Any]] = []
@@ -135,11 +135,11 @@ def _enrich_reference_assets(reference_assets: Any, storage: ReferenceAssetStora
             fallback["image_url"] = ""
             enriched.append(fallback)
             continue
-        enriched.append(_reference_asset_response(stored))
+        enriched.append(reference_asset_response(stored))
     return enriched
 
 
-def _enrich_reference_files(
+def enrich_reference_files(
     task_id: str,
     reference_files: Any,
     storage: ReferenceFileStorage | None,
@@ -168,7 +168,7 @@ def _enrich_reference_files(
     return enriched
 
 
-def _input_sources(
+def input_sources(
     task_id: str,
     input_files: list[str],
     gallery_refs: list[dict[str, Any]],
@@ -183,7 +183,7 @@ def _input_sources(
             "thumbnail_url": _input_thumbnail_route_url(task_id, index),
         }
         for index, (filename, url) in enumerate(
-            zip(input_files, _input_urls(task_id, input_files), strict=False),
+            zip(input_files, input_urls(task_id, input_files), strict=False),
             start=1,
         )
     ]
@@ -359,7 +359,7 @@ def _has_stale_running_output_record(metadata: TaskMetadata) -> bool:
     )
 
 
-def _with_file_urls(
+def with_file_urls(
     metadata: TaskMetadata,
     active_task_ids: set[str] | None = None,
     gallery_storage: GalleryStorage | None = None,
@@ -390,7 +390,7 @@ def _with_file_urls(
     input_names: list[str] = []
     if task_id and isinstance(input_files, list):
         input_names = [str(filename) for filename in input_files]
-        enriched["input_urls"] = _input_urls(task_id, input_names)
+        enriched["input_urls"] = input_urls(task_id, input_names)
         enriched["input_thumbnail_urls"] = _input_thumbnail_urls(task_id, input_names)
 
     raw_gallery_refs = metadata.get("gallery_refs")
@@ -399,11 +399,11 @@ def _with_file_urls(
         and (not isinstance(raw_gallery_refs, list) or not raw_gallery_refs)
         and gallery_storage is not None
     ):
-        raw_gallery_refs = _infer_gallery_refs_from_prompt(metadata, gallery_storage)
-    gallery_refs = _enrich_gallery_refs(raw_gallery_refs, gallery_storage)
+        raw_gallery_refs = infer_gallery_refs_from_prompt(metadata, gallery_storage)
+    gallery_refs = enrich_gallery_refs(raw_gallery_refs, gallery_storage)
 
-    reference_assets = _enrich_reference_assets(metadata.get("reference_assets"), reference_asset_storage)
-    reference_files = _enrich_reference_files(task_id, metadata.get("reference_files"), reference_file_storage)
+    reference_assets = enrich_reference_assets(metadata.get("reference_assets"), reference_asset_storage)
+    reference_files = enrich_reference_files(task_id, metadata.get("reference_files"), reference_file_storage)
     if reference_assets:
         enriched["reference_assets"] = reference_assets
     if reference_files:
@@ -415,14 +415,14 @@ def _with_file_urls(
     if gallery_refs:
         enriched["gallery_refs"] = gallery_refs
     if reference_assets or gallery_refs:
-        enriched["input_sources"] = _input_sources(task_id, input_names, gallery_refs, reference_assets, metadata.get("reference_image_order"))
+        enriched["input_sources"] = input_sources(task_id, input_names, gallery_refs, reference_assets, metadata.get("reference_image_order"))
     _with_output_thumbnail_urls(enriched, metadata, task_id)
     return enriched
 
 
-def _infer_gallery_refs_from_prompt(metadata: TaskMetadata, gallery_storage: GalleryStorage) -> list[dict[str, Any]]:
+def infer_gallery_refs_from_prompt(metadata: TaskMetadata, gallery_storage: GalleryStorage) -> list[dict[str, Any]]:
     prompt = f"{metadata.get('prompt') or ''}\n{metadata.get('prompt_for_model') or ''}"
-    names = _dedupe_preserve_order(re.findall(r"@([^\s@，。,.#：:]+)", prompt))
+    names = dedupe_preserve_order(re.findall(r"@([^\s@，。,.#：:]+)", prompt))
     if not names:
         return []
     items_by_name = {str(item.get("name") or ""): item for item in gallery_storage.list_items()}
@@ -430,11 +430,11 @@ def _infer_gallery_refs_from_prompt(metadata: TaskMetadata, gallery_storage: Gal
     for name in names:
         item = items_by_name.get(name)
         if item is not None:
-            refs.append(_gallery_ref_response(item))
+            refs.append(gallery_ref_response(item))
     return refs
 
 
-def _params(
+def params(
     main_model: str,
     model: str,
     size: str,

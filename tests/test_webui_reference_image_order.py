@@ -403,7 +403,7 @@ class ReferenceImageOrderTests(unittest.TestCase):
         self.assertEqual(response.status_code, 404, response.text)
 
     def test_explicit_empty_order_does_not_infer_unselected_gallery_images(self):
-        from codex_image.webui.task_enrichment import _with_file_urls
+        from codex_image.webui.task_enrichment import with_file_urls as _with_file_urls
 
         metadata = {"task_id": "synthetic", "prompt": "@D", "reference_image_order": []}
         enriched = _with_file_urls(metadata, gallery_storage=self.app.state.gallery_storage)

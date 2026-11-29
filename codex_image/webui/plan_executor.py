@@ -52,8 +52,8 @@ from codex_image.providers.result_assets import asset_load_failure
 from .api_transport_constants import (
     DEFAULT_PROMPT_FIDELITY,
     PROMPT_FIDELITY_MODES,
-    _normalize_api_images_concurrency,
-    _normalize_api_mode,
+    normalize_api_images_concurrency as _normalize_api_images_concurrency,
+    normalize_api_mode as _normalize_api_mode,
 )
 from .execution_plan_client import ExecutionPlanImageClient
 from .network_egress import (
@@ -61,7 +61,7 @@ from .network_egress import (
     DEFAULT_IMAGE_REQUEST_TIMEOUT_SECONDS,
     MAX_IMAGE_REQUEST_RETRY_COUNT,
     MIN_IMAGE_REQUEST_RETRY_COUNT,
-    _environment_timeout_seconds,
+    environment_timeout_seconds as _environment_timeout_seconds,
 )
 from .prompt_ratio import append_ratio_prompt_instruction
 from .reference_file_capabilities import effective_reference_file_main_model, is_explicit_file_input_rejection
@@ -76,31 +76,23 @@ from .reference_image_order import ordered_reference_data_urls
 from .storage import GalleryStorage, ReferenceAssetStorage, TaskStorage
 from .storage_utils import utc_now
 from .task_metadata_schema import TaskMetadata
-from .task_metadata import (
-    _append_output_record_state,
-    _dedupe_preserve_order,
-    _finalize_generated_task,
-    _gallery_ref_response,
-    _is_non_retryable_error,
-    _output_file_from_url,
-    _output_thumbnail_fields,
-    _output_url,
-    _positive_int,
-    _reference_asset_response,
-    _write_progress_metadata,
-)
-from .task_outputs import _save_generated_output
+
+from codex_image.webui.task_outputs import append_output_record_state as _append_output_record_state, finalize_generated_task as _finalize_generated_task, is_non_retryable_error as _is_non_retryable_error, output_file_from_url as _output_file_from_url, output_thumbnail_fields as _output_thumbnail_fields, output_url as _output_url, positive_int as _positive_int, write_progress_metadata as _write_progress_metadata
+from codex_image.webui.task_enrichment import dedupe_preserve_order as _dedupe_preserve_order, gallery_ref_response as _gallery_ref_response, reference_asset_response as _reference_asset_response
+from .task_outputs import save_generated_output as _save_generated_output
 
 MAX_TRANSIENT_IMAGE_REQUEST_ATTEMPTS = DEFAULT_IMAGE_REQUEST_RETRY_COUNT + 1
 TRANSIENT_IMAGE_RETRY_BASE_DELAY_SECONDS = 0.5
 TRANSIENT_IMAGE_RETRY_MAX_DELAY_SECONDS = 2.0
 
 
-def _image_request_timeout_seconds() -> float:
+def image_request_timeout_seconds() -> float:
     return _environment_timeout_seconds() or DEFAULT_IMAGE_REQUEST_TIMEOUT_SECONDS
 
+_image_request_timeout_seconds_fn = image_request_timeout_seconds
 
-def _normalize_prompt_fidelity(value: Any) -> str:
+
+def normalize_prompt_fidelity(value: Any) -> str:
     mode = str(value or DEFAULT_PROMPT_FIDELITY).strip().lower()
     if mode == "raw":
         return "original"
@@ -111,7 +103,7 @@ def _direct_images_transport(auth_source: str, api_mode: str | None) -> bool:
     return auth_source in {"api", "codex"} and _normalize_api_mode(api_mode) == "images"
 
 
-def _prompt_for_transport(
+def prompt_for_transport(
     prompt: str,
     *,
     auth_source: str,
@@ -120,12 +112,12 @@ def _prompt_for_transport(
     instructions: str,
     locale: str | None = None,
 ) -> str:
-    if _direct_images_transport(auth_source, api_mode) and _normalize_prompt_fidelity(prompt_fidelity) == "strict":
+    if _direct_images_transport(auth_source, api_mode) and normalize_prompt_fidelity(prompt_fidelity) == "strict":
         return build_guarded_prompt(prompt, instructions, locale=locale)
     return prompt
 
 
-def _instructions_for_transport(*, auth_source: str, api_mode: str | None, instructions: str) -> str | None:
+def instructions_for_transport(*, auth_source: str, api_mode: str | None, instructions: str) -> str | None:
     if not instructions:
         return None
     if _direct_images_transport(auth_source, api_mode):
@@ -134,7 +126,7 @@ def _instructions_for_transport(*, auth_source: str, api_mode: str | None, instr
 
 
 @asynccontextmanager
-async def _noop_request_context():
+async def noop_request_context():
     yield
 
 
@@ -267,7 +259,7 @@ async def _call_image_client_once(
             raise
 
 
-async def _call_image_client(
+async def call_image_client(
     request_context: Callable[[dict[str, Any]], AsyncContextManager[None]] | None,
     params: dict[str, Any],
     method: Callable[..., ImageResult],
@@ -285,7 +277,7 @@ async def _call_image_client(
     )
     total_attempts = normalized_retry_count + 1
     for attempt in range(1, total_attempts + 1):
-        context = request_context(params) if request_context is not None else _noop_request_context()
+        context = request_context(params) if request_context is not None else noop_request_context()
         try:
             async with context:
                 result = await _call_image_client_once(
@@ -311,7 +303,7 @@ async def _call_image_client(
     raise RuntimeError("Image request retry loop completed without a result")
 
 
-def _direct_images_concurrent_enabled(client: Any, auth_source: str, api_mode: str | None) -> bool:
+def direct_images_concurrent_enabled(client: Any, auth_source: str, api_mode: str | None) -> bool:
     declared = getattr(client, "direct_images_concurrent", None)
     if isinstance(declared, bool):
         return declared
@@ -330,14 +322,14 @@ def _direct_images_concurrent_enabled(client: Any, auth_source: str, api_mode: s
     return auth_source in {"api", "codex"} and mode == "images" and isinstance(client, image_client_classes)
 
 
-def _debug_sse_path(storage: TaskStorage, task_id: str) -> Path | None:
+def debug_sse_path(storage: TaskStorage, task_id: str) -> Path | None:
     enabled = os.getenv("CODEX_IMAGE_DEBUG_SSE", "").strip().lower()
     if enabled not in {"1", "true", "yes", "on"}:
         return None
     return storage.debug_sse_path(task_id)
 
 
-def _is_usage_limit_error(exc: BaseException) -> bool:
+def is_usage_limit_error(exc: BaseException) -> bool:
     message = str(exc).lower()
     return (
         "usage_limit_reached" in message
@@ -348,16 +340,16 @@ def _is_usage_limit_error(exc: BaseException) -> bool:
     )
 
 
-def _parse_optional_int(value: str | None) -> int | None:
+def parse_optional_int(value: str | None) -> int | None:
     if value in (None, ""):
         return None
     return int(value)
 
 
-def _normalize_compression(output_format: str, value: str | None) -> int | None:
+def normalize_compression(output_format: str, value: str | None) -> int | None:
     if output_format.lower() == "png":
         return None
-    return _parse_optional_int(value)
+    return parse_optional_int(value)
 
 
 _SUPPORTED_REQUEST_IMAGE_MIME_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
@@ -369,31 +361,31 @@ _PIL_FORMAT_MIME_TYPES = {
 }
 
 
-def _file_to_data_url(path: Path, *, mime_type: str | None = None) -> str:
+def file_to_data_url(path: Path, *, mime_type: str | None = None) -> str:
     data = path.read_bytes()
-    return _bytes_to_data_url(
+    return bytes_to_data_url(
         data,
         filename=path.name,
         mime_type=mime_type,
     )
 
 
-def _bytes_to_data_url(
+def bytes_to_data_url(
     data: bytes,
     *,
     filename: str,
     mime_type: str | None = None,
 ) -> str:
-    resolved_mime_type = _image_mime_type(mime_type, filename, data) or "application/octet-stream"
+    resolved_mime_type = image_mime_type(mime_type, filename, data) or "application/octet-stream"
     request_data, request_mime_type = _request_image_payload(data, resolved_mime_type)
     return f"data:{request_mime_type};base64,{base64.b64encode(request_data).decode('ascii')}"
 
 
-def _image_mime_type(declared_mime_type: str | None, filename: str, data: bytes) -> str | None:
+def image_mime_type(declared_mime_type: str | None, filename: str, data: bytes) -> str | None:
     candidates = [
         str(declared_mime_type or "").strip(),
         str(mimetypes.guess_type(filename)[0] or "").strip(),
-        _sniff_image_mime_type(data),
+        sniff_image_mime_type(data),
     ]
     for candidate in candidates:
         normalized = _normalize_mime_type(candidate)
@@ -443,7 +435,7 @@ def _convert_image_to_png(data: bytes) -> bytes:
         raise HTTPException(status_code=400, detail="Unsupported image type: could not decode image") from exc
 
 
-def _sniff_image_mime_type(data: bytes) -> str | None:
+def sniff_image_mime_type(data: bytes) -> str | None:
     if data.startswith(b"\xff\xd8\xff"):
         return "image/jpeg"
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -455,7 +447,7 @@ def _sniff_image_mime_type(data: bytes) -> str | None:
     return None
 
 
-def _resolve_reference_assets(
+def resolve_reference_assets(
     storage: ReferenceAssetStorage,
     asset_ids: list[str],
     *,
@@ -474,11 +466,11 @@ def _resolve_reference_assets(
             raise HTTPException(status_code=404, detail=f"Reference asset not found: {asset_id}") from exc
         refs.append(_reference_asset_response(item))
         if include_data_urls:
-            data_urls.append(_file_to_data_url(path, mime_type=str(item.get("mime_type") or "")))
+            data_urls.append(file_to_data_url(path, mime_type=str(item.get("mime_type") or "")))
     return refs, data_urls
 
 
-def _resolve_gallery_refs(
+def resolve_gallery_refs(
     gallery_storage: GalleryStorage,
     item_ids: list[str],
     *,
@@ -498,11 +490,11 @@ def _resolve_gallery_refs(
             item["sha256"] = hashlib.file_digest(handle, "sha256").hexdigest()
         refs.append(_gallery_ref_response(item))
         if include_data_urls:
-            data_urls.append(_file_to_data_url(path, mime_type=str(item.get("mime_type") or "")))
+            data_urls.append(file_to_data_url(path, mime_type=str(item.get("mime_type") or "")))
     return refs, data_urls
 
 
-def _reference_file_to_responses_input(
+def reference_file_to_responses_input(
     path: Path,
     record: dict[str, Any],
     *,
@@ -518,7 +510,7 @@ def _reference_file_to_responses_input(
     )
 
 
-def _resolve_reference_files(
+def resolve_reference_files(
     storage: ReferenceFileStorage,
     records: Any,
 ) -> tuple[list[dict[str, Any]], list[ResponsesInputFile]]:
@@ -563,7 +555,7 @@ def _resolve_reference_files(
                 or validated.family != record["family"]
             ):
                 raise ValueError("reference_file_invalid")
-            response_inputs.append(_reference_file_to_responses_input(path, record, data=data))
+            response_inputs.append(reference_file_to_responses_input(path, record, data=data))
     except (FileNotFoundError, OSError, TypeError, ValueError) as exc:
         raise HTTPException(
             status_code=404,
@@ -572,7 +564,7 @@ def _resolve_reference_files(
     return normalized_records, response_inputs
 
 
-def _is_reference_file_missing_error(exc: BaseException) -> bool:
+def is_reference_file_missing_error(exc: BaseException) -> bool:
     return (
         isinstance(exc, HTTPException)
         and exc.status_code == 404
@@ -581,7 +573,7 @@ def _is_reference_file_missing_error(exc: BaseException) -> bool:
     )
 
 
-def _task_cancel_requested(storage: TaskStorage, task_id: str) -> bool:
+def task_cancel_requested(storage: TaskStorage, task_id: str) -> bool:
     try:
         metadata = storage.read_metadata(task_id)
     except FileNotFoundError:
@@ -589,12 +581,12 @@ def _task_cancel_requested(storage: TaskStorage, task_id: str) -> bool:
     return bool(metadata.get("cancel_requested"))
 
 
-def _raise_if_task_cancelled(storage: TaskStorage, task_id: str) -> None:
-    if _task_cancel_requested(storage, task_id):
+def raise_if_task_cancelled(storage: TaskStorage, task_id: str) -> None:
+    if task_cancel_requested(storage, task_id):
         raise asyncio.CancelledError()
 
 
-def _restore_completed_output_progress(
+def restore_completed_output_progress(
     storage: TaskStorage,
     metadata: TaskMetadata,
     params: dict[str, Any],
@@ -701,7 +693,7 @@ def _output_error_message(
     return message
 
 
-async def _execute_stored_task(
+async def execute_stored_task(
     *,
     storage: TaskStorage,
     gallery_storage: GalleryStorage,
@@ -721,7 +713,7 @@ async def _execute_stored_task(
     params["main_model"] = effective_reference_file_main_model(params.get("main_model"))
     mode = str(metadata["mode"])
     prompt = str(metadata["prompt"])
-    prompt_fidelity = _normalize_prompt_fidelity(params.get("prompt_fidelity") or "off")
+    prompt_fidelity = normalize_prompt_fidelity(params.get("prompt_fidelity") or "off")
     prompt_locale = str(metadata.get("prompt_locale") or "zh-CN")
     raw_constraints = metadata.get("prompt_constraints")
     prompt_constraints = [str(item) for item in raw_constraints] if isinstance(raw_constraints, list) else []
@@ -764,7 +756,7 @@ async def _execute_stored_task(
                 if prompt_fidelity == "strict"
                 else ""
             )
-        transport_prompt = _prompt_for_transport(
+        transport_prompt = prompt_for_transport(
             model_prompt,
             auth_source=assigned_auth_source,
             api_mode=effective_api_mode,
@@ -772,7 +764,7 @@ async def _execute_stored_task(
             instructions=guard_instructions,
             locale=prompt_locale,
         )
-        transport_instructions = _instructions_for_transport(
+        transport_instructions = instructions_for_transport(
             auth_source=assigned_auth_source,
             api_mode=effective_api_mode,
             instructions=guard_instructions,
@@ -783,7 +775,7 @@ async def _execute_stored_task(
     mask_data_url = None
     if isinstance(mask_name, str) and mask_name:
         mask_path = storage.input_path(mask_name)
-        mask_data_url = _file_to_data_url(mask_path) if mask_path.exists() else None
+        mask_data_url = file_to_data_url(mask_path) if mask_path.exists() else None
 
     raw_reference_assets = metadata.get("reference_assets")
     reference_asset_items = raw_reference_assets if isinstance(raw_reference_assets, list) else []
@@ -792,25 +784,25 @@ async def _execute_stored_task(
         for item in reference_asset_items
         if isinstance(item, dict) and item.get("id")
     ]
-    reference_assets, reference_asset_data_urls = _resolve_reference_assets(reference_asset_storage, reference_asset_ids, touch=False)
+    reference_assets, reference_asset_data_urls = resolve_reference_assets(reference_asset_storage, reference_asset_ids, touch=False)
     raw_reference_files = metadata.get("reference_files")
     reference_files = raw_reference_files if isinstance(raw_reference_files, list) else []
-    gallery_refs, gallery_data_urls = _resolve_gallery_refs(
+    gallery_refs, gallery_data_urls = resolve_gallery_refs(
         gallery_storage,
         [str(ref.get("id")) for ref in metadata.get("gallery_refs", []) if isinstance(ref, dict)],
     )
-    data_urls = [_file_to_data_url(path) for path in input_paths if path.exists()] + ordered_reference_data_urls(
+    data_urls = [file_to_data_url(path) for path in input_paths if path.exists()] + ordered_reference_data_urls(
         reference_assets, reference_asset_data_urls, gallery_refs, gallery_data_urls,
         metadata.get("reference_image_order"),
     )
     count = int(params.get("n") or 1)
-    debug_sse_path = _debug_sse_path(storage, task_id)
+    debug_sse_file = debug_sse_path(storage, task_id)
     effective_image_request_timeout_seconds = (
-        _image_request_timeout_seconds()
+        _image_request_timeout_seconds_fn()
         if image_request_timeout_seconds is None
         else image_request_timeout_seconds
     )
-    results, output_paths, output_records = _restore_completed_output_progress(storage, metadata, params, count)
+    results, output_paths, output_records = restore_completed_output_progress(storage, metadata, params, count)
     output_failures: list[Exception] = []
     completed_output_numbers = {
         int(record["index"])
@@ -822,7 +814,7 @@ async def _execute_stored_task(
         for index in (_positive_int(value) for value in metadata.get("retrying_failed_slots", []))
         if index is not None and 1 <= index <= count
     ]
-    _raise_if_task_cancelled(storage, task_id)
+    raise_if_task_cancelled(storage, task_id)
     _write_progress_metadata(
         storage,
         task_id,
@@ -855,12 +847,12 @@ async def _execute_stored_task(
     if isinstance(client, ExecutionPlanImageClient):
         client.prepare_output_slots(remaining_output_numbers)
 
-    async def call_image_client(*args: Any, **kwargs: Any) -> ImageResult:
+    async def run_queued_image_call(*args: Any, **kwargs: Any) -> ImageResult:
         if isinstance(client, ExecutionPlanImageClient):
-            return await client.call_output(lambda: _call_image_client(*args, **kwargs))
-        return await _call_image_client(*args, **kwargs)
+            return await client.call_output(lambda: call_image_client(*args, **kwargs))
+        return await call_image_client(*args, **kwargs)
 
-    if _direct_images_concurrent_enabled(client, assigned_auth_source, effective_api_mode) and remaining_output_numbers:
+    if direct_images_concurrent_enabled(client, assigned_auth_source, effective_api_mode) and remaining_output_numbers:
         concurrency_limit = _normalize_api_images_concurrency(params.get("api_images_concurrency"))
         semaphore = asyncio.Semaphore(concurrency_limit)
 
@@ -889,7 +881,7 @@ async def _execute_stored_task(
             slot_started_monotonic = time.monotonic()
 
             def failed_output(exc: Exception) -> dict[str, Any]:
-                _raise_if_task_cancelled(storage, task_id)
+                raise_if_task_cancelled(storage, task_id)
                 output_failures.append(exc)
                 elapsed_seconds = _elapsed_seconds(slot_started_monotonic)
                 failed_at = utc_now()
@@ -910,14 +902,14 @@ async def _execute_stored_task(
                 }
                 _append_output_record_state(output_records, failed_record)
                 write_progress_metadata()
-                if _is_non_retryable_error(exc) or _is_usage_limit_error(exc):
+                if _is_non_retryable_error(exc) or is_usage_limit_error(exc):
                     return {"index": output_number, "fatal_error": exc, "failed_record": failed_record}
                 return {"index": output_number, "failed_record": failed_record}
 
             try:
                 async with semaphore:
-                    _raise_if_task_cancelled(storage, task_id)
-                    request_slot = request_context(params) if request_context is not None else _noop_request_context()
+                    raise_if_task_cancelled(storage, task_id)
+                    request_slot = request_context(params) if request_context is not None else noop_request_context()
                     async with request_slot:
                         slot_started_at = utc_now()
                         slot_started_monotonic = time.monotonic()
@@ -932,13 +924,13 @@ async def _execute_stored_task(
                             try:
                                 response_file_kwargs: dict[str, Any] = {}
                                 if effective_api_mode == "responses":
-                                    _, response_input_files = _resolve_reference_files(
+                                    _, response_input_files = resolve_reference_files(
                                         reference_file_storage,
                                         raw_reference_files,
                                     )
                                     response_file_kwargs["reference_files"] = response_input_files
                                 if mode == "edit":
-                                    result = await call_image_client(
+                                    result = await run_queued_image_call(
                                         None,
                                         params,
                                         client.edit_image,
@@ -958,10 +950,10 @@ async def _execute_stored_task(
                                         input_fidelity=params.get("input_fidelity"),
                                         moderation=params.get("moderation"),
                                         output_compression=params.get("output_compression"),
-                                        debug_sse_path=debug_sse_path,
+                                        debug_sse_path=debug_sse_file,
                                     )
                                 else:
-                                    result = await call_image_client(
+                                    result = await run_queued_image_call(
                                         None,
                                         params,
                                         client.generate_image,
@@ -979,11 +971,11 @@ async def _execute_stored_task(
                                         output_format=params.get("output_format", "png"),
                                         moderation=params.get("moderation"),
                                         output_compression=params.get("output_compression"),
-                                        debug_sse_path=debug_sse_path,
+                                        debug_sse_path=debug_sse_file,
                                     )
                             finally:
                                 response_input_files.clear()
-                            _raise_if_task_cancelled(storage, task_id)
+                            raise_if_task_cancelled(storage, task_id)
                             if not isinstance(result, ImageResult):
                                 return {"index": output_number}
                             output_path = _save_generated_output(
@@ -1027,7 +1019,7 @@ async def _execute_stored_task(
                             write_progress_metadata()
                             return {"index": output_number}
                         except Exception as exc:
-                            if is_explicit_file_input_rejection(exc) or _is_reference_file_missing_error(exc):
+                            if is_explicit_file_input_rejection(exc) or is_reference_file_missing_error(exc):
                                 return {"index": output_number, "fatal_error": exc}
                             return failed_output(exc)
             except Exception as exc:
@@ -1045,7 +1037,7 @@ async def _execute_stored_task(
             externally_cancelled = bool(
                 current_task is not None and current_task.cancelling()
             )
-            if _task_cancel_requested(storage, task_id) and not externally_cancelled:
+            if task_cancel_requested(storage, task_id) and not externally_cancelled:
                 await asyncio.gather(*tasks, return_exceptions=True)
             else:
                 for task in tasks:
@@ -1056,7 +1048,7 @@ async def _execute_stored_task(
         if fatal_error is not None and (
             not results
             or is_explicit_file_input_rejection(fatal_error)
-            or _is_reference_file_missing_error(fatal_error)
+            or is_reference_file_missing_error(fatal_error)
         ):
             raise fatal_error
     else:
@@ -1064,10 +1056,10 @@ async def _execute_stored_task(
             output_number = output_index + 1
             if output_number in completed_output_numbers:
                 continue
-            _raise_if_task_cancelled(storage, task_id)
+            raise_if_task_cancelled(storage, task_id)
             if output_index > 0 and batch_delay_seconds > 0:
                 await asyncio.sleep(batch_delay_seconds)
-                _raise_if_task_cancelled(storage, task_id)
+                raise_if_task_cancelled(storage, task_id)
             result: ImageResult | None = None
             max_output_attempts = 1
             for attempt in range(1, max_output_attempts + 1):
@@ -1079,13 +1071,13 @@ async def _execute_stored_task(
                     try:
                         response_file_kwargs: dict[str, Any] = {}
                         if effective_api_mode == "responses":
-                            _, response_input_files = _resolve_reference_files(
+                            _, response_input_files = resolve_reference_files(
                                 reference_file_storage,
                                 raw_reference_files,
                             )
                             response_file_kwargs["reference_files"] = response_input_files
                         if mode == "edit":
-                            result = await call_image_client(
+                            result = await run_queued_image_call(
                                 request_context,
                                 params,
                                 client.edit_image,
@@ -1105,10 +1097,10 @@ async def _execute_stored_task(
                                 input_fidelity=params.get("input_fidelity"),
                                 moderation=params.get("moderation"),
                                 output_compression=params.get("output_compression"),
-                                debug_sse_path=debug_sse_path,
+                                debug_sse_path=debug_sse_file,
                             )
                         else:
-                            result = await call_image_client(
+                            result = await run_queued_image_call(
                                 request_context,
                                 params,
                                 client.generate_image,
@@ -1126,16 +1118,16 @@ async def _execute_stored_task(
                                 output_format=params.get("output_format", "png"),
                                 moderation=params.get("moderation"),
                                 output_compression=params.get("output_compression"),
-                                debug_sse_path=debug_sse_path,
+                                debug_sse_path=debug_sse_file,
                             )
                     finally:
                         response_input_files.clear()
-                    _raise_if_task_cancelled(storage, task_id)
+                    raise_if_task_cancelled(storage, task_id)
                     break
                 except Exception as exc:
-                    _raise_if_task_cancelled(storage, task_id)
+                    raise_if_task_cancelled(storage, task_id)
                     output_failures.append(exc)
-                    if is_explicit_file_input_rejection(exc) or _is_reference_file_missing_error(exc):
+                    if is_explicit_file_input_rejection(exc) or is_reference_file_missing_error(exc):
                         raise
                     # Do not replay this slot, but preserve partial success and
                     # continue the other images the user already requested.
@@ -1143,7 +1135,7 @@ async def _execute_stored_task(
                         exc, (GenerationOutcomeUnknownError, GenerationTimeoutError)
                     ):
                         raise
-                    if _is_usage_limit_error(exc):
+                    if is_usage_limit_error(exc):
                         raise
                     if attempt >= max_output_attempts:
                         elapsed_seconds = _elapsed_seconds(slot_started_monotonic)

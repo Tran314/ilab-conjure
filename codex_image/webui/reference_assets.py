@@ -13,8 +13,8 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from .schemas import DEFAULT_WEBUI_INPUT_ROOT, DEFAULT_WEBUI_REFERENCE_ASSET_SUBDIR
-from .storage_utils import _guess_mime_type, _safe_filename, utc_now
-from codex_image.atomic_files import _fsync_parent, atomic_write_bytes, atomic_write_text
+from .storage_utils import guess_mime_type as _guess_mime_type, safe_filename as _safe_filename, utc_now
+from codex_image.atomic_files import fsync_parent as _fsync_parent, atomic_write_bytes, atomic_write_text
 from .thumbnails import create_sidebar_thumbnail
 
 REFERENCE_ASSET_SUFFIXES = {".png", ".jpg", ".webp", ".gif"}
@@ -101,7 +101,7 @@ class ReferenceAssetStorage:
                 self._prune_to_limit(preserve_ids={asset_id})
                 return touched
 
-            suffix = _reference_asset_suffix(filename, content_type)
+            suffix = reference_asset_suffix(filename, content_type)
             stored_filename = f"{asset_id}{suffix}"
             shard_path = self._shard_path(asset_id)
             image_path = shard_path / stored_filename
@@ -140,7 +140,7 @@ class ReferenceAssetStorage:
                     raise ValueError("reference_asset_invalid")
                 self._invalidate_restore_ownership(asset_id)
                 return ReferenceAssetRestore(dict(existing), False, version, None)
-            suffix = _reference_asset_suffix(filename, content_type)
+            suffix = reference_asset_suffix(filename, content_type)
             stored_filename = f"{asset_id}{suffix}"
             shard = self._shard_path(asset_id)
             image_path = shard / stored_filename
@@ -465,7 +465,7 @@ class ReferenceAssetStorage:
             raise ValueError("Invalid reference asset id")
 
 
-def _reference_asset_suffix(filename: str, content_type: str | None = None) -> str:
+def reference_asset_suffix(filename: str, content_type: str | None = None) -> str:
     suffix = Path(_safe_filename(filename)).suffix.lower()
     if suffix == ".jpeg":
         return ".jpg"

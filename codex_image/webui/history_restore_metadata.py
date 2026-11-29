@@ -4,14 +4,14 @@ from typing import Any
 from urllib.parse import urlparse
 
 
-def _record_at(records: list[object], source_index: int | None) -> dict[str, Any]:
+def record_at(records: list[object], source_index: int | None) -> dict[str, Any]:
     index = int(source_index or 1) - 1
     if 0 <= index < len(records) and isinstance(records[index], dict):
         return dict(records[index])
     return {}
 
 
-def _safe_asset_task_record(record: dict[str, Any]) -> dict[str, Any]:
+def safe_asset_task_record(record: dict[str, Any]) -> dict[str, Any]:
     return {
         key: record[key]
         for key in ("id", "filename", "mime_type", "size_bytes", "sha256")
@@ -19,7 +19,7 @@ def _safe_asset_task_record(record: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _safe_gallery_task_record(record: dict[str, Any]) -> dict[str, Any]:
+def safe_gallery_task_record(record: dict[str, Any]) -> dict[str, Any]:
     return {
         key: record[key]
         for key in ("id", "name", "category", "filename", "mime_type", "size_bytes", "sha256", "prompt_note")
@@ -27,7 +27,7 @@ def _safe_gallery_task_record(record: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _rewrite_restored_metadata(
+def rewrite_restored_metadata(
     raw: dict[str, Any],
     task_id: str,
     input_names: list[str],
@@ -38,7 +38,7 @@ def _rewrite_restored_metadata(
     reference_files: list[dict[str, Any]],
     markup_name: str | None = None,
 ) -> dict[str, Any]:
-    metadata = _drop_untrusted_local_paths(raw)
+    metadata = drop_untrusted_local_paths(raw)
     if markup_name is not None:
         metadata["markup_file"] = markup_name
     metadata["task_id"] = task_id
@@ -61,7 +61,7 @@ def _rewrite_restored_metadata(
         index = source.get("index", fallback_index)
         if isinstance(index, bool) or not isinstance(index, int) or index < 1:
             continue
-        record = _drop_untrusted_local_paths(source)
+        record = drop_untrusted_local_paths(source)
         record["index"] = index
         for key in ("thumbnail_file", "thumbnail_url", "sidebar_thumbnail_file", "sidebar_thumbnail_url"):
             record.pop(key, None)
@@ -78,7 +78,7 @@ def _rewrite_restored_metadata(
     return metadata
 
 
-def _rewrite_restored_request(
+def rewrite_restored_request(
     raw: dict[str, Any],
     input_names: list[str],
     mask_name: str | None,
@@ -87,7 +87,7 @@ def _rewrite_restored_request(
     reference_files: list[dict[str, Any]],
     markup_name: str | None = None,
 ) -> dict[str, Any]:
-    request = _drop_untrusted_local_paths(raw)
+    request = drop_untrusted_local_paths(raw)
     if "input_files" in raw or input_names:
         request["input_files"] = list(input_names)
     if mask_name is not None:
@@ -106,7 +106,7 @@ def _rewrite_restored_request(
     return request
 
 
-def _drop_untrusted_local_paths(value: Any, key: str = "") -> Any:
+def drop_untrusted_local_paths(value: Any, key: str = "") -> Any:
     if isinstance(value, dict):
         cleaned: dict[str, Any] = {}
         for child_key, child_value in value.items():
@@ -119,21 +119,21 @@ def _drop_untrusted_local_paths(value: Any, key: str = "") -> Any:
                 continue
             if name.endswith("_path") or name.endswith("_paths"):
                 continue
-            cleaned_value = _drop_untrusted_local_paths(child_value, name)
+            cleaned_value = drop_untrusted_local_paths(child_value, name)
             if cleaned_value is not _UNSAFE_LOCAL_VALUE:
                 cleaned[name] = cleaned_value
         return cleaned
     if isinstance(value, list):
-        cleaned_items = [_drop_untrusted_local_paths(item, key) for item in value]
+        cleaned_items = [drop_untrusted_local_paths(item, key) for item in value]
         return [item for item in cleaned_items if item is not _UNSAFE_LOCAL_VALUE]
     # These schema fields are display/model text, never resource locators.
     # Preserve their exact contents, including leading slashes and whitespace.
-    if isinstance(value, str) and key not in _RESTORED_TEXT_FIELDS and _is_untrusted_local_value(value):
+    if isinstance(value, str) and key not in _RESTORED_TEXT_FIELDS and is_untrusted_local_value(value):
         return _UNSAFE_LOCAL_VALUE
     return value
 
 
-def _is_untrusted_local_value(value: str) -> bool:
+def is_untrusted_local_value(value: str) -> bool:
     text = value.strip()
     if not text:
         return False

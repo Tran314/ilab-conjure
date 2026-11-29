@@ -24,11 +24,11 @@ from .http import (
     HTTPResponseTooLarge,
     MAX_HTTP_ERROR_BODY_BYTES,
     MAX_HTTP_RESPONSE_BYTES,
-    _CREDENTIAL_HEADER_NAMES,
-    _format_elapsed_seconds,
-    _request_timeout_seconds,
-    _same_origin,
-    _https_ssl_context,
+    CREDENTIAL_HEADER_NAMES as _CREDENTIAL_HEADER_NAMES,
+    format_elapsed_seconds as _format_elapsed_seconds,
+    request_timeout_seconds as _request_timeout_seconds,
+    same_origin as _same_origin,
+    https_ssl_context as _https_ssl_context,
 )
 
 

@@ -1158,7 +1158,7 @@ class WebUITaskTests(unittest.TestCase):
             self.assertEqual(response.status_code, 409)
             self.assertIn("Select at least one output", response.json()["detail"])
     def test_task_response_backfills_main_model_from_stored_request(self) -> None:
-        from codex_image.webui.app import _with_file_urls
+        from codex_image.webui.task_enrichment import with_file_urls as _with_file_urls
 
         task = _with_file_urls(
             {
@@ -1704,7 +1704,7 @@ class WebUITaskTests(unittest.TestCase):
             self.assertEqual(client.get(f"/api/tasks/{task_id}/outputs/1/thumbnail").status_code, 200)
 
     def test_accept_successes_preserves_legacy_tombstones_and_result_attributes(self) -> None:
-        from codex_image.webui.task_outputs import _accept_partial_task_successes
+        from codex_image.webui.task_outputs import accept_partial_task_successes as _accept_partial_task_successes
         from codex_image.webui.storage import TaskStorage
 
         for tombstone in ({"deleted": True}, {"status": "deleted"}):
@@ -2207,7 +2207,7 @@ class WebUITaskTests(unittest.TestCase):
         self.assertEqual(queued["retrying_failed_slots"], [2])
         self.assertEqual(queue_after_retry["waiting"], [task_id])
     def test_task_metadata_accept_successes_reindexes_completed_outputs(self) -> None:
-        from codex_image.webui.task_metadata import _accept_partial_task_successes
+        from codex_image.webui.task_outputs import accept_partial_task_successes as _accept_partial_task_successes
         from codex_image.webui.storage import TaskStorage
 
         with tempfile.TemporaryDirectory() as tmp:

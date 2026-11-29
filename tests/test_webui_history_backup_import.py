@@ -394,7 +394,7 @@ class HistoryBackupImportTests(unittest.TestCase):
         self.assertEqual([item.task_id for item in second_preview.duplicate], ["restore-all"])
 
     def test_restore_remaps_reference_order_to_restored_image_ids(self) -> None:
-        from codex_image.webui.task_enrichment import _with_file_urls
+        from codex_image.webui.task_enrichment import with_file_urls as _with_file_urls
 
         payload, _ = _full_restore_archive(ordered=True)
         service, planner = self._restore_service(payload)
@@ -421,8 +421,8 @@ class HistoryBackupImportTests(unittest.TestCase):
 
     def test_partial_task_roundtrip_preserves_output_slots_and_selection(self) -> None:
         from codex_image.webui.task_outputs import (
-            _retryable_failed_output_indexes,
-            _visible_completed_output_records,
+            retryable_failed_output_indexes as _retryable_failed_output_indexes,
+            visible_completed_output_records as _visible_completed_output_records,
         )
 
         source_root = Path(self.temporary.name) / "source"

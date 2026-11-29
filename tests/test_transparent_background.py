@@ -20,7 +20,7 @@ from codex_image.webui.execution_plan_client import ExecutionPlanImageClient
 from codex_image.webui.generation_request import codex_provider_connection
 from codex_image.webui.provider_validation import _validate_binding
 from codex_image.webui.storage import TaskStorage
-from codex_image.webui.task_outputs import _output_thumbnail_fields
+from codex_image.webui.task_outputs import output_thumbnail_fields as _output_thumbnail_fields
 from codex_image.webui.thumbnails import inspect_image_transparency
 
 

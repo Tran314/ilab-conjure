@@ -11,12 +11,12 @@ PROMPT_FIDELITY_MODES = {"strict", "original", "off"}
 DEFAULT_PROMPT_FIDELITY = "off"
 
 
-def _normalize_api_mode(value: Any) -> str:
+def normalize_api_mode(value: Any) -> str:
     mode = str(value or "").strip().lower()
     return mode if mode in API_MODES else DEFAULT_API_MODE
 
 
-def _normalize_api_images_concurrency(value: Any) -> int:
+def normalize_api_images_concurrency(value: Any) -> int:
     try:
         parsed = int(value)
     except (TypeError, ValueError):

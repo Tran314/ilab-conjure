@@ -226,7 +226,7 @@ class WebUISecurityTests(unittest.TestCase):
         self.assertEqual(legacy_unowned.status_code, 404)
 
     def test_recorded_thumbnail_variants_require_a_visible_owned_output(self) -> None:
-        from codex_image.webui.task_outputs import _output_thumbnail_fields
+        from codex_image.webui.task_outputs import output_thumbnail_fields as _output_thumbnail_fields
 
         for mode in ("RGB", "RGBA"):
             for source_index in (1, 2):

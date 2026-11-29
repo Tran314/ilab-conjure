@@ -9,12 +9,10 @@ from fastapi.responses import FileResponse
 
 from codex_image.webui.context import WebUIContext
 from codex_image.webui.image_uploads import SUPPORTED_RASTER_MIME_TYPES
-from codex_image.webui.storage import _guess_mime_type
-from codex_image.webui.task_metadata import (
-    _output_record_filename,
-    _safe_output_path,
-    _visible_completed_output_records,
-)
+
+from codex_image.webui.storage_utils import guess_mime_type as _guess_mime_type
+
+from codex_image.webui.task_outputs import output_record_filename as _output_record_filename, safe_output_path as _safe_output_path, visible_completed_output_records as _visible_completed_output_records
 
 
 _TASK_ID_PATTERN = r"\d{14}-[0-9a-f]{8}"
@@ -99,7 +97,7 @@ def _task_output_path(
     return path if path is not None and path.is_file() else None
 
 
-def _media_response(path: Path) -> FileResponse:
+def media_response(path: Path) -> FileResponse:
     mime_type = _guess_mime_type(path.name).split(";", 1)[0].strip().lower()
     headers = dict(_PRIVATE_MEDIA_CACHE)
     if mime_type == "image/svg+xml":
@@ -250,14 +248,14 @@ def register_media_routes(app: FastAPI, ctx: WebUIContext) -> None:
         asset = ctx.prompt_template_asset_storage.resolve(asset_id)
         if asset is None:
             raise HTTPException(status_code=404, detail="Template asset not found")
-        return _media_response(asset.path)
+        return media_response(asset.path)
 
     @app.get("/api/tasks/{task_id}/inputs/{input_index}/image")
     def get_task_input_image(task_id: str, input_index: int) -> FileResponse:
         path = _task_input_path(ctx, task_id, input_index)
         if path is None:
             raise HTTPException(status_code=404, detail="Input not found")
-        return _media_response(path)
+        return media_response(path)
 
     @app.get("/api/tasks/{task_id}/markup")
     def get_task_markup(task_id: str) -> FileResponse:
@@ -265,25 +263,25 @@ def register_media_routes(app: FastAPI, ctx: WebUIContext) -> None:
         path = ctx.storage.task_owned_input_path(task_id, str(metadata.get("markup_file") or ""))
         if path is None or not path.is_file():
             raise HTTPException(status_code=404, detail="Markup not found")
-        return _media_response(path)
+        return media_response(path)
 
     @app.get("/api/tasks/{task_id}/outputs/{output_index}/image")
     def get_task_output_image(task_id: str, output_index: int) -> FileResponse:
         path = _task_output_path(ctx, task_id, output_index)
         if path is None:
             raise HTTPException(status_code=404, detail="Output not found")
-        return _media_response(path)
+        return media_response(path)
 
     @app.get("/inputs/{filename:path}")
     def get_legacy_task_input(filename: str) -> FileResponse:
         path = _legacy_input_path(ctx, filename)
         if path is None:
             raise HTTPException(status_code=404, detail="Input not found")
-        return _media_response(path)
+        return media_response(path)
 
     @app.get("/outputs/{filename:path}")
     def get_legacy_task_output(filename: str) -> FileResponse:
         path = _legacy_output_path(ctx, filename)
         if path is None:
             raise HTTPException(status_code=404, detail="Output not found")
-        return _media_response(path)
+        return media_response(path)

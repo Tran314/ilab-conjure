@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 
 from codex_image import openai_images_client as openai_images_transport
-from codex_image.client_types import ImageResult, _collect_responses_file_data_values
+from codex_image.client_types import ImageResult, collect_responses_file_data_values as _collect_responses_file_data_values
 from codex_image.generation.types import GeneratedAsset, GenerationResult
 from codex_image.generation.partial_results import PartialGenerationError
 from codex_image.generation.errors import (

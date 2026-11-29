@@ -154,7 +154,7 @@ class WebUIQueueTests(unittest.TestCase):
     def test_queue_channel_worker_uses_capped_backoff_and_resets_sanitized_health(self) -> None:
         from codex_image.webui.context import QueueWorkerHealth
         from codex_image.webui.queue import QueueChannel
-        from codex_image.webui.queue_runtime import _queue_channel_worker_loop
+        from codex_image.webui.queue_runtime import queue_channel_worker_loop as _queue_channel_worker_loop
         from fastapi import FastAPI
 
         channel = QueueChannel(channel_id="provider:test:0", auth_source="api")
@@ -214,7 +214,7 @@ class WebUIQueueTests(unittest.TestCase):
     def test_queue_task_failures_log_safe_context_without_degrading_worker_health(self) -> None:
         from codex_image.webui.context import QueueWorkerHealth
         from codex_image.webui.queue import NonRetryableTaskError, QueueChannel, QueueManager
-        from codex_image.webui.queue_runtime import _queue_channel_worker_loop
+        from codex_image.webui.queue_runtime import queue_channel_worker_loop as _queue_channel_worker_loop
         from tests.queue_reference import QueueStorage
         from fastapi import FastAPI
 
@@ -279,7 +279,7 @@ class WebUIQueueTests(unittest.TestCase):
 
     def test_queue_channel_worker_returns_immediately_when_channel_is_idle(self) -> None:
         from codex_image.webui.queue import QueueChannel
-        from codex_image.webui.queue_runtime import _queue_channel_worker_loop
+        from codex_image.webui.queue_runtime import queue_channel_worker_loop as _queue_channel_worker_loop
         from fastapi import FastAPI
 
         channel = QueueChannel(channel_id="provider:test:0", auth_source="api")
@@ -310,7 +310,7 @@ class WebUIQueueTests(unittest.TestCase):
 
     def test_queue_supervisor_stays_dormant_with_many_channels_and_an_empty_queue(self) -> None:
         from codex_image.webui.queue import QueueChannel
-        from codex_image.webui.queue_runtime import _queue_worker_loop
+        from codex_image.webui.queue_runtime import queue_worker_loop as _queue_worker_loop
         from fastapi import FastAPI
 
         class EmptyQueueStorage:
@@ -370,7 +370,7 @@ class WebUIQueueTests(unittest.TestCase):
 
     def test_queue_supervisor_processes_an_explicit_wakeup_without_idle_polling(self) -> None:
         from codex_image.webui.queue import QueueChannel
-        from codex_image.webui.queue_runtime import _queue_worker_loop
+        from codex_image.webui.queue_runtime import queue_worker_loop as _queue_worker_loop
         from fastapi import FastAPI
 
         channel = QueueChannel(
@@ -436,7 +436,7 @@ class WebUIQueueTests(unittest.TestCase):
 
     def test_queue_supervisor_retries_a_transient_state_read_without_polling_after_recovery(self) -> None:
         from codex_image.webui.context import QueueWorkerHealth
-        from codex_image.webui.queue_runtime import _queue_worker_loop
+        from codex_image.webui.queue_runtime import queue_worker_loop as _queue_worker_loop
         from fastapi import FastAPI
 
         class FlakyQueueStorage:
@@ -501,7 +501,7 @@ class WebUIQueueTests(unittest.TestCase):
     def test_queue_channels_with_pending_only_materializes_required_snapshot_providers(self) -> None:
         from types import SimpleNamespace
 
-        from codex_image.webui.queue_runtime import _queue_channels_with_pending
+        from codex_image.webui.queue_runtime import queue_channels_with_pending as _queue_channels_with_pending
 
         class QueueState:
             def read_state(self) -> dict[str, Any]:
@@ -1327,7 +1327,7 @@ raise SystemExit(1)
 
     def test_stop_at_execution_completion_does_not_leave_task_cancelling(self) -> None:
         from codex_image.webui.app import create_app
-        from codex_image.webui.plan_executor import _execute_stored_task
+        from codex_image.webui.plan_executor import execute_stored_task as _execute_stored_task
 
         for failed in (False, True):
             with self.subTest(failed=failed), tempfile.TemporaryDirectory() as tmp:
@@ -1418,7 +1418,7 @@ raise SystemExit(1)
         self.assertNotIn(running["task_id"], queue_state["waiting"])
 
     def test_startup_recovery_does_not_rewrite_unchanged_terminal_task_index(self) -> None:
-        from codex_image.webui.recovery import _recover_queue_state
+        from codex_image.webui.recovery import recover_queue_state as _recover_queue_state
         from codex_image.webui.queue_storage import SQLiteQueueStorage
         from codex_image.webui.storage import TaskStorage
 
@@ -1911,7 +1911,7 @@ raise SystemExit(1)
         self.assertEqual(output_files_exist, [True, True, True, False])
 
     def test_call_image_client_preserves_inner_timeout_error(self) -> None:
-        from codex_image.webui.plan_executor import _call_image_client
+        from codex_image.webui.plan_executor import call_image_client as _call_image_client
 
         def fail_with_http_timeout() -> object:
             raise TimeoutError("HTTP request timed out after 0.2s (timeout limit 600s)")
@@ -1923,7 +1923,7 @@ raise SystemExit(1)
             asyncio.run(run_call())
 
     def test_call_image_client_timeout_waits_for_synchronous_call_to_exit(self) -> None:
-        from codex_image.webui.plan_executor import _call_image_client
+        from codex_image.webui.plan_executor import call_image_client as _call_image_client
 
         call_finished = threading.Event()
 

@@ -17,7 +17,7 @@ from codex_image.providers.result_assets import asset_load_failure
 from .storage import TaskStorage
 from .task_metadata_schema import TaskMetadata
 from .storage_utils import utc_now
-from .task_enrichment import _input_sources, _input_urls
+from .task_enrichment import input_sources as _input_sources, input_urls as _input_urls
 from .thumbnails import (
     SIDEBAR_THUMBNAIL_MAX_EDGE,
     create_image_thumbnail,
@@ -31,7 +31,7 @@ class OutputSaveError(RuntimeError):
     """Image bytes already exist; a failed local write must not regenerate them."""
 
 
-def _save_generated_output(storage: TaskStorage, task_id: str, result: ImageResult,
+def save_generated_output(storage: TaskStorage, task_id: str, result: ImageResult,
                            output_format: str, *, index: int) -> Path:
     try:
         return storage.write_output(task_id, result.image_bytes, output_format, index=index)
@@ -52,10 +52,10 @@ def exportable_task_outputs(
     metadata: dict[str, Any],
 ) -> list[ExportableTaskOutput]:
     outputs: list[ExportableTaskOutput] = []
-    for record in _visible_completed_output_records(metadata):
-        slot_index = _positive_int(record.get("index"))
-        filename = _output_record_filename(record)
-        path = _safe_output_path(
+    for record in visible_completed_output_records(metadata):
+        slot_index = positive_int(record.get("index"))
+        filename = output_record_filename(record)
+        path = safe_output_path(
             storage,
             task_id,
             filename,
@@ -76,7 +76,7 @@ def exportable_task_outputs(
     return outputs
 
 
-def _normalize_api_images_concurrency_for_metadata(value: Any) -> int:
+def normalize_api_images_concurrency_for_metadata(value: Any) -> int:
     try:
         parsed = int(value)
     except (TypeError, ValueError):
@@ -84,7 +84,7 @@ def _normalize_api_images_concurrency_for_metadata(value: Any) -> int:
     return min(32, max(1, parsed))
 
 
-def _positive_int(value: Any) -> int | None:
+def positive_int(value: Any) -> int | None:
     try:
         parsed = int(value)
     except (TypeError, ValueError):
@@ -92,7 +92,7 @@ def _positive_int(value: Any) -> int | None:
     return parsed if parsed > 0 else None
 
 
-def _safe_nonnegative_int(value: Any) -> int:
+def safe_nonnegative_int(value: Any) -> int:
     try:
         parsed = int(value)
     except (TypeError, ValueError):
@@ -110,23 +110,23 @@ def _reference_files_for_metadata(
     return list(existing) if isinstance(existing, list) else []
 
 
-def _append_output_record_state(output_records: list[dict[str, Any]], record: dict[str, Any]) -> None:
-    index = _positive_int(record.get("index"))
+def append_output_record_state(output_records: list[dict[str, Any]], record: dict[str, Any]) -> None:
+    index = positive_int(record.get("index"))
     if index is not None:
         output_records[:] = [
             item
             for item in output_records
-            if _positive_int(item.get("index")) != index
+            if positive_int(item.get("index")) != index
         ]
     output_records.append(record)
 
 
-def _completed_output_records_for_accept(metadata: dict[str, Any]) -> list[dict[str, Any]]:
-    return _visible_completed_output_records(metadata)
+def completed_output_records_for_accept(metadata: dict[str, Any]) -> list[dict[str, Any]]:
+    return visible_completed_output_records(metadata)
 
 
-def _accept_partial_task_successes(storage: TaskStorage, task_id: str, metadata: TaskMetadata) -> TaskMetadata:
-    completed_records = _completed_output_records_for_accept(metadata)
+def accept_partial_task_successes(storage: TaskStorage, task_id: str, metadata: TaskMetadata) -> TaskMetadata:
+    completed_records = completed_output_records_for_accept(metadata)
     if not completed_records:
         raise ValueError("Task has no successful outputs to accept")
 
@@ -138,11 +138,11 @@ def _accept_partial_task_successes(storage: TaskStorage, task_id: str, metadata:
     ]
     success_count = len(completed_records)
     original_total_count = (
-        _positive_int(metadata.get("original_total_count"))
-        or _positive_int(metadata.get("total_count"))
+        positive_int(metadata.get("original_total_count"))
+        or positive_int(metadata.get("total_count"))
         or success_count + len(failed_records)
     )
-    cleared_failed_count = len(failed_records) or _safe_nonnegative_int(metadata.get("failed_count"))
+    cleared_failed_count = len(failed_records) or safe_nonnegative_int(metadata.get("failed_count"))
     if cleared_failed_count <= 0:
         cleared_failed_count = max(0, original_total_count - success_count)
 
@@ -150,15 +150,15 @@ def _accept_partial_task_successes(storage: TaskStorage, task_id: str, metadata:
     accepted_selected_indexes: list[int] = []
     accepted_outputs: list[dict[str, Any]] = []
     for new_index, record in enumerate(completed_records, start=1):
-        if _positive_int(record.get("index")) in selected_indexes:
+        if positive_int(record.get("index")) in selected_indexes:
             accepted_selected_indexes.append(new_index)
         accepted_record = dict(record)
         accepted_record["index"] = new_index
         accepted_record["status"] = "completed"
         accepted_record.pop("error", None)
-        output_path = _safe_output_path(storage, task_id, _output_record_filename(record))
+        output_path = safe_output_path(storage, task_id, output_record_filename(record))
         if output_path is not None and output_path.is_file():
-            accepted_record.update(_output_thumbnail_fields(storage, task_id, new_index, output_path))
+            accepted_record.update(output_thumbnail_fields(storage, task_id, new_index, output_path))
         accepted_outputs.append(accepted_record)
 
     output_files = [str(record.get("file")) for record in accepted_outputs if record.get("file")]
@@ -221,8 +221,8 @@ def _accept_partial_task_successes(storage: TaskStorage, task_id: str, metadata:
     return metadata
 
 
-def _retryable_failed_output_indexes(metadata: dict[str, Any]) -> list[int]:
-    total = _positive_int(metadata.get("total_count")) or _positive_int((metadata.get("params") or {}).get("n")) or 1
+def retryable_failed_output_indexes(metadata: dict[str, Any]) -> list[int]:
+    total = positive_int(metadata.get("total_count")) or positive_int((metadata.get("params") or {}).get("n")) or 1
     task_error = str(metadata.get("error") or metadata.get("last_error") or "")
     if _is_non_retryable_task_error(metadata, task_error):
         return []
@@ -237,7 +237,7 @@ def _retryable_failed_output_indexes(metadata: dict[str, Any]) -> list[int]:
             error = str(record.get("error") or metadata.get("last_error") or metadata.get("error") or "")
             if _is_non_retryable_failed_slot_error(metadata, error):
                 continue
-            index = _positive_int(record.get("index")) or fallback_index
+            index = positive_int(record.get("index")) or fallback_index
             if 1 <= index <= total and index not in retryable:
                 retryable.append(index)
         return sorted(retryable)
@@ -249,7 +249,7 @@ def _retryable_failed_output_indexes(metadata: dict[str, Any]) -> list[int]:
             for fallback_index, record in enumerate(outputs, start=1):
                 if not isinstance(record, dict) or record.get("status") != "completed":
                     continue
-                index = _positive_int(record.get("index")) or fallback_index
+                index = positive_int(record.get("index")) or fallback_index
                 if 1 <= index <= total:
                     completed_indexes.add(index)
         if completed_indexes:
@@ -258,7 +258,7 @@ def _retryable_failed_output_indexes(metadata: dict[str, Any]) -> list[int]:
     return []
 
 
-def _ordered_output_progress(
+def ordered_output_progress(
     results: list[ImageResult],
     output_paths: list[Path],
     output_records: list[dict[str, Any]],
@@ -268,7 +268,7 @@ def _ordered_output_progress(
         record
         for _, record in sorted(
             indexed_records,
-            key=lambda item: (_positive_int(item[1].get("index")) or len(output_records) + item[0] + 1, item[0]),
+            key=lambda item: (positive_int(item[1].get("index")) or len(output_records) + item[0] + 1, item[0]),
         )
     ]
     completed_records = [record for record in output_records if record.get("status") == "completed"]
@@ -277,7 +277,7 @@ def _ordered_output_progress(
     completed_pairs = list(zip(completed_records, results, output_paths))
     ordered_pairs = sorted(
         completed_pairs,
-        key=lambda item: (_positive_int(item[0].get("index")) or len(completed_pairs) + 1),
+        key=lambda item: (positive_int(item[0].get("index")) or len(completed_pairs) + 1),
     )
     return (
         [result for _, result, _ in ordered_pairs],
@@ -286,7 +286,7 @@ def _ordered_output_progress(
     )
 
 
-def _is_non_retryable_error(exc: BaseException) -> bool:
+def is_non_retryable_error(exc: BaseException) -> bool:
     if any(isinstance(item, (OutputSaveError, GenerationOutcomeUnknownError, GenerationTimeoutError))
            or (isinstance(item, GenerationProviderError) and not item.detail.retryable)
            for item in exception_chain(exc)):
@@ -315,7 +315,7 @@ def _is_non_retryable_error(exc: BaseException) -> bool:
 
 
 def _is_non_retryable_task_error(metadata: dict[str, Any], error: str) -> bool:
-    if not _is_non_retryable_error(RuntimeError(error)):
+    if not is_non_retryable_error(RuntimeError(error)):
         return False
     if metadata.get("status") != "partial_failed":
         return True
@@ -323,7 +323,7 @@ def _is_non_retryable_task_error(metadata: dict[str, Any], error: str) -> bool:
 
 
 def _is_non_retryable_failed_slot_error(metadata: dict[str, Any], error: str) -> bool:
-    if not _is_non_retryable_error(RuntimeError(error)):
+    if not is_non_retryable_error(RuntimeError(error)):
         return False
     if metadata.get("status") == "partial_failed" and _successful_output_count(metadata) > 0 and _is_generic_invalid_request_error(error):
         return False
@@ -334,7 +334,7 @@ def _successful_output_count(metadata: dict[str, Any]) -> int:
     outputs = metadata.get("outputs")
     if isinstance(outputs, list):
         return sum(1 for record in outputs if isinstance(record, dict) and record.get("status") == "completed")
-    return _positive_int(metadata.get("generated_count")) or 0
+    return positive_int(metadata.get("generated_count")) or 0
 
 
 def _is_generic_invalid_request_error(error: str) -> bool:
@@ -349,15 +349,15 @@ def _is_generic_invalid_request_error(error: str) -> bool:
     )
 
 
-def _output_url(storage: TaskStorage, path: Path) -> str:
+def output_url(storage: TaskStorage, path: Path) -> str:
     return f"/outputs/{quote(storage.output_file(path), safe='/')}"
 
 
-def _output_thumbnail_fields(storage: TaskStorage, task_id: str, output_index: int, output_path: Path) -> dict[str, Any]:
+def output_thumbnail_fields(storage: TaskStorage, task_id: str, output_index: int, output_path: Path) -> dict[str, Any]:
     if output_path.suffix.lower() in {".svg", ".gif"}:
         # Retain vectors and animation in previews; raster thumbnails flatten them.
-        return {"thumbnail_file": storage.output_file(output_path), "thumbnail_url": _output_url(storage, output_path),
-                "sidebar_thumbnail_file": storage.output_file(output_path), "sidebar_thumbnail_url": _output_url(storage, output_path)}
+        return {"thumbnail_file": storage.output_file(output_path), "thumbnail_url": output_url(storage, output_path),
+                "sidebar_thumbnail_file": storage.output_file(output_path), "sidebar_thumbnail_url": output_url(storage, output_path)}
     has_transparency = inspect_image_transparency(output_path)
     thumbnail_path = storage.output_thumbnail_path(task_id, output_index)
     if has_transparency:
@@ -388,20 +388,20 @@ def _output_thumbnail_fields(storage: TaskStorage, task_id: str, output_index: i
         fields.update(
             {
                 "thumbnail_file": storage.output_file(thumbnail_path),
-                "thumbnail_url": _output_url(storage, thumbnail_path),
+                "thumbnail_url": output_url(storage, thumbnail_path),
             }
         )
     if sidebar_thumbnail_path.exists():
         fields.update(
             {
                 "sidebar_thumbnail_file": storage.output_file(sidebar_thumbnail_path),
-                "sidebar_thumbnail_url": _output_url(storage, sidebar_thumbnail_path),
+                "sidebar_thumbnail_url": output_url(storage, sidebar_thumbnail_path),
             }
         )
     return fields
 
 
-def _output_file_from_url(url: str) -> str:
+def output_file_from_url(url: str) -> str:
     parsed = urlsplit(str(url))
     path = unquote(parsed.path or "")
     if path.startswith("/outputs/"):
@@ -411,7 +411,7 @@ def _output_file_from_url(url: str) -> str:
 
 def _output_index_from_url(url: Any) -> int | None:
     match = re.search(r"-image-(\d+)(?=\.[a-z0-9]+(?:[?#].*)?$|$)", str(url or ""), re.IGNORECASE)
-    return _positive_int(match.group(1) if match else None)
+    return positive_int(match.group(1) if match else None)
 
 
 def _task_selected_output_indexes(metadata: dict[str, Any]) -> list[int]:
@@ -420,7 +420,7 @@ def _task_selected_output_indexes(metadata: dict[str, Any]) -> list[int]:
         return []
     indexes: list[int] = []
     for value in raw_indexes:
-        index = _positive_int(value)
+        index = positive_int(value)
         if index is not None and index not in indexes:
             indexes.append(index)
     return sorted(indexes)
@@ -428,17 +428,17 @@ def _task_selected_output_indexes(metadata: dict[str, Any]) -> list[int]:
 
 def _task_deleted_output_indexes(metadata: dict[str, Any]) -> set[int]:
     raw_indexes = metadata.get("deleted_output_indexes")
-    indexes = {index for value in raw_indexes if (index := _positive_int(value)) is not None} if isinstance(raw_indexes, list) else set()
+    indexes = {index for value in raw_indexes if (index := positive_int(value)) is not None} if isinstance(raw_indexes, list) else set()
     raw_outputs = metadata.get("outputs")
     if isinstance(raw_outputs, list):
         for fallback_index, record in enumerate(raw_outputs, start=1):
             if isinstance(record, dict) and (record.get("deleted") or record.get("status") == "deleted"):
-                indexes.add(_positive_int(record.get("index")) or fallback_index)
+                indexes.add(positive_int(record.get("index")) or fallback_index)
     return indexes
 
 
 def _output_record_is_deleted(record: dict[str, Any], deleted_indexes: set[int], fallback_index: int) -> bool:
-    index = _positive_int(record.get("index")) or fallback_index
+    index = positive_int(record.get("index")) or fallback_index
     return bool(record.get("deleted")) or record.get("status") == "deleted" or index in deleted_indexes
 
 
@@ -449,7 +449,7 @@ def _metadata_list_value(metadata: dict[str, Any], key: str, position: int | Non
     return values[position]
 
 
-def _visible_completed_output_records(metadata: dict[str, Any]) -> list[dict[str, Any]]:
+def visible_completed_output_records(metadata: dict[str, Any]) -> list[dict[str, Any]]:
     deleted_indexes = _task_deleted_output_indexes(metadata)
     output_urls = metadata.get("output_urls") if isinstance(metadata.get("output_urls"), list) else []
     output_files = metadata.get("output_files") if isinstance(metadata.get("output_files"), list) else []
@@ -468,7 +468,7 @@ def _visible_completed_output_records(metadata: dict[str, Any]) -> list[dict[str
         status = str(raw_record.get("status") or "completed")
         if status != "completed":
             continue
-        index = _positive_int(raw_record.get("index")) or fallback_index
+        index = positive_int(raw_record.get("index")) or fallback_index
         record = dict(raw_record)
         record["index"] = index
         if not record.get("url") and index <= len(output_urls):
@@ -519,7 +519,7 @@ def _visible_completed_output_records(metadata: dict[str, Any]) -> list[dict[str
         for fallback_index, filename in enumerate(output_files, start=1):
             if not filename:
                 continue
-            index = _positive_int(fallback_index) or fallback_index
+            index = positive_int(fallback_index) or fallback_index
             if index in deleted_indexes:
                 continue
             record = {"index": index, "status": "completed", "file": filename}
@@ -530,14 +530,14 @@ def _visible_completed_output_records(metadata: dict[str, Any]) -> list[dict[str
     return [records_by_index[index] for index in sorted(records_by_index)]
 
 
-def _output_record_filename(record: dict[str, Any]) -> str:
+def output_record_filename(record: dict[str, Any]) -> str:
     filename = str(record.get("file") or "").strip()
     if not filename and record.get("url"):
-        filename = _output_file_from_url(str(record["url"]))
+        filename = output_file_from_url(str(record["url"]))
     return filename
 
 
-def _safe_output_path(storage: TaskStorage, task_id: str, filename: str) -> Path | None:
+def safe_output_path(storage: TaskStorage, task_id: str, filename: str) -> Path | None:
     if not filename:
         return None
     path = storage.output_path(filename)
@@ -617,20 +617,20 @@ def _discard_staged_files(storage: TaskStorage, staged: list[tuple[Path, Path]])
         storage._prune_empty_output_dir(staged_path.parent)
 
 
-def _downloadable_output_paths(storage: TaskStorage, metadata: dict[str, Any], *, selected_only: bool = False) -> list[Path]:
+def downloadable_output_paths(storage: TaskStorage, metadata: dict[str, Any], *, selected_only: bool = False) -> list[Path]:
     task_id = str(metadata.get("task_id") or "")
     selected_indexes = set(_task_selected_output_indexes(metadata)) if selected_only else set()
-    raw_records = _visible_completed_output_records(metadata)
+    raw_records = visible_completed_output_records(metadata)
     raw_files = [
-        _output_record_filename(record)
+        output_record_filename(record)
         for record in raw_records
-        if not selected_only or (_positive_int(record.get("index")) in selected_indexes)
+        if not selected_only or (positive_int(record.get("index")) in selected_indexes)
     ]
 
     paths: list[Path] = []
     seen: set[str] = set()
     for filename in raw_files:
-        path = _safe_output_path(storage, task_id, filename)
+        path = safe_output_path(storage, task_id, filename)
         if path is None or not path.is_file():
             continue
         key = path.resolve(strict=False).as_posix()
@@ -641,13 +641,13 @@ def _downloadable_output_paths(storage: TaskStorage, metadata: dict[str, Any], *
     return paths
 
 
-def _set_task_output_selected(storage: TaskStorage, task_id: str, metadata: TaskMetadata, output_index: Any, selected: bool) -> TaskMetadata:
-    index = _positive_int(output_index)
+def set_task_output_selected(storage: TaskStorage, task_id: str, metadata: TaskMetadata, output_index: Any, selected: bool) -> TaskMetadata:
+    index = positive_int(output_index)
     if index is None:
         raise ValueError("Invalid output index")
     visible_indexes = {
-        _positive_int(record.get("index"))
-        for record in _visible_completed_output_records(metadata)
+        positive_int(record.get("index"))
+        for record in visible_completed_output_records(metadata)
     }
     if index not in visible_indexes:
         raise ValueError("Output does not exist")
@@ -665,14 +665,14 @@ def _set_task_output_selected(storage: TaskStorage, task_id: str, metadata: Task
     return metadata
 
 
-def _delete_unselected_task_outputs(storage: TaskStorage, task_id: str, metadata: TaskMetadata) -> TaskMetadata:
+def delete_unselected_task_outputs(storage: TaskStorage, task_id: str, metadata: TaskMetadata) -> TaskMetadata:
     selected_indexes = set(_task_selected_output_indexes(metadata))
     if not selected_indexes:
         raise ValueError("Select at least one output before deleting the rest")
 
-    records = _visible_completed_output_records(metadata)
-    kept_records = [record for record in records if _positive_int(record.get("index")) in selected_indexes]
-    removed_records = [record for record in records if _positive_int(record.get("index")) not in selected_indexes]
+    records = visible_completed_output_records(metadata)
+    kept_records = [record for record in records if positive_int(record.get("index")) in selected_indexes]
+    removed_records = [record for record in records if positive_int(record.get("index")) not in selected_indexes]
     if not kept_records:
         raise ValueError("Selected outputs no longer exist")
     if not removed_records:
@@ -681,7 +681,7 @@ def _delete_unselected_task_outputs(storage: TaskStorage, task_id: str, metadata
     kept_paths = {
         path.resolve(strict=False)
         for record in kept_records
-        if (path := _safe_output_path(storage, task_id, _output_record_filename(record))) is not None
+        if (path := safe_output_path(storage, task_id, output_record_filename(record))) is not None
     }
     removed_paths = [
         path
@@ -741,9 +741,9 @@ def _pruned_task_metadata(
         accepted_record.pop("thumbnail_url", None)
         accepted_record.pop("sidebar_thumbnail_file", None)
         accepted_record.pop("sidebar_thumbnail_url", None)
-        output_path = _safe_output_path(storage, task_id, _output_record_filename(record))
+        output_path = safe_output_path(storage, task_id, output_record_filename(record))
         if output_path is not None and output_path.is_file():
-            thumbnail_fields = _output_thumbnail_fields(storage, task_id, new_index, output_path)
+            thumbnail_fields = output_thumbnail_fields(storage, task_id, new_index, output_path)
             accepted_record.update(thumbnail_fields)
             for field in ("thumbnail_file", "sidebar_thumbnail_file"):
                 thumbnail_file = str(thumbnail_fields.get(field) or "")
@@ -754,8 +754,8 @@ def _pruned_task_metadata(
     output_files = [str(record.get("file")) for record in accepted_outputs if record.get("file")]
     output_urls = [str(record.get("url")) for record in accepted_outputs if record.get("url")]
     original_total_count = (
-        _positive_int(metadata.get("original_total_count"))
-        or _positive_int(metadata.get("total_count"))
+        positive_int(metadata.get("original_total_count"))
+        or positive_int(metadata.get("total_count"))
         or len(records)
     )
     now = utc_now()
@@ -823,7 +823,7 @@ def _pruned_task_metadata(
     return updated_metadata
 
 
-def _write_running_metadata(
+def write_running_metadata(
     storage: TaskStorage,
     task_id: str,
     *,
@@ -867,7 +867,7 @@ def _write_running_metadata(
     )
 
 
-def _write_queued_metadata(
+def write_queued_metadata(
     storage: TaskStorage,
     task_id: str,
     *,
@@ -934,15 +934,15 @@ def _write_queued_metadata(
             execution_instructions or ""
         )
         metadata["prompt_locale"] = str(prompt_locale or "zh-CN")
-    _apply_api_provider_metadata(metadata, params)
-    _apply_api_images_concurrency_metadata(metadata, params)
+    apply_api_provider_metadata(metadata, params)
+    apply_api_images_concurrency_metadata(metadata, params)
     if prompt_constraints:
         metadata["prompt_constraints"] = list(prompt_constraints)
     storage.write_metadata(task_id, metadata)
     return metadata
 
 
-def _write_progress_metadata(
+def write_progress_metadata(
     storage: TaskStorage, task_id: str, **progress: Any,
 ) -> TaskMetadata:
     # The provider checkpoint can be written by the generation worker thread.
@@ -971,7 +971,7 @@ def _write_progress_metadata_locked(
     reference_files: list[dict[str, Any]] | None = None,
 ) -> TaskMetadata:
     input_names = [path.name for path in input_files]
-    results, output_paths, output_records = _ordered_output_progress(results, output_paths, output_records or [])
+    results, output_paths, output_records = ordered_output_progress(results, output_paths, output_records or [])
     failed_records = [record for record in output_records if record.get("status") == "failed"]
     metadata = storage.read_metadata(task_id)
     file_references = _reference_files_for_metadata(reference_files, metadata)
@@ -996,7 +996,7 @@ def _write_progress_metadata_locked(
             "failed_count": len(failed_records),
             "total_count": total_count,
             "output_files": [storage.output_file(path) for path in output_paths],
-            "output_urls": [_output_url(storage, path) for path in output_paths],
+            "output_urls": [output_url(storage, path) for path in output_paths],
             "outputs": output_records,
             "output_sizes": [result.size for result in results],
             "output_formats": [result.output_format for result in results],
@@ -1007,13 +1007,13 @@ def _write_progress_metadata_locked(
             "tool_usages": [result.tool_usage for result in results],
         }
     )
-    _apply_api_provider_metadata(metadata, params)
+    apply_api_provider_metadata(metadata, params)
     if failed_records:
-        metadata["last_error"] = _partial_failure_message(len(failed_records), total_count, failed_records[-1].get("error"))
+        metadata["last_error"] = partial_failure_message(len(failed_records), total_count, failed_records[-1].get("error"))
     else:
         metadata.pop("retrying_failed_slots", None)
         metadata.pop("retry_failed_slots", None)
-    _apply_api_images_concurrency_metadata(metadata, params)
+    apply_api_images_concurrency_metadata(metadata, params)
     metadata.pop("request", None)
 
     if results and output_paths:
@@ -1022,7 +1022,7 @@ def _write_progress_metadata_locked(
         metadata.update(
             {
                 "output_file": storage.output_file(first_output_path),
-                "output_url": _output_url(storage, first_output_path),
+                "output_url": output_url(storage, first_output_path),
                 "output_size": first_result.size,
                 "output_format": first_result.output_format,
                 "quality": first_result.quality,
@@ -1050,13 +1050,13 @@ def _write_progress_metadata_locked(
     return metadata
 
 
-def _partial_failure_message(failed_count: int, total_count: int, last_error: Any = None) -> str:
+def partial_failure_message(failed_count: int, total_count: int, last_error: Any = None) -> str:
     detail = str(last_error or "").strip()
     prefix = f"{failed_count} of {total_count} images failed"
     return f"{prefix}: {detail}" if detail else prefix
 
 
-def _apply_api_provider_metadata(metadata: dict[str, Any], params: dict[str, Any]) -> None:
+def apply_api_provider_metadata(metadata: dict[str, Any], params: dict[str, Any]) -> None:
     provider_id = str(params.get("api_provider_id") or "").strip()
     provider_name = str(params.get("api_provider_name") or "").strip()
     if provider_id:
@@ -1065,21 +1065,21 @@ def _apply_api_provider_metadata(metadata: dict[str, Any], params: dict[str, Any
         metadata["api_provider_name"] = provider_name
 
 
-def _api_images_concurrency_metadata_value(params: dict[str, Any]) -> int | None:
+def api_images_concurrency_metadata_value(params: dict[str, Any]) -> int | None:
     if params.get("api_images_concurrency") is None:
         return None
-    return _normalize_api_images_concurrency_for_metadata(params["api_images_concurrency"])
+    return normalize_api_images_concurrency_for_metadata(params["api_images_concurrency"])
 
 
-def _apply_api_images_concurrency_metadata(metadata: dict[str, Any], params: dict[str, Any]) -> None:
-    value = _api_images_concurrency_metadata_value(params)
+def apply_api_images_concurrency_metadata(metadata: dict[str, Any], params: dict[str, Any]) -> None:
+    value = api_images_concurrency_metadata_value(params)
     if value is None:
         metadata.pop("api_images_concurrency", None)
     else:
         metadata["api_images_concurrency"] = value
 
 
-def _finalize_generated_task(
+def finalize_generated_task(
     storage: TaskStorage,
     task_id: str,
     created_at: str,
@@ -1101,7 +1101,7 @@ def _finalize_generated_task(
         raise RuntimeError("No images were generated")
 
     input_names = [path.name for path in input_files]
-    results, output_paths, output_records = _ordered_output_progress(results, output_paths, output_records)
+    results, output_paths, output_records = ordered_output_progress(results, output_paths, output_records)
     failed_records = [record for record in output_records if record.get("status") == "failed"]
     first_result = results[0]
     first_output_path = output_paths[0]
@@ -1130,8 +1130,8 @@ def _finalize_generated_task(
             "total_count": total_count,
             "output_file": storage.output_file(first_output_path),
             "output_files": [storage.output_file(path) for path in output_paths],
-            "output_url": _output_url(storage, first_output_path),
-            "output_urls": [_output_url(storage, path) for path in output_paths],
+            "output_url": output_url(storage, first_output_path),
+            "output_urls": [output_url(storage, path) for path in output_paths],
             "outputs": output_records,
             "output_size": first_result.size,
             "output_sizes": [result.size for result in results],
@@ -1149,12 +1149,12 @@ def _finalize_generated_task(
             "tool_usages": [result.tool_usage for result in results],
         }
     )
-    _apply_api_provider_metadata(metadata, params)
+    apply_api_provider_metadata(metadata, params)
     metadata.pop("request", None)
     metadata.pop("error", None)
-    _apply_api_images_concurrency_metadata(metadata, params)
+    apply_api_images_concurrency_metadata(metadata, params)
     if failed_records:
-        metadata["last_error"] = _partial_failure_message(len(failed_records), total_count, failed_records[-1].get("error"))
+        metadata["last_error"] = partial_failure_message(len(failed_records), total_count, failed_records[-1].get("error"))
     else:
         metadata.pop("last_error", None)
     metadata.pop("retrying_failed_slots", None)
@@ -1163,7 +1163,7 @@ def _finalize_generated_task(
     return metadata
 
 
-def _complete_task(
+def complete_task(
     storage: TaskStorage,
     task_id: str,
     created_at: str,
@@ -1232,8 +1232,8 @@ def _complete_task(
             "total_count": total_count,
             "output_file": storage.output_file(first_output_path),
             "output_files": [storage.output_file(path) for path in output_paths],
-            "output_url": _output_url(storage, first_output_path),
-            "output_urls": [_output_url(storage, path) for path in output_paths],
+            "output_url": output_url(storage, first_output_path),
+            "output_urls": [output_url(storage, path) for path in output_paths],
             "output_size": first_result.size,
             "output_sizes": output_sizes,
             "output_format": first_result.output_format,
@@ -1250,7 +1250,7 @@ def _complete_task(
             "tool_usages": tool_usages,
         }
     )
-    _apply_api_provider_metadata(metadata, params)
+    apply_api_provider_metadata(metadata, params)
     metadata.pop("request", None)
     metadata.pop("error", None)
     metadata.pop("last_error", None)
@@ -1258,7 +1258,7 @@ def _complete_task(
     return metadata
 
 
-def _fail_task(
+def fail_task(
     storage: TaskStorage,
     task_id: str,
     created_at: str,

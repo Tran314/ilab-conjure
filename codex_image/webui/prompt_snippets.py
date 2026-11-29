@@ -39,7 +39,7 @@ class PromptSnippetSettings(StoreLockMixin):
         if not isinstance(payload, dict):
             return self.default_settings()
         try:
-            return _normalize_prompt_snippets_payload(payload, default_when_missing=True)
+            return normalize_prompt_snippets_payload(payload, default_when_missing=True)
         except ValueError:
             return self.default_settings()
 
@@ -108,7 +108,7 @@ class PromptSnippetSettings(StoreLockMixin):
 
     @store_locked
     def write(self, payload: dict[str, Any]) -> dict[str, Any]:
-        settings = _normalize_prompt_snippets_payload(payload, default_when_missing=False)
+        settings = normalize_prompt_snippets_payload(payload, default_when_missing=False)
         atomic_write_text(
             self.path,
             json.dumps(settings, indent=2, ensure_ascii=False),
@@ -147,7 +147,7 @@ def expand_prompt_snippets(prompt: Any, snippets: list[dict[str, Any]]) -> str:
     return _PROMPT_SNIPPET_TOKEN_PATTERN.sub(replace, text)
 
 
-def _normalize_prompt_snippets_payload(payload: dict[str, Any], *, default_when_missing: bool) -> dict[str, Any]:
+def normalize_prompt_snippets_payload(payload: dict[str, Any], *, default_when_missing: bool) -> dict[str, Any]:
     snippets_value = payload.get("snippets")
     if snippets_value is None and default_when_missing:
         snippets_value = []

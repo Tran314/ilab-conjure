@@ -28,13 +28,12 @@ from .reference_image_order import ordered_reference_data_urls
 from .provider_responses import RecordingTransport
 from .auth_routing import (
     DEFAULT_API_PROVIDER_ID,
-    _task_metadata_uses_api,
-    _api_client_from_settings,
-    _codex_mode_for_task_metadata,
-    _normalize_api_images_concurrency,
-    _normalize_api_mode,
-    _queue_channels_for_source,
+    task_metadata_uses_api as _task_metadata_uses_api,
+    api_client_from_settings as _api_client_from_settings,
+    codex_mode_for_task_metadata as _codex_mode_for_task_metadata,
+    queue_channels_for_source as _queue_channels_for_source,
 )
+from codex_image.webui.api_transport_constants import normalize_api_images_concurrency as _normalize_api_images_concurrency, normalize_api_mode as _normalize_api_mode
 from .cancellation import (
     finalize_task_cancellation,
     request_task_cancellation,
@@ -42,19 +41,19 @@ from .cancellation import (
 )
 from .context import QueueWorkerHealth, WebUIContext
 from .plan_executor import (
-    _execute_stored_task,
-    _file_to_data_url,
-    _instructions_for_transport,
-    _is_non_retryable_error,
-    _is_reference_file_missing_error,
-    _is_usage_limit_error,
-    _normalize_prompt_fidelity,
-    _prompt_for_transport,
-    _resolve_gallery_refs,
-    _resolve_reference_assets,
-    _resolve_reference_files,
-    _task_cancel_requested,
+    execute_stored_task as _execute_stored_task,
+    file_to_data_url as _file_to_data_url,
+    instructions_for_transport as _instructions_for_transport,
+    is_reference_file_missing_error as _is_reference_file_missing_error,
+    is_usage_limit_error as _is_usage_limit_error,
+    normalize_prompt_fidelity as _normalize_prompt_fidelity,
+    prompt_for_transport as _prompt_for_transport,
+    resolve_gallery_refs as _resolve_gallery_refs,
+    resolve_reference_assets as _resolve_reference_assets,
+    resolve_reference_files as _resolve_reference_files,
+    task_cancel_requested as _task_cancel_requested,
 )
+from codex_image.webui.task_outputs import is_non_retryable_error as _is_non_retryable_error
 from .execution_plan_client import ExecutionPlanImageClient
 from .queue import (
     NonRetryableTaskError,
@@ -108,7 +107,7 @@ def _safe_log_field(value: Any, *, limit: int = 160) -> str:
     return str(value or "").replace("\r", "_").replace("\n", "_")[:limit]
 
 
-async def _queue_channel_worker_loop(
+async def queue_channel_worker_loop(
     app_instance: FastAPI,
     channel_id: str,
     *,
@@ -164,7 +163,7 @@ async def _queue_channel_worker_loop(
         await sleeper(0)
 
 
-async def _queue_worker_loop(
+async def queue_worker_loop(
     app_instance: FastAPI,
     *,
     sleeper: Callable[[float], Awaitable[None]] = asyncio.sleep,
@@ -218,7 +217,7 @@ async def _queue_worker_loop(
                         worker = workers.get(channel.channel_id)
                         if worker is None or worker.done():
                             workers[channel.channel_id] = asyncio.create_task(
-                                _queue_channel_worker_loop(
+                                queue_channel_worker_loop(
                                     app_instance,
                                     channel.channel_id,
                                 )
@@ -259,7 +258,7 @@ async def queue_lifespan(app_instance: FastAPI):
         app_instance.state.queue_wakeup_event = asyncio.Event()
         app_instance.state.queue_wakeup_event.set()
         app_instance.state.queue_worker_task = loop.create_task(
-            _queue_worker_loop(app_instance)
+            queue_worker_loop(app_instance)
         )
     try:
         yield
@@ -293,7 +292,7 @@ def _schedule_queue_worker(
         restarted = worker is None or worker.done()
         if restarted:
             app_instance.state.queue_worker_task = loop.create_task(
-                _queue_worker_loop(app_instance)
+                queue_worker_loop(app_instance)
             )
         event = getattr(app_instance.state, "queue_wakeup_event", None)
         if isinstance(event, asyncio.Event) and (wake or restarted):
@@ -309,7 +308,7 @@ def _schedule_queue_worker(
         loop.call_soon_threadsafe(start_or_wake)
 
 
-def _ensure_queue_worker_running(app_instance: FastAPI) -> None:
+def ensure_queue_worker_running(app_instance: FastAPI) -> None:
     _schedule_queue_worker(app_instance, wake=False)
 
 
@@ -317,11 +316,11 @@ def _wake_queue_worker(app_instance: FastAPI) -> None:
     _schedule_queue_worker(app_instance, wake=True)
 
 
-def _queue_channel_available(ctx: WebUIContext, channel: QueueChannel) -> bool:
+def queue_channel_available(ctx: WebUIContext, channel: QueueChannel) -> bool:
     return True
 
 
-def _queue_channels_with_pending(ctx: WebUIContext, source: str) -> list[QueueChannel]:
+def queue_channels_with_pending(ctx: WebUIContext, source: str) -> list[QueueChannel]:
     configured_channels = list(
         _queue_channels_for_source(source, api_settings=ctx.api_settings)
     )
@@ -764,7 +763,7 @@ def _queue_execution_contract(
     )
 
 
-def _client_for_queue_channel(ctx: WebUIContext, channel: QueueChannel, metadata: TaskMetadata | None = None, *, client_factory_overridden: bool = False) -> Any:
+def client_for_queue_channel(ctx: WebUIContext, channel: QueueChannel, metadata: TaskMetadata | None = None, *, client_factory_overridden: bool = False) -> Any:
     return _queue_execution_contract(
         ctx,
         channel,
@@ -1078,7 +1077,7 @@ async def execute_task(
         ctx.active_task_ids.discard(task_id)
 
 
-def _queue_max_attempts_for_channels(channels: list[QueueChannel]) -> int:
+def queue_max_attempts_for_channels(channels: list[QueueChannel]) -> int:
     retry_identities = {
         (channel.auth_source, channel.account_id, channel.provider_id)
         for channel in channels
@@ -1093,7 +1092,7 @@ def install_queue_runtime(
     auto_retry: bool,
     client_factory_overridden: bool = False,
 ) -> QueueRuntimeResult:
-    queue_channel_available = lambda channel: _queue_channel_available(ctx, channel)
+    channel_availability = lambda channel: queue_channel_available(ctx, channel)
     queue_task_claim = lambda task_id, channel: _api_responses_task_slot_claim(ctx, task_id, channel)
     task_channel_matches = lambda task_id, channel: _task_channel_matches(ctx, task_id, channel)
     task_executor = lambda task_id, channel, is_final_attempt: execute_task(
@@ -1105,13 +1104,13 @@ def install_queue_runtime(
         client_factory_overridden=client_factory_overridden,
     )
     initial_source = "codex" if client_factory_overridden else ctx.auth_settings.read_source()
-    initial_channels = _queue_channels_with_pending(ctx, initial_source)
+    initial_channels = queue_channels_with_pending(ctx, initial_source)
     ctx.queue_manager = QueueManager(
         queue_storage=ctx.queue_storage,
         channels=initial_channels,
         execute_task=task_executor,
-        max_attempts=_queue_max_attempts_for_channels(initial_channels),
-        channel_available=queue_channel_available,
+        max_attempts=queue_max_attempts_for_channels(initial_channels),
+        channel_available=channel_availability,
         claim_task=queue_task_claim,
         release_task_claim=lambda task_id, _channel: ctx.api_task_slot_reservations.pop(
             task_id,
@@ -1128,16 +1127,16 @@ def install_queue_runtime(
 
     result = QueueRuntimeResult(
         lifespan=queue_lifespan,
-        ensure_queue_worker_running=lambda: _ensure_queue_worker_running(ctx.app),
+        ensure_queue_worker_running=lambda: ensure_queue_worker_running(ctx.app),
         wake_queue_worker=lambda: _wake_queue_worker(ctx.app),
-        queue_channel_available=queue_channel_available,
+        queue_channel_available=channel_availability,
     )
     ctx.route_helpers.update(
         {
             "ensure_queue_worker_running": result.ensure_queue_worker_running,
             "wake_queue_worker": result.wake_queue_worker,
             "queue_channel_available": result.queue_channel_available,
-            "queue_max_attempts_for_channels": _queue_max_attempts_for_channels,
+            "queue_max_attempts_for_channels": queue_max_attempts_for_channels,
         }
     )
     return result

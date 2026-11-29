@@ -9,21 +9,21 @@ from .user_config_restore_types import (
     UserConfigRestoreSnapshot,
     SectionRestoreStats,
     UserConfigRestoreResult,
-    _SessionRecord,
+    SessionRecord as _SessionRecord,
 )
 
 from .user_config_backup_validation import (
     UserConfigArchiveValidator,
-    _validated_zip_member_name,
-    _read_zip_member,
-    _json_value,
-    _json_object,
-    _contains_key,
-    _reject_forbidden_secrets,
-    _ALLOWED_COMPRESSIONS,
-    _JSON_SUFFIX,
-    _SETTINGS_MEMBERS,
-    _FORBIDDEN_SECRET_KEYS,
+    validated_zip_member_name as _validated_zip_member_name,
+    read_zip_member as _read_zip_member,
+    json_value as _json_value,
+    json_object as _json_object,
+    contains_key as _contains_key,
+    reject_forbidden_secrets as _reject_forbidden_secrets,
+    ALLOWED_COMPRESSIONS as _ALLOWED_COMPRESSIONS,
+    JSON_SUFFIX as _JSON_SUFFIX,
+    SETTINGS_MEMBERS as _SETTINGS_MEMBERS,
+    FORBIDDEN_SECRET_KEYS as _FORBIDDEN_SECRET_KEYS,
 )
 
 from dataclasses import asdict, dataclass, replace
@@ -43,9 +43,9 @@ import zipfile
 
 from codex_image.atomic_files import atomic_write_bytes, atomic_write_text
 from ..file_permissions import restrict_directory, restrict_file_descriptor
-from .color_settings import _normalize_color_palette_payload
+from .color_settings import normalize_color_palette_payload as _normalize_color_palette_payload
 from .image_uploads import InvalidRasterImage, validate_raster_image
-from .prompt_snippets import _normalize_prompt_snippets_payload
+from .prompt_snippets import normalize_prompt_snippets_payload as _normalize_prompt_snippets_payload
 from .provider_validation import provider_url_origin, validate_v2_payload
 from .gallery_storage import GallerySnapshot, GallerySnapshotItem
 from .resource_limits import (

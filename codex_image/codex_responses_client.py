@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .auth import AuthState, refresh_auth_state
-from .client_errors import _format_codex_usage_limit_error, _usage_limit_error
+from .client_errors import format_codex_usage_limit_error as _format_codex_usage_limit_error, usage_limit_error as _usage_limit_error
 from .client_types import (
     DEFAULT_IMAGE_MODEL,
     DEFAULT_MAIN_MODEL,
@@ -20,9 +20,9 @@ from .client_types import (
     ResponsesInputFile,
     ResponsesRequestError,
     RESPONSES_SENSITIVE_MARKER,
-    _collect_responses_file_data_values,
-    _redact_responses_value,
-    _redact_responses_text,
+    collect_responses_file_data_values as _collect_responses_file_data_values,
+    redact_responses_value as _redact_responses_value,
+    redact_responses_text as _redact_responses_text,
     image_model_supports_input_fidelity,
     safe_responses_error_message,
 )

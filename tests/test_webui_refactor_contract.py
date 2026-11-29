@@ -100,50 +100,51 @@ class WebUIRefactorContractTests(unittest.TestCase):
 
         self.assertEqual(
             auth_routing.BACKEND_OPENAI_RESPONSES,
-            auth_routing._backend_for_submit("api", "responses"),
+            auth_routing.backend_for_submit("api", "responses"),
         )
         self.assertEqual(
             auth_routing.BACKEND_OPENAI_IMAGES,
-            auth_routing._backend_for_submit("api", "images"),
+            auth_routing.backend_for_submit("api", "images"),
         )
         self.assertEqual(
             auth_routing.BACKEND_CODEX_IMAGES,
-            auth_routing._backend_for_submit("codex", None),
+            auth_routing.backend_for_submit("codex", None),
         )
         self.assertEqual(
             auth_routing.BACKEND_CODEX_RESPONSES,
-            auth_routing._backend_for_submit("codex", None, "responses"),
+            auth_routing.backend_for_submit("codex", None, "responses"),
         )
 
     def test_task_output_and_enrichment_modules_are_importable(self) -> None:
         from codex_image.webui import task_enrichment, task_outputs
 
         for name in (
-            "_accept_partial_task_successes",
-            "_downloadable_output_paths",
-            "_finalize_generated_task",
-            "_write_queued_metadata",
+            "accept_partial_task_successes",
+            "downloadable_output_paths",
+            "finalize_generated_task",
+            "write_queued_metadata",
         ):
             self.assertTrue(callable(getattr(task_outputs, name)))
         for name in (
-            "_gallery_item_response",
-            "_reference_asset_response",
-            "_with_file_urls",
-                "_params",
+            "gallery_item_response",
+            "reference_asset_response",
+            "with_file_urls",
+                "params",
         ):
             self.assertTrue(callable(getattr(task_enrichment, name)))
 
     def test_storage_utils_module_contract_and_legacy_imports(self) -> None:
         from codex_image.webui import storage_utils
-        from codex_image.webui.storage import _guess_mime_type, utc_now
+        from codex_image.webui.storage import utc_now
+        from codex_image.webui.storage_utils import guess_mime_type as _guess_mime_type
 
         for name in (
             "utc_now",
-            "_safe_filename",
-            "_safe_extension",
-            "_task_date_directory",
-            "_safe_output_relative_path",
-            "_guess_mime_type",
+            "safe_filename",
+            "safe_extension",
+            "task_date_directory",
+            "safe_output_relative_path",
+            "guess_mime_type",
         ):
             self.assertTrue(callable(getattr(storage_utils, name)))
         self.assertTrue(callable(utc_now))
@@ -161,8 +162,8 @@ class WebUIRefactorContractTests(unittest.TestCase):
             "DEFAULT_PROMPT_FIDELITY",
         }
         watched_functions = {
-            "_normalize_api_mode",
-            "_normalize_api_images_concurrency",
+            "normalize_api_mode",
+            "normalize_api_images_concurrency",
             "utc_now",
         }
         webui_root = Path("codex_image/webui")
@@ -187,8 +188,8 @@ class WebUIRefactorContractTests(unittest.TestCase):
             )
         # Authoritative locations: leaf module for transport constants, storage_utils for utc_now.
         self.assertEqual(["codex_image/webui/api_transport_constants.py"], assignments["DEFAULT_API_MODE"])
-        self.assertEqual(["codex_image/webui/api_transport_constants.py"], assignments["_normalize_api_mode"])
-        self.assertEqual(["codex_image/webui/api_transport_constants.py"], assignments["_normalize_api_images_concurrency"])
+        self.assertEqual(["codex_image/webui/api_transport_constants.py"], assignments["normalize_api_mode"])
+        self.assertEqual(["codex_image/webui/api_transport_constants.py"], assignments["normalize_api_images_concurrency"])
         self.assertEqual(["codex_image/webui/api_transport_constants.py"], assignments["PROMPT_FIDELITY_MODES"])
         self.assertEqual(["codex_image/webui/api_transport_constants.py"], assignments["DEFAULT_PROMPT_FIDELITY"])
         self.assertEqual(["codex_image/webui/storage_utils.py"], assignments["utc_now"])
@@ -213,7 +214,7 @@ class WebUIRefactorContractTests(unittest.TestCase):
         self.assertTrue(callable(color_settings.ColorPaletteSettings))
         self.assertTrue(color_settings.DEFAULT_COLOR_FAVORITES)
         self.assertGreater(color_settings.MAX_COLOR_IMPORT_BYTES, 0)
-        for name in ("_color_palette_css", "_normalize_hex_color", "_parse_color_palette_import"):
+        for name in ("color_palette_css", "_normalize_hex_color", "parse_color_palette_import"):
             self.assertTrue(callable(getattr(color_settings, name)))
         self.assertEqual("#AABBCC", color_settings._normalize_hex_color("abc"))
         self.assertEqual("brand green", color_settings._color_name_from_slug("brand-green"))
@@ -224,7 +225,7 @@ class WebUIRefactorContractTests(unittest.TestCase):
 
         self.assertTrue(callable(prompt_snippets.PromptSnippetSettings))
         self.assertGreater(prompt_snippets.MAX_PROMPT_SNIPPETS, 0)
-        for name in ("_clean_prompt_snippet_tag", "_normalize_prompt_snippet_payload", "_normalize_prompt_snippets_payload"):
+        for name in ("_clean_prompt_snippet_tag", "_normalize_prompt_snippet_payload", "normalize_prompt_snippets_payload"):
             self.assertTrue(callable(getattr(prompt_snippets, name)))
         self.assertEqual("style", prompt_snippets._clean_prompt_snippet_tag("~style"))
         self.assertEqual({"version": 1, "snippets": []}, prompt_snippets.PromptSnippetSettings.default_settings())
@@ -247,19 +248,19 @@ class WebUIRefactorContractTests(unittest.TestCase):
         from codex_image.webui.storage import (
             REFERENCE_ASSET_SUFFIXES as LegacyReferenceAssetSuffixes,
             ReferenceAssetStorage as LegacyReferenceAssetStorage,
-            _reference_asset_suffix as legacy_reference_asset_suffix,
         )
+        from codex_image.webui.reference_assets import reference_asset_suffix as legacy_reference_asset_suffix
 
         self.assertTrue(callable(reference_assets.ReferenceAssetStorage))
-        self.assertTrue(callable(reference_assets._reference_asset_suffix))
+        self.assertTrue(callable(reference_assets.reference_asset_suffix))
         self.assertIs(reference_assets.ReferenceAssetStorage, LegacyReferenceAssetStorage)
         self.assertIs(reference_assets.REFERENCE_ASSET_SUFFIXES, LegacyReferenceAssetSuffixes)
-        self.assertIs(reference_assets._reference_asset_suffix, legacy_reference_asset_suffix)
+        self.assertIs(reference_assets.reference_asset_suffix, legacy_reference_asset_suffix)
         self.assertTrue(reference_assets.REFERENCE_ASSET_SUFFIXES)
         self.assertGreater(reference_assets.MAX_REFERENCE_ASSETS, 0)
-        self.assertEqual(".jpg", reference_assets._reference_asset_suffix("photo.jpeg"))
-        self.assertEqual(".png", reference_assets._reference_asset_suffix("photo.jpe"))
-        self.assertEqual(".jpg", reference_assets._reference_asset_suffix("photo.bin", "image/jpeg"))
+        self.assertEqual(".jpg", reference_assets.reference_asset_suffix("photo.jpeg"))
+        self.assertEqual(".png", reference_assets.reference_asset_suffix("photo.jpe"))
+        self.assertEqual(".jpg", reference_assets.reference_asset_suffix("photo.bin", "image/jpeg"))
 
     def test_gallery_storage_module_contract_and_legacy_imports(self) -> None:
         from codex_image.webui import gallery_storage
@@ -267,38 +268,31 @@ class WebUIRefactorContractTests(unittest.TestCase):
             DEFAULT_GALLERY_CATEGORIES as LegacyDefaultGalleryCategories,
             GALLERY_CATEGORIES as LegacyGalleryCategories,
             GalleryStorage as LegacyGalleryStorage,
-            _clean_gallery_category as legacy_clean_gallery_category,
-            _clean_gallery_category_id as legacy_clean_gallery_category_id,
-            _clean_gallery_category_name as legacy_clean_gallery_category_name,
-            _clean_gallery_name as legacy_clean_gallery_name,
-            _clean_gallery_prompt_note as legacy_clean_gallery_prompt_note,
-            _clean_gallery_prompt_role as legacy_clean_gallery_prompt_role,
-            _gallery_name_key as legacy_gallery_name_key,
-            _normalize_gallery_category as legacy_normalize_gallery_category,
         )
+        from codex_image.webui.gallery_storage import clean_gallery_category as legacy_clean_gallery_category, clean_gallery_category_id as legacy_clean_gallery_category_id, clean_gallery_category_name as legacy_clean_gallery_category_name, clean_gallery_name as legacy_clean_gallery_name, clean_gallery_prompt_note as legacy_clean_gallery_prompt_note, clean_gallery_prompt_role as legacy_clean_gallery_prompt_role, gallery_name_key as legacy_gallery_name_key, normalize_gallery_category as legacy_normalize_gallery_category
 
         self.assertIs(gallery_storage.GalleryStorage, LegacyGalleryStorage)
         self.assertIs(gallery_storage.DEFAULT_GALLERY_CATEGORIES, LegacyDefaultGalleryCategories)
         self.assertIs(gallery_storage.GALLERY_CATEGORIES, LegacyGalleryCategories)
         for name in (
-            "_clean_gallery_name",
-            "_gallery_name_key",
-            "_clean_gallery_category",
-            "_clean_gallery_category_id",
-            "_clean_gallery_category_name",
-            "_clean_gallery_prompt_role",
-            "_clean_gallery_prompt_note",
-            "_normalize_gallery_category",
+            "clean_gallery_name",
+            "gallery_name_key",
+            "clean_gallery_category",
+            "clean_gallery_category_id",
+            "clean_gallery_category_name",
+            "clean_gallery_prompt_role",
+            "clean_gallery_prompt_note",
+            "normalize_gallery_category",
         ):
             self.assertTrue(callable(getattr(gallery_storage, name)))
-        self.assertIs(gallery_storage._clean_gallery_name, legacy_clean_gallery_name)
-        self.assertIs(gallery_storage._gallery_name_key, legacy_gallery_name_key)
-        self.assertIs(gallery_storage._clean_gallery_category, legacy_clean_gallery_category)
-        self.assertIs(gallery_storage._clean_gallery_category_id, legacy_clean_gallery_category_id)
-        self.assertIs(gallery_storage._clean_gallery_category_name, legacy_clean_gallery_category_name)
-        self.assertIs(gallery_storage._clean_gallery_prompt_role, legacy_clean_gallery_prompt_role)
-        self.assertIs(gallery_storage._clean_gallery_prompt_note, legacy_clean_gallery_prompt_note)
-        self.assertIs(gallery_storage._normalize_gallery_category, legacy_normalize_gallery_category)
+        self.assertIs(gallery_storage.clean_gallery_name, legacy_clean_gallery_name)
+        self.assertIs(gallery_storage.gallery_name_key, legacy_gallery_name_key)
+        self.assertIs(gallery_storage.clean_gallery_category, legacy_clean_gallery_category)
+        self.assertIs(gallery_storage.clean_gallery_category_id, legacy_clean_gallery_category_id)
+        self.assertIs(gallery_storage.clean_gallery_category_name, legacy_clean_gallery_category_name)
+        self.assertIs(gallery_storage.clean_gallery_prompt_role, legacy_clean_gallery_prompt_role)
+        self.assertIs(gallery_storage.clean_gallery_prompt_note, legacy_clean_gallery_prompt_note)
+        self.assertIs(gallery_storage.normalize_gallery_category, legacy_normalize_gallery_category)
         self.assertTrue(gallery_storage.DEFAULT_GALLERY_CATEGORIES)
         self.assertIn("portrait", gallery_storage.GALLERY_CATEGORIES)
 
@@ -320,20 +314,20 @@ class WebUIRefactorContractTests(unittest.TestCase):
         from codex_image.webui import recovery
 
         for name in (
-            "_migrate_legacy_task_directories",
-            "_migrate_legacy_inputs",
-            "_migrate_legacy_mask",
-            "_migrate_legacy_outputs",
-            "_migrate_legacy_gallery_directory",
-            "_prune_missing_queue_tasks",
-            "_prune_duplicate_request_payloads",
-            "_materialize_orphaned_running_failure",
-            "_recover_queue_state",
-            "_is_legacy_auto_retry_queue_task",
-            "_recover_completed_outputs_from_disk",
-            "_recoverable_total_count",
-            "_disk_output_paths",
-            "_output_index_from_path",
+            "migrate_legacy_task_directories",
+            "migrate_legacy_inputs",
+            "migrate_legacy_mask",
+            "migrate_legacy_outputs",
+            "migrate_legacy_gallery_directory",
+            "prune_missing_queue_tasks",
+            "prune_duplicate_request_payloads",
+            "materialize_orphaned_running_failure",
+            "recover_queue_state",
+            "is_legacy_auto_retry_queue_task",
+            "recover_completed_outputs_from_disk",
+            "recoverable_total_count",
+            "disk_output_paths",
+            "output_index_from_path",
         ):
             self.assertTrue(callable(getattr(recovery, name)))
 
@@ -343,11 +337,11 @@ class WebUIRefactorContractTests(unittest.TestCase):
         for name in (
             "QueueRuntimeResult",
             "install_queue_runtime",
-            "_queue_channel_worker_loop",
-            "_queue_worker_loop",
-            "_ensure_queue_worker_running",
-            "_queue_channel_available",
-            "_client_for_queue_channel",
+            "queue_channel_worker_loop",
+            "queue_worker_loop",
+            "ensure_queue_worker_running",
+            "queue_channel_available",
+            "client_for_queue_channel",
             "execute_task",
         ):
             self.assertTrue(callable(getattr(queue_runtime, name)))

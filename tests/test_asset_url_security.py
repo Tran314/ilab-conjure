@@ -206,7 +206,7 @@ class AssetURLSecurityTests(unittest.TestCase):
 
             try:
                 with patch("socket.getaddrinfo", side_effect=resolve), patch(
-                    "codex_image.http._https_ssl_context", return_value=ssl.create_default_context(cafile=str(cert))
+                    "codex_image.http.https_ssl_context", return_value=ssl.create_default_context(cafile=str(cert))
                 ), patch(
                     "codex_image.httpx_transport._https_ssl_context", return_value=ssl.create_default_context(cafile=str(cert))
                 ), patch("certifi.where", return_value=str(cert)):

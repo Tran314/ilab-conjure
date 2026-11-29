@@ -92,7 +92,7 @@ class UserConfigRestoreResult:
 
 
 @dataclass
-class _SessionRecord:
+class SessionRecord:
     session: UserConfigRestoreSession
     digest: Any
     preview: UserConfigRestorePreview | None = None
