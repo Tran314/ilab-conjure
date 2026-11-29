@@ -1,6 +1,11 @@
-from __future__ import annotations
+"""Re-export lattice for task metadata helpers.
 
-from typing import Any, Literal, TypedDict
+The storage write contract schema lives in ``task_metadata_schema.py``
+(:class:`~codex_image.webui.task_metadata_schema.TaskMetadata`). Generated-
+response shaping here and in ``task_enrichment.py`` reads that same type.
+"""
+
+from __future__ import annotations
 
 from .task_enrichment import (
     _dedupe_preserve_order,
@@ -48,62 +53,3 @@ from .task_outputs import (
     _write_running_metadata,
 )
 
-
-OutputStatus = Literal["running", "completed", "failed", "deleted"]
-
-
-class TaskOutputRecord(TypedDict, total=False):
-    index: int
-    status: OutputStatus
-    deleted: bool
-    file: str
-    url: str
-    thumbnail_file: str
-    thumbnail_url: str
-    size: str
-    format: str
-    quality: str
-    background: str
-    revised_prompt: str
-    usage: dict[str, Any]
-    tool_usage: dict[str, Any]
-    error: str
-    attempts: int
-
-
-class TaskMetadata(TypedDict, total=False):
-    task_id: str
-    created_at: str
-    updated_at: str
-    viewed_at: str
-    queued_at: str
-    started_at: str
-    mode: str
-    status: str
-    prompt: str
-    prompt_for_model: str
-    params: dict[str, Any]
-    generation_snapshot: dict[str, Any]
-    generation_error: dict[str, Any]
-    tool_usage: dict[str, Any]
-    tool_usages: list[dict[str, Any]]
-    input_files: list[str]
-    mask_file: str | None
-    markup_file: str | None
-    input_urls: list[str]
-    input_thumbnail_urls: list[str]
-    gallery_refs: list[dict[str, Any]]
-    reference_assets: list[dict[str, Any]]
-    reference_files: list[dict[str, Any]]
-    reference_file_count: int
-    reference_image_order: list[dict[str, str]]
-    input_sources: list[dict[str, Any]]
-    generated_count: int
-    failed_count: int
-    total_count: int
-    output_files: list[str]
-    output_urls: list[str]
-    outputs: list[TaskOutputRecord]
-    selected_output_indexes: list[int]
-    deleted_output_indexes: list[int]
-    last_error: str

@@ -15,6 +15,7 @@ from codex_image.http_connection import exception_chain
 from codex_image.providers.result_assets import asset_load_failure
 
 from .storage import TaskStorage
+from .task_metadata_schema import TaskMetadata
 from .storage_utils import utc_now
 from .task_enrichment import _input_sources, _input_urls
 from .thumbnails import (
@@ -124,7 +125,7 @@ def _completed_output_records_for_accept(metadata: dict[str, Any]) -> list[dict[
     return _visible_completed_output_records(metadata)
 
 
-def _accept_partial_task_successes(storage: TaskStorage, task_id: str, metadata: dict[str, Any]) -> dict[str, Any]:
+def _accept_partial_task_successes(storage: TaskStorage, task_id: str, metadata: TaskMetadata) -> TaskMetadata:
     completed_records = _completed_output_records_for_accept(metadata)
     if not completed_records:
         raise ValueError("Task has no successful outputs to accept")
@@ -640,7 +641,7 @@ def _downloadable_output_paths(storage: TaskStorage, metadata: dict[str, Any], *
     return paths
 
 
-def _set_task_output_selected(storage: TaskStorage, task_id: str, metadata: dict[str, Any], output_index: Any, selected: bool) -> dict[str, Any]:
+def _set_task_output_selected(storage: TaskStorage, task_id: str, metadata: TaskMetadata, output_index: Any, selected: bool) -> TaskMetadata:
     index = _positive_int(output_index)
     if index is None:
         raise ValueError("Invalid output index")
@@ -664,7 +665,7 @@ def _set_task_output_selected(storage: TaskStorage, task_id: str, metadata: dict
     return metadata
 
 
-def _delete_unselected_task_outputs(storage: TaskStorage, task_id: str, metadata: dict[str, Any]) -> dict[str, Any]:
+def _delete_unselected_task_outputs(storage: TaskStorage, task_id: str, metadata: TaskMetadata) -> TaskMetadata:
     selected_indexes = set(_task_selected_output_indexes(metadata))
     if not selected_indexes:
         raise ValueError("Select at least one output before deleting the rest")
@@ -722,13 +723,13 @@ def _delete_unselected_task_outputs(storage: TaskStorage, task_id: str, metadata
 def _pruned_task_metadata(
     storage: TaskStorage,
     task_id: str,
-    metadata: dict[str, Any],
+    metadata: TaskMetadata,
     *,
     records: list[dict[str, Any]],
     kept_records: list[dict[str, Any]],
     removed_records: list[dict[str, Any]],
     created_thumbnail_paths: list[Path],
-) -> dict[str, Any]:
+) -> TaskMetadata:
     accepted_outputs: list[dict[str, Any]] = []
     for new_index, record in enumerate(kept_records, start=1):
         accepted_record = dict(record)
@@ -758,7 +759,7 @@ def _pruned_task_metadata(
         or len(records)
     )
     now = utc_now()
-    updated_metadata = dict(metadata)
+    updated_metadata = TaskMetadata(metadata)
     updated_metadata.update(
         {
             "status": "completed",
@@ -844,7 +845,7 @@ def _write_running_metadata(
     file_references = _reference_files_for_metadata(reference_files, existing_metadata)
     storage.write_metadata(
         task_id,
-        {
+        TaskMetadata({
             **({"reference_image_order": existing_metadata["reference_image_order"]} if "reference_image_order" in existing_metadata else {}),
             "task_id": task_id,
             "created_at": created_at,
@@ -862,7 +863,7 @@ def _write_running_metadata(
             "reference_files": file_references,
             "reference_file_count": len(file_references),
             "input_sources": _input_sources(task_id, input_files, gallery_refs, reference_assets or [], existing_metadata.get("reference_image_order")),
-        },
+        }),
     )
 
 
@@ -890,9 +891,9 @@ def _write_queued_metadata(
     prompt_constraints: list[str] | None = None,
     requested_backend: str | None = None,
     max_attempts: int = 2,
-) -> dict[str, Any]:
+) -> TaskMetadata:
     file_references = _reference_files_for_metadata(reference_files)
-    metadata = {
+    metadata = TaskMetadata({
         "task_id": task_id,
         "created_at": created_at,
         "updated_at": created_at,
@@ -915,7 +916,7 @@ def _write_queued_metadata(
         "attempts": 0,
         "max_attempts": max_attempts,
         "last_error": "",
-    }
+    })
     if reference_image_order is not None:
         metadata["reference_image_order"] = reference_image_order
     if prompt_image_mentions is not None:
@@ -943,7 +944,7 @@ def _write_queued_metadata(
 
 def _write_progress_metadata(
     storage: TaskStorage, task_id: str, **progress: Any,
-) -> dict[str, Any]:
+) -> TaskMetadata:
     # The provider checkpoint can be written by the generation worker thread.
     # Hold one lock across the progress read/modify/write, not just the write.
     with storage._task_write_lock(task_id):
@@ -968,7 +969,7 @@ def _write_progress_metadata_locked(
     params: dict[str, Any],
     output_records: list[dict[str, Any]] | None = None,
     reference_files: list[dict[str, Any]] | None = None,
-) -> dict[str, Any]:
+) -> TaskMetadata:
     input_names = [path.name for path in input_files]
     results, output_paths, output_records = _ordered_output_progress(results, output_paths, output_records or [])
     failed_records = [record for record in output_records if record.get("status") == "failed"]
@@ -1094,7 +1095,7 @@ def _finalize_generated_task(
     output_paths: list[Path],
     output_records: list[dict[str, Any]],
     reference_files: list[dict[str, Any]] | None = None,
-) -> dict[str, Any]:
+) -> TaskMetadata:
     del request_payload
     if not results or not output_paths:
         raise RuntimeError("No images were generated")
@@ -1176,7 +1177,7 @@ def _complete_task(
     request_payload: dict[str, Any],
     params: dict[str, Any],
     reference_files: list[dict[str, Any]] | None = None,
-) -> dict[str, Any]:
+) -> TaskMetadata:
     result_list = results if isinstance(results, list) else [results]
     output_paths: list[Path] = []
     output_sizes: list[str] = []
@@ -1271,14 +1272,14 @@ def _fail_task(
     params: dict[str, Any],
     exc: Exception,
     reference_files: list[dict[str, Any]] | None = None,
-) -> dict[str, Any]:
+) -> TaskMetadata:
     input_names = [path.name for path in input_files]
     try:
         existing_metadata = storage.read_metadata(task_id)
     except FileNotFoundError:
         existing_metadata = {}
     file_references = _reference_files_for_metadata(reference_files, existing_metadata)
-    metadata = {
+    metadata = TaskMetadata({
         **({"reference_image_order": existing_metadata["reference_image_order"]} if "reference_image_order" in existing_metadata else {}),
         "task_id": task_id,
         "created_at": created_at,
@@ -1296,6 +1297,6 @@ def _fail_task(
         "reference_file_count": len(file_references),
         "input_sources": _input_sources(task_id, input_names, gallery_refs, reference_assets or [], existing_metadata.get("reference_image_order")),
         "error": str(exc),
-    }
+    })
     storage.write_metadata(task_id, metadata)
     return metadata

@@ -13,7 +13,7 @@ For each state category: the authoritative store, every write path found, and mu
 - `task_outputs.py` — 8 sites (output records)
 - `events.py` — 1 site; `reference_files.py`, `app.py` (`_set_task_archived` → mutate_metadata)
 
-Risk: `write_metadata` is correct as a funnel, **but** `events.py` writes metadata in response to reads (`events.py` marks/unreads during snapshot fan-out) [推断: verify whether this is a write-on-read side channel]; many writers compose the metadata dict field-by-field with no schema enforcement — `queue_runtime.py:912-918` mutates 6 fields inline. There is no `TaskMetadata` type; the TypedDict in `task_metadata.py` is response shaping, not storage schema.
+Risk: `write_metadata` is correct as a funnel, **but** `events.py` writes metadata in response to reads (`events.py` marks/unreads during snapshot fan-out) [推断: verify whether this is a write-on-read side channel]. **B4.1 stage 1 landed**: `TaskMetadata` (`task_metadata_schema.py`) is now the validated write contract — `write_metadata`/`mutate_metadata` validate on every write, writers construct or receive the typed dict subclass, and the shaping layer (`task_enrichment.py`/`task_metadata.py`) annotates the same type. Lenient mode: unknown keys pass through; collection/enrichment fields stay `Any` because readers degrade gracefully on corrupt legacy shapes; scalar identity/lifecycle/core-dict fields validate strictly. Stage 2 tightening (strict collections + `extra=forbid`) is open follow-up.
 
 **Multi-write hazards**: `TaskStorage` uses `threading.RLock` + atomic_write — single-process safe. Cross-process protection is `WebUIInstanceLock` (single instance). OK by design.
 

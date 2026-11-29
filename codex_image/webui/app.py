@@ -118,6 +118,7 @@ from .prompt_template_assets import (
 )
 from .queue_storage import QueueStorageProtocol, SQLiteQueueStorage
 from .storage import GalleryStorage, ReferenceAssetStorage, TaskStorage, _guess_mime_type
+from .task_metadata_schema import TaskMetadata
 from .storage_utils import utc_now
 from .reference_files import ReferenceFileStorage
 from .settings_store import (
@@ -700,7 +701,7 @@ def _visible_running_task_ids(active_task_ids: set[str], queue_storage: QueueSto
     return visible
 
 
-def _with_stored_request_payload(storage: TaskStorage, task_id: str, metadata: dict[str, Any]) -> dict[str, Any]:
+def _with_stored_request_payload(storage: TaskStorage, task_id: str, metadata: TaskMetadata) -> dict[str, Any]:
     if isinstance(metadata.get("request"), dict):
         return metadata
     request_path = storage.request_path(task_id)
@@ -848,7 +849,7 @@ def _dedupe_reference_assets(items: list[dict[str, Any]]) -> list[dict[str, Any]
 
 
 def _set_task_archived(storage: TaskStorage, task_id: str, archived: bool) -> dict[str, Any]:
-    def mutate(metadata: dict[str, Any]) -> None:
+    def mutate(metadata: TaskMetadata) -> None:
         if archived:
             metadata["archived_at"] = str(metadata.get("archived_at") or utc_now())
         else:

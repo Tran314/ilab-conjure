@@ -72,6 +72,7 @@ from .reference_file_capabilities import (
 from .prompt_ratio import append_ratio_prompt_instruction
 from .provider_validation import provider_url_origin
 from .storage_utils import utc_now
+from .task_metadata_schema import TaskMetadata
 
 logger = logging.getLogger(__name__)
 _QUEUE_WORKER_BACKOFF_SECONDS = (0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 30.0)
@@ -409,7 +410,7 @@ def _configured_provider_exact(ctx: WebUIContext, provider_id: str) -> dict[str,
 
 def _validated_snapshot_plan(
     ctx: WebUIContext,
-    metadata: dict[str, Any],
+    metadata: TaskMetadata,
     *,
     registry: ProviderRegistry,
 ):
@@ -571,7 +572,7 @@ def _validated_snapshot_plan(
 def _rehydrate_snapshotless_generation_snapshot(
     ctx: WebUIContext,
     task_id: str,
-    metadata: dict[str, Any],
+    metadata: TaskMetadata,
 ) -> dict[str, Any] | None:
     """Build and persist a generation snapshot for a pre-snapshot queued task.
 
@@ -643,7 +644,7 @@ def _rehydrate_snapshotless_generation_snapshot(
 def _queue_execution_contract(
     ctx: WebUIContext,
     channel: QueueChannel,
-    metadata: dict[str, Any] | None = None,
+    metadata: TaskMetadata | None = None,
     *,
     client_factory_overridden: bool = False,
 ) -> QueueExecutionContract:
@@ -763,7 +764,7 @@ def _queue_execution_contract(
     )
 
 
-def _client_for_queue_channel(ctx: WebUIContext, channel: QueueChannel, metadata: dict[str, Any] | None = None, *, client_factory_overridden: bool = False) -> Any:
+def _client_for_queue_channel(ctx: WebUIContext, channel: QueueChannel, metadata: TaskMetadata | None = None, *, client_factory_overridden: bool = False) -> Any:
     return _queue_execution_contract(
         ctx,
         channel,
@@ -790,7 +791,7 @@ def _positive_int(value: Any, default: int = 1) -> int:
     return number if number > 0 else default
 
 
-def _completed_output_numbers(metadata: dict[str, Any]) -> set[int]:
+def _completed_output_numbers(metadata: TaskMetadata) -> set[int]:
     completed: set[int] = set()
     for output in metadata.get("outputs") or []:
         if not isinstance(output, dict) or output.get("status") != "completed":
@@ -801,7 +802,7 @@ def _completed_output_numbers(metadata: dict[str, Any]) -> set[int]:
     return completed
 
 
-def _api_task_slot_demand(metadata: dict[str, Any], limit: int) -> int:
+def _api_task_slot_demand(metadata: TaskMetadata, limit: int) -> int:
     params = metadata.get("params") if isinstance(metadata.get("params"), dict) else {}
     count = _positive_int(params.get("n") or metadata.get("total_count"), 1)
     retry_slots = [
@@ -883,7 +884,7 @@ def _task_channel_matches(ctx: WebUIContext, task_id: str, channel: QueueChannel
 
 
 def _structured_task_error(
-    ctx: WebUIContext, metadata: dict[str, Any], exc: BaseException,
+    ctx: WebUIContext, metadata: TaskMetadata, exc: BaseException,
     *, sensitive_values: tuple[str, ...] = (),
 ):
     snapshot = metadata.get("generation_snapshot")
@@ -932,7 +933,7 @@ def _structured_task_error(
     return error, safe
 
 
-def request_running_task_cancellation(ctx: WebUIContext, task_id: str) -> dict[str, Any]:
+def request_running_task_cancellation(ctx: WebUIContext, task_id: str) -> TaskMetadata:
     metadata = request_task_cancellation(ctx.storage, task_id)
     execution = ctx.running_worker_tasks.get(task_id)
     if execution is not None:

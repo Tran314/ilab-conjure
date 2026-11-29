@@ -20,6 +20,7 @@ from .schemas import DEFAULT_WEBUI_API_SETTINGS_PATH
 from .provider_settings import ApiSettings
 from .startup_auth import AUTH_SOURCES, detect_startup_auth_source
 from .storage import TaskStorage
+from .task_metadata_schema import TaskMetadata
 from .task_metadata import _apply_api_images_concurrency_metadata
 
 CODEX_MODES = {"images", "responses"}
@@ -59,7 +60,7 @@ def _backend_for_codex_mode(codex_mode: Any) -> str:
     return BACKEND_CODEX_RESPONSES if _normalize_codex_mode(codex_mode) == "responses" else BACKEND_CODEX_IMAGES
 
 
-def _codex_mode_for_task_metadata(metadata: dict[str, Any] | None, api_settings: ApiSettings | None = None) -> str:
+def _codex_mode_for_task_metadata(metadata: TaskMetadata | None, api_settings: ApiSettings | None = None) -> str:
     params = metadata.get("params") if isinstance(metadata, dict) and isinstance(metadata.get("params"), dict) else {}
     if params.get("codex_mode") is not None:
         return _normalize_codex_mode(params.get("codex_mode"))
@@ -78,7 +79,7 @@ def _codex_mode_for_task_metadata(metadata: dict[str, Any] | None, api_settings:
 
 def _backend_for_queue_channel(
     channel: QueueChannel,
-    metadata: dict[str, Any] | None = None,
+    metadata: TaskMetadata | None = None,
     *,
     api_settings: ApiSettings | None = None,
 ) -> str:
@@ -137,7 +138,7 @@ def _request_api_images_concurrency(auth_source: str, api_settings: ApiSettings,
     return _normalize_api_images_concurrency(provider.get("images_concurrency"))
 
 
-def _task_metadata_uses_api(metadata: dict[str, Any]) -> bool:
+def _task_metadata_uses_api(metadata: TaskMetadata) -> bool:
     params = metadata.get("params") if isinstance(metadata.get("params"), dict) else {}
     return (
         str(metadata.get("assigned_auth_source") or "") == "api"
@@ -149,7 +150,7 @@ def _task_metadata_uses_api(metadata: dict[str, Any]) -> bool:
 def _apply_retry_api_provider(
     storage: TaskStorage,
     task_id: str,
-    metadata: dict[str, Any],
+    metadata: TaskMetadata,
     api_settings: ApiSettings,
     api_provider_id: str | None = None,
 ) -> None:

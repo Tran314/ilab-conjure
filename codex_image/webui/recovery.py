@@ -11,6 +11,7 @@ from .cancellation import finalize_task_cancellation
 from .queue_storage import QueueStorageProtocol
 from .storage import TaskStorage
 from .storage_utils import utc_now
+from .task_metadata_schema import TaskMetadata
 from .task_enrichment import _dedupe_preserve_order, _input_sources, _input_urls
 from .task_outputs import _output_url, _positive_int
 
@@ -40,6 +41,7 @@ def _migrate_legacy_task_directories(storage: TaskStorage, legacy_roots: list[Pa
                 continue
             if not isinstance(metadata, dict):
                 continue
+            metadata = TaskMetadata(metadata)
             migrated_inputs = _migrate_legacy_inputs(storage, task_id, task_dir, metadata)
             migrated_mask = _migrate_legacy_mask(storage, task_id, task_dir, metadata)
             migrated_outputs = _migrate_legacy_outputs(storage, task_id, task_dir, metadata)
@@ -78,7 +80,7 @@ def _migrate_legacy_task_directories(storage: TaskStorage, legacy_roots: list[Pa
                 continue
 
 
-def _migrate_legacy_inputs(storage: TaskStorage, task_id: str, task_dir: Path, metadata: dict[str, Any]) -> list[Path]:
+def _migrate_legacy_inputs(storage: TaskStorage, task_id: str, task_dir: Path, metadata: TaskMetadata) -> list[Path]:
     input_dir = task_dir / "inputs"
     input_names = [str(name) for name in metadata.get("input_files", []) if isinstance(name, str)]
     migrated: list[Path] = []
@@ -91,7 +93,7 @@ def _migrate_legacy_inputs(storage: TaskStorage, task_id: str, task_dir: Path, m
     return migrated
 
 
-def _migrate_legacy_mask(storage: TaskStorage, task_id: str, task_dir: Path, metadata: dict[str, Any]) -> Path | None:
+def _migrate_legacy_mask(storage: TaskStorage, task_id: str, task_dir: Path, metadata: TaskMetadata) -> Path | None:
     mask_name = metadata.get("mask_file")
     if not isinstance(mask_name, str) or not mask_name:
         return None
@@ -101,7 +103,7 @@ def _migrate_legacy_mask(storage: TaskStorage, task_id: str, task_dir: Path, met
     return storage.write_input(task_id, source.name, source.read_bytes(), kind="mask", index=1)
 
 
-def _migrate_legacy_outputs(storage: TaskStorage, task_id: str, task_dir: Path, metadata: dict[str, Any]) -> list[Path]:
+def _migrate_legacy_outputs(storage: TaskStorage, task_id: str, task_dir: Path, metadata: TaskMetadata) -> list[Path]:
     names: list[str] = []
     output_files = metadata.get("output_files")
     if isinstance(output_files, list):
@@ -185,7 +187,7 @@ def _prune_duplicate_request_payloads(storage: TaskStorage) -> None:
             continue
         metadata.pop("request", None)
         try:
-            storage.write_metadata(task_id, metadata)
+            storage.write_metadata(task_id, TaskMetadata(metadata))
         except OSError:
             continue
 
@@ -193,8 +195,8 @@ def _prune_duplicate_request_payloads(storage: TaskStorage) -> None:
 def _materialize_orphaned_running_failure(
     storage: TaskStorage,
     task_id: str,
-    metadata: dict[str, Any],
-) -> dict[str, Any]:
+    metadata: TaskMetadata,
+) -> TaskMetadata:
     if metadata.get("status") != "running":
         return metadata
     interrupted_at = utc_now()
@@ -220,7 +222,7 @@ def _materialize_orphaned_running_failure(
             normalized_outputs.append(record)
     total_count = _positive_int(metadata.get("total_count")) or _positive_int((metadata.get("params") or {}).get("n")) or 1
     failed_count += max(0, total_count - completed_count - failed_count)
-    updated = dict(metadata)
+    updated = TaskMetadata(metadata)
     updated.update(
         {
             "status": "failed",
@@ -280,7 +282,7 @@ def _recover_queue_state(storage: TaskStorage, queue_storage: QueueStorageProtoc
     queue_storage.write_state(state)
 
 
-def _is_legacy_auto_retry_queue_task(task: dict[str, Any]) -> bool:
+def _is_legacy_auto_retry_queue_task(task: TaskMetadata) -> bool:
     if _positive_int(task.get("attempts")) is None:
         return False
     if task.get("retry_requested_at"):
@@ -288,7 +290,7 @@ def _is_legacy_auto_retry_queue_task(task: dict[str, Any]) -> bool:
     return bool(task.get("last_error") or task.get("error"))
 
 
-def _recover_completed_outputs_from_disk(storage: TaskStorage, task: dict[str, Any]) -> bool:
+def _recover_completed_outputs_from_disk(storage: TaskStorage, task: TaskMetadata) -> bool:
     task_id = str(task.get("task_id") or "")
     if not task_id:
         return False
@@ -349,7 +351,7 @@ def _recover_completed_outputs_from_disk(storage: TaskStorage, task: dict[str, A
     return True
 
 
-def _recoverable_total_count(task: dict[str, Any], fallback: int) -> int:
+def _recoverable_total_count(task: TaskMetadata, fallback: int) -> int:
     for value in (task.get("total_count"), (task.get("params") or {}).get("n") if isinstance(task.get("params"), dict) else None):
         try:
             parsed = int(value)

@@ -1581,9 +1581,13 @@ class ReferenceFileExecutionTests(unittest.TestCase):
                     data={"prompt": "Use it", "codex_mode": "responses"},
                     files={"reference_files": ("brief.md", b"# Brief", "text/markdown")},
                 ).json()["task"]
-                metadata = app.state.ctx.storage.read_metadata(created["task_id"])
-                metadata["reference_files"] = corrupt_value
-                app.state.ctx.storage.write_metadata(created["task_id"], metadata)
+                # Corruption arrives via the disk, never through a writer:
+                # write_metadata now rejects schema-violating payloads, so
+                # plant the corrupt field directly in the persisted file.
+                metadata_path = app.state.ctx.storage.metadata_path(created["task_id"])
+                persisted = json.loads(metadata_path.read_text(encoding="utf-8"))
+                persisted["reference_files"] = corrupt_value
+                metadata_path.write_text(json.dumps(persisted), encoding="utf-8")
 
                 with self.assertRaises(Exception):
                     asyncio.run(app.state.queue_manager.run_available_once())

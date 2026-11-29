@@ -74,6 +74,7 @@ from .storage_utils import (
     _task_date_directory,
     utc_now,
 )
+from .task_metadata_schema import TaskMetadata, validate_task_metadata
 from .thumbnails import (
     create_image_thumbnail,
     input_thumbnail_filename,
@@ -211,8 +212,16 @@ class TaskStorage:
         return CreatedTask(task_id=task_id, path=task_source_dir, mode=mode)
 
     def write_metadata(
-        self, task_id: str, metadata: dict[str, Any], *, reset_cancellation: bool = False,
+        self, task_id: str, metadata: TaskMetadata | dict[str, Any], *, reset_cancellation: bool = False,
     ) -> Path:
+        # Single write contract (governance B4.1): every metadata write is
+        # schema-validated. Lenient mode passes unknown keys through unchanged.
+        # The caller's mapping is mutated in place (never copied): writers
+        # reuse their dict after writing and must observe the cancellation /
+        # terminal-timestamp mutations applied below.
+        if not isinstance(metadata, dict):
+            raise TypeError(f"task metadata must be a dict, got {type(metadata).__name__}")
+        validate_task_metadata(metadata)
         path = self.metadata_path(task_id)
         with self._task_write_lock(task_id):
             if reset_cancellation:
@@ -223,6 +232,7 @@ class TaskStorage:
             else:
                 _preserve_sticky_task_cancellation(path, metadata)
             _stabilize_task_terminal_timestamp(path, metadata)
+            validate_task_metadata(metadata)
             try:
                 atomic_write_text(
                     path,
@@ -237,13 +247,14 @@ class TaskStorage:
                 raise
         return path
 
-    def read_metadata(self, task_id: str) -> dict[str, Any]:
+    def read_metadata(self, task_id: str) -> TaskMetadata:
         path = self.metadata_path(task_id)
-        return json.loads(path.read_text(encoding="utf-8"))
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        return TaskMetadata(payload)
 
     def mutate_metadata(
-        self, task_id: str, mutate: Callable[[dict[str, Any]], None],
-    ) -> dict[str, Any]:
+        self, task_id: str, mutate: Callable[[TaskMetadata], None],
+    ) -> TaskMetadata:
         """Read, edit and persist a current task under one writer lock."""
         self._validate_task_id(task_id)
         with self._task_write_lock(task_id):
