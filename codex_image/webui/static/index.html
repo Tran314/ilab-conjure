@@ -497,6 +497,47 @@
               </div>
             </section>
 
+            <!-- Batch Cartesian -->
+            <section id="batchPanel" class="panel batch-panel" aria-label="批量编排" data-i18n-attr="aria-label:batch.title">
+              <div class="panel-heading batch-heading">
+                <h2 data-i18n="batch.title">批量编排</h2>
+                <button id="batchPanelToggle" class="ghost-button text-sm batch-panel-toggle" type="button" aria-expanded="false" data-i18n="batch.toggle">展开</button>
+              </div>
+              <div id="batchPanelBody" class="batch-panel-body" hidden>
+                <div class="batch-panes">
+                  <div class="batch-pane batch-pane-style">
+                    <div class="batch-pane-heading">
+                      <h3 data-i18n="batch.styleTitle">款式图（参考）</h3>
+                      <span id="batchStyleCount" class="batch-count">0</span>
+                    </div>
+                    <div id="batchStyleChips" class="batch-chip-list" aria-live="polite"></div>
+                    <div id="batchStylePicker" class="batch-picker" role="group" aria-label="款式图图库" data-i18n-attr="aria-label:batch.stylePicker"></div>
+                  </div>
+                  <div class="batch-pane batch-pane-template">
+                    <div class="batch-pane-heading">
+                      <h3 data-i18n="batch.templateTitle">模板图（目标）</h3>
+                      <span id="batchTemplateCount" class="batch-count">0</span>
+                    </div>
+                    <div id="batchTemplateChips" class="batch-chip-list" aria-live="polite"></div>
+                    <div id="batchTemplatePicker" class="batch-picker" role="group" aria-label="模板图图库" data-i18n-attr="aria-label:batch.templatePicker"></div>
+                  </div>
+                </div>
+                <div class="batch-footer">
+                  <span id="batchRatioPreview" class="batch-ratio-preview" aria-live="polite"></span>
+                  <button id="batchSubmitButton" class="run-button batch-submit-button" type="button" disabled data-i18n="batch.submit">批量生成</button>
+                </div>
+                <div id="batchTracker" class="batch-tracker" hidden>
+                  <div class="batch-tracker-heading">
+                    <span id="batchTrackerProgress" class="batch-tracker-progress"></span>
+                    <button id="batchRetryFailedButton" class="ghost-button text-sm batch-retry-button" type="button" hidden data-i18n="batch.retryFailed">重试失败</button>
+                    <button id="batchTrackerClose" class="ghost-button text-sm batch-tracker-close" type="button" aria-label="关闭批量追踪" data-i18n-attr="aria-label:batch.closeTracker">×</button>
+                  </div>
+                  <div id="batchTrackerGrid" class="batch-tracker-grid"></div>
+                  <button id="batchHistoryFilterLink" class="ghost-button text-sm batch-history-link" type="button" hidden data-i18n="batch.viewInHistory">在历史库中查看</button>
+                </div>
+              </div>
+            </section>
+
             <!-- Prompt -->
             <section class="panel prompt-panel">
               <div class="panel-heading prompt-heading">

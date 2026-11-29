@@ -2,6 +2,7 @@ import type { GenerationCatalog, GenerationOperation, GenerationSnapshotView, Mo
 import type { WebUIBridge } from "./legacy-bridge";
 import type { ApiProviderDraft, ApiProviderSettings } from "./api-provider-model";
 import type { BatchSelectionDragState, HistoryTaskRevealState } from "./task-list-state";
+import type { BatchGroupStatus } from "./batch-cartesian-state";
 import type { Locale } from "./i18n/types";
 
 export interface ColorPaletteItem {
@@ -96,6 +97,14 @@ export interface WebUIState {
   taskNotificationToastTimerIds: number[];
   taskNotificationSettings: TaskNotificationSettings;
   taskNotificationSeenKeys: Set<string>;
+  // batch cartesian slice (ownership carved in batch-cartesian-state.ts)
+  batchPanelOpen: boolean;
+  batchStyleIds: string[];
+  batchTemplateIds: string[];
+  batchSubmitting: boolean;
+  batchActiveBatchId: string | null;
+  batchActiveStatus: BatchGroupStatus | null;
+  batchPollTimerId: number | null;
   // generation catalog / model selection
   generationCatalog: GenerationCatalog | null;
   generationCatalogError: string | null;
