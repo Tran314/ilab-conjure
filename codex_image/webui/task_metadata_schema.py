@@ -106,6 +106,11 @@ class _TaskMetadataFields(BaseModel):
     reference_file_count: int | None = None
     reference_image_order: Any = None
 
+    # Batch orchestration grouping (cartesian batch submissions)
+    batch_id: str | None = None
+    batch_index: int | None = None
+    batch_size: int | None = None
+
     # Output records
     generated_count: int | None = None
     failed_count: int | None = None

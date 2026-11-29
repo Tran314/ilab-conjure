@@ -46,6 +46,9 @@ SUMMARY_KEYS = {
     "gallery_refs",
     "reference_assets",
     "reference_image_order",
+    "batch_id",
+    "batch_index",
+    "batch_size",
     "reference_file_count",
     "generated_count",
     "failed_count",
@@ -885,7 +888,11 @@ def _history_fields_for_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
         "total_count": total_count,
         "thumbnail_url": _first_thumbnail_url(task_id, metadata),
         "prompt_preview": _truncate(prompt, 240),
-        "search_text": "\n".join(value for value in [task_id, prompt, prompt_for_model] if value),
+        "search_text": "\n".join(
+            value
+            for value in [task_id, prompt, prompt_for_model, str(metadata.get("batch_id") or "")]
+            if value
+        ),
     }
 
 

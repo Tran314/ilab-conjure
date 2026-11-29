@@ -1,0 +1,135 @@
+"""Batch cartesian generation orchestration — pure helpers.
+
+The batch submission expands style (reference) assets x template assets into
+one standard generation task per combination. Every task keeps the exact same
+shape as a single ``/api/generate`` submission; the only additions are the
+``batch_id`` / ``batch_index`` / ``batch_size`` metadata fields and the fixed
+reference ordering [style, template] (image-to-image models are sensitive to
+reference order — the first image is the subject).
+"""
+
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+MAX_BATCH_REFERENCE_ASSETS = 10
+MAX_BATCH_TEMPLATE_ASSETS = 10
+MAX_BATCH_TASKS = 100
+
+
+def normalize_batch_asset_ids(values: Any, *, field: str) -> list[str]:
+    """Validate one side of the cartesian input as a deduped asset-id list."""
+    if not isinstance(values, list):
+        raise ValueError(f"{field} must be a list of reference asset ids")
+    ids: list[str] = []
+    seen: set[str] = set()
+    for item in values:
+        asset_id = str(item or "").strip()
+        if not asset_id or asset_id in seen:
+            continue
+        seen.add(asset_id)
+        ids.append(asset_id)
+    if not ids:
+        raise ValueError(f"{field} must select at least one image")
+    limit = MAX_BATCH_REFERENCE_ASSETS if field == "reference_asset_ids" else MAX_BATCH_TEMPLATE_ASSETS
+    if len(ids) > limit:
+        raise ValueError(f"{field} supports at most {limit} images")
+    return ids
+
+
+def cartesian_pairs(
+    reference_asset_ids: list[str],
+    template_asset_ids: list[str],
+) -> list[tuple[str, str]]:
+    """Expand the full cartesian product, style-major ordering."""
+    return [
+        (reference_id, template_id)
+        for reference_id in reference_asset_ids
+        for template_id in template_asset_ids
+    ]
+
+
+def new_batch_id() -> str:
+    return uuid.uuid4().hex
+
+
+def batch_reference_image_order(pair: tuple[str, str]) -> list[dict[str, str]]:
+    """Fixed reference order for one combination: style first, template second."""
+    return [
+        {"kind": "gallery", "id": pair[0]},
+        {"kind": "gallery", "id": pair[1]},
+    ]
+
+
+def summarize_batch(tasks: list[dict[str, Any]], *, batch_id: str) -> dict[str, Any]:
+    """Aggregate the status of every task sharing one batch id."""
+    status_counts: dict[str, int] = {}
+    completed = 0
+    failed = 0
+    running = 0
+    queued = 0
+    retryable_failed: list[dict[str, Any]] = []
+    entries: list[dict[str, Any]] = []
+    for metadata in sorted(
+        tasks,
+        key=lambda item: (
+            item.get("batch_index") if isinstance(item.get("batch_index"), int) else 1 << 30,
+            str(item.get("task_id") or ""),
+        ),
+    ):
+        status = str(metadata.get("status") or "unknown")
+        status_counts[status] = status_counts.get(status, 0) + 1
+        if status == "completed":
+            completed += 1
+        elif status in {"failed", "partial_failed"}:
+            failed += 1
+        elif status == "running":
+            running += 1
+        elif status in {"queued", "submitting"}:
+            queued += 1
+        entry = {
+            "task_id": str(metadata.get("task_id") or ""),
+            "batch_index": metadata.get("batch_index"),
+            "status": status,
+            "reference_asset_id": None,
+            "template_asset_id": None,
+        }
+        order = metadata.get("reference_image_order")
+        if isinstance(order, list):
+            asset_ids = [
+                str(entry_item.get("id"))
+                for entry_item in order
+                if isinstance(entry_item, dict) and entry_item.get("kind") in {"asset", "gallery"}
+            ]
+            if len(asset_ids) >= 2:
+                entry["reference_asset_id"] = asset_ids[0]
+                entry["template_asset_id"] = asset_ids[1]
+        entries.append(entry)
+        if status in {"failed", "partial_failed"}:
+            retryable_failed.append({"task_id": entry["task_id"], "batch_index": entry["batch_index"]})
+    total = len(entries)
+    if running or queued:
+        batch_status = "running"
+    elif failed and completed:
+        batch_status = "partial_failed"
+    elif failed and total == failed:
+        batch_status = "failed"
+    elif total and completed + failed == total:
+        batch_status = "completed"
+    elif total:
+        batch_status = "running"
+    else:
+        batch_status = "unknown"
+    return {
+        "batch_id": batch_id,
+        "total": total,
+        "completed": completed,
+        "failed": failed,
+        "running": running,
+        "queued": queued,
+        "status": batch_status,
+        "status_counts": status_counts,
+        "tasks": entries,
+        "retryable_failed_tasks": retryable_failed,
+    }
