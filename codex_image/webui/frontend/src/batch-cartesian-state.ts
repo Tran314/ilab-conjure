@@ -27,9 +27,21 @@ export interface BatchGroupStatus {
   retryable_failed_tasks: Array<{ task_id: string; batch_index: number | null }>;
 }
 
+export type BatchSide = "style" | "template";
+
+// Serializable reference to one selected image on a cartesian side. Uploads
+// key by file identity because they have no durable id until submission;
+// gallery picks key by their gallery item id.
+export interface BatchSourceRef {
+  kind: "upload" | "gallery" | "asset";
+  key: string;
+}
+
 export interface BatchCartesianStateSlice {
   batchStyleIds: string[];
   batchTemplateIds: string[];
+  batchStyleSources: BatchSourceRef[];
+  batchTemplateSources: BatchSourceRef[];
   batchSubmitting: boolean;
   batchLastBatchId: string | null;
 }
@@ -46,9 +58,29 @@ export function toggleBatchSelection(
     : [...current, itemId];
 }
 
-export function clearBatchSelection(state: BatchCartesianStateSlice, side?: "style" | "template"): void {
-  if (!side || side === "style") state.batchStyleIds = [];
-  if (!side || side === "template") state.batchTemplateIds = [];
+export function clearBatchSelection(state: BatchCartesianStateSlice, side?: BatchSide): void {
+  if (!side || side === "style") {
+    state.batchStyleIds = [];
+    state.batchStyleSources = [];
+  }
+  if (!side || side === "template") {
+    state.batchTemplateIds = [];
+    state.batchTemplateSources = [];
+  }
+}
+
+export function setBatchSideSources(
+  state: BatchCartesianStateSlice,
+  side: BatchSide,
+  sources: BatchSourceRef[],
+): void {
+  if (side === "style") {
+    state.batchStyleSources = sources.slice();
+    state.batchStyleIds = sources.map((source) => source.key);
+    return;
+  }
+  state.batchTemplateSources = sources.slice();
+  state.batchTemplateIds = sources.map((source) => source.key);
 }
 
 export function batchCombinationCount(state: BatchCartesianStateSlice): number {

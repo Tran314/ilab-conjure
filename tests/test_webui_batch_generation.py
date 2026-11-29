@@ -50,8 +50,16 @@ class BatchGenerationTests(unittest.TestCase):
 
     def _submit(self, client: TestClient, style_ids, template_ids, **overrides):
         payload = {
-            "reference_asset_ids": style_ids,
-            "template_asset_ids": template_ids,
+            "reference_images": [
+                {"kind": kind, "id": image_id} for kind, image_id in style_ids
+            ] if style_ids and isinstance(style_ids[0], tuple) else [
+                {"kind": "gallery", "id": image_id} for image_id in style_ids
+            ],
+            "template_images": [
+                {"kind": kind, "id": image_id} for kind, image_id in template_ids
+            ] if template_ids and isinstance(template_ids[0], tuple) else [
+                {"kind": "gallery", "id": image_id} for image_id in template_ids
+            ],
             "prompt": "apply the style",
             "ui_language": "zh-CN",
             **overrides,
@@ -74,7 +82,7 @@ class BatchGenerationTests(unittest.TestCase):
             for task in body["tasks"]:
                 order = task.get("reference_image_order")
                 self.assertIsInstance(order, list)
-                pair = tuple(entry["id"] for entry in order if entry["kind"] == "gallery")
+                pair = tuple(entry["id"] for entry in order if entry["kind"] in {"gallery", "asset"})
                 self.assertEqual(len(pair), 2)
                 self.assertIn(pair[0], style_ids)
                 self.assertIn(pair[1], template_ids)
@@ -83,6 +91,46 @@ class BatchGenerationTests(unittest.TestCase):
                 seen_pairs,
                 {(style, template) for style in style_ids for template in template_ids},
             )
+
+    def test_batch_generate_accepts_mixed_uploads_and_assets(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            import base64
+
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 2)
+            style_upload_data_url = "data:image/png;base64," + base64.b64encode(_png_bytes(91)).decode()
+            template_upload_data_url = "data:image/png;base64," + base64.b64encode(_png_bytes(92)).decode()
+            client = TestClient(app)
+            response = client.post(
+                "/api/batch-generate",
+                json={
+                    "reference_images": [
+                        {"kind": "gallery", "id": ids[0]},
+                        {"kind": "upload", "data_url": style_upload_data_url, "name": "style-upload.png"},
+                    ],
+                    "template_images": [
+                        {"kind": "upload", "data_url": template_upload_data_url, "name": "template-upload.png"},
+                    ],
+                    "prompt": "apply the style",
+                    "ui_language": "zh-CN",
+                },
+            )
+            self.assertEqual(response.status_code, 200, response.text)
+            body = response.json()
+            self.assertEqual(body["total"], 2)
+            for task in body["tasks"]:
+                order = task["reference_image_order"]
+                self.assertEqual(len(order), 2)
+                # Style first, template second; gallery picks stay gallery refs,
+                # uploads become committed reference assets.
+                self.assertIn(order[0]["kind"], {"gallery", "asset"})
+                self.assertIn(order[1]["kind"], {"asset"})
+            # Uploads were committed to the reference asset store exactly once
+            # per content hash.
+            recent = app.state.reference_asset_storage.list_recent(limit=100)
+            uploaded_names = {item["filename"] for item in recent}
+            self.assertIn("style-upload.png", uploaded_names)
+            self.assertIn("template-upload.png", uploaded_names)
 
     def test_batch_generate_consistent_batch_id_and_index(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -145,8 +193,8 @@ class BatchGenerationTests(unittest.TestCase):
             missing = client.post(
                 "/api/batch-generate",
                 json={
-                    "reference_asset_ids": ["0" * 64],
-                    "template_asset_ids": ids[2:3],
+                    "reference_images": [{"kind": "gallery", "id": "0" * 64}],
+                    "template_images": [{"kind": "gallery", "id": image_id} for image_id in ids[2:3]],
                     "prompt": "x",
                 },
             )
@@ -164,8 +212,8 @@ class BatchGenerationTests(unittest.TestCase):
                     # Validator clamps each side at 10, so 10x10+1 exceeds the
                     # combination ceiling only via distinct ids; use duplicates
                     # heavily but still within per-side caps.
-                    "reference_asset_ids": [f"{index:064d}" for index in range(10)],
-                    "template_asset_ids": [f"{index + 100:064d}" for index in range(10)],
+                    "reference_images": [{"kind": "gallery", "id": f"{index:064d}"} for index in range(10)],
+                    "template_images": [{"kind": "gallery", "id": f"{index + 100:064d}"} for index in range(10)],
                     "prompt": "x",
                 },
             )

@@ -16,8 +16,8 @@
     "batch.title": "Batch orchestration",
     "batch.styleTitle": "Style images (reference)",
     "batch.templateTitle": "Template images (target)",
-    "batch.stylePicker": "Style image gallery",
-    "batch.templatePicker": "Template image gallery",
+    "batch.stylePicker": "Style image input",
+    "batch.templatePicker": "Template image input",
     "batch.galleryEmpty": "Gallery is empty \u2014 add images first",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} tasks",
     "batch.ratioEmpty": "Select at least one image on each side",
@@ -31,6 +31,7 @@
     "batch.promptPlaceholder": "Prompt shared by every combination",
     "batch.modelSection": "Model",
     "batch.progress": "Batch progress {completed}/{total} ({failed} failed)",
+    "imageUploader.limitReached": "Up to {count} images per side",
     "batch.loading": "Loading batch status\u2026",
     "batch.retryFailed": "Retry failed",
     "batch.finished": "Batch finished: {total} tasks",
@@ -1472,8 +1473,8 @@
     "batch.title": "Stapel-Orchestrierung",
     "batch.styleTitle": "Stilbilder (Referenz)",
     "batch.templateTitle": "Vorlagenbilder (Ziel)",
-    "batch.stylePicker": "Stilbild-Galerie",
-    "batch.templatePicker": "Vorlagenbild-Galerie",
+    "batch.stylePicker": "Stilbild-Eingabe",
+    "batch.templatePicker": "Vorlagenbild-Eingabe",
     "batch.galleryEmpty": "Galerie ist leer \u2014 f\xFCgen Sie zuerst Bilder hinzu",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} Aufgaben",
     "batch.ratioEmpty": "W\xE4hlen Sie auf jeder Seite mindestens ein Bild",
@@ -1487,6 +1488,7 @@
     "batch.promptPlaceholder": "Prompt f\xFCr alle Kombinationen",
     "batch.modelSection": "Modell",
     "batch.progress": "Fortschritt {completed}/{total} ({failed} fehlgeschlagen)",
+    "imageUploader.limitReached": "Bis zu {count} Bilder pro Seite",
     "batch.loading": "Stapelstatus wird geladen\u2026",
     "batch.retryFailed": "Fehlgeschlagene wiederholen",
     "batch.finished": "Stapel abgeschlossen: {total} Aufgaben",
@@ -2928,8 +2930,8 @@
     "batch.title": "Orquestaci\xF3n por lotes",
     "batch.styleTitle": "Im\xE1genes de estilo (referencia)",
     "batch.templateTitle": "Im\xE1genes de plantilla (destino)",
-    "batch.stylePicker": "Galer\xEDa de estilos",
-    "batch.templatePicker": "Galer\xEDa de plantillas",
+    "batch.stylePicker": "Entrada de im\xE1genes de estilo",
+    "batch.templatePicker": "Entrada de im\xE1genes de plantilla",
     "batch.galleryEmpty": "La galer\xEDa est\xE1 vac\xEDa: a\xF1ade im\xE1genes primero",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} tareas",
     "batch.ratioEmpty": "Selecciona al menos una imagen en cada lado",
@@ -2943,6 +2945,7 @@
     "batch.promptPlaceholder": "Prompt compartido por todas las combinaciones",
     "batch.modelSection": "Modelo",
     "batch.progress": "Progreso {completed}/{total} ({failed} fallidas)",
+    "imageUploader.limitReached": "Hasta {count} im\xE1genes por lado",
     "batch.loading": "Cargando estado del lote\u2026",
     "batch.retryFailed": "Reintentar fallidas",
     "batch.finished": "Lote completado: {total} tareas",
@@ -4384,8 +4387,8 @@
     "batch.title": "Orchestration par lots",
     "batch.styleTitle": "Images de style (r\xE9f\xE9rence)",
     "batch.templateTitle": "Images mod\xE8les (cible)",
-    "batch.stylePicker": "Galerie de styles",
-    "batch.templatePicker": "Galerie de mod\xE8les",
+    "batch.stylePicker": "Entr\xE9e des images de style",
+    "batch.templatePicker": "Entr\xE9e des images de mod\xE8le",
     "batch.galleryEmpty": "La galerie est vide \u2014 ajoutez d'abord des images",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} t\xE2ches",
     "batch.ratioEmpty": "S\xE9lectionnez au moins une image de chaque c\xF4t\xE9",
@@ -4399,6 +4402,7 @@
     "batch.promptPlaceholder": "Prompt partag\xE9 par toutes les combinaisons",
     "batch.modelSection": "Mod\xE8le",
     "batch.progress": "Progression {completed}/{total} ({failed} \xE9chou\xE9es)",
+    "imageUploader.limitReached": "Jusqu'\xE0 {count} images par c\xF4t\xE9",
     "batch.loading": "Chargement de l'\xE9tat du lot\u2026",
     "batch.retryFailed": "R\xE9essayer les \xE9checs",
     "batch.finished": "Lot termin\xE9 : {total} t\xE2ches",
@@ -5840,8 +5844,8 @@
     "batch.title": "\u30D0\u30C3\u30C1\u30AA\u30FC\u30B1\u30B9\u30C8\u30EC\u30FC\u30B7\u30E7\u30F3",
     "batch.styleTitle": "\u30B9\u30BF\u30A4\u30EB\u753B\u50CF\uFF08\u53C2\u7167\uFF09",
     "batch.templateTitle": "\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u753B\u50CF\uFF08\u30BF\u30FC\u30B2\u30C3\u30C8\uFF09",
-    "batch.stylePicker": "\u30B9\u30BF\u30A4\u30EB\u753B\u50CF\u30AE\u30E3\u30E9\u30EA\u30FC",
-    "batch.templatePicker": "\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u753B\u50CF\u30AE\u30E3\u30E9\u30EA\u30FC",
+    "batch.stylePicker": "\u30B9\u30BF\u30A4\u30EB\u753B\u50CF\u5165\u529B",
+    "batch.templatePicker": "\u30C6\u30F3\u30D7\u30EC\u30FC\u30C8\u753B\u50CF\u5165\u529B",
     "batch.galleryEmpty": "\u30AE\u30E3\u30E9\u30EA\u30FC\u304C\u7A7A\u3067\u3059\u3002\u5148\u306B\u753B\u50CF\u3092\u8FFD\u52A0\u3057\u3066\u304F\u3060\u3055\u3044",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} \u30BF\u30B9\u30AF",
     "batch.ratioEmpty": "\u5DE6\u53F3\u305D\u308C\u305E\u308C\u5C11\u306A\u304F\u3068\u30821\u679A\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044",
@@ -5855,6 +5859,7 @@
     "batch.promptPlaceholder": "\u3059\u3079\u3066\u306E\u7D44\u307F\u5408\u308F\u305B\u3067\u5171\u6709\u3059\u308B\u30D7\u30ED\u30F3\u30D7\u30C8",
     "batch.modelSection": "\u30E2\u30C7\u30EB",
     "batch.progress": "\u9032\u6357 {completed}/{total}\uFF08\u5931\u6557 {failed}\uFF09",
+    "imageUploader.limitReached": "\u5404\u5074\u6700\u5927 {count} \u679A",
     "batch.loading": "\u30D0\u30C3\u30C1\u72B6\u614B\u3092\u8AAD\u307F\u8FBC\u307F\u4E2D\u2026",
     "batch.retryFailed": "\u5931\u6557\u3092\u518D\u8A66\u884C",
     "batch.finished": "\u30D0\u30C3\u30C1\u5B8C\u4E86: {total} \u4EF6\u306E\u30BF\u30B9\u30AF",
@@ -7296,8 +7301,8 @@
     "batch.title": "\uBC30\uCE58 \uC624\uCF00\uC2A4\uD2B8\uB808\uC774\uC158",
     "batch.styleTitle": "\uC2A4\uD0C0\uC77C \uC774\uBBF8\uC9C0(\uCC38\uC870)",
     "batch.templateTitle": "\uD15C\uD50C\uB9BF \uC774\uBBF8\uC9C0(\uB300\uC0C1)",
-    "batch.stylePicker": "\uC2A4\uD0C0\uC77C \uC774\uBBF8\uC9C0 \uAC24\uB7EC\uB9AC",
-    "batch.templatePicker": "\uD15C\uD50C\uB9BF \uC774\uBBF8\uC9C0 \uAC24\uB7EC\uB9AC",
+    "batch.stylePicker": "\uC2A4\uD0C0\uC77C \uC774\uBBF8\uC9C0 \uC785\uB825",
+    "batch.templatePicker": "\uD15C\uD50C\uB9BF \uC774\uBBF8\uC9C0 \uC785\uB825",
     "batch.galleryEmpty": "\uAC24\uB7EC\uB9AC\uAC00 \uBE44\uC5B4 \uC788\uC2B5\uB2C8\uB2E4. \uBA3C\uC800 \uC774\uBBF8\uC9C0\uB97C \uCD94\uAC00\uD558\uC138\uC694",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} \uC791\uC5C5",
     "batch.ratioEmpty": "\uC591\uCABD\uC5D0\uC11C \uAC01\uAC01 \uD558\uB098 \uC774\uC0C1\uC758 \uC774\uBBF8\uC9C0\uB97C \uC120\uD0DD\uD558\uC138\uC694",
@@ -7311,6 +7316,7 @@
     "batch.promptPlaceholder": "\uBAA8\uB4E0 \uC870\uD569\uC5D0 \uACF5\uD1B5\uC73C\uB85C \uC0AC\uC6A9\uD558\uB294 \uD504\uB86C\uD504\uD2B8",
     "batch.modelSection": "\uBAA8\uB378",
     "batch.progress": "\uC9C4\uD589 {completed}/{total}(\uC2E4\uD328 {failed})",
+    "imageUploader.limitReached": "\uAC01 \uCE21\uBA74\uB2F9 \uCD5C\uB300 {count}\uC7A5",
     "batch.loading": "\uBC30\uCE58 \uC0C1\uD0DC \uB85C\uB4DC \uC911\u2026",
     "batch.retryFailed": "\uC2E4\uD328 \uC7AC\uC2DC\uB3C4",
     "batch.finished": "\uBC30\uCE58 \uC644\uB8CC: {total}\uAC1C \uC791\uC5C5",
@@ -8752,8 +8758,8 @@
     "batch.title": "Orquestra\xE7\xE3o em lote",
     "batch.styleTitle": "Imagens de estilo (refer\xEAncia)",
     "batch.templateTitle": "Imagens de modelo (destino)",
-    "batch.stylePicker": "Galeria de estilos",
-    "batch.templatePicker": "Galeria de modelos",
+    "batch.stylePicker": "Entrada de imagens de estilo",
+    "batch.templatePicker": "Entrada de imagens de modelo",
     "batch.galleryEmpty": "A galeria est\xE1 vazia \u2014 adicione imagens primeiro",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} tarefas",
     "batch.ratioEmpty": "Selecione pelo menos uma imagem de cada lado",
@@ -8767,6 +8773,7 @@
     "batch.promptPlaceholder": "Prompt compartilhado por todas as combina\xE7\xF5es",
     "batch.modelSection": "Modelo",
     "batch.progress": "Progresso {completed}/{total} ({failed} com falha)",
+    "imageUploader.limitReached": "At\xE9 {count} imagens por lado",
     "batch.loading": "Carregando estado do lote\u2026",
     "batch.retryFailed": "Tentar novamente as falhas",
     "batch.finished": "Lote conclu\xEDdo: {total} tarefas",
@@ -10208,8 +10215,8 @@
     "batch.title": "\u041F\u0430\u043A\u0435\u0442\u043D\u0430\u044F \u043E\u0440\u043A\u0435\u0441\u0442\u0440\u043E\u0432\u043A\u0430",
     "batch.styleTitle": "\u042D\u0442\u0430\u043B\u043E\u043D\u043D\u044B\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F (\u0440\u0435\u0444\u0435\u0440\u0435\u043D\u0441)",
     "batch.templateTitle": "\u0428\u0430\u0431\u043B\u043E\u043D\u043D\u044B\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F (\u0446\u0435\u043B\u044C)",
-    "batch.stylePicker": "\u0413\u0430\u043B\u0435\u0440\u0435\u044F \u044D\u0442\u0430\u043B\u043E\u043D\u043D\u044B\u0445 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439",
-    "batch.templatePicker": "\u0413\u0430\u043B\u0435\u0440\u0435\u044F \u0448\u0430\u0431\u043B\u043E\u043D\u043D\u044B\u0445 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439",
+    "batch.stylePicker": "\u0412\u0432\u043E\u0434 \u044D\u0442\u0430\u043B\u043E\u043D\u043D\u044B\u0445 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439",
+    "batch.templatePicker": "\u0412\u0432\u043E\u0434 \u0448\u0430\u0431\u043B\u043E\u043D\u043D\u044B\u0445 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439",
     "batch.galleryEmpty": "\u0413\u0430\u043B\u0435\u0440\u0435\u044F \u043F\u0443\u0441\u0442\u0430 \u2014 \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} \u0437\u0430\u0434\u0430\u0447",
     "batch.ratioEmpty": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0445\u043E\u0442\u044F \u0431\u044B \u043E\u0434\u043D\u043E \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0441 \u043A\u0430\u0436\u0434\u043E\u0439 \u0441\u0442\u043E\u0440\u043E\u043D\u044B",
@@ -10223,6 +10230,7 @@
     "batch.promptPlaceholder": "\u041F\u0440\u043E\u043C\u043F\u0442, \u043E\u0431\u0449\u0438\u0439 \u0434\u043B\u044F \u0432\u0441\u0435\u0445 \u043A\u043E\u043C\u0431\u0438\u043D\u0430\u0446\u0438\u0439",
     "batch.modelSection": "\u041C\u043E\u0434\u0435\u043B\u044C",
     "batch.progress": "\u041F\u0440\u043E\u0433\u0440\u0435\u0441\u0441 \u043F\u0430\u043A\u0435\u0442\u0430 {completed}/{total} (\u043E\u0448\u0438\u0431\u043E\u043A: {failed})",
+    "imageUploader.limitReached": "\u041D\u0435 \u0431\u043E\u043B\u0435\u0435 {count} \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439 \u043D\u0430 \u0441\u0442\u043E\u0440\u043E\u043D\u0443",
     "batch.loading": "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u044F \u043F\u0430\u043A\u0435\u0442\u0430\u2026",
     "batch.retryFailed": "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u043E\u0448\u0438\u0431\u043E\u0447\u043D\u044B\u0435",
     "batch.finished": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D: {total} \u0437\u0430\u0434\u0430\u0447",
@@ -11664,8 +11672,8 @@
     "batch.title": "Orchestrazione batch",
     "batch.styleTitle": "Immagini di stile (riferimento)",
     "batch.templateTitle": "Immagini modello (destinazione)",
-    "batch.stylePicker": "Galleria stili",
-    "batch.templatePicker": "Galleria modelli",
+    "batch.stylePicker": "Input immagini di stile",
+    "batch.templatePicker": "Input immagini modello",
     "batch.galleryEmpty": "La galleria \xE8 vuota \u2014 aggiungi prima le immagini",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} attivit\xE0",
     "batch.ratioEmpty": "Seleziona almeno un'immagine per lato",
@@ -11679,6 +11687,7 @@
     "batch.promptPlaceholder": "Prompt condiviso da tutte le combinazioni",
     "batch.modelSection": "Modello",
     "batch.progress": "Avanzamento {completed}/{total} ({failed} non riuscite)",
+    "imageUploader.limitReached": "Fino a {count} immagini per lato",
     "batch.loading": "Caricamento stato batch\u2026",
     "batch.retryFailed": "Riprova non riuscite",
     "batch.finished": "Batch completato: {total} attivit\xE0",
@@ -13120,8 +13129,8 @@
     "batch.title": "\u092C\u0948\u091A \u0911\u0930\u094D\u0915\u0947\u0938\u094D\u091F\u094D\u0930\u0947\u0936\u0928",
     "batch.styleTitle": "\u0938\u094D\u091F\u093E\u0907\u0932 \u091B\u0935\u093F\u092F\u093E\u0901 (\u0938\u0902\u0926\u0930\u094D\u092D)",
     "batch.templateTitle": "\u091F\u0947\u092E\u094D\u092A\u0932\u0947\u091F \u091B\u0935\u093F\u092F\u093E\u0901 (\u0932\u0915\u094D\u0937\u094D\u092F)",
-    "batch.stylePicker": "\u0938\u094D\u091F\u093E\u0907\u0932 \u0917\u0948\u0932\u0930\u0940",
-    "batch.templatePicker": "\u091F\u0947\u092E\u094D\u092A\u0932\u0947\u091F \u0917\u0948\u0932\u0930\u0940",
+    "batch.stylePicker": "\u0936\u0948\u0932\u0940 \u091B\u0935\u093F \u0907\u0928\u092A\u0941\u091F",
+    "batch.templatePicker": "\u091F\u0947\u092E\u094D\u092A\u0932\u0947\u091F \u091B\u0935\u093F \u0907\u0928\u092A\u0941\u091F",
     "batch.galleryEmpty": "\u0917\u0948\u0932\u0930\u0940 \u0916\u093E\u0932\u0940 \u0939\u0948 \u2014 \u092A\u0939\u0932\u0947 \u091A\u093F\u0924\u094D\u0930 \u091C\u094B\u0921\u093C\u0947\u0902",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} \u0915\u093E\u0930\u094D\u092F",
     "batch.ratioEmpty": "\u092A\u094D\u0930\u0924\u094D\u092F\u0947\u0915 \u0913\u0930 \u0915\u092E \u0938\u0947 \u0915\u092E \u090F\u0915 \u091A\u093F\u0924\u094D\u0930 \u091A\u0941\u0928\u0947\u0902",
@@ -13135,6 +13144,7 @@
     "batch.promptPlaceholder": "\u0938\u092D\u0940 \u0938\u0902\u092F\u094B\u091C\u0928\u094B\u0902 \u092E\u0947\u0902 \u0938\u093E\u091D\u093E \u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F",
     "batch.modelSection": "\u092E\u0949\u0921\u0932",
     "batch.progress": "\u092A\u094D\u0930\u0917\u0924\u093F {completed}/{total} ({failed} \u0935\u093F\u092B\u0932)",
+    "imageUploader.limitReached": "\u092A\u094D\u0930\u0924\u093F \u092A\u0915\u094D\u0937 \u0905\u0927\u093F\u0915\u0924\u092E {count} \u091A\u093F\u0924\u094D\u0930",
     "batch.loading": "\u092C\u0948\u091A \u0938\u094D\u0925\u093F\u0924\u093F \u0932\u094B\u0921 \u0939\u094B \u0930\u0939\u0940 \u0939\u0948\u2026",
     "batch.retryFailed": "\u0935\u093F\u092B\u0932 \u0915\u093E\u0930\u094D\u092F \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938",
     "batch.finished": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923: {total} \u0915\u093E\u0930\u094D\u092F",
@@ -14576,8 +14586,8 @@
     "batch.title": "\u0110i\u1EC1u ph\u1ED1i h\xE0ng lo\u1EA1t",
     "batch.styleTitle": "\u1EA2nh ki\u1EC3u (tham chi\u1EBFu)",
     "batch.templateTitle": "\u1EA2nh m\u1EABu (\u0111\xEDch)",
-    "batch.stylePicker": "Th\u01B0 vi\u1EC7n \u1EA3nh ki\u1EC3u",
-    "batch.templatePicker": "Th\u01B0 vi\u1EC7n \u1EA3nh m\u1EABu",
+    "batch.stylePicker": "\u0110\u1EA7u v\xE0o \u1EA3nh ki\u1EC3u",
+    "batch.templatePicker": "\u0110\u1EA7u v\xE0o \u1EA3nh m\u1EABu",
     "batch.galleryEmpty": "Th\u01B0 vi\u1EC7n tr\u1ED1ng \u2014 h\xE3y th\xEAm \u1EA3nh tr\u01B0\u1EDBc",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} t\xE1c v\u1EE5",
     "batch.ratioEmpty": "Ch\u1ECDn \xEDt nh\u1EA5t m\u1ED9t \u1EA3nh \u1EDF m\u1ED7i b\xEAn",
@@ -14591,6 +14601,7 @@
     "batch.promptPlaceholder": "Prompt d\xF9ng chung cho m\u1ECDi t\u1ED5 h\u1EE3p",
     "batch.modelSection": "M\xF4 h\xECnh",
     "batch.progress": "Ti\u1EBFn \u0111\u1ED9 {completed}/{total} ({failed} th\u1EA5t b\u1EA1i)",
+    "imageUploader.limitReached": "T\u1ED1i \u0111a {count} \u1EA3nh m\u1ED7i b\xEAn",
     "batch.loading": "\u0110ang t\u1EA3i tr\u1EA1ng th\xE1i l\xF4\u2026",
     "batch.retryFailed": "Th\u1EED l\u1EA1i m\u1EE5c th\u1EA5t b\u1EA1i",
     "batch.finished": "Ho\xE0n t\u1EA5t l\xF4: {total} t\xE1c v\u1EE5",
@@ -16032,8 +16043,8 @@
     "batch.title": "\u6279\u91CF\u7F16\u6392",
     "batch.styleTitle": "\u6B3E\u5F0F\u56FE\uFF08\u53C2\u8003\uFF09",
     "batch.templateTitle": "\u6A21\u677F\u56FE\uFF08\u76EE\u6807\uFF09",
-    "batch.stylePicker": "\u6B3E\u5F0F\u56FE\u56FE\u5E93",
-    "batch.templatePicker": "\u6A21\u677F\u56FE\u56FE\u5E93",
+    "batch.stylePicker": "\u6B3E\u5F0F\u56FE\u8F93\u5165",
+    "batch.templatePicker": "\u6A21\u677F\u56FE\u8F93\u5165",
     "batch.galleryEmpty": "\u56FE\u5E93\u4E3A\u7A7A\uFF0C\u8BF7\u5148\u6DFB\u52A0\u56FE\u7247",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} \u7EBF\u7A0B",
     "batch.ratioEmpty": "\u4E24\u4FA7\u5404\u9009\u81F3\u5C11\u4E00\u5F20\u56FE\u7247",
@@ -16047,6 +16058,7 @@
     "batch.promptPlaceholder": "\u6240\u6709\u7EC4\u5408\u5171\u7528\u7684\u63D0\u793A\u8BCD",
     "batch.modelSection": "\u6A21\u578B",
     "batch.progress": "\u6279\u91CF\u8FDB\u5EA6 {completed}/{total}\uFF08\u5931\u8D25 {failed}\uFF09",
+    "imageUploader.limitReached": "\u6BCF\u4FA7\u6700\u591A {count} \u5F20\u56FE\u7247",
     "batch.loading": "\u52A0\u8F7D\u6279\u91CF\u72B6\u6001\u2026",
     "batch.retryFailed": "\u91CD\u8BD5\u5931\u8D25",
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u4E2A\u4EFB\u52A1",
@@ -17488,8 +17500,8 @@
     "batch.title": "\u6279\u91CF\u7DE8\u6392",
     "batch.styleTitle": "\u6B3E\u5F0F\u5716\uFF08\u53C3\u8003\uFF09",
     "batch.templateTitle": "\u6A21\u677F\u5716\uFF08\u76EE\u6A19\uFF09",
-    "batch.stylePicker": "\u6B3E\u5F0F\u5716\u5716\u5EAB",
-    "batch.templatePicker": "\u6A21\u677F\u5716\u5716\u5EAB",
+    "batch.stylePicker": "\u6B3E\u5F0F\u5716\u8F38\u5165",
+    "batch.templatePicker": "\u6A21\u677F\u5716\u8F38\u5165",
     "batch.galleryEmpty": "\u5716\u5EAB\u70BA\u7A7A\uFF0C\u8ACB\u5148\u65B0\u589E\u5716\u7247",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} \u7DDA\u7A0B",
     "batch.ratioEmpty": "\u5169\u5074\u5404\u9078\u81F3\u5C11\u4E00\u5F35\u5716\u7247",
@@ -17503,6 +17515,7 @@
     "batch.promptPlaceholder": "\u6240\u6709\u7D44\u5408\u5171\u7528\u7684\u63D0\u793A\u8A5E",
     "batch.modelSection": "\u6A21\u578B",
     "batch.progress": "\u6279\u91CF\u9032\u5EA6 {completed}/{total}\uFF08\u5931\u6557 {failed}\uFF09",
+    "imageUploader.limitReached": "\u6BCF\u5074\u6700\u591A {count} \u5F35\u5716\u7247",
     "batch.loading": "\u8F09\u5165\u6279\u91CF\u72C0\u614B\u2026",
     "batch.retryFailed": "\u91CD\u8A66\u5931\u6557",
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
@@ -18944,8 +18957,8 @@
     "batch.title": "\u6279\u91CF\u7DE8\u6392",
     "batch.styleTitle": "\u6B3E\u5F0F\u5716\uFF08\u53C3\u8003\uFF09",
     "batch.templateTitle": "\u6A21\u677F\u5716\uFF08\u76EE\u6A19\uFF09",
-    "batch.stylePicker": "\u6B3E\u5F0F\u5716\u5716\u5EAB",
-    "batch.templatePicker": "\u6A21\u677F\u5716\u5716\u5EAB",
+    "batch.stylePicker": "\u6B3E\u5F0F\u5716\u8F38\u5165",
+    "batch.templatePicker": "\u6A21\u677F\u5716\u8F38\u5165",
     "batch.galleryEmpty": "\u5716\u5EAB\u70BA\u7A7A\uFF0C\u8ACB\u5148\u65B0\u589E\u5716\u7247",
     "batch.ratioPreview": "{style} \xD7 {template} = {total} \u7DDA\u7A0B",
     "batch.ratioEmpty": "\u5169\u5074\u5404\u9078\u81F3\u5C11\u4E00\u5F35\u5716\u7247",
@@ -18959,6 +18972,7 @@
     "batch.promptPlaceholder": "\u6240\u6709\u7D44\u5408\u5171\u7528\u7684\u63D0\u793A\u8A5E",
     "batch.modelSection": "\u6A21\u578B",
     "batch.progress": "\u6279\u91CF\u9032\u5EA6 {completed}/{total}\uFF08\u5931\u6557 {failed}\uFF09",
+    "imageUploader.limitReached": "\u6BCF\u5074\u6700\u591A {count} \u5F35\u5716\u7247",
     "batch.loading": "\u8F09\u5165\u6279\u91CF\u72C0\u614B\u2026",
     "batch.retryFailed": "\u91CD\u8A66\u5931\u6557",
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
@@ -21929,6 +21943,8 @@
       mode: "generate",
       batchStyleIds: [],
       batchTemplateIds: [],
+      batchStyleSources: [],
+      batchTemplateSources: [],
       batchSubmitting: false,
       batchLastBatchId: null,
       images: [],
@@ -30590,14 +30606,24 @@
   }
 
   // codex_image/webui/frontend/src/batch-cartesian-state.ts
-  function toggleBatchSelection(state8, side, itemId) {
-    const key2 = side === "style" ? "batchStyleIds" : "batchTemplateIds";
-    const current = state8[key2];
-    state8[key2] = current.includes(itemId) ? current.filter((id) => id !== itemId) : [...current, itemId];
-  }
   function clearBatchSelection(state8, side) {
-    if (!side || side === "style") state8.batchStyleIds = [];
-    if (!side || side === "template") state8.batchTemplateIds = [];
+    if (!side || side === "style") {
+      state8.batchStyleIds = [];
+      state8.batchStyleSources = [];
+    }
+    if (!side || side === "template") {
+      state8.batchTemplateIds = [];
+      state8.batchTemplateSources = [];
+    }
+  }
+  function setBatchSideSources(state8, side, sources) {
+    if (side === "style") {
+      state8.batchStyleSources = sources.slice();
+      state8.batchStyleIds = sources.map((source) => source.key);
+      return;
+    }
+    state8.batchTemplateSources = sources.slice();
+    state8.batchTemplateIds = sources.map((source) => source.key);
   }
   function batchCombinationCount(state8) {
     return state8.batchStyleIds.length * state8.batchTemplateIds.length;
@@ -30606,85 +30632,446 @@
     state8.batchSubmitting = submitting;
   }
 
-  // codex_image/webui/frontend/src/gallery-picker.ts
-  function createGalleryPicker(options) {
+  // codex_image/webui/frontend/src/upload-thumbnails.ts
+  var MAX_PREVIEW_EDGE = 256;
+  var previewByFile = /* @__PURE__ */ new WeakMap();
+  var previousPreview = Promise.resolve();
+  async function createUploadThumbnail(file) {
+    let bitmap = null;
+    let image = null;
+    let imageUrl = "";
+    try {
+      if (typeof createImageBitmap === "function") {
+        try {
+          bitmap = await createImageBitmap(file, {
+            resizeWidth: MAX_PREVIEW_EDGE,
+            resizeQuality: "high"
+          });
+        } catch (_) {
+        }
+      }
+      if (!bitmap) {
+        imageUrl = URL.createObjectURL(file);
+        image = new Image();
+        image.decoding = "async";
+        image.src = imageUrl;
+        await image.decode();
+      }
+      const source = bitmap || image;
+      if (!source) throw new Error("Image preview unavailable");
+      const sourceWidth = bitmap?.width || image?.naturalWidth || 0;
+      const sourceHeight = bitmap?.height || image?.naturalHeight || 0;
+      if (!sourceWidth || !sourceHeight) throw new Error("Image preview has no dimensions");
+      const scale = Math.min(1, MAX_PREVIEW_EDGE / Math.max(sourceWidth, sourceHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+      canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Image preview canvas unavailable");
+      context.drawImage(source, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/webp", 0.82);
+    } finally {
+      bitmap?.close();
+      if (imageUrl) URL.revokeObjectURL(imageUrl);
+    }
+  }
+  function uploadThumbnailUrl(file) {
+    const existing = previewByFile.get(file);
+    if (existing) return existing;
+    const pending = previousPreview.then(() => createUploadThumbnail(file));
+    previousPreview = pending.then(() => void 0, () => void 0);
+    previewByFile.set(file, pending);
+    return pending;
+  }
+
+  // codex_image/webui/frontend/src/image-uploader.ts
+  var svgUse = (icon) => `<svg data-ui-icon="${icon}" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#${icon}"/></svg>`;
+  function isImageFile(file) {
+    if (!file) return false;
+    if (String(file.type || "").startsWith("image/")) return true;
+    return /\.(avif|bmp|gif|heic|heif|jpe?g|png|tiff?|webp)$/i.test(String(file.name || ""));
+  }
+  function uploaderGallerySource(item, categoryLabel3) {
+    return {
+      kind: "gallery",
+      id: item.id,
+      name: item.name,
+      category: item.category,
+      category_name: item.category_name || categoryLabel3(item.category),
+      image_url: item.image_url || "",
+      previewUrl: item.image_url || "",
+      missing: Boolean(item.missing)
+    };
+  }
+  function uploaderUploadSource(file) {
+    return {
+      kind: "upload",
+      file,
+      originalFile: file,
+      name: file.name,
+      previewUrl: URL.createObjectURL(file),
+      edited: false
+    };
+  }
+  function clipboardImageFilename(type, index) {
+    const extensionByType = {
+      "image/gif": "gif",
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp"
+    };
+    const extension = extensionByType[String(type || "").toLowerCase()] || "png";
+    const timestamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-");
+    return `clipboard-${timestamp}-${index + 1}.${extension}`;
+  }
+  function createImageUploader(options) {
+    const root = options.root;
+    const maxImages = Math.max(1, options.maxImages ?? 10);
+    let sources = [];
+    let drawerOpen = false;
     let activeCategory = "";
-    let scrollTop = 0;
-    function resolvedCategory() {
-      const categories = options.categories();
-      if (!categories.length) return "";
-      if (categories.some((category) => category.id === activeCategory)) return activeCategory;
-      return categories[0]?.id ?? "";
+    let destroyed = false;
+    const setStatus10 = (message, type) => {
+      options.onStatus?.(message, type);
+    };
+    root.classList.add("image-uploader-component");
+    root.innerHTML = `
+    <div class="image-uploader-workspace">
+      <div class="image-input-main image-uploader-main">
+        <div class="image-uploader-grid" data-uploader-grid>
+          <div class="image-strip" data-uploader-strip>
+            <div class="image-thumb-list" data-uploader-thumb-list>
+              <div class="image-thumb-items" data-uploader-thumb-items></div>
+            </div>
+            <div class="image-upload-source" role="button" tabindex="0" data-uploader-dropzone
+              aria-label="${escapeHtml(translate("imageInput.uploadImages"))}"
+              data-i18n-attr="aria-label:imageInput.uploadImages">
+              <label class="upload-tile">
+                <input type="file" accept="image/*" multiple data-uploader-input />
+                <span class="icon" aria-hidden="true">${svgUse("plus")}</span>
+                <span class="upload-title upload-title-full" data-i18n="imageInput.uploadImages">${escapeHtml(translate("imageInput.uploadImages"))}</span>
+                <span class="upload-title upload-title-compact" data-i18n="imageInput.uploadCompact">${escapeHtml(translate("imageInput.uploadCompact"))}</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="image-input-actions image-uploader-actions">
+        <button class="ghost-button icon-text-button text-sm" type="button" data-uploader-gallery>
+          <span class="button-icon">${svgUse("gallery")}</span>
+          <span data-i18n="gallery.quick">${escapeHtml(translate("gallery.quick"))}</span>
+        </button>
+        <button class="ghost-button icon-text-button text-sm quiet-danger-button" type="button" data-uploader-clear>
+          <span class="button-icon">${svgUse("trash")}</span>
+          <span data-i18n="action.clear">${escapeHtml(translate("action.clear"))}</span>
+        </button>
+      </div>
+    </div>
+    <div class="resource-sheet-backdrop hidden" data-uploader-drawer-backdrop></div>
+    <div class="resource-sheet image-uploader-drawer gallery-drawer-sheet" role="dialog" aria-modal="true" aria-hidden="true" data-uploader-drawer
+      aria-label="${escapeHtml(translate("gallery.title"))}" data-i18n-attr="aria-label:gallery.title">
+      <div class="resource-sheet-heading image-uploader-drawer-heading">
+        <strong data-i18n="gallery.title">${escapeHtml(translate("gallery.title"))}</strong>
+        <button class="ghost-button drawer-close-button" type="button" data-uploader-drawer-close
+          aria-label="${escapeHtml(translate("close.gallery"))}" title="${escapeHtml(translate("action.close"))}"
+          data-i18n-attr="aria-label:close.gallery;title:action.close">
+          <span class="drawer-close-icon">${svgUse("close")}</span>
+        </button>
+      </div>
+      <div class="gallery-drawer-category-tabs" data-uploader-drawer-tabs></div>
+      <div class="image-uploader-drawer-grid" data-uploader-drawer-grid></div>
+    </div>
+  `;
+    const grid = root.querySelector("[data-uploader-grid]");
+    const dropzone = root.querySelector("[data-uploader-dropzone]");
+    const input = root.querySelector("[data-uploader-input]");
+    const thumbItems = root.querySelector("[data-uploader-thumb-items]");
+    const drawer = root.querySelector("[data-uploader-drawer]");
+    const drawerBackdrop = root.querySelector("[data-uploader-drawer-backdrop]");
+    const drawerTabs = root.querySelector("[data-uploader-drawer-tabs]");
+    const drawerGrid = root.querySelector("[data-uploader-drawer-grid]");
+    const notifyChange = () => {
+      render2();
+      options.onChange(sources.slice());
+    };
+    const galleryItems2 = () => Array.isArray(options.galleryItems()) ? options.galleryItems() : [];
+    const categories = () => {
+      if (options.categories) return options.categories();
+      const seen = /* @__PURE__ */ new Map();
+      for (const item of galleryItems2()) {
+        const id = String(item.category || "");
+        if (!id || seen.has(id)) continue;
+        seen.set(id, item.category_name || options.categoryLabel(id) || id);
+      }
+      return Array.from(seen.entries()).map(([id, name]) => ({ id, name }));
+    };
+    const itemsInCategory = (categoryId) => {
+      const items = galleryItems2();
+      if (!categoryId) return items;
+      return items.filter((item) => item.category === categoryId);
+    };
+    const isSelectedGalleryId = (itemId) => sources.some((source) => source.kind === "gallery" && source.id === itemId);
+    function revokeUploadPreview(source) {
+      if (source.kind === "upload" && source.previewUrl?.startsWith("blob:")) {
+        URL.revokeObjectURL(source.previewUrl);
+      }
     }
-    function chipHtml(item, id) {
-      const name = item?.name || id;
-      const imageUrl = item?.image_url || "";
-      return `
-      <span class="gallery-picker-chip" data-picker-chip="${escapeHtml(id)}">
-        ${imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="">` : ""}
-        <span class="gallery-picker-chip-name">${escapeHtml(name)}</span>
-        <button class="gallery-picker-chip-remove" type="button" data-picker-remove="${escapeHtml(id)}" aria-label="${escapeHtml(translate("action.clear"))}">\xD7</button>
-      </span>
-    `;
+    function addFiles(files, options_ = {}) {
+      const imageFiles = Array.from(files || []).filter(isImageFile);
+      if (!imageFiles.length) return false;
+      const room = Math.max(0, maxImages - sources.length);
+      const accepted = imageFiles.slice(0, room);
+      if (!accepted.length) {
+        setStatus10(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
+        return false;
+      }
+      sources.push(...accepted.map(uploaderUploadSource));
+      if (accepted.length < imageFiles.length) {
+        setStatus10(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
+      } else if (options_.successMessage) {
+        setStatus10(options_.successMessage(accepted.length), "ok");
+      }
+      notifyChange();
+      return true;
     }
-    function cardHtml(item, selected) {
-      return `
-      <button class="gallery-picker-card${selected ? " selected" : ""}" type="button"
-        data-picker-pick="${escapeHtml(item.id)}"
-        aria-pressed="${selected ? "true" : "false"}"
-        title="${escapeHtml(item.name || "")}">
-        <img src="${escapeHtml(item.image_url || "")}" alt="${escapeHtml(item.name || "")}" loading="lazy" decoding="async" draggable="false">
-        <span class="gallery-picker-card-name">${escapeHtml(item.name || "")}</span>
-      </button>
-    `;
+    function toggleGalleryItem(item) {
+      const existingIndex = sources.findIndex((source) => source.kind === "gallery" && source.id === item.id);
+      if (existingIndex >= 0) {
+        sources.splice(existingIndex, 1);
+        notifyChange();
+        return;
+      }
+      if (sources.length >= maxImages) {
+        setStatus10(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
+        return;
+      }
+      sources.push(uploaderGallerySource(item, options.categoryLabel));
+      notifyChange();
     }
-    function bind(container) {
-      container.querySelectorAll("[data-picker-category]").forEach((button) => {
-        button.addEventListener("click", () => {
-          activeCategory = button.dataset.pickerCategory || activeCategory;
-          render2();
-        });
-      });
-      container.querySelectorAll("[data-picker-pick]").forEach((button) => {
-        button.addEventListener("click", () => {
-          scrollTop = gridElement()?.scrollTop ?? 0;
-          options.onToggle(button.dataset.pickerPick || "");
-        });
-      });
-      container.querySelectorAll("[data-picker-remove]").forEach((button) => {
-        button.addEventListener("click", () => {
-          scrollTop = gridElement()?.scrollTop ?? 0;
-          options.onToggle(button.dataset.pickerRemove || "");
-        });
-      });
+    function removeAt(index) {
+      const removed = sources[index];
+      if (!removed) return;
+      revokeUploadPreview(removed);
+      sources.splice(index, 1);
+      notifyChange();
     }
-    function gridElement() {
-      return options.root.querySelector(".gallery-picker-grid");
+    function clearAll() {
+      sources.forEach(revokeUploadPreview);
+      sources = [];
+      notifyChange();
     }
     function render2() {
-      const category = resolvedCategory();
-      activeCategory = category;
-      const selected = options.selectedIds();
-      const selectedSet = new Set(selected);
-      const allItems = options.categories().length ? options.items("") : [];
-      const items = category ? options.items(category) : [];
-      const categories = options.categories();
-      const findItem = (id) => items.find((item) => item.id === id) || allItems.find((item) => item.id === id);
-      const chips = selected.length ? `<div class="gallery-picker-chips" aria-live="polite">${selected.map((id) => chipHtml(findItem(id), id)).join("")}</div>` : "";
-      const tabs = categories.length > 1 ? `<div class="gallery-picker-tabs" role="group" aria-label="${escapeHtml(translate("gallery.categories"))}">${categories.map((entry) => `
-          <button class="gallery-picker-tab${entry.id === category ? " active" : ""}" type="button"
-            data-picker-category="${escapeHtml(entry.id)}"
-            aria-pressed="${entry.id === category ? "true" : "false"}">${escapeHtml(options.categoryLabel(entry.id))}</button>
-        `).join("")}</div>` : "";
-      const grid = items.length ? `<div class="gallery-picker-grid">${items.map((item) => cardHtml(item, selectedSet.has(item.id))).join("")}</div>` : `<div class="gallery-picker-grid"><div class="gallery-picker-empty">${escapeHtml(options.emptyLabel ? options.emptyLabel() : translate("gallery.emptyCategory"))}</div></div>`;
-      options.root.innerHTML = `${chips}${tabs}${grid}`;
-      const gridEl = gridElement();
-      if (gridEl) gridEl.scrollTop = scrollTop;
-      bind(options.root);
+      if (destroyed) return;
+      const hasInputs = Boolean(sources.length);
+      grid.classList.toggle("has-inputs", hasInputs);
+      thumbItems.innerHTML = "";
+      sources.forEach((source, index) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = `thumb ${source.kind === "gallery" ? "gallery-thumb" : "upload-thumb"}${source.missing ? " missing-thumb" : ""}`;
+        const image = document.createElement("img");
+        const isUploadedImage = source.kind === "upload" && source.file instanceof File;
+        const preserveAnimation = isUploadedImage && (/^image\/gif$/i.test(source.file.type) || /\.gif$/i.test(source.file.name));
+        if (source.kind === "gallery") {
+          image.src = source.image_url || source.previewUrl || "";
+        } else if (isUploadedImage && !preserveAnimation) {
+          if (source.thumbnail_url) {
+            image.src = source.thumbnail_url;
+          } else {
+            image.style.visibility = "hidden";
+            void uploadThumbnailUrl(source.file).then((thumbnailUrl) => {
+              source.thumbnail_url = thumbnailUrl;
+              if (!image.isConnected || !sources.includes(source)) return;
+              image.src = thumbnailUrl;
+              image.style.visibility = "";
+            }).catch(() => {
+              if (!image.isConnected || !sources.includes(source)) return;
+              image.src = source.previewUrl || "";
+              image.style.visibility = "";
+            });
+          }
+        } else if (source.previewUrl) {
+          image.src = source.previewUrl;
+        }
+        image.alt = source.name || translate("inputSource.uploadFallback");
+        wrapper.title = source.name || "";
+        const badge = document.createElement("span");
+        badge.className = "thumb-badge";
+        badge.textContent = source.kind === "gallery" ? options.categoryLabel(String(source.category || "")) : translate("imageInput.uploadBadge");
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "thumb-remove";
+        remove.setAttribute("aria-label", translate("imageInput.removeImage"));
+        remove.title = translate("imageInput.removeImage");
+        remove.innerHTML = `<span class="thumb-remove-icon" aria-hidden="true">${svgUse("close")}</span>`;
+        remove.addEventListener("click", (event) => {
+          event.stopPropagation();
+          removeAt(index);
+        });
+        wrapper.append(image, badge, remove);
+        thumbItems.append(wrapper);
+      });
+      if (drawerOpen) renderDrawer();
     }
+    function renderDrawer() {
+      const cats = categories();
+      if (!activeCategory || !cats.some((category) => category.id === activeCategory)) {
+        activeCategory = cats[0]?.id || "";
+      }
+      drawerTabs.innerHTML = cats.map((category) => `
+      <button class="quick-gallery-category${category.id === activeCategory ? " active" : ""}" type="button"
+        data-uploader-category="${escapeHtml(category.id)}">${escapeHtml(category.name)}</button>
+    `).join("");
+      drawerTabs.querySelectorAll("[data-uploader-category]").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeCategory = button.dataset.uploaderCategory || "";
+          renderDrawer();
+        });
+      });
+      const items = itemsInCategory(activeCategory);
+      if (!items.length) {
+        drawerGrid.innerHTML = `<div class="image-uploader-drawer-empty">${escapeHtml(formatTranslation("quickGallery.empty", { category: options.categoryLabel(activeCategory) || activeCategory }))}</div>`;
+        return;
+      }
+      drawerGrid.innerHTML = items.map((item) => `
+      <button type="button" class="image-uploader-drawer-card${isSelectedGalleryId(item.id) ? " selected" : ""}" data-uploader-item="${escapeHtml(item.id)}">
+        <img src="${escapeHtml(item.image_url || "")}" alt="${escapeHtml(item.name || "")}" loading="lazy" />
+        <span class="image-uploader-drawer-card-name">${escapeHtml(item.name || "")}</span>
+      </button>
+    `).join("");
+      drawerGrid.querySelectorAll("[data-uploader-item]").forEach((card) => {
+        card.addEventListener("click", () => {
+          const item = galleryItems2().find((candidate) => candidate.id === card.dataset.uploaderItem);
+          if (!item) return;
+          toggleGalleryItem(item);
+          card.classList.toggle("selected", isSelectedGalleryId(item.id));
+        });
+      });
+    }
+    function openDrawer() {
+      drawerOpen = true;
+      renderDrawer();
+      drawer.classList.add("open");
+      drawer.setAttribute("aria-hidden", "false");
+      drawerBackdrop.classList.remove("hidden");
+    }
+    function closeDrawer() {
+      if (!drawerOpen) return;
+      drawerOpen = false;
+      drawer.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+      drawerBackdrop.classList.add("hidden");
+    }
+    input.addEventListener("change", () => {
+      addFiles(input.files || [], {
+        successMessage: (count) => formatTranslation("inputSource.pastedCount", { count })
+      });
+      input.value = "";
+    });
+    dropzone.addEventListener("keydown", (event) => {
+      if (event.target !== dropzone || event.repeat) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        input.click();
+      }
+    });
+    const dataTransferHasFile = (dataTransfer) => {
+      if (!dataTransfer) return false;
+      if (Array.from(dataTransfer.types || []).includes("Files")) return true;
+      if (Array.from(dataTransfer.files || []).length > 0) return true;
+      return Array.from(dataTransfer.items || []).some((item) => item?.kind === "file");
+    };
+    const dataTransferFiles = (dataTransfer) => {
+      const files = Array.from(dataTransfer?.files || []);
+      if (files.length) return files;
+      return Array.from(dataTransfer?.items || []).filter((item) => item?.kind === "file").map((item) => item.getAsFile?.()).filter(Boolean);
+    };
+    const setDropActive = (active) => grid.classList.toggle("drag-over", active);
+    grid.addEventListener("dragenter", (event) => {
+      if (!dataTransferHasFile(event.dataTransfer ?? null)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setDropActive(true);
+    });
+    grid.addEventListener("dragover", (event) => {
+      const dataTransfer = event.dataTransfer;
+      if (!dataTransferHasFile(dataTransfer)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (dataTransfer) dataTransfer.dropEffect = "copy";
+      setDropActive(true);
+    });
+    grid.addEventListener("dragleave", (event) => {
+      const target = event.currentTarget;
+      const related = event.relatedTarget;
+      if (target && related && target.contains(related)) return;
+      setDropActive(false);
+    });
+    grid.addEventListener("drop", (event) => {
+      const dragEvent = event;
+      if (!dataTransferHasFile(dragEvent.dataTransfer)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setDropActive(false);
+      const files = dataTransferFiles(dragEvent.dataTransfer).filter(isImageFile);
+      if (!files.length) {
+        setStatus10(translate("inputSource.dropImagesOnly"), "error");
+        return;
+      }
+      addFiles(files, {
+        successMessage: (count) => formatTranslation("inputSource.droppedCount", { count })
+      });
+    });
+    const handlePaste = (event) => {
+      const files = Array.from(event.clipboardData?.items || []).filter((item) => item?.kind === "file" && item.type?.startsWith("image/")).map((item, index) => {
+        const file = item.getAsFile?.();
+        if (!file) return null;
+        const type = file.type || item.type || "image/png";
+        return new File([file], clipboardImageFilename(type, index), {
+          type,
+          lastModified: file.lastModified || Date.now()
+        });
+      }).filter(Boolean);
+      if (!files.length) return;
+      const target = event.target;
+      if (!target || !root.contains(target)) return;
+      event.preventDefault();
+      addFiles(files, {
+        successMessage: (count) => formatTranslation("inputSource.pastedCount", { count })
+      });
+    };
+    document.addEventListener("paste", handlePaste);
+    root.querySelector("[data-uploader-clear]").addEventListener("click", clearAll);
+    root.querySelector("[data-uploader-gallery]").addEventListener("click", () => {
+      if (drawerOpen) closeDrawer();
+      else openDrawer();
+    });
+    root.querySelector("[data-uploader-drawer-close]").addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+    const handleKeydown = (event) => {
+      if (event.key === "Escape" && drawerOpen) {
+        event.stopPropagation();
+        closeDrawer();
+      }
+    };
+    document.addEventListener("keydown", handleKeydown);
+    const relocalize = () => render2();
+    document.addEventListener(LOCALE_CHANGE_EVENT, relocalize);
+    render2();
     return {
+      sources: () => sources.slice(),
       render: render2,
-      activeCategory: () => activeCategory
+      refreshGallery: () => {
+        if (drawerOpen) renderDrawer();
+      },
+      destroy: () => {
+        destroyed = true;
+        sources.forEach(revokeUploadPreview);
+        sources = [];
+        document.removeEventListener("paste", handlePaste);
+        document.removeEventListener("keydown", handleKeydown);
+        document.removeEventListener(LOCALE_CHANGE_EVENT, relocalize);
+        root.innerHTML = "";
+      }
     };
   }
 
@@ -30713,16 +31100,8 @@
     const items = bridge10().state.galleryItems;
     return Array.isArray(items) ? items : [];
   }
-  function pickerCategories() {
-    const categories = bridge10().state.galleryCategories;
-    return Array.isArray(categories) ? categories : [];
-  }
-  function pickerItems(category) {
-    if (!category) return galleryItems();
-    return galleryItems().filter((item) => item.category === category);
-  }
   function categoryLabel2(categoryId) {
-    return legacyMethod10("categoryLabel", categoryId) || categoryId;
+    return String(legacyMethod10("categoryLabel", categoryId) || categoryId);
   }
   function promptInput() {
     return document.querySelector("#batchPromptInput");
@@ -30730,23 +31109,32 @@
   function parameterGridRoot() {
     return document.querySelector("#batchParameterGrid");
   }
-  var stylePicker = null;
-  var templatePicker = null;
+  var styleUploader = null;
+  var templateUploader = null;
   var initialized3 = false;
-  function makePicker(side, root) {
-    return createGalleryPicker({
+  function imageSourceKey(source) {
+    if (source.kind === "upload") return `upload:${source.file?.name || ""}:${source.file?.size || 0}:${source.file?.lastModified || 0}`;
+    return `${source.kind}:${source.id || ""}`;
+  }
+  function makeUploader(side, root) {
+    return createImageUploader({
       root,
-      categories: pickerCategories,
-      items: pickerItems,
-      selectedIds: () => side === "style" ? slice().batchStyleIds : slice().batchTemplateIds,
-      onToggle: (itemId) => {
-        toggleBatchSelection(slice(), side, itemId);
-        renderBatchOrchestrator();
-      },
+      galleryItems,
       categoryLabel: categoryLabel2,
-      emptyLabel: () => translate("batch.galleryEmpty")
+      maxImages: 10,
+      onStatus: (message, type) => setStatus9(message, type),
+      onChange: (sources) => {
+        setBatchSideSources(
+          slice(),
+          side,
+          sources.map((source) => ({ kind: source.kind, key: imageSourceKey(source) }))
+        );
+        uploaderSources.set(side, sources.slice());
+        renderBatchOrchestrator();
+      }
     });
   }
+  var uploaderSources = /* @__PURE__ */ new Map();
   function renderModelSelector() {
     legacyMethod10("renderModelSelectors");
   }
@@ -30768,13 +31156,11 @@
   }
   function renderBatchOrchestrator() {
     const state8 = bridge10().state;
-    const styleRoot = document.querySelector("#batchStylePicker");
-    const templateRoot = document.querySelector("#batchTemplatePicker");
+    const styleRoot = document.querySelector("#batchStyleUploader");
+    const templateRoot = document.querySelector("#batchTemplateUploader");
     if (!styleRoot || !templateRoot) return;
-    if (!stylePicker) stylePicker = makePicker("style", styleRoot);
-    if (!templatePicker) templatePicker = makePicker("template", templateRoot);
-    stylePicker.render();
-    templatePicker.render();
+    if (!styleUploader) styleUploader = makeUploader("style", styleRoot);
+    if (!templateUploader) templateUploader = makeUploader("template", templateRoot);
     const styleCount = state8.batchStyleIds.length;
     const templateCount = state8.batchTemplateIds.length;
     const total = batchCombinationCount(slice());
@@ -30796,6 +31182,10 @@
     }
     renderLastBatchIndicator();
   }
+  function refreshBatchUploaderGalleries() {
+    styleUploader?.refreshGallery();
+    templateUploader?.refreshGallery();
+  }
   function renderLastBatchIndicator() {
     const batchId = slice().batchLastBatchId;
     const link = document.querySelector("#batchHistoryLink");
@@ -30807,6 +31197,29 @@
       link.textContent = translate("batch.viewInHistory");
     }
   }
+  function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.addEventListener("load", () => resolve(String(reader.result || "")));
+      reader.addEventListener("error", () => reject(reader.error || new Error("File read failed")));
+      reader.readAsDataURL(file);
+    });
+  }
+  async function serializeSideSources(sources) {
+    const entries = [];
+    for (const source of sources) {
+      if (source.kind === "upload" && source.file instanceof File) {
+        entries.push({
+          kind: "upload",
+          data_url: await fileToDataUrl(source.file),
+          name: source.file.name
+        });
+      } else if (source.kind === "gallery" && source.id) {
+        entries.push({ kind: "gallery", id: String(source.id) });
+      }
+    }
+    return entries;
+  }
   async function submitBatch() {
     const state8 = bridge10().state;
     if (state8.batchSubmitting) return;
@@ -30816,9 +31229,9 @@
       promptInput()?.focus();
       return;
     }
-    const styleIds = state8.batchStyleIds.slice();
-    const templateIds = state8.batchTemplateIds.slice();
-    if (!styleIds.length || !templateIds.length) {
+    const styleSources = uploaderSources.get("style") || [];
+    const templateSources = uploaderSources.get("template") || [];
+    if (!styleSources.length || !templateSources.length) {
       setStatus9(translate("batch.selectionRequired"), "error");
       return;
     }
@@ -30826,25 +31239,25 @@
       setStatus9(translate("modelSelection.providerUnavailable"), "error");
       return;
     }
-    const selection = currentGenerationSelection();
-    const payload = {
-      reference_asset_ids: styleIds,
-      template_asset_ids: templateIds,
-      prompt,
-      prompt_for_model: prompt,
-      ui_language: currentLocaleCode(),
-      canonical_model_id: selection.canonicalModelId,
-      provider_id: selection.providerId,
-      binding_id: selection.bindingId,
-      parameters_json: JSON.stringify(selection.parameters)
-    };
-    if (isGptImageModel(state8.generationCatalog, state8.selectedModelId)) {
-      payload.main_model = "";
-      payload.prompt_fidelity = "strict";
-    }
     setBatchSubmitting(slice(), true);
     renderBatchOrchestrator();
     try {
+      const selection = currentGenerationSelection();
+      const payload = {
+        reference_images: await serializeSideSources(styleSources),
+        template_images: await serializeSideSources(templateSources),
+        prompt,
+        prompt_for_model: prompt,
+        ui_language: currentLocaleCode(),
+        canonical_model_id: selection.canonicalModelId,
+        provider_id: selection.providerId,
+        binding_id: selection.bindingId,
+        parameters_json: JSON.stringify(selection.parameters)
+      };
+      if (isGptImageModel(state8.generationCatalog, state8.selectedModelId)) {
+        payload.main_model = "";
+        payload.prompt_fidelity = "strict";
+      }
       const response = await fetch("/api/batch-generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -30860,6 +31273,11 @@
       slice().batchLastBatchId = String(data.batch_id);
       setStatus9(formatTranslation("batch.submitted", { total: data.total }), "ok");
       clearBatchSelection(slice());
+      uploaderSources.clear();
+      styleUploader?.destroy();
+      templateUploader?.destroy();
+      styleUploader = null;
+      templateUploader = null;
       await window.refreshQueue?.();
     } catch (error) {
       setStatus9(error instanceof Error ? error.message : translate("batch.submitFailed"), "error");
@@ -30889,6 +31307,11 @@
     document.querySelector("#batchSubmitButton")?.addEventListener("click", requestBatchSubmit);
     document.querySelector("#batchClearSelectionButton")?.addEventListener("click", () => {
       clearBatchSelection(slice());
+      uploaderSources.clear();
+      styleUploader?.destroy();
+      templateUploader?.destroy();
+      styleUploader = null;
+      templateUploader = null;
       renderBatchOrchestrator();
     });
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
@@ -31027,7 +31450,10 @@
   methods.refreshApiSettings?.();
   void methods.refreshGenerationCatalog?.().then?.(() => renderBatchOrchestrator());
   void methods.refreshHealth?.().then?.(() => renderBatchOrchestrator());
-  void methods.refreshGallery?.()?.then?.(() => renderBatchOrchestrator());
+  void methods.refreshGallery?.()?.then?.(() => {
+    refreshBatchUploaderGalleries();
+    renderBatchOrchestrator();
+  });
   methods.openSystemSettingsFromUrl?.();
   var realtimeStarted = window.startRealtimeUpdates?.();
   if (!realtimeStarted) {

@@ -128,8 +128,8 @@ class BatchCartesianEndToEndTests(unittest.TestCase):
                     "POST",
                     f"{base}/api/batch-generate",
                     {
-                        "reference_asset_ids": asset_ids[:2],
-                        "template_asset_ids": asset_ids[2:],
+                        "reference_images": [{"kind": "gallery", "id": image_id} for image_id in asset_ids[:2]],
+                        "template_images": [{"kind": "gallery", "id": image_id} for image_id in asset_ids[2:]],
                         "prompt": "cartesian batch e2e",
                         "ui_language": "zh-CN",
                         "canonical_model_id": "gpt-image-2",

@@ -36,6 +36,8 @@ export function createDefaultState(): WebUIState {
   mode: "generate",
   batchStyleIds: [],
   batchTemplateIds: [],
+  batchStyleSources: [],
+  batchTemplateSources: [],
   batchSubmitting: false,
   batchLastBatchId: null,
   images: [],

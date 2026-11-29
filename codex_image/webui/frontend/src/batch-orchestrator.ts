@@ -1,17 +1,21 @@
-// Batch cartesian orchestration surface: dual-pane gallery multi-select
-// (style x template) rendered through the shared gallery-picker component,
-// combination preview, and submission to POST /api/batch-generate. Batch
-// progress, grouping and failed retries live in the unified history page;
-// this module only tracks the most recently submitted batch as a lightweight
-// indicator. State mutations go through the batch-cartesian-state slice.
+// Batch cartesian orchestration surface: each pane (style x template) mounts
+// one instance of the reusable reference-image uploader component — the same
+// upload tile + thumbnail strip + gallery drawer interaction as the main
+// composer's reference input — and batch submission expands the two source
+// lists through POST /api/batch-generate. Batch progress, grouping and failed
+// retries live in the unified history page; this module only tracks the most
+// recently submitted batch as a lightweight indicator. State mutations go
+// through the batch-cartesian-state slice.
 import {
   batchCombinationCount,
   clearBatchSelection,
+  setBatchSideSources,
   setBatchSubmitting,
-  toggleBatchSelection,
   type BatchCartesianStateSlice,
+  type BatchSide,
+  type BatchSourceRef,
 } from "./batch-cartesian-state";
-import { createGalleryPicker, type GalleryPickerHandle } from "./gallery-picker";
+import { createImageUploader, type ImageUploaderHandle, type ImageUploaderSource } from "./image-uploader";
 import { currentGenerationSelection } from "./generation-request";
 import { renderInteractiveParameterDefinitionsInto } from "./model-parameters";
 import { isGptImageModel } from "./gpt-image-family";
@@ -23,7 +27,7 @@ const BATCH_CONFIRM_THRESHOLD = 20;
 function bridge() { return getLegacyBridge(); }
 function slice(): BatchCartesianStateSlice { return bridge().state; }
 
-function legacyMethod(name: string, ...args: any[]): any {
+function legacyMethod(name: string, ...args: unknown[]): unknown {
   return bridge().methods[name]?.(...args);
 }
 
@@ -37,23 +41,13 @@ export function batchCombinationPreviewText(styleCount: number, templateCount: n
   });
 }
 
-function galleryItems(): any[] {
+function galleryItems(): Array<Record<string, unknown>> {
   const items = bridge().state.galleryItems;
   return Array.isArray(items) ? items : [];
 }
 
-function pickerCategories(): Array<{ id: string; name: string }> {
-  const categories = bridge().state.galleryCategories;
-  return Array.isArray(categories) ? categories : [];
-}
-
-function pickerItems(category: string): any[] {
-  if (!category) return galleryItems();
-  return galleryItems().filter((item) => item.category === category);
-}
-
 function categoryLabel(categoryId: string): string {
-  return legacyMethod("categoryLabel", categoryId) || categoryId;
+  return String(legacyMethod("categoryLabel", categoryId) || categoryId);
 }
 
 function promptInput(): HTMLTextAreaElement | null {
@@ -64,24 +58,38 @@ function parameterGridRoot(): HTMLElement | null {
   return document.querySelector<HTMLElement>("#batchParameterGrid");
 }
 
-let stylePicker: GalleryPickerHandle | null = null;
-let templatePicker: GalleryPickerHandle | null = null;
+let styleUploader: ImageUploaderHandle | null = null;
+let templateUploader: ImageUploaderHandle | null = null;
 let initialized = false;
 
-function makePicker(side: "style" | "template", root: HTMLElement): GalleryPickerHandle {
-  return createGalleryPicker({
+function imageSourceKey(source: ImageUploaderSource): string {
+  if (source.kind === "upload") return `upload:${source.file?.name || ""}:${source.file?.size || 0}:${source.file?.lastModified || 0}`;
+  return `${source.kind}:${source.id || ""}`;
+}
+
+function makeUploader(side: BatchSide, root: HTMLElement): ImageUploaderHandle {
+  return createImageUploader({
     root,
-    categories: pickerCategories,
-    items: pickerItems,
-    selectedIds: () => (side === "style" ? slice().batchStyleIds : slice().batchTemplateIds),
-    onToggle: (itemId) => {
-      toggleBatchSelection(slice(), side, itemId);
+    galleryItems,
+    categoryLabel,
+    maxImages: 10,
+    onStatus: (message, type) => setStatus(message, type),
+    onChange: (sources) => {
+      setBatchSideSources(
+        slice(),
+        side,
+        sources.map((source): BatchSourceRef => ({ kind: source.kind, key: imageSourceKey(source) })),
+      );
+      uploaderSources.set(side, sources.slice());
       renderBatchOrchestrator();
     },
-    categoryLabel,
-    emptyLabel: () => translate("batch.galleryEmpty"),
   });
 }
+
+// Per-side live source objects (files + gallery refs). The slice stores only
+// serializable refs; the full objects (with File handles) live here because
+// they are inherently session-local.
+const uploaderSources = new Map<BatchSide, ImageUploaderSource[]>();
 
 function renderModelSelector(): void {
   legacyMethod("renderModelSelectors");
@@ -91,7 +99,7 @@ function renderParameterGrid(): void {
   const state = bridge().state;
   const root = parameterGridRoot();
   if (!root) return;
-  const model = state.generationCatalog?.models.find((item: any) => item.id === state.selectedModelId);
+  const model = state.generationCatalog?.models.find((item) => item.id === state.selectedModelId);
   if (!model) {
     root.replaceChildren();
     return;
@@ -106,13 +114,11 @@ function renderParameterGrid(): void {
 
 export function renderBatchOrchestrator(): void {
   const state = bridge().state;
-  const styleRoot = document.querySelector<HTMLElement>("#batchStylePicker");
-  const templateRoot = document.querySelector<HTMLElement>("#batchTemplatePicker");
+  const styleRoot = document.querySelector<HTMLElement>("#batchStyleUploader");
+  const templateRoot = document.querySelector<HTMLElement>("#batchTemplateUploader");
   if (!styleRoot || !templateRoot) return;
-  if (!stylePicker) stylePicker = makePicker("style", styleRoot);
-  if (!templatePicker) templatePicker = makePicker("template", templateRoot);
-  stylePicker.render();
-  templatePicker.render();
+  if (!styleUploader) styleUploader = makeUploader("style", styleRoot);
+  if (!templateUploader) templateUploader = makeUploader("template", templateRoot);
 
   const styleCount = state.batchStyleIds.length;
   const templateCount = state.batchTemplateIds.length;
@@ -140,6 +146,11 @@ export function renderBatchOrchestrator(): void {
   renderLastBatchIndicator();
 }
 
+export function refreshBatchUploaderGalleries(): void {
+  styleUploader?.refreshGallery();
+  templateUploader?.refreshGallery();
+}
+
 function renderLastBatchIndicator(): void {
   const batchId = slice().batchLastBatchId;
   const link = document.querySelector<HTMLAnchorElement>("#batchHistoryLink");
@@ -152,6 +163,32 @@ function renderLastBatchIndicator(): void {
   }
 }
 
+function fileToDataUrl(file: File): Promise<string> {
+  // Executor form required: the bundle target (es2020) predates Promise.withResolvers.
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener("load", () => resolve(String(reader.result || "")));
+    reader.addEventListener("error", () => reject(reader.error || new Error("File read failed")));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function serializeSideSources(sources: ImageUploaderSource[]): Promise<Array<Record<string, string>>> {
+  const entries: Array<Record<string, string>> = [];
+  for (const source of sources) {
+    if (source.kind === "upload" && source.file instanceof File) {
+      entries.push({
+        kind: "upload",
+        data_url: await fileToDataUrl(source.file),
+        name: source.file.name,
+      });
+    } else if (source.kind === "gallery" && source.id) {
+      entries.push({ kind: "gallery", id: String(source.id) });
+    }
+  }
+  return entries;
+}
+
 async function submitBatch(): Promise<void> {
   const state = bridge().state;
   if (state.batchSubmitting) return;
@@ -161,9 +198,9 @@ async function submitBatch(): Promise<void> {
     promptInput()?.focus();
     return;
   }
-  const styleIds = state.batchStyleIds.slice();
-  const templateIds = state.batchTemplateIds.slice();
-  if (!styleIds.length || !templateIds.length) {
+  const styleSources = uploaderSources.get("style") || [];
+  const templateSources = uploaderSources.get("template") || [];
+  if (!styleSources.length || !templateSources.length) {
     setStatus(translate("batch.selectionRequired"), "error");
     return;
   }
@@ -171,25 +208,25 @@ async function submitBatch(): Promise<void> {
     setStatus(translate("modelSelection.providerUnavailable"), "error");
     return;
   }
-  const selection = currentGenerationSelection();
-  const payload: Record<string, any> = {
-    reference_asset_ids: styleIds,
-    template_asset_ids: templateIds,
-    prompt,
-    prompt_for_model: prompt,
-    ui_language: currentLocaleCode(),
-    canonical_model_id: selection.canonicalModelId,
-    provider_id: selection.providerId,
-    binding_id: selection.bindingId,
-    parameters_json: JSON.stringify(selection.parameters),
-  };
-  if (isGptImageModel(state.generationCatalog, state.selectedModelId)) {
-    payload.main_model = "";
-    payload.prompt_fidelity = "strict";
-  }
   setBatchSubmitting(slice(), true);
   renderBatchOrchestrator();
   try {
+    const selection = currentGenerationSelection();
+    const payload: Record<string, unknown> = {
+      reference_images: await serializeSideSources(styleSources),
+      template_images: await serializeSideSources(templateSources),
+      prompt,
+      prompt_for_model: prompt,
+      ui_language: currentLocaleCode(),
+      canonical_model_id: selection.canonicalModelId,
+      provider_id: selection.providerId,
+      binding_id: selection.bindingId,
+      parameters_json: JSON.stringify(selection.parameters),
+    };
+    if (isGptImageModel(state.generationCatalog, state.selectedModelId)) {
+      payload.main_model = "";
+      payload.prompt_fidelity = "strict";
+    }
     const response = await fetch("/api/batch-generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -207,6 +244,11 @@ async function submitBatch(): Promise<void> {
     slice().batchLastBatchId = String(data.batch_id);
     setStatus(formatTranslation("batch.submitted", { total: data.total }), "ok");
     clearBatchSelection(slice());
+    uploaderSources.clear();
+    styleUploader?.destroy();
+    templateUploader?.destroy();
+    styleUploader = null;
+    templateUploader = null;
     await window.refreshQueue?.();
   } catch (error) {
     setStatus(error instanceof Error ? error.message : translate("batch.submitFailed"), "error");
@@ -238,6 +280,11 @@ export function initBatchOrchestratorPage(): void {
   document.querySelector<HTMLButtonElement>("#batchSubmitButton")?.addEventListener("click", requestBatchSubmit);
   document.querySelector<HTMLButtonElement>("#batchClearSelectionButton")?.addEventListener("click", () => {
     clearBatchSelection(slice());
+    uploaderSources.clear();
+    styleUploader?.destroy();
+    templateUploader?.destroy();
+    styleUploader = null;
+    templateUploader = null;
     renderBatchOrchestrator();
   });
   document.addEventListener(LOCALE_CHANGE_EVENT, () => {

@@ -99,6 +99,8 @@ export interface WebUIState {
   // batch cartesian slice (ownership carved in batch-cartesian-state.ts)
   batchStyleIds: string[];
   batchTemplateIds: string[];
+  batchStyleSources: Array<{ kind: "upload" | "gallery" | "asset"; key: string }>;
+  batchTemplateSources: Array<{ kind: "upload" | "gallery" | "asset"; key: string }>;
   batchSubmitting: boolean;
   batchLastBatchId: string | null;
   // generation catalog / model selection
