@@ -688,6 +688,7 @@ class ReferenceFileFrontendContractTests(unittest.TestCase):
         if node is None:
             self.skipTest("node is required for frontend behavior checks")
         module_path = ROOT / "codex_image/webui/frontend/src/input-sources.ts"
+        preview_urls_path = ROOT / "codex_image/webui/frontend/src/upload-preview-urls.ts"
         handoff = [{
             "reference_file_id": "a" * 64,
             "filename": "brief.md",
@@ -734,6 +735,22 @@ class ReferenceFileFrontendContractTests(unittest.TestCase):
                 if (name === "./staged-references-session") return {{
                   persistStagedReferences() {{}}, readStagedReferences() {{ return []; }},
                 }};
+                if (name === "./upload-preview-urls") {{
+                  const previewModule = {{ exports: {{}} }};
+                  vm.runInNewContext(ts.transpileModule(fs.readFileSync({str(preview_urls_path)!r}, "utf8"), {{
+                    compilerOptions: {{ module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 }},
+                  }}).outputText, {{
+                    module: previewModule, exports: previewModule.exports, console, Promise, Set, Map, Array,
+                    window: {{ location: {{ origin: "http://127.0.0.1" }} }},
+                    URL: {{ createObjectURL() {{ return "blob:test"; }}, revokeObjectURL() {{}} }},
+                    require(dep) {{
+                      if (dep === "./i18n") return {{ formatTranslation: (key) => key, LOCALE_CHANGE_EVENT: "locale", translate: (key) => key }};
+                      if (dep === "./state") return {{ getLegacyBridge: () => bridge, getState: () => state }};
+                      throw new Error(`unexpected preview require: ${{dep}}`);
+                    }},
+                  }});
+                  return previewModule.exports;
+                }}
                 throw new Error(`unexpected require: ${{name}}`);
               }},
             }});
@@ -1155,6 +1172,7 @@ class ReferenceFileFrontendBehaviorTests(unittest.TestCase):
         input_sources_path = ROOT / "codex_image/webui/frontend/src/input-sources.ts"
         image_strip_path = ROOT / "codex_image/webui/frontend/src/image-strip.ts"
         reference_path = ROOT / "codex_image/webui/frontend/src/reference-file-inputs.ts"
+        preview_urls_path = ROOT / "codex_image/webui/frontend/src/upload-preview-urls.ts"
         harness = textwrap.dedent(
             f"""
             const fs = require("fs");
@@ -1228,11 +1246,17 @@ class ReferenceFileFrontendBehaviorTests(unittest.TestCase):
               if (name === "./reference-file-icons") return {{ referenceFileIconSvgMarkup: () => "<svg></svg>" }};
               throw new Error(`unexpected reference require: ${{name}}`);
             }});
+            const uploadPreviewApi = evaluate(transpile({str(preview_urls_path)!r}), (name) => {{
+              if (name === "./i18n") return i18n;
+              if (name === "./state") return stateModule;
+              throw new Error(`unexpected preview require: ${{name}}`);
+            }});
             const inputApi = evaluate(transpile({str(input_sources_path)!r}), (name) => {{
               if (name === "./dom") return dom;
               if (name === "./i18n") return i18n;
               if (name === "./state") return stateModule;
               if (name === "./reference-file-inputs") return referenceApi;
+              if (name === "./upload-preview-urls") return uploadPreviewApi;
               if (name === "./staged-references-session") return {{
                 persistStagedReferences() {{}}, readStagedReferences() {{ return []; }},
               }};
