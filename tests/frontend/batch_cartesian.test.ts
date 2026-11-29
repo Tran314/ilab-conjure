@@ -2,25 +2,19 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  applyBatchStatus,
   batchCombinationCount,
   batchGroupTerminal,
   clearBatchSelection,
-  setBatchPanelOpen,
   toggleBatchSelection,
-  trackBatchGroup,
   type BatchCartesianStateSlice,
 } from "../../codex_image/webui/frontend/src/batch-cartesian-state";
 
 function freshSlice(): BatchCartesianStateSlice {
   return {
-    batchPanelOpen: false,
     batchStyleIds: [],
     batchTemplateIds: [],
     batchSubmitting: false,
-    batchActiveBatchId: null,
-    batchActiveStatus: null,
-    batchPollTimerId: null,
+    batchLastBatchId: null,
   };
 }
 
@@ -48,35 +42,9 @@ test("batch selection toggles dedupe per side and computes the cartesian count",
   assert.deepEqual(slice.batchStyleIds, []);
 });
 
-test("closing the batch panel stops polling and drops the timer", async () => {
-  const slice = freshSlice();
-  const cleared: number[] = [];
-  const previousWindow = (globalThis as any).window;
-  (globalThis as any).window = {
-    clearTimeout(id: number) { cleared.push(id); },
-    setTimeout: () => 0,
-  };
-  try {
-    const { startBatchPolling } = await import("../../codex_image/webui/frontend/src/batch-cartesian-state");
-    startBatchPolling(slice, 42);
-    assert.equal(slice.batchPollTimerId, 42);
-    setBatchPanelOpen(slice, true);
-    assert.equal(slice.batchPanelOpen, true);
-    setBatchPanelOpen(slice, false);
-    assert.deepEqual(cleared, [42]);
-    assert.equal(slice.batchPollTimerId, null);
-  } finally {
-    (globalThis as any).window = previousWindow;
-  }
-});
-
 test("batch group terminal detection drives retry availability", () => {
-  const slice = freshSlice();
-  trackBatchGroup(slice, "batch-1");
-  assert.equal(slice.batchActiveBatchId, "batch-1");
-  assert.equal(batchGroupTerminal(slice.batchActiveStatus), false);
-
-  applyBatchStatus(slice, {
+  assert.equal(batchGroupTerminal(null), false);
+  assert.equal(batchGroupTerminal({
     batch_id: "batch-1",
     total: 4,
     completed: 1,
@@ -87,10 +55,8 @@ test("batch group terminal detection drives retry availability", () => {
     status_counts: { completed: 1, failed: 1, running: 1, queued: 1 },
     tasks: [],
     retryable_failed_tasks: [{ task_id: "task-x", batch_index: 2 }],
-  });
-  assert.equal(batchGroupTerminal(slice.batchActiveStatus), false);
-
-  applyBatchStatus(slice, {
+  }), false);
+  assert.equal(batchGroupTerminal({
     batch_id: "batch-1",
     total: 4,
     completed: 3,
@@ -101,9 +67,7 @@ test("batch group terminal detection drives retry availability", () => {
     status_counts: { completed: 3, failed: 1 },
     tasks: [],
     retryable_failed_tasks: [{ task_id: "task-x", batch_index: 2 }],
-  });
-  assert.equal(batchGroupTerminal(slice.batchActiveStatus), true);
-  assert.equal(slice.batchActiveStatus?.retryable_failed_tasks.length, 1);
+  }), true);
 });
 
 test("batch combination preview formats the cartesian ratio", async () => {
@@ -112,7 +76,7 @@ test("batch combination preview formats the cartesian ratio", async () => {
   const bridge: any = { state: {}, els: {}, methods: {} };
   (globalThis as any).window = { __codexImageWebUI: bridge };
   try {
-    const { batchCombinationPreviewText } = await import("../../codex_image/webui/frontend/src/batch-cartesian");
+    const { batchCombinationPreviewText } = await import("../../codex_image/webui/frontend/src/batch-orchestrator");
     const text = batchCombinationPreviewText(2, 3);
     assert.match(text, /2/);
     assert.match(text, /3/);

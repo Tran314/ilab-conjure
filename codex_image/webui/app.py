@@ -457,6 +457,16 @@ def create_app(
             headers={"Cache-Control": "no-store"},
         )
 
+    @app.get("/batch", response_model=None)
+    def batch() -> Response:
+        batch_path = static_path / "batch.html"
+        if batch_path.exists():
+            return FileResponse(batch_path, headers={"Cache-Control": "no-store"})
+        return HTMLResponse(
+            "<!doctype html><title>Batch - iLab CONJURE</title><h1>Batch</h1>",
+            headers={"Cache-Control": "no-store"},
+        )
+
     @app.api_route("/manifest.webmanifest", methods=["GET", "HEAD"], response_model=None)
     def web_app_manifest() -> Response:
         manifest_path = static_path / "manifest.webmanifest"

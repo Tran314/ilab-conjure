@@ -96,7 +96,7 @@ SUMMARY_KEYS = {
     "assigned_auth_source",
 }
 
-TASK_INDEX_SCHEMA_VERSION = 9
+TASK_INDEX_SCHEMA_VERSION = 10
 TASK_CARD_PARAMETER_KEYS = ("canvas.aspect_ratio", "canvas.resolution")
 KNOWN_RATIO_ORIENTATIONS = {
     "1:1": "square",
@@ -216,6 +216,9 @@ class SQLiteTaskIndex:
             "thumbnail_url": "text not null default ''",
             "prompt_preview": "text not null default ''",
             "search_text": "text not null default ''",
+            "batch_id": "text not null default ''",
+            "batch_index": "integer not null default 0",
+            "batch_size": "integer not null default 0",
             "schema_version": "integer not null default 0",
             "repair_version": "integer not null default 0",
         }
@@ -243,6 +246,7 @@ class SQLiteTaskIndex:
         connection.execute("create index if not exists idx_task_index_resolution on task_index(resolution)")
         connection.execute("create index if not exists idx_task_index_backend on task_index(backend)")
         connection.execute("create index if not exists idx_task_index_provider on task_index(provider)")
+        connection.execute("create index if not exists idx_task_index_batch on task_index(batch_id)")
 
     def _ensure_fts(self, connection: sqlite3.Connection) -> bool:
         initialized = connection.execute(
@@ -300,7 +304,7 @@ class SQLiteTaskIndex:
                 update task_index
                 set completed_at = ?, terminal_at = ?, activity_at = ?, month_key = ?, mode = ?, size = ?, quality = ?, prompt_mode = ?, ratio = ?, orientation = ?, resolution = ?,
                     backend = ?, provider = ?, archived_at = ?, generated_count = ?, failed_count = ?,
-                    total_count = ?, thumbnail_url = ?, prompt_preview = ?, search_text = ?, schema_version = ?
+                    total_count = ?, thumbnail_url = ?, prompt_preview = ?, batch_id = ?, batch_index = ?, batch_size = ?, search_text = ?, schema_version = ?
                 where task_id = ?
                 """,
                 (
@@ -323,6 +327,9 @@ class SQLiteTaskIndex:
                     fields["total_count"],
                     fields["thumbnail_url"],
                     fields["prompt_preview"],
+                    fields["batch_id"],
+                    fields["batch_index"],
+                    fields["batch_size"],
                     fields["search_text"],
                     TASK_INDEX_SCHEMA_VERSION,
                     str(row["task_id"]),
@@ -348,9 +355,9 @@ class SQLiteTaskIndex:
                         task_id, created_at, updated_at, status, prompt, summary_json,
                         completed_at, terminal_at, activity_at, month_key, mode, size, quality, prompt_mode, ratio, orientation, resolution, backend, provider,
                         archived_at, generated_count, failed_count, total_count, thumbnail_url,
-                        prompt_preview, search_text, schema_version, repair_version
+                        prompt_preview, batch_id, batch_index, batch_size, search_text, schema_version, repair_version
                     )
-                    values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     on conflict(task_id) do update set
                         created_at = excluded.created_at,
                         updated_at = excluded.updated_at,
@@ -376,6 +383,9 @@ class SQLiteTaskIndex:
                         total_count = excluded.total_count,
                         thumbnail_url = excluded.thumbnail_url,
                         prompt_preview = excluded.prompt_preview,
+                        batch_id = excluded.batch_id,
+                        batch_index = excluded.batch_index,
+                        batch_size = excluded.batch_size,
                         search_text = excluded.search_text,
                         schema_version = excluded.schema_version,
                         repair_version = excluded.repair_version
@@ -406,6 +416,9 @@ class SQLiteTaskIndex:
                         fields["total_count"],
                         fields["thumbnail_url"],
                         fields["prompt_preview"],
+                        fields["batch_id"],
+                        fields["batch_index"],
+                        fields["batch_size"],
                         fields["search_text"],
                         TASK_INDEX_SCHEMA_VERSION,
                         int(repair_attempted),
@@ -888,6 +901,9 @@ def _history_fields_for_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
         "total_count": total_count,
         "thumbnail_url": _first_thumbnail_url(task_id, metadata),
         "prompt_preview": _truncate(prompt, 240),
+        "batch_id": str(metadata.get("batch_id") or ""),
+        "batch_index": _nonnegative_int(metadata.get("batch_index")),
+        "batch_size": _nonnegative_int(metadata.get("batch_size")),
         "search_text": "\n".join(
             value
             for value in [task_id, prompt, prompt_for_model, str(metadata.get("batch_id") or "")]

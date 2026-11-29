@@ -4,6 +4,7 @@ import {
 } from "./history-action-panel";
 import { historyTaskCardHtml } from "./history-card-view";
 import { bindHistoryThumbnailStates } from "./history-thumbnail-state";
+import { createHistoryBatchProgressController } from "./history-batch-progress";
 import { createHistoryContextMenu } from "./history-context-menu";
 import { createHistoryDetailController } from "./history-detail-controller";
 import { createHistoryFiltersController } from "./history-filters-controller";
@@ -63,6 +64,19 @@ const els = {
   backupDialog: document.querySelector<HTMLElement>("#historyBackupDialog"),
   importDialog: document.querySelector<HTMLElement>("#historyImportDialog"),
 };
+
+const batchProgress = createHistoryBatchProgressController({
+  batchId: () => filters.snapshot().batch_id || "",
+  insertBefore: document.querySelector<HTMLElement>(".history-toolbar"),
+  onSettled: () => {
+    void filters.loadSummary();
+    void list.refreshMountedTasks?.();
+  },
+});
+
+function syncBatchProgress(): void {
+  batchProgress.sync();
+}
 
 function applyHistoryLocale(): void {
   document.title = historyDocumentTitle();
@@ -478,6 +492,7 @@ function bindEvents(): void {
   els.refresh?.addEventListener("click", () => {
     void filters.loadSummary();
     void list.loadTasks({ reset: true });
+    syncBatchProgress();
   }, { signal: lifetime.signal });
   els.taskList?.addEventListener("dragstart", (event) => {
     const target = event.target as HTMLElement | null;
@@ -507,6 +522,7 @@ function bindEvents(): void {
     }
     contextMenu.rerenderHistoryContextMenu();
     renderBulkToolbar();
+    syncBatchProgress();
     transfers.renderLocale();
     list.setLoadMoreState(list.status().loading
       ? translate("history.loadingMore")
@@ -589,6 +605,7 @@ async function bootHistoryPage(): Promise<void> {
     },
     clearSnapshot: clearHistoryLocationSnapshot,
   });
+  syncBatchProgress();
   await transfers.resume();
   if (selection.snapshot().selectedTaskId) {
     void details.loadTaskDetail(selection.snapshot().selectedTaskId);
@@ -602,6 +619,7 @@ window.addEventListener("pagehide", () => {
   historyPositionSaveController.flush();
   transfers.dispose();
   filters.dispose();
+  batchProgress.dispose();
   list.dispose();
   details.dispose();
   contextMenu.dispose();
@@ -621,6 +639,7 @@ const filters = createHistoryFiltersController({
   scheduleLayout: () => layout.scheduleHistoryGridLayout(),
   loadedTasks: () => list.summaries(),
   applyOrganizations: (organizations) => list.applyHistoryOrganizations(organizations),
+  filteringChanged: () => syncBatchProgress(),
 });
 
 const historyPositionSaveController =

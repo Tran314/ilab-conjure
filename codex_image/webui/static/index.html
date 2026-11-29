@@ -377,6 +377,10 @@
               <button class="theme-option" data-theme-option="light" type="button" aria-pressed="false" data-i18n="theme.light">浅色</button>
               <button class="theme-option" data-theme-option="dark" type="button" aria-pressed="false" data-i18n="theme.dark">深色</button>
             </div>
+            <a id="batchEntryLink" class="queue-button batch-entry-link" href="/batch" aria-label="批量编排" title="批量编排" data-i18n-attr="aria-label:batch.title;title:batch.title">
+              <svg class="batch-entry-icon" data-ui-icon="template" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#template"/></svg>
+              <span data-i18n="batch.title">批量编排</span>
+            </a>
             <a id="githubLink" class="queue-button github-link" href="https://github.com/Tran314/ilab-conjure" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
               <svg class="github-link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.4.7-4.1-1.5-4.1-1.5-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.3 11.3 0 0 1 6 0C16.8 4.7 17.8 5 17.8 5c.6 1.6.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.8c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/>
@@ -493,47 +497,6 @@
                       <span data-i18n="gallery.manage">管理公用库</span>
                     </button>
                   </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- Batch Cartesian -->
-            <section id="batchPanel" class="panel batch-panel" aria-label="批量编排" data-i18n-attr="aria-label:batch.title">
-              <div class="panel-heading batch-heading">
-                <h2 data-i18n="batch.title">批量编排</h2>
-                <button id="batchPanelToggle" class="ghost-button text-sm batch-panel-toggle" type="button" aria-expanded="false" data-i18n="batch.toggle">展开</button>
-              </div>
-              <div id="batchPanelBody" class="batch-panel-body" hidden>
-                <div class="batch-panes">
-                  <div class="batch-pane batch-pane-style">
-                    <div class="batch-pane-heading">
-                      <h3 data-i18n="batch.styleTitle">款式图（参考）</h3>
-                      <span id="batchStyleCount" class="batch-count">0</span>
-                    </div>
-                    <div id="batchStyleChips" class="batch-chip-list" aria-live="polite"></div>
-                    <div id="batchStylePicker" class="batch-picker" role="group" aria-label="款式图图库" data-i18n-attr="aria-label:batch.stylePicker"></div>
-                  </div>
-                  <div class="batch-pane batch-pane-template">
-                    <div class="batch-pane-heading">
-                      <h3 data-i18n="batch.templateTitle">模板图（目标）</h3>
-                      <span id="batchTemplateCount" class="batch-count">0</span>
-                    </div>
-                    <div id="batchTemplateChips" class="batch-chip-list" aria-live="polite"></div>
-                    <div id="batchTemplatePicker" class="batch-picker" role="group" aria-label="模板图图库" data-i18n-attr="aria-label:batch.templatePicker"></div>
-                  </div>
-                </div>
-                <div class="batch-footer">
-                  <span id="batchRatioPreview" class="batch-ratio-preview" aria-live="polite"></span>
-                  <button id="batchSubmitButton" class="run-button batch-submit-button" type="button" disabled data-i18n="batch.submit">批量生成</button>
-                </div>
-                <div id="batchTracker" class="batch-tracker" hidden>
-                  <div class="batch-tracker-heading">
-                    <span id="batchTrackerProgress" class="batch-tracker-progress"></span>
-                    <button id="batchRetryFailedButton" class="ghost-button text-sm batch-retry-button" type="button" hidden data-i18n="batch.retryFailed">重试失败</button>
-                    <button id="batchTrackerClose" class="ghost-button text-sm batch-tracker-close" type="button" aria-label="关闭批量追踪" data-i18n-attr="aria-label:batch.closeTracker">×</button>
-                  </div>
-                  <div id="batchTrackerGrid" class="batch-tracker-grid"></div>
-                  <button id="batchHistoryFilterLink" class="ghost-button text-sm batch-history-link" type="button" hidden data-i18n="batch.viewInHistory">在历史库中查看</button>
                 </div>
               </div>
             </section>
