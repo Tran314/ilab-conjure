@@ -54449,7 +54449,7 @@ ${hint}` : hint);
       if (taskSearchHistoryResultMatches2(taskId, normalizedQuery)) {
         return true;
       }
-      const text = `${task.task_id || ""} ${task.prompt || ""} ${task.status || ""} ${task.mode || ""} ${taskBackendLabel3(task)}`.toLowerCase();
+      const text = `${task.task_id || ""} ${task.prompt || ""} ${task.status || ""} ${task.mode || ""} ${taskBackendLabel3(task)} ${task.batch_id || ""}`.toLowerCase();
       return text.includes(normalizedQuery);
     }
     function taskMatchesFilters2(task, filters) {

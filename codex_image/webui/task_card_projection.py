@@ -27,6 +27,7 @@ def sidebar_task_card(metadata: dict[str, Any]) -> dict[str, Any]:
         "archived_at": metadata.get("archived_at") or "",
         "status": metadata.get("status") or "",
         "mode": metadata.get("mode") or "",
+        "batch_id": metadata.get("batch_id") or "",
         "prompt": truncate_text(metadata.get("prompt") or metadata.get("prompt_for_model") or "", 260),
         "output_size": size,
         "params": {

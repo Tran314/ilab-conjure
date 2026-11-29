@@ -30,6 +30,23 @@ import { initializeQueueFeature } from "./queue";
 import { initBatchOrchestratorPage, refreshBatchUploaderGalleries, renderBatchOrchestrator, syncBatchResults } from "./batch-orchestrator";
 import { initTaskFeature } from "./tasks";
 import { initTaskDerivedFeature } from "./task-derived";
+// Main-page history sidebar (left column): the full task-list surface — render,
+// search/filters, batch-manage toolbar, card actions/context menu, swipe,
+// queue-reorder, anchors and selection — is initialized exactly as on the
+// generator page so /batch shows the same component backed by the same
+// /api/tasks/sidebar stream. Selecting a card navigates to /history instead of
+// restoring into a composer this page does not have.
+import { initTaskListRenderFeature } from "./task-list-render";
+import { initTaskHistoryAnchorsFeature } from "./task-history-anchors";
+import { initTaskArchiveControlsFeature } from "./task-archive-controls";
+import { initTaskBatchControlsFeature } from "./task-batch-controls";
+import { initTaskActionsFeature } from "./task-actions";
+import { initTaskListControlsFeature } from "./task-list-controls";
+import { initTaskCardSwipeFeature } from "./task-card-swipe";
+import { initTaskListQueueControlsFeature } from "./task-list-queue-controls";
+import { initTaskContextMenuFeature } from "./task-context-menu";
+import { initTaskSelectionFeature } from "./task-selection";
+import { initTaskParameterInspectorFeature } from "./task-parameter-inspector";
 import { initLightboxFeature } from "./lightbox";
 import { initSegmentedIndicatorFeature } from "./segmented-indicator";
 import { bindSharedTopNavSettingsEvents } from "./event-bindings";
@@ -112,7 +129,10 @@ Object.assign(methods, {
   updateRequestPreview: () => {},
   updateModeSpecificSettings: () => {},
   renderImageStrip: () => {},
-  renderTasks: () => {},
+  // renderTasks is deliberately NOT stubbed: initTaskListRenderFeature below
+  // installs the real sidebar task-list renderer used by the left history
+  // column this page mounts. renderPreview stays a noop — the composer preview
+  // pane does not exist here; selecting a card navigates to /history instead.
   renderPreview: () => {},
   renderArchiveButton: () => {},
   renderArchiveModal: () => {},
@@ -188,6 +208,28 @@ registerRunButtonLabelMethod();
 // preview / archive renders are composer surfaces and remain no-ops here.
 initTaskDerivedFeature();
 initTaskFeature();
+// Full task-history sidebar on /batch: same feature set, same init order as
+// the generator page so the left column is the identical component driven by
+// the identical state slice. Composer-coupled helpers inside them are
+// element-guarded and no-op against the absent composer DOM.
+initTaskListRenderFeature();
+initTaskHistoryAnchorsFeature();
+initTaskArchiveControlsFeature();
+initTaskBatchControlsFeature();
+initTaskActionsFeature();
+initTaskListControlsFeature();
+initTaskCardSwipeFeature();
+initTaskListQueueControlsFeature();
+initTaskContextMenuFeature();
+initTaskSelectionFeature();
+initTaskParameterInspectorFeature();
+// Selecting a card on /batch opens that task in the unified history library
+// rather than restoring it into a composer this page does not mount.
+methods.selectTask = async (taskId: unknown) => {
+  const id = String(taskId || "").trim();
+  if (!id) return;
+  window.location.assign(`/history?anchor_task_id=${encodeURIComponent(id)}`);
+};
 // Results-grid zoom: the lightbox overlay self-mounts into document.body, so
 // it is page-agnostic. addToInput inside it is composer-specific but never
 // reachable here (no composer strip).
@@ -249,5 +291,11 @@ const realtimeStarted = window.startRealtimeUpdates?.();
 if (!realtimeStarted) {
   void window.refreshQueue?.();
 }
+// Initial sidebar hydration: the generator's boot() issues this same call; on
+// /batch the realtime snapshot alone leaves state.tasks empty until the first
+// push, so request the sidebar task list explicitly.
+void methods.refreshTasks?.({ migrateLegacyArchives: true })?.catch?.((error: unknown) => {
+  console.error(error);
+});
 
 initBatchOrchestratorPage();
