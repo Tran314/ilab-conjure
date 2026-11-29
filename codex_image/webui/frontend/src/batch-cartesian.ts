@@ -27,7 +27,10 @@ import { initModelParametersFeature } from "./model-parameters";
 import { initGalleryCategoriesFeature } from "./gallery-categories";
 import { initGalleryFeature } from "./gallery";
 import { initializeQueueFeature } from "./queue";
-import { initBatchOrchestratorPage, refreshBatchUploaderGalleries, renderBatchOrchestrator } from "./batch-orchestrator";
+import { initBatchOrchestratorPage, refreshBatchUploaderGalleries, renderBatchOrchestrator, syncBatchResults } from "./batch-orchestrator";
+import { initTaskFeature } from "./tasks";
+import { initTaskDerivedFeature } from "./task-derived";
+import { initLightboxFeature } from "./lightbox";
 import { initSegmentedIndicatorFeature } from "./segmented-indicator";
 import { bindSharedTopNavSettingsEvents } from "./event-bindings";
 import { initializeLegacyBridge } from "./bootstrap";
@@ -82,12 +85,35 @@ Object.assign(methods, {
   hidePromptSnippetSelectionButton: () => {},
   closePromptTemplateDrawer: () => {},
   closeApiSettingsModal: () => {},
-  applyTasksSnapshot: async () => {},
-  applyTaskUpdate: () => {},
-  updateTaskInState: () => false,
+  // Task-stream methods come from the real tasks feature below: the results
+  // grid needs state.tasks populated by the realtime stream. Only the
+  // composer-coupled render surfaces stay stubbed.
   notifyTaskUpdate: () => {},
-  refreshTasks: async () => {},
 });
+
+// Real task snapshot/update pipeline: writes state.tasks from the realtime
+// stream, re-rendering the results grid after each application. The sidebar /
+// preview / archive renders are composer surfaces and remain no-ops here.
+initTaskDerivedFeature();
+initTaskFeature();
+// Results-grid zoom: the lightbox overlay self-mounts into document.body, so
+// it is page-agnostic. addToInput inside it is composer-specific but never
+// reachable here (no composer strip).
+initLightboxFeature();
+{
+  const realApplyTasksSnapshot = methods.applyTasksSnapshot;
+  const realApplyTaskUpdate = methods.applyTaskUpdate;
+  methods.applyTasksSnapshot = async (tasks: any, options?: any) => {
+    const result = await realApplyTasksSnapshot(tasks, options);
+    syncBatchResults();
+    return result;
+  };
+  methods.applyTaskUpdate = async (task: any) => {
+    const result = await realApplyTaskUpdate(task);
+    syncBatchResults();
+    return result;
+  };
+}
 
 initI18nFeature();
 initThemedSelectFeature();
