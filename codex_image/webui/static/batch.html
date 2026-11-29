@@ -221,7 +221,293 @@
             <div id="concreteModelOptions" class="radio-group concrete-model-options hidden" role="group" aria-label="具体型号" data-i18n-attr="aria-label:modelSelection.concreteModel"></div>
           </div>
         </div>
-        <div id="batchParameterGrid" class="model-parameter-grid"></div>
+        <div id="modelParameterGrid" class="model-parameter-grid"></div>
+      </section>
+
+      <section class="panel" aria-label="输出设置" data-i18n-attr="aria-label:outputSettings.title">
+        <div class="panel-heading">
+          <h2 data-i18n="outputSettings.title">输出设置</h2>
+        </div>
+        <!-- Output settings block reused verbatim from the generator page:
+             the same element ids drive the same shared controls (size presets,
+             custom size, quality/format/quantity groups, moderation) through
+             the shared form-controls/model-parameters modules. -->
+        <div id="settingsGrid" class="settings-grid">
+          <div id="modeSettingsSlot" class="mode-settings-slot full-width">
+            <div id="modeSpecificSettings" class="mode-specific-settings mode-transition">
+              <div id="promptFidelityField" class="field">
+                <div class="prompt-fidelity-label">
+                  <span data-i18n="output.promptMode" title="提示词处理" data-i18n-attr="title:output.promptMode">提示词处理</span>
+                  <button
+                    id="promptFidelityHelpButton"
+                    class="prompt-fidelity-help-button"
+                    type="button"
+                    aria-label="查看提示词处理说明"
+                    aria-controls="promptFidelityHelpPopover"
+                    aria-describedby="promptFidelityHelpPopover"
+                    aria-expanded="false"
+                    data-i18n-attr="aria-label:output.promptHelp"
+                    >
+                    <svg data-ui-icon="help" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#help"/></svg>
+                  </button>
+                </div>
+                <div class="radio-group" id="promptFidelityGroup" role="group" aria-label="提示词处理模式" data-i18n-attr="aria-label:output.promptMode">
+                  <button class="radio-btn" data-val="original" type="button" data-i18n="output.modeOriginal">原文</button>
+                  <button class="radio-btn" data-val="strict" type="button" data-i18n="output.modeStrict">保真</button>
+                  <button class="radio-btn active" data-val="off" type="button" data-i18n="output.modeCreative">自动</button>
+                </div>
+                <select id="promptFidelity" class="hidden">
+                  <option value="original" data-i18n="output.modeOriginal">原文</option>
+                  <option value="strict" data-i18n="output.modeStrict">保真</option>
+                  <option value="off" selected data-i18n="output.modeCreative">自动</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="outputSizeSettings" class="output-size-settings full-width">
+            <div class="field-group full-width custom-size-control">
+              <div id="sizeModeGroup" class="radio-group size-mode-group" role="group" aria-label="尺寸模式" data-i18n-attr="aria-label:output.sizeMode">
+                <button class="radio-btn active" data-custom-size-mode="preset" type="button" data-i18n="output.sizePreset">预设尺寸</button>
+                <button class="radio-btn" data-custom-size-mode="custom" type="button" data-i18n="output.sizeCustom">自定义尺寸</button>
+              </div>
+              <input type="checkbox" id="customSizeToggle" class="hidden" aria-hidden="true" />
+            </div>
+            <div id="sizeEditors" class="size-editors full-width">
+              <div id="presetSizeFields" class="preset-size-fields" aria-hidden="false">
+                <div class="field orientation-field">
+                  <span class="output-label-pair" data-i18n="output.orientation">方向</span>
+                  <div class="radio-group" id="orientationGroup" role="group" aria-label="方向" data-i18n-attr="aria-label:output.orientation">
+                    <button class="radio-btn active" data-val="square" type="button">
+                      <svg class="orientation-option-icon orientation-option-icon-square" data-ui-icon="square" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#square"/></svg>
+                      <span data-i18n="output.square">方形</span>
+                    </button>
+                    <button class="radio-btn" data-val="portrait" type="button">
+                      <svg class="orientation-option-icon orientation-option-icon-portrait" data-ui-icon="portrait" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#portrait"/></svg>
+                      <span data-i18n="output.portrait">竖图</span>
+                    </button>
+                    <button class="radio-btn" data-val="landscape" type="button">
+                      <svg class="orientation-option-icon orientation-option-icon-landscape" data-ui-icon="landscape" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#landscape"/></svg>
+                      <span data-i18n="output.landscape">横图</span>
+                    </button>
+                  </div>
+                  <select id="orientation" class="hidden">
+                    <option value="square" selected data-i18n="output.square">方形</option>
+                    <option value="portrait" data-i18n="output.portrait">竖图</option>
+                    <option value="landscape" data-i18n="output.landscape">横图</option>
+                  </select>
+                </div>
+                <div class="field resolution-field">
+                  <span data-i18n="output.resolution">分辨率</span>
+                  <div class="radio-group" id="resolutionGroup" role="group" aria-label="分辨率" data-i18n-attr="aria-label:output.resolution">
+                    <button class="radio-btn active" data-val="standard" type="button">1K</button>
+                    <button class="radio-btn" data-val="2k" type="button">2K</button>
+                    <button class="radio-btn" data-val="4k" type="button">4K</button>
+                  </div>
+                  <select id="resolution" class="hidden">
+                    <option value="standard" selected>1K</option>
+                    <option value="2k">2K</option>
+                    <option value="4k">4K</option>
+                  </select>
+                </div>
+                <div class="field full-width ratio-field">
+                  <span class="output-label-pair" data-i18n="output.ratio">比例</span>
+                  <div class="radio-group ratio-group" id="ratioGroup" role="group" aria-label="比例" data-i18n-attr="aria-label:output.ratio">
+                    <button class="radio-btn active" data-val="1:1" type="button">1:1</button>
+                    <button class="radio-btn" data-val="4:5" type="button">4:5</button>
+                    <button class="radio-btn" data-val="5:4" type="button">5:4</button>
+                    <button class="radio-btn" data-val="3:4" type="button">3:4</button>
+                    <button class="radio-btn" data-val="4:3" type="button">4:3</button>
+                    <button class="radio-btn" data-val="2:3" type="button">2:3</button>
+                    <button class="radio-btn" data-val="3:2" type="button">3:2</button>
+                    <button class="radio-btn" data-val="9:16" type="button">9:16</button>
+                    <button class="radio-btn" data-val="16:9" type="button">16:9</button>
+                    <button class="radio-btn" data-val="9:21" type="button">9:21</button>
+                    <button class="radio-btn" data-val="21:9" type="button">21:9</button>
+                  </div>
+                  <select id="ratio" class="hidden">
+                    <option value="1:1" selected>1:1</option>
+                    <option value="4:5">4:5</option>
+                    <option value="5:4">5:4</option>
+                    <option value="3:4">3:4</option>
+                    <option value="4:3">4:3</option>
+                    <option value="2:3">2:3</option>
+                    <option value="3:2">3:2</option>
+                    <option value="9:16">9:16</option>
+                    <option value="16:9">16:9</option>
+                    <option value="9:21">9:21</option>
+                    <option value="21:9">21:9</option>
+                  </select>
+                </div>
+              </div>
+              <div id="customSize" class="custom-size" inert aria-hidden="true">
+                <div class="custom-size-main">
+                  <div class="custom-size-header">
+                    <span data-i18n="output.pixelSize">像素尺寸</span>
+                  </div>
+                  <div class="custom-measure-row custom-size-row">
+                    <label class="custom-measure-label output-label-pair" for="customWidth" data-i18n="output.width">宽度</label>
+                    <input id="customWidth" class="control custom-size-input" type="number" min="16" max="3840" step="16" value="1024" aria-label="宽度" data-i18n-attr="aria-label:output.width" />
+                    <button id="swapCustomSizeButton" class="custom-size-icon-button custom-size-swap" type="button" aria-label="交换宽高" title="交换宽高" data-i18n-attr="aria-label:output.swapSize;title:output.swapSize">
+                      <svg data-ui-icon="swap" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#swap"/></svg>
+                    </button>
+                    <label class="custom-measure-label output-label-pair" for="customHeight" data-i18n="output.height">高度</label>
+                    <input id="customHeight" class="control custom-size-input" type="number" min="16" max="3840" step="16" value="1024" aria-label="高度" data-i18n-attr="aria-label:output.height" />
+                  </div>
+                  <p id="customSizeHint" class="custom-size-hint" data-i18n="output.customSizeHint">单位 px · 16-3840 · 16倍数 · ≤3:1</p>
+                </div>
+                <div class="field custom-ratio-field">
+                  <div class="custom-ratio-header">
+                    <span data-i18n="output.ratioLock">比例锁定（可选）</span>
+                  </div>
+                  <div class="custom-measure-row custom-ratio-control" aria-label="自定义宽高比" data-i18n-attr="aria-label:output.customRatio">
+                    <label class="custom-measure-label sr-only" for="customRatioWidth" data-i18n="output.ratioWidth">宽</label>
+                    <input
+                      id="customRatioWidth"
+                      class="control custom-ratio-digit"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="1"
+                      pattern="[1-9]"
+                      autocomplete="off"
+                      aria-label="自定义宽高比宽度"
+                      data-i18n-attr="aria-label:output.ratioWidth"
+                      />
+                      <span class="custom-ratio-separator" aria-hidden="true">:</span>
+                      <label class="custom-measure-label sr-only" for="customRatioHeight" data-i18n="output.ratioHeight">高</label>
+                    <input
+                      id="customRatioHeight"
+                      class="control custom-ratio-digit"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="1"
+                      pattern="[1-9]"
+                      autocomplete="off"
+                      aria-label="自定义宽高比高度"
+                      data-i18n-attr="aria-label:output.ratioHeight"
+                      />
+                      <button id="customRatioFromImageButton" class="ghost-button custom-ratio-image-button" type="button" disabled aria-label="获取第一张参考图宽高比" title="获取第一张参考图宽高比" data-i18n-attr="aria-label:output.firstImageRatio;title:output.firstImageRatio">
+                      <svg class="button-icon" data-ui-icon="gallery" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#gallery"/></svg>
+                      <span data-i18n="output.useFirstImage">取首图</span>
+                    </button>
+                  </div>
+                  <p id="customRatioHint" class="custom-ratio-hint" data-i18n="output.ratioHint">留空则自由宽高 · 填满后同步</p>
+                </div>
+              </div>
+            </div>
+            <input type="text" id="size" class="hidden" value="1024x1024" />
+            <input type="text" id="model" class="hidden" value="gpt-image-2" />
+          </div>
+          <div id="outputFileSettings" class="output-file-settings full-width">
+            <div class="field-pair full-width quantity-quality-row">
+              <div class="field quality-field">
+                <span class="output-label-pair" data-i18n="output.quality">质量</span>
+                <div class="radio-group" id="qualityGroup" role="group" aria-label="质量" data-i18n-attr="aria-label:output.quality">
+                  <button class="radio-btn active" data-val="auto" type="button" data-i18n="output.qualityAuto">自动</button>
+                  <button class="radio-btn" data-val="low" type="button" data-i18n="output.qualityLow">低</button>
+                  <button class="radio-btn" data-val="medium" type="button" data-i18n="output.qualityMedium">中</button>
+                  <button class="radio-btn" data-val="high" type="button" data-i18n="output.qualityHigh">高</button>
+                  <button class="radio-btn hidden" disabled data-val="xhigh" type="button" data-i18n="output.qualityXhigh">超高</button>
+                  <button class="radio-btn hidden" disabled data-val="max" type="button" data-i18n="output.qualityMax">最高</button>
+                </div>
+                <select id="quality" class="hidden">
+                  <option value="auto" data-i18n="output.qualityAuto">自动</option>
+                  <option value="low" data-i18n="output.qualityLow">低</option>
+                  <option value="medium" data-i18n="output.qualityMedium">中</option>
+                  <option value="high" data-i18n="output.qualityHigh">高</option>
+                  <option value="xhigh" data-i18n="output.qualityXhigh">超高</option>
+                  <option value="max" data-i18n="output.qualityMax">最高</option>
+                </select>
+              </div>
+
+              <div id="complexityField" class="field complexity-field hidden">
+                <span class="output-label-pair" data-i18n="output.complexity">复杂度</span>
+                <div id="complexityGroup" class="radio-group" role="group" aria-label="复杂度" data-i18n-attr="aria-label:output.complexity">
+                  <button class="radio-btn" type="button" data-val="low" data-i18n="output.qualityLow">低</button>
+                  <button class="radio-btn" type="button" data-val="medium" data-i18n="output.qualityMedium">中</button>
+                  <button class="radio-btn active" type="button" data-val="high" data-i18n="output.qualityHigh">高</button>
+                </div>
+                <select id="complexity" class="hidden"><option value="low">low</option><option value="medium">medium</option><option value="high" selected>high</option></select>
+              </div>
+              <div class="field quantity-field">
+                <span class="output-label-pair" data-i18n="output.quantity">数量</span>
+                <div class="radio-group quantity-group" id="quantityGroup" role="group" aria-label="数量" data-i18n-attr="aria-label:output.quantity">
+                  <button class="radio-btn active" data-val="1" type="button">1</button>
+                  <button class="radio-btn" data-val="2" type="button">2</button>
+                  <button class="radio-btn" data-val="3" type="button">3</button>
+                  <button class="radio-btn" data-val="4" type="button">4</button>
+                </div>
+                <select id="nInput" class="hidden">
+                  <option value="1" selected>1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                </select>
+              </div>
+            </div>
+            <details id="outputAdvancedSettings" class="output-advanced full-width">
+              <summary data-i18n="apiSettings.advancedSettings">高级设置</summary>
+              <div class="output-advanced-content">
+            <div id="outputFormatField" class="field output-format-field">
+              <div class="output-field-heading">
+                <span class="output-label-pair" data-i18n="output.format">格式</span>
+                <div class="output-format-options">
+                  <button id="outputCompressionButton" class="output-compression-button hidden" type="button" aria-label="压缩率设置" title="压缩率设置" aria-controls="compressionPopover" aria-haspopup="dialog" aria-expanded="false" data-i18n-attr="aria-label:output.compression;title:output.compression">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h8V4h4v2h6v2h-6v2h-4V8H3Zm0 10h4v-2h4v2h10v2H11v2H7v-2H3Z"/></svg>
+                    <span data-i18n="output.compression">压缩率</span>
+                  </button>
+                  <div id="transparentBackgroundField" class="field transparent-background-field">
+                    <label class="web-search-toggle">
+                      <input id="transparentBackground" type="checkbox" aria-labelledby="transparentBackgroundLabel" />
+                      <span class="web-search-toggle-track" aria-hidden="true"></span>
+                      <span id="transparentBackgroundLabel" class="generation-option-label" data-i18n="output.transparentBackground">透明背景</span>
+                    </label>
+                    <input id="background" type="hidden" value="auto" />
+                  </div>
+                </div>
+              </div>
+              <div id="outputFormatGroup" class="radio-group" role="group" aria-label="输出格式" data-i18n-attr="aria-label:output.format">
+                <button class="radio-btn active" data-val="png" type="button">png</button>
+                <button class="radio-btn" data-val="jpeg" type="button">jpeg</button>
+                <button class="radio-btn" data-val="webp" type="button">webp</button>
+              </div>
+              <select id="outputFormat" class="hidden" aria-label="输出格式" data-i18n-attr="aria-label:output.format">
+                <option value="png">png</option>
+                <option value="jpeg">jpeg</option>
+                <option value="webp">webp</option>
+                <option value="svg" hidden disabled>svg</option>
+                <option value="gif" hidden disabled>gif</option>
+              </select>
+              <div id="compressionPopover" class="compression-popover hidden" role="dialog" tabindex="-1" aria-hidden="true" aria-label="压缩率设置" data-i18n-attr="aria-label:output.compression">
+                <label id="compressionField" class="range-control compression-range">
+                  <div class="slider-header">
+                    <span data-i18n="output.compression">压缩率</span>
+                    <span class="range-value"><b id="compressionValue">80%</b></span>
+                  </div>
+                  <input id="compression" class="slider" type="range" min="50" max="100" step="1" value="80" />
+                </label>
+                <div id="gifOptions" class="gif-options hidden">
+                  <label class="field"><span data-i18n="output.frameCount">帧数</span><input id="frameCount" class="control" type="number" min="2" max="64" step="1" value="9" disabled /></label>
+                  <label class="field"><span data-i18n="output.frameDuration">每帧时长（毫秒）</span><input id="frameDuration" class="control" type="number" min="20" max="2000" step="10" value="200" disabled /></label>
+                  <div class="gif-duration"><span data-i18n="output.totalDuration">总时长</span><output id="gifDuration" for="frameCount frameDuration" aria-live="polite">1.8 s</output></div>
+                </div>
+              </div>
+            </div>
+            <div class="field moderation-field">
+              <span class="output-label-pair" data-i18n="output.moderation">审核</span>
+              <div class="radio-group" id="moderationGroup" role="group" aria-label="审核" data-i18n-attr="aria-label:output.moderation">
+                <button class="radio-btn active" data-val="auto" type="button" data-i18n="ux.moderationAuto">自动</button>
+                <button class="radio-btn" data-val="low" type="button" data-i18n="ux.moderationLow">较宽松</button>
+              </div>
+              <select id="moderation" class="hidden">
+                <option value="auto" data-i18n="ux.moderationAuto">自动</option>
+                <option value="low" data-i18n="ux.moderationLow">较宽松</option>
+              </select>
+            </div>
+              </div>
+            </details>
+          </div>
+        </div>
       </section>
 
       <div class="batch-panes">
@@ -585,6 +871,35 @@
     </div>
   </div>
   <div id="taskNotificationToastRegion" class="task-notification-toast-region" aria-live="polite"></div>
-  <script src="/static/batch.js?v=batch-1"></script>
+  <script src="/static/batch.js?v=batch-2"></script>
+  <script>
+    (() => {
+      document.querySelectorAll(".radio-group").forEach((group) => {
+        const select = group.nextElementSibling;
+        if (!select || select.tagName !== "SELECT") return;
+
+        const syncButtons = () => {
+          group.querySelectorAll(".radio-btn").forEach((button) => {
+            const active = button.getAttribute("data-val") === select.value;
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-pressed", String(active));
+          });
+        };
+
+        group.addEventListener("click", (event) => {
+          const button = event.target.closest(".radio-btn");
+          if (!button) return;
+          select.value = button.getAttribute("data-val");
+          select.dispatchEvent(new Event("input", { bubbles: true }));
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+
+        select.addEventListener("change", syncButtons);
+        select.addEventListener("input", syncButtons);
+        syncButtons();
+      });
+
+    })();
+  </script>
 </body>
 </html>

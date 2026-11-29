@@ -278,6 +278,73 @@ class BatchGenerationTests(unittest.TestCase):
             state_after = app.state.queue_storage.read_state()
             self.assertIn(failed_id, state_after["waiting"])
 
+    def test_batch_retry_batch_creates_superseding_group(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 4)
+            client = TestClient(app)
+            response = self._submit(client, ids[:2], ids[2:], quality="high", size="1024x1024")
+            self.assertEqual(response.status_code, 200, response.text)
+            batch_id = response.json()["batch_id"]
+            tasks = response.json()["tasks"]
+            # Every combination failed: the whole group qualifies for a
+            # replacement retry. Dequeue waiting tasks so the queue state is
+            # unambiguous.
+            for task in tasks:
+                app.state.storage.mutate_metadata(
+                    task["task_id"],
+                    lambda metadata: metadata.update(
+                        {"status": "failed", "error": "fixture failure"}
+                    ),
+                )
+            app.state.queue_storage.write_state({"waiting": [], "running": {}})
+
+            retry = client.post(f"/api/batch/{batch_id}/retry-batch")
+            self.assertEqual(retry.status_code, 200, retry.text)
+            body = retry.json()
+            new_batch_id = body["batch_id"]
+            self.assertTrue(new_batch_id)
+            self.assertNotEqual(new_batch_id, batch_id)
+            self.assertEqual(body["replaces_batch_id"], batch_id)
+            self.assertEqual(body["total"], len(tasks))
+
+            # New tasks carry the replacement lineage and the same cartesian
+            # pairs (style-first ordering) as the superseded batch.
+            old_pairs = {
+                tuple(entry["id"] for entry in task["reference_image_order"] if entry["kind"] in {"gallery", "asset"})
+                for task in tasks
+            }
+            new_pairs = set()
+            for task in body["tasks"]:
+                self.assertEqual(task["batch_id"], new_batch_id)
+                self.assertEqual(task["batch_replaces_id"], batch_id)
+                order = task["reference_image_order"]
+                pair = tuple(entry["id"] for entry in order if entry["kind"] in {"gallery", "asset"})
+                self.assertEqual(len(pair), 2)
+                new_pairs.add(pair)
+                # Generation params are carried from the original submission.
+                self.assertEqual(task["params"]["quality"], "high")
+            self.assertEqual(new_pairs, old_pairs)
+
+            # Old tasks keep their results but point at the replacement group.
+            for task in tasks:
+                metadata = json.loads(
+                    metadata_path(Path(tmp), task["task_id"]).read_text(encoding="utf-8")
+                )
+                self.assertEqual(metadata["batch_id"], batch_id)
+                self.assertEqual(metadata["batch_superseded_by"], new_batch_id)
+
+            # The aggregate status for the old group reports the supersession.
+            status = client.get(f"/api/batch/{batch_id}")
+            self.assertEqual(status.status_code, 200)
+            self.assertEqual(status.json()["superseded_by"], new_batch_id)
+
+    def test_batch_retry_batch_404_on_unknown_batch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            client = TestClient(app)
+            self.assertEqual(client.post("/api/batch/nope/retry-batch").status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

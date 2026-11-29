@@ -25,6 +25,7 @@ export interface BatchGroupStatus {
   status_counts: Record<string, number>;
   tasks: BatchTaskEntry[];
   retryable_failed_tasks: Array<{ task_id: string; batch_index: number | null }>;
+  superseded_by: string;
 }
 
 export type BatchSide = "style" | "template";

@@ -708,6 +708,7 @@ class WebUIRefactorContractTests(unittest.TestCase):
                 ("/api/batch-generate", "POST"),
                 ("/api/batch/{batch_id}", "GET"),
                 ("/api/batch/{batch_id}/retry-failed", "POST"),
+                ("/api/batch/{batch_id}/retry-batch", "POST"),
             }
             self.assertEqual(expected_surface, route_surface)
 

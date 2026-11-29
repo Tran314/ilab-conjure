@@ -49,6 +49,8 @@ SUMMARY_KEYS = {
     "batch_id",
     "batch_index",
     "batch_size",
+    "batch_replaces_id",
+    "batch_superseded_by",
     "reference_file_count",
     "generated_count",
     "failed_count",

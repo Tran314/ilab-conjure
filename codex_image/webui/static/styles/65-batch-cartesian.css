@@ -19,7 +19,7 @@
    left, controls column (composer width) on the right. */
 .batch-dashboard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(520px, 760px);
+  grid-template-columns: minmax(460px, 1fr) minmax(520px, 760px);
   gap: 24px;
   align-items: start;
   width: 100%;
