@@ -5,11 +5,11 @@
 
   // codex_image/webui/frontend/src/state.ts
   function getLegacyBridge() {
-    const bridge25 = window.__codexImageWebUI;
-    if (!bridge25) {
+    const bridge28 = window.__codexImageWebUI;
+    if (!bridge28) {
       throw new Error("WebUI legacy bridge is not initialized");
     }
-    return bridge25;
+    return bridge28;
   }
   function getState() {
     return getLegacyBridge().state;
@@ -41,6 +41,9 @@
     "batch.finished": "Batch finished: {total} tasks",
     "batch.finishedWithFailures": "Batch finished with {failed}/{total} failures",
     "batch.viewInHistory": "View in history",
+    "batch.selectCategoryGroup": "Select all {category} ({count})",
+    "batch.selectCategoryGroupEmpty": "Select a category to add its images",
+    "batch.categoryGroupAdded": "Added {count} images",
     "history.media.details": "Open task for details",
     "history.media.unavailable": "Image could not load",
     "history.media.missing": "Original file missing",
@@ -1498,6 +1501,9 @@
     "batch.finished": "Stapel abgeschlossen: {total} Aufgaben",
     "batch.finishedWithFailures": "Stapel abgeschlossen, {failed}/{total} fehlgeschlagen",
     "batch.viewInHistory": "Im Verlauf anzeigen",
+    "batch.selectCategoryGroup": "Alle {category} ausw\xE4hlen ({count})",
+    "batch.selectCategoryGroupEmpty": "Kategorie w\xE4hlen, um deren Bilder hinzuzuf\xFCgen",
+    "batch.categoryGroupAdded": "{count} Bilder hinzugef\xFCgt",
     "imageEditor.markupPixelLimit": "Markierungen unterst\xFCtzen bis zu 16.777.216 Pixel. Verkleinern Sie zuerst das Original.",
     "imageEditor.replacesMarkup": "Beim Speichern der Bildbearbeitung wird die vorhandene Markierung entfernt.",
     "output.qualityXhigh": "Sehr hoch",
@@ -2955,6 +2961,9 @@
     "batch.finished": "Lote completado: {total} tareas",
     "batch.finishedWithFailures": "Lote completado con {failed}/{total} fallidas",
     "batch.viewInHistory": "Ver en el historial",
+    "batch.selectCategoryGroup": "Seleccionar todo {category} ({count})",
+    "batch.selectCategoryGroupEmpty": "Elige una categor\xEDa para a\xF1adir sus im\xE1genes",
+    "batch.categoryGroupAdded": "Se a\xF1adieron {count} im\xE1genes",
     "imageEditor.markupPixelLimit": "Las anotaciones admiten hasta 16.777.216 p\xEDxeles. Reduce primero la imagen original.",
     "imageEditor.replacesMarkup": "Al guardar los cambios de imagen se eliminar\xE1 la anotaci\xF3n existente.",
     "output.qualityXhigh": "Muy alta",
@@ -4412,6 +4421,9 @@
     "batch.finished": "Lot termin\xE9 : {total} t\xE2ches",
     "batch.finishedWithFailures": "Lot termin\xE9 avec {failed}/{total} \xE9checs",
     "batch.viewInHistory": "Voir dans l'historique",
+    "batch.selectCategoryGroup": "Tout s\xE9lectionner {category} ({count})",
+    "batch.selectCategoryGroupEmpty": "Choisissez une cat\xE9gorie pour ajouter ses images",
+    "batch.categoryGroupAdded": "{count} images ajout\xE9es",
     "imageEditor.markupPixelLimit": "Les annotations acceptent jusqu\u2019\xE0 16 777 216 pixels. R\xE9duisez d\u2019abord l\u2019image originale.",
     "imageEditor.replacesMarkup": "Enregistrer les modifications de l\u2019image supprimera l\u2019annotation existante.",
     "output.qualityXhigh": "Tr\xE8s haute",
@@ -5869,6 +5881,9 @@
     "batch.finished": "\u30D0\u30C3\u30C1\u5B8C\u4E86: {total} \u4EF6\u306E\u30BF\u30B9\u30AF",
     "batch.finishedWithFailures": "\u30D0\u30C3\u30C1\u5B8C\u4E86\u3001{failed}/{total} \u4EF6\u5931\u6557",
     "batch.viewInHistory": "\u5C65\u6B74\u3067\u8868\u793A",
+    "batch.selectCategoryGroup": "{category} \u3092\u3059\u3079\u3066\u9078\u629E\uFF08{count} \u4EF6\uFF09",
+    "batch.selectCategoryGroupEmpty": "\u30AB\u30C6\u30B4\u30EA\u3092\u9078\u3093\u3067\u753B\u50CF\u3092\u8FFD\u52A0",
+    "batch.categoryGroupAdded": "{count} \u4EF6\u306E\u753B\u50CF\u3092\u8FFD\u52A0\u3057\u307E\u3057\u305F",
     "imageEditor.markupPixelLimit": "\u6CE8\u91C8\u306F\u6700\u592716,777,216\u30D4\u30AF\u30BB\u30EB\u3067\u3059\u3002\u5148\u306B\u5143\u753B\u50CF\u3092\u7E2E\u5C0F\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
     "imageEditor.replacesMarkup": "\u753B\u50CF\u306E\u7DE8\u96C6\u3092\u4FDD\u5B58\u3059\u308B\u3068\u65E2\u5B58\u306E\u6CE8\u91C8\u304C\u524A\u9664\u3055\u308C\u307E\u3059\u3002",
     "output.qualityXhigh": "\u8D85\u9AD8",
@@ -7326,6 +7341,9 @@
     "batch.finished": "\uBC30\uCE58 \uC644\uB8CC: {total}\uAC1C \uC791\uC5C5",
     "batch.finishedWithFailures": "\uBC30\uCE58 \uC644\uB8CC, {failed}/{total}\uAC1C \uC2E4\uD328",
     "batch.viewInHistory": "\uAE30\uB85D\uC5D0\uC11C \uBCF4\uAE30",
+    "batch.selectCategoryGroup": "{category} \uC804\uCCB4 \uC120\uD0DD({count}\uAC1C)",
+    "batch.selectCategoryGroupEmpty": "\uCE74\uD14C\uACE0\uB9AC\uB97C \uC120\uD0DD\uD574 \uC774\uBBF8\uC9C0 \uCD94\uAC00",
+    "batch.categoryGroupAdded": "\uC774\uBBF8\uC9C0 {count}\uAC1C\uB97C \uCD94\uAC00\uD588\uC2B5\uB2C8\uB2E4",
     "imageEditor.markupPixelLimit": "\uC8FC\uC11D\uC740 \uCD5C\uB300 16,777,216\uD53D\uC140\uAE4C\uC9C0 \uC9C0\uC6D0\uD569\uB2C8\uB2E4. \uC6D0\uBCF8 \uD06C\uAE30\uB97C \uBA3C\uC800 \uC904\uC774\uC138\uC694.",
     "imageEditor.replacesMarkup": "\uC774\uBBF8\uC9C0 \uD3B8\uC9D1\uC744 \uC800\uC7A5\uD558\uBA74 \uAE30\uC874 \uC8FC\uC11D\uC774 \uC81C\uAC70\uB429\uB2C8\uB2E4.",
     "output.qualityXhigh": "\uB9E4\uC6B0 \uB192\uC74C",
@@ -8783,6 +8801,9 @@
     "batch.finished": "Lote conclu\xEDdo: {total} tarefas",
     "batch.finishedWithFailures": "Lote conclu\xEDdo com {failed}/{total} falhas",
     "batch.viewInHistory": "Ver no hist\xF3rico",
+    "batch.selectCategoryGroup": "Selecionar todas {category} ({count})",
+    "batch.selectCategoryGroupEmpty": "Escolha uma categoria para adicionar suas imagens",
+    "batch.categoryGroupAdded": "{count} imagens adicionadas",
     "imageEditor.markupPixelLimit": "Anota\xE7\xF5es aceitam at\xE9 16.777.216 pixels. Redimensione primeiro a imagem original.",
     "imageEditor.replacesMarkup": "Salvar as edi\xE7\xF5es da imagem remover\xE1 a anota\xE7\xE3o existente.",
     "output.qualityXhigh": "Muito alta",
@@ -10240,6 +10261,9 @@
     "batch.finished": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D: {total} \u0437\u0430\u0434\u0430\u0447",
     "batch.finishedWithFailures": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D, \u043E\u0448\u0438\u0431\u043E\u043A: {failed}/{total}",
     "batch.viewInHistory": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0432 \u0438\u0441\u0442\u043E\u0440\u0438\u0438",
+    "batch.selectCategoryGroup": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0435 {category} ({count})",
+    "batch.selectCategoryGroupEmpty": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u044E, \u0447\u0442\u043E\u0431\u044B \u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0435\u0451 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F",
+    "batch.categoryGroupAdded": "\u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u043E \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0439: {count}",
     "imageEditor.markupPixelLimit": "\u0420\u0430\u0437\u043C\u0435\u0442\u043A\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0434\u043E 16 777 216 \u043F\u0438\u043A\u0441\u0435\u043B\u0435\u0439. \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0443\u043C\u0435\u043D\u044C\u0448\u0438\u0442\u0435 \u043E\u0440\u0438\u0433\u0438\u043D\u0430\u043B.",
     "imageEditor.replacesMarkup": "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0438\u0435 \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u0439 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u0443\u0434\u0430\u043B\u0438\u0442 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u044E\u0449\u0443\u044E \u0440\u0430\u0437\u043C\u0435\u0442\u043A\u0443.",
     "output.qualityXhigh": "\u041E\u0447\u0435\u043D\u044C \u0432\u044B\u0441\u043E\u043A\u043E\u0435",
@@ -11697,6 +11721,9 @@
     "batch.finished": "Batch completato: {total} attivit\xE0",
     "batch.finishedWithFailures": "Batch completato con {failed}/{total} errori",
     "batch.viewInHistory": "Vedi nella cronologia",
+    "batch.selectCategoryGroup": "Seleziona tutto {category} ({count})",
+    "batch.selectCategoryGroupEmpty": "Scegli una categoria per aggiungere le sue immagini",
+    "batch.categoryGroupAdded": "{count} immagini aggiunte",
     "imageEditor.markupPixelLimit": "Le annotazioni supportano fino a 16.777.216 pixel. Ridimensiona prima l\u2019originale.",
     "imageEditor.replacesMarkup": "Salvare le modifiche all\u2019immagine rimuover\xE0 l\u2019annotazione esistente.",
     "output.qualityXhigh": "Molto alta",
@@ -13154,6 +13181,9 @@
     "batch.finished": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923: {total} \u0915\u093E\u0930\u094D\u092F",
     "batch.finishedWithFailures": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923, {failed}/{total} \u0935\u093F\u092B\u0932",
     "batch.viewInHistory": "\u0907\u0924\u093F\u0939\u093E\u0938 \u092E\u0947\u0902 \u0926\u0947\u0916\u0947\u0902",
+    "batch.selectCategoryGroup": "\u0938\u092D\u0940 {category} \u091A\u0941\u0928\u0947\u0902 ({count})",
+    "batch.selectCategoryGroupEmpty": "\u0907\u0938\u0915\u0940 \u091B\u0935\u093F\u092F\u093E\u0901 \u091C\u094B\u0921\u093C\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u090F\u0915 \u0936\u094D\u0930\u0947\u0923\u0940 \u091A\u0941\u0928\u0947\u0902",
+    "batch.categoryGroupAdded": "{count} \u091B\u0935\u093F\u092F\u093E\u0901 \u091C\u094B\u0921\u093C\u0940 \u0917\u0908\u0902",
     "imageEditor.markupPixelLimit": "\u092E\u093E\u0930\u094D\u0915\u0905\u092A \u0905\u0927\u093F\u0915\u0924\u092E 16,777,216 \u092A\u093F\u0915\u094D\u0938\u0947\u0932 \u0915\u093E \u0938\u092E\u0930\u094D\u0925\u0928 \u0915\u0930\u0924\u093E \u0939\u0948\u0964 \u092A\u0939\u0932\u0947 \u092E\u0942\u0932 \u091B\u0935\u093F \u0915\u093E \u0906\u0915\u093E\u0930 \u0918\u091F\u093E\u090F\u0901\u0964",
     "imageEditor.replacesMarkup": "\u091B\u0935\u093F \u0915\u0947 \u0938\u0902\u092A\u093E\u0926\u0928 \u0938\u0939\u0947\u091C\u0928\u0947 \u0938\u0947 \u092E\u094C\u091C\u0942\u0926\u093E \u092E\u093E\u0930\u094D\u0915\u0905\u092A \u0939\u091F \u091C\u093E\u090F\u0917\u093E\u0964",
     "output.qualityXhigh": "\u092C\u0939\u0941\u0924 \u0909\u091A\u094D\u091A",
@@ -14611,6 +14641,9 @@
     "batch.finished": "Ho\xE0n t\u1EA5t l\xF4: {total} t\xE1c v\u1EE5",
     "batch.finishedWithFailures": "Ho\xE0n t\u1EA5t l\xF4, {failed}/{total} th\u1EA5t b\u1EA1i",
     "batch.viewInHistory": "Xem trong l\u1ECBch s\u1EED",
+    "batch.selectCategoryGroup": "Ch\u1ECDn t\u1EA5t c\u1EA3 {category} ({count})",
+    "batch.selectCategoryGroupEmpty": "Ch\u1ECDn m\u1ED9t danh m\u1EE5c \u0111\u1EC3 th\xEAm \u1EA3nh c\u1EE7a n\xF3",
+    "batch.categoryGroupAdded": "\u0110\xE3 th\xEAm {count} \u1EA3nh",
     "history.media.details": "M\u1EDF t\xE1c v\u1EE5 \u0111\u1EC3 xem chi ti\u1EBFt",
     "history.media.unavailable": "Kh\xF4ng th\u1EC3 t\u1EA3i \u1EA3nh",
     "history.media.missing": "Thi\u1EBFu t\u1EC7p \u1EA3nh g\u1ED1c",
@@ -16068,6 +16101,9 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u4E2A\u4EFB\u52A1",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u4E2A\u4EFB\u52A1\u5931\u8D25",
     "batch.viewInHistory": "\u5728\u5386\u53F2\u5E93\u4E2D\u67E5\u770B",
+    "batch.selectCategoryGroup": "\u6574\u7EC4\u9009\u62E9 {category}\uFF08{count} \u5F20\uFF09",
+    "batch.selectCategoryGroupEmpty": "\u9009\u62E9\u4E00\u4E2A\u5206\u7C7B\u4EE5\u6DFB\u52A0\u5176\u56FE\u7247",
+    "batch.categoryGroupAdded": "\u5DF2\u52A0\u5165 {count} \u5F20\u56FE\u7247",
     "history.media.details": "\u6253\u5F00\u4EFB\u52A1\u67E5\u770B\u8BE6\u60C5",
     "history.media.unavailable": "\u56FE\u7247\u52A0\u8F7D\u5931\u8D25",
     "history.media.missing": "\u539F\u56FE\u7F3A\u5931",
@@ -17525,6 +17561,9 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
+    "batch.selectCategoryGroup": "\u6574\u7D44\u9078\u64C7 {category}\uFF08{count} \u5F35\uFF09",
+    "batch.selectCategoryGroupEmpty": "\u9078\u64C7\u4E00\u500B\u5206\u985E\u4EE5\u52A0\u5165\u5176\u5716\u7247",
+    "batch.categoryGroupAdded": "\u5DF2\u52A0\u5165 {count} \u5F35\u5716\u7247",
     "imageEditor.markupPixelLimit": "\u6A19\u8A3B\u6700\u5927\u652F\u63F4 1677 \u842C\u50CF\u7D20\uFF0C\u8ACB\u5148\u7E2E\u5C0F\u539F\u5716",
     "imageEditor.replacesMarkup": "\u5132\u5B58\u5716\u50CF\u7DE8\u8F2F\u5C07\u79FB\u9664\u539F\u6709\u6A19\u8A3B",
     "output.qualityXhigh": "\u8D85\u9AD8",
@@ -18982,6 +19021,9 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
+    "batch.selectCategoryGroup": "\u6574\u7D44\u9078\u64C7 {category}\uFF08{count} \u5F35\uFF09",
+    "batch.selectCategoryGroupEmpty": "\u9078\u64C7\u4E00\u500B\u5206\u985E\u4EE5\u52A0\u5165\u5176\u5716\u7247",
+    "batch.categoryGroupAdded": "\u5DF2\u52A0\u5165 {count} \u5F35\u5716\u7247",
     "imageEditor.markupPixelLimit": "\u6A19\u8A3B\u6700\u5927\u652F\u63F4 1677 \u842C\u50CF\u7D20\uFF0C\u8ACB\u5148\u7E2E\u5C0F\u539F\u5716",
     "imageEditor.replacesMarkup": "\u5132\u5B58\u5716\u50CF\u7DE8\u8F2F\u5C07\u79FB\u9664\u539F\u6709\u6A19\u8A3B",
     "output.qualityXhigh": "\u8D85\u9AD8",
@@ -20947,15 +20989,15 @@
     return source.kind === "upload" ? { kind: "local", id: imageReferenceKey(source) } : { kind: source.kind, id: source.id };
   }
   function captureImageMentions() {
-    const { els: els26, state: state21, methods: methods2 } = getLegacyBridge();
-    if (!els26.promptEditor) return null;
+    const { els: els29, state: state24, methods: methods2 } = getLegacyBridge();
+    if (!els29.promptEditor) return null;
     const mentions = [];
     let marker = "\0image-mention:";
     while (methods2.getPromptText().includes(marker)) marker += ":";
-    const marked = methods2.promptTextFromNode(els26.promptEditor, (chip) => {
+    const marked = methods2.promptTextFromNode(els29.promptEditor, (chip) => {
       const key2 = chip.dataset.imageRefKey;
       const stored = chip.dataset.imageRefSource ? JSON.parse(chip.dataset.imageRefSource) : null;
-      const source = !stored?.missing && state21.images.find((item) => key2 ? imageReferenceKey(item) === key2 : item.kind === "gallery" && item.id === chip.dataset.galleryId);
+      const source = !stored?.missing && state24.images.find((item) => key2 ? imageReferenceKey(item) === key2 : item.kind === "gallery" && item.id === chip.dataset.galleryId);
       const pointer = source ? sourcePointer(source) : stored || { kind: "gallery", id: chip.dataset.galleryId };
       const text = (chip.dataset.imageRefText || `@${chip.dataset.galleryName}`).replace(/\u00a0/g, " ").replace(/\r\n?/g, "\n");
       mentions.push({ text, source: pointer });
@@ -20974,6 +21016,10 @@
     if (cursor < marked.length) parts.push(marked.slice(cursor));
     return { version: 1, parts };
   }
+  function imageMentionTemplateText() {
+    const context = captureImageMentions();
+    return context ? context.parts.map((part) => typeof part === "string" ? part : part.source.kind === "gallery" ? part.text : `{{${part.text.replace(/^@/, "")}}}`).join("") : getLegacyBridge().methods.getPromptText();
+  }
 
   // codex_image/webui/frontend/src/composer-navigation-storage.ts
   var MAX_AGE = 7 * 24 * 60 * 60 * 1e3;
@@ -20982,8 +21028,8 @@
   var baseline = "";
   var drafts = [];
   function capture() {
-    const { state: state21, methods: methods2 } = getLegacyBridge();
-    return { prompt: methods2.getPromptText?.() || "", prompt_image_mentions: captureImageMentions(), images: (state21.images || []).map((item) => ({ ...item })), files: (state21.referenceFiles || []).map((item) => ({ ...item })), mode: state21.mode };
+    const { state: state24, methods: methods2 } = getLegacyBridge();
+    return { prompt: methods2.getPromptText?.() || "", prompt_image_mentions: captureImageMentions(), images: (state24.images || []).map((item) => ({ ...item })), files: (state24.referenceFiles || []).map((item) => ({ ...item })), mode: state24.mode };
   }
   function key(draft) {
     return JSON.stringify([draft.prompt, draft.prompt_image_mentions, draft.images.map((item) => [item.id, item.name, item.file ? null : item.previewUrl, item.file?.size, item.file?.lastModified, item.markupFile?.size, item.markupFile?.lastModified]), draft.files.map((item) => [item.id, item.filename, item.file?.size, item.file?.lastModified, item.markupFile?.size, item.markupFile?.lastModified]), draft.mode]);
@@ -21029,76 +21075,76 @@
       "#promptTemplateDrawer.open, #galleryDrawer.open, .modal-overlay:not(.hidden), .prompt-popover:not(.hidden), .confirm-popover:not(.hidden), .compression-popover:not(.hidden), .task-notification-center:not(.hidden)"
     ));
   }
-  function handleRunTaskShortcut(event, els26, methods2) {
+  function handleRunTaskShortcut(event, els29, methods2) {
     if (!isRunTaskShortcut(event)) return;
-    if (hasOpenShortcutBlockingLayer() || els26.runButton.disabled) return;
+    if (hasOpenShortcutBlockingLayer() || els29.runButton.disabled) return;
     event.preventDefault();
     void call(methods2, "runTask");
   }
   var systemSettingsBackdropPointerDown = false;
-  function bindSharedTopNavSettingsEvents(els26, methods2) {
-    els26.systemSettingsModalClose?.addEventListener("click", () => call(methods2, "closeSystemSettingsModal"));
-    els26.systemSettingsModal?.addEventListener("pointerdown", (event) => {
-      systemSettingsBackdropPointerDown = event.target === els26.systemSettingsModal;
+  function bindSharedTopNavSettingsEvents(els29, methods2) {
+    els29.systemSettingsModalClose?.addEventListener("click", () => call(methods2, "closeSystemSettingsModal"));
+    els29.systemSettingsModal?.addEventListener("pointerdown", (event) => {
+      systemSettingsBackdropPointerDown = event.target === els29.systemSettingsModal;
     });
-    els26.systemSettingsModal?.addEventListener("click", (event) => {
-      if (event.target === els26.systemSettingsModal && systemSettingsBackdropPointerDown) {
+    els29.systemSettingsModal?.addEventListener("click", (event) => {
+      if (event.target === els29.systemSettingsModal && systemSettingsBackdropPointerDown) {
         call(methods2, "closeSystemSettingsModal");
       }
       systemSettingsBackdropPointerDown = false;
     });
-    els26.saveSettingsButton?.addEventListener("click", () => call(methods2, "saveSettings"));
-    els26.authSourceGroup?.addEventListener("click", (event) => call(methods2, "handleAuthSourceClick", event));
-    els26.modelFamilyOptions?.addEventListener("click", (event) => {
+    els29.saveSettingsButton?.addEventListener("click", () => call(methods2, "saveSettings"));
+    els29.authSourceGroup?.addEventListener("click", (event) => call(methods2, "handleAuthSourceClick", event));
+    els29.modelFamilyOptions?.addEventListener("click", (event) => {
       const item = event.target?.closest?.("[data-family-id]");
       if (item?.dataset.familyId) call(methods2, "selectModelFamily", item.dataset.familyId);
     });
-    els26.modelFamilyOptions?.addEventListener("keydown", (event) => call(methods2, "handleModelFamilyOptionsKeydown", event));
-    els26.concreteModelSelect?.addEventListener("change", () => call(methods2, "selectConcreteModel", els26.concreteModelSelect.value));
-    els26.generationProviderSelect?.addEventListener("change", () => call(methods2, "selectGenerationProvider", els26.generationProviderSelect.value));
-    els26.generationProviderSettingsButton?.addEventListener("click", () => call(methods2, "openGenerationProviderSettings"));
-    els26.apiProviderQuick?.addEventListener("change", () => {
-      call(methods2, "selectApiProvider", els26.apiProviderQuick?.value || call(methods2, "currentApiProviderId"));
+    els29.modelFamilyOptions?.addEventListener("keydown", (event) => call(methods2, "handleModelFamilyOptionsKeydown", event));
+    els29.concreteModelSelect?.addEventListener("change", () => call(methods2, "selectConcreteModel", els29.concreteModelSelect.value));
+    els29.generationProviderSelect?.addEventListener("change", () => call(methods2, "selectGenerationProvider", els29.generationProviderSelect.value));
+    els29.generationProviderSettingsButton?.addEventListener("click", () => call(methods2, "openGenerationProviderSettings"));
+    els29.apiProviderQuick?.addEventListener("change", () => {
+      call(methods2, "selectApiProvider", els29.apiProviderQuick?.value || call(methods2, "currentApiProviderId"));
     });
-    els26.apiProvider?.addEventListener("change", () => {
-      call(methods2, "selectApiProvider", els26.apiProvider?.value || call(methods2, "currentApiProviderId"));
+    els29.apiProvider?.addEventListener("change", () => {
+      call(methods2, "selectApiProvider", els29.apiProvider?.value || call(methods2, "currentApiProviderId"));
     });
-    els26.apiProviderSearch?.addEventListener("input", () => call(methods2, "renderApiProviderList"));
-    els26.apiProviderList?.addEventListener("click", (event) => {
+    els29.apiProviderSearch?.addEventListener("input", () => call(methods2, "renderApiProviderList"));
+    els29.apiProviderList?.addEventListener("click", (event) => {
       if (event.target?.closest?.("[data-api-provider-sort-handle]")) return;
       const button = event.target?.closest?.("[data-api-provider-id]");
       if (!button) return;
       call(methods2, "selectApiProvider", button.dataset.apiProviderId);
     });
-    els26.editApiProviderButton?.addEventListener("click", () => call(methods2, "editApiProvider"));
-    els26.copyApiProviderButton?.addEventListener("click", () => call(methods2, "copyApiProvider"));
-    els26.addApiProviderButton?.addEventListener("click", () => call(methods2, "addApiProvider"));
-    els26.sortApiProvidersButton?.addEventListener("click", () => call(methods2, "toggleApiProviderSortMode"));
-    els26.deleteApiProviderButton?.addEventListener("click", () => call(methods2, "confirmDeleteApiProvider", els26.deleteApiProviderButton));
-    els26.cancelApiProviderEditButton?.addEventListener("click", () => call(methods2, "cancelApiProviderEdit"));
-    els26.saveApiProviderEditButton?.addEventListener("click", () => call(methods2, "saveApiProviderEdit"));
-    els26.addProviderBindingButton?.addEventListener("click", () => call(methods2, "addProviderBinding"));
-    els26.apiProviderBindings?.addEventListener("click", (event) => {
+    els29.editApiProviderButton?.addEventListener("click", () => call(methods2, "editApiProvider"));
+    els29.copyApiProviderButton?.addEventListener("click", () => call(methods2, "copyApiProvider"));
+    els29.addApiProviderButton?.addEventListener("click", () => call(methods2, "addApiProvider"));
+    els29.sortApiProvidersButton?.addEventListener("click", () => call(methods2, "toggleApiProviderSortMode"));
+    els29.deleteApiProviderButton?.addEventListener("click", () => call(methods2, "confirmDeleteApiProvider", els29.deleteApiProviderButton));
+    els29.cancelApiProviderEditButton?.addEventListener("click", () => call(methods2, "cancelApiProviderEdit"));
+    els29.saveApiProviderEditButton?.addEventListener("click", () => call(methods2, "saveApiProviderEdit"));
+    els29.addProviderBindingButton?.addEventListener("click", () => call(methods2, "addProviderBinding"));
+    els29.apiProviderBindings?.addEventListener("click", (event) => {
       const button = event.target?.closest?.("[data-remove-provider-binding]");
       if (button?.dataset.removeProviderBinding) call(methods2, "removeProviderBinding", button.dataset.removeProviderBinding);
     });
-    els26.apiProviderBindings?.addEventListener("change", (event) => call(methods2, "handleProviderBindingEditorChange", event));
-    els26.apiKeyRevealButton?.addEventListener("pointerdown", (event) => call(methods2, "revealApiKeyWhilePressed", event));
-    els26.apiKeyRevealButton?.addEventListener("pointerup", () => call(methods2, "hideApiKeyReveal"));
-    els26.apiKeyRevealButton?.addEventListener("pointercancel", () => call(methods2, "hideApiKeyReveal"));
-    els26.apiKeyRevealButton?.addEventListener("pointerleave", () => call(methods2, "hideApiKeyReveal"));
-    els26.apiKeyRevealButton?.addEventListener("blur", () => call(methods2, "hideApiKeyReveal"));
-    els26.apiKeyRevealButton?.addEventListener("keydown", (event) => {
+    els29.apiProviderBindings?.addEventListener("change", (event) => call(methods2, "handleProviderBindingEditorChange", event));
+    els29.apiKeyRevealButton?.addEventListener("pointerdown", (event) => call(methods2, "revealApiKeyWhilePressed", event));
+    els29.apiKeyRevealButton?.addEventListener("pointerup", () => call(methods2, "hideApiKeyReveal"));
+    els29.apiKeyRevealButton?.addEventListener("pointercancel", () => call(methods2, "hideApiKeyReveal"));
+    els29.apiKeyRevealButton?.addEventListener("pointerleave", () => call(methods2, "hideApiKeyReveal"));
+    els29.apiKeyRevealButton?.addEventListener("blur", () => call(methods2, "hideApiKeyReveal"));
+    els29.apiKeyRevealButton?.addEventListener("keydown", (event) => {
       if (event.key === " " || event.key === "Enter") call(methods2, "revealApiKeyWhilePressed", event);
     });
-    els26.apiKeyRevealButton?.addEventListener("keyup", () => call(methods2, "hideApiKeyReveal"));
-    els26.apiKey?.addEventListener("input", () => call(methods2, "updateApiKeyRevealButton"));
+    els29.apiKeyRevealButton?.addEventListener("keyup", () => call(methods2, "hideApiKeyReveal"));
+    els29.apiKey?.addEventListener("input", () => call(methods2, "updateApiKeyRevealButton"));
     call(methods2, "bindOverlayPopoverEvents");
   }
-  function bindWebUIEvents(state21, els26, methods2) {
+  function bindWebUIEvents(state24, els29, methods2) {
     call(methods2, "bindShellUiEvents");
     call(methods2, "bindFormControlEvents");
-    els26.clearPromptButton.addEventListener("click", () => {
+    els29.clearPromptButton.addEventListener("click", () => {
       preserveComposerDraft();
       call(methods2, "setPromptText", "");
       markComposerBaseline();
@@ -21106,33 +21152,33 @@
       call(methods2, "updatePromptCount");
       call(methods2, "updateRequestPreview");
     });
-    els26.quickGalleryRail?.addEventListener("mouseover", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
-    els26.quickGalleryRail?.addEventListener("focusin", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
-    els26.quickGalleryRail?.addEventListener("click", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
-    els26.quickGalleryList?.addEventListener("scroll", () => call(methods2, "scheduleQuickGalleryFocusUpdate"));
-    els26.quickGalleryList?.addEventListener("wheel", (event) => call(methods2, "handleQuickGalleryBoundaryWheel", event), { passive: false });
-    els26.addGalleryCategoryButton?.addEventListener("click", () => call(methods2, "createGalleryCategory"));
-    els26.addToGalleryClose?.addEventListener("click", () => call(methods2, "closeAddToGallery"));
-    els26.addToGalleryModal?.addEventListener("click", (event) => {
-      if (event.target === els26.addToGalleryModal) call(methods2, "closeAddToGallery");
+    els29.quickGalleryRail?.addEventListener("mouseover", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
+    els29.quickGalleryRail?.addEventListener("focusin", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
+    els29.quickGalleryRail?.addEventListener("click", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
+    els29.quickGalleryList?.addEventListener("scroll", () => call(methods2, "scheduleQuickGalleryFocusUpdate"));
+    els29.quickGalleryList?.addEventListener("wheel", (event) => call(methods2, "handleQuickGalleryBoundaryWheel", event), { passive: false });
+    els29.addGalleryCategoryButton?.addEventListener("click", () => call(methods2, "createGalleryCategory"));
+    els29.addToGalleryClose?.addEventListener("click", () => call(methods2, "closeAddToGallery"));
+    els29.addToGalleryModal?.addEventListener("click", (event) => {
+      if (event.target === els29.addToGalleryModal) call(methods2, "closeAddToGallery");
     });
-    els26.saveToGalleryButton?.addEventListener("click", () => call(methods2, "saveUploadToGallery"));
-    bindSharedTopNavSettingsEvents(els26, methods2);
-    els26.generationAvailabilityAction?.addEventListener("click", async () => {
-      if (state21.generationCatalog) {
+    els29.saveToGalleryButton?.addEventListener("click", () => call(methods2, "saveUploadToGallery"));
+    bindSharedTopNavSettingsEvents(els29, methods2);
+    els29.generationAvailabilityAction?.addEventListener("click", async () => {
+      if (state24.generationCatalog) {
         call(methods2, "openGenerationProviderSettings");
         return;
       }
-      els26.generationAvailabilityAction.disabled = true;
+      els29.generationAvailabilityAction.disabled = true;
       try {
         await call(methods2, "refreshGenerationCatalog");
       } finally {
-        els26.generationAvailabilityAction.disabled = false;
+        els29.generationAvailabilityAction.disabled = false;
       }
     });
-    els26.runButton.addEventListener("click", () => call(methods2, "runTask"));
-    document.addEventListener("keydown", (event) => handleRunTaskShortcut(event, els26, methods2));
-    els26.refreshButton.addEventListener("click", () => {
+    els29.runButton.addEventListener("click", () => call(methods2, "runTask"));
+    document.addEventListener("keydown", (event) => handleRunTaskShortcut(event, els29, methods2));
+    els29.refreshButton.addEventListener("click", () => {
       void handleRefreshButtonClick(methods2);
     });
     call(methods2, "bindTaskListControlEvents");
@@ -21142,8 +21188,8 @@
   function call2(methods2, name, ...args) {
     return methods2[name]?.(...args);
   }
-  function bootWebUI(state21, els26, methods2) {
-    bindWebUIEvents(state21, els26, methods2);
+  function bootWebUI(state24, els29, methods2) {
+    bindWebUIEvents(state24, els29, methods2);
     call2(methods2, "restoreThemePreference");
     call2(methods2, "restoreSidebarWidth");
     call2(methods2, "restoreMainModel");
@@ -21546,9 +21592,9 @@
   }
 
   // codex_image/webui/frontend/src/legacy-bridge.ts
-  function installLegacyBridge(bridge25) {
-    window.__codexImageWebUI = bridge25;
-    return bridge25;
+  function installLegacyBridge(bridge28) {
+    window.__codexImageWebUI = bridge28;
+    return bridge28;
   }
   function bindBridgeMethod(name, options = {}) {
     const proxy2 = (...args) => {
@@ -21565,195 +21611,195 @@
   }
 
   // codex_image/webui/frontend/src/task-list-state.ts
-  function setTasks(state21, tasks) {
-    state21.tasks = tasks;
+  function setTasks(state24, tasks) {
+    state24.tasks = tasks;
   }
-  function unshiftTask(state21, task) {
-    state21.tasks.unshift(task);
+  function unshiftTask(state24, task) {
+    state24.tasks.unshift(task);
   }
-  function pushTask(state21, task) {
-    state21.tasks.push(task);
+  function pushTask(state24, task) {
+    state24.tasks.push(task);
   }
-  function replaceTaskAt(state21, index, task) {
-    state21.tasks.splice(index, 1, task);
+  function replaceTaskAt(state24, index, task) {
+    state24.tasks.splice(index, 1, task);
   }
-  function mapTasks(state21, map) {
-    state21.tasks = state21.tasks.map(map);
+  function mapTasks(state24, map) {
+    state24.tasks = state24.tasks.map(map);
   }
-  function removeTasksByIds(state21, taskIds) {
-    const before = state21.tasks.length;
+  function removeTasksByIds(state24, taskIds) {
+    const before = state24.tasks.length;
     const ids = new Set(taskIds.map(String));
-    state21.tasks = state21.tasks.filter((task) => !ids.has(String(task?.task_id || "")));
-    return before - state21.tasks.length;
+    state24.tasks = state24.tasks.filter((task) => !ids.has(String(task?.task_id || "")));
+    return before - state24.tasks.length;
   }
-  function upsertTask(state21, task, isOlder) {
+  function upsertTask(state24, task, isOlder) {
     if (!task?.task_id) return "invalid";
     const taskId = String(task.task_id);
-    const previousIndex = state21.tasks.findIndex((item) => String(item?.task_id) === taskId);
+    const previousIndex = state24.tasks.findIndex((item) => String(item?.task_id) === taskId);
     if (previousIndex === -1) {
-      state21.tasks.unshift(task);
+      state24.tasks.unshift(task);
       return "inserted";
     }
-    if (isOlder(state21.tasks[previousIndex], task)) return "stale";
-    state21.tasks = state21.tasks.map((item, index) => index === previousIndex ? task : item);
+    if (isOlder(state24.tasks[previousIndex], task)) return "stale";
+    state24.tasks = state24.tasks.map((item, index) => index === previousIndex ? task : item);
     return "replaced";
   }
-  function selectTask(state21, taskId) {
-    state21.selectedTaskId = taskId;
+  function selectTask(state24, taskId) {
+    state24.selectedTaskId = taskId;
   }
-  function setPendingTaskId(state21, taskId) {
-    state21.pendingTaskId = taskId;
+  function setPendingTaskId(state24, taskId) {
+    state24.pendingTaskId = taskId;
   }
-  function invalidateHistoryTaskReveal(state21) {
-    state21.historyTaskReveal = null;
-    state21.historyTaskRevealSeq += 1;
+  function invalidateHistoryTaskReveal(state24) {
+    state24.historyTaskReveal = null;
+    state24.historyTaskRevealSeq += 1;
   }
-  function activateHistoryTaskReveal(state21, reveal) {
-    state21.historyTaskReveal = reveal;
+  function activateHistoryTaskReveal(state24, reveal) {
+    state24.historyTaskReveal = reveal;
   }
-  function invalidateTasksRenderKey(state21) {
-    state21.tasksRenderKey = null;
+  function invalidateTasksRenderKey(state24) {
+    state24.tasksRenderKey = null;
   }
-  function bumpTasksRequestSeq(state21) {
-    state21.tasksRequestSeq += 1;
-    return state21.tasksRequestSeq;
+  function bumpTasksRequestSeq(state24) {
+    state24.tasksRequestSeq += 1;
+    return state24.tasksRequestSeq;
   }
-  function applyQueueStateToSlice(state21, queue) {
-    state21.queue = queue;
+  function applyQueueStateToSlice(state24, queue) {
+    state24.queue = queue;
   }
-  function reorderWaitingQueueTasks(state21, waiting) {
-    state21.queue = { ...state21.queue, waiting };
+  function reorderWaitingQueueTasks(state24, waiting) {
+    state24.queue = { ...state24.queue, waiting };
   }
-  function setQueueRenderKey(state21, key2) {
-    state21.queueRenderKey = key2;
+  function setQueueRenderKey(state24, key2) {
+    state24.queueRenderKey = key2;
   }
-  function bumpQueueRequestSeq(state21) {
-    state21.queueRequestSeq += 1;
-    return state21.queueRequestSeq;
+  function bumpQueueRequestSeq(state24) {
+    state24.queueRequestSeq += 1;
+    return state24.queueRequestSeq;
   }
-  function setQueueDispatchSyncTimerId(state21, timerId) {
-    state21.queueDispatchSyncTimerId = timerId;
+  function setQueueDispatchSyncTimerId(state24, timerId) {
+    state24.queueDispatchSyncTimerId = timerId;
   }
-  function setQueueDragTaskId(state21, taskId) {
-    state21.queueDragTaskId = taskId;
+  function setQueueDragTaskId(state24, taskId) {
+    state24.queueDragTaskId = taskId;
   }
-  function setRealtimeSource(state21, source) {
-    state21.realtimeSource = source;
+  function setRealtimeSource(state24, source) {
+    state24.realtimeSource = source;
   }
-  function setRealtimeSnapshotNeedsArchiveMigration(state21, needs) {
-    state21.realtimeSnapshotNeedsArchiveMigration = needs;
+  function setRealtimeSnapshotNeedsArchiveMigration(state24, needs) {
+    state24.realtimeSnapshotNeedsArchiveMigration = needs;
   }
-  function applySidebarGroupSnapshot(state21, taskGroups) {
-    state21.taskSidebarGroupLoadError = null;
-    state21.taskSidebarGroupCounts = Object.fromEntries(
+  function applySidebarGroupSnapshot(state24, taskGroups) {
+    state24.taskSidebarGroupLoadError = null;
+    state24.taskSidebarGroupCounts = Object.fromEntries(
       taskGroups.map((group) => [String(group?.key || ""), Math.max(0, Number(group?.count || 0))])
     );
-    state21.taskSidebarGroupLoadedCounts = Object.fromEntries(
+    state24.taskSidebarGroupLoadedCounts = Object.fromEntries(
       taskGroups.map((group) => [String(group?.key || ""), Array.isArray(group?.tasks) ? group.tasks.length : 0])
     );
   }
-  function setSidebarGroupLoading(state21, key2) {
-    state21.taskSidebarGroupLoading = key2;
+  function setSidebarGroupLoading(state24, key2) {
+    state24.taskSidebarGroupLoading = key2;
   }
-  function setSidebarGroupLoadError(state21, key2) {
-    state21.taskSidebarGroupLoadError = key2;
+  function setSidebarGroupLoadError(state24, key2) {
+    state24.taskSidebarGroupLoadError = key2;
   }
-  function setSidebarGroupCount(state21, key2, count) {
-    state21.taskSidebarGroupCounts[key2] = count;
+  function setSidebarGroupCount(state24, key2, count) {
+    state24.taskSidebarGroupCounts[key2] = count;
   }
-  function setSidebarGroupLoadedCount(state21, key2, count) {
-    state21.taskSidebarGroupLoadedCounts[key2] = count;
+  function setSidebarGroupLoadedCount(state24, key2, count) {
+    state24.taskSidebarGroupLoadedCounts[key2] = count;
   }
-  function toggleActiveTaskGroupCollapsed(state21) {
-    state21.activeTaskGroupCollapsed = !state21.activeTaskGroupCollapsed;
-    return state21.activeTaskGroupCollapsed;
+  function toggleActiveTaskGroupCollapsed(state24) {
+    state24.activeTaskGroupCollapsed = !state24.activeTaskGroupCollapsed;
+    return state24.activeTaskGroupCollapsed;
   }
-  function setExpandedTaskGroupKeyInState(state21, key2, { animate = false } = {}) {
-    state21.expandedTaskGroupKey = key2;
-    if (animate) state21.expandedTaskGroupAnimationPending = true;
+  function setExpandedTaskGroupKeyInState(state24, key2, { animate = false } = {}) {
+    state24.expandedTaskGroupKey = key2;
+    if (animate) state24.expandedTaskGroupAnimationPending = true;
   }
-  function clearExpandedTaskGroupAnimationPending(state21) {
-    state21.expandedTaskGroupAnimationPending = false;
+  function clearExpandedTaskGroupAnimationPending(state24) {
+    state24.expandedTaskGroupAnimationPending = false;
   }
-  function pinLatestTaskAtTop(state21, expiresAt) {
-    state21.latestTaskKeepAtTop = true;
-    state21.latestTaskKeepAtTopExpiresAt = expiresAt;
+  function pinLatestTaskAtTop(state24, expiresAt) {
+    state24.latestTaskKeepAtTop = true;
+    state24.latestTaskKeepAtTopExpiresAt = expiresAt;
   }
-  function releaseLatestTaskTopPin(state21) {
-    state21.latestTaskKeepAtTop = false;
-    state21.latestTaskKeepAtTopExpiresAt = 0;
+  function releaseLatestTaskTopPin(state24) {
+    state24.latestTaskKeepAtTop = false;
+    state24.latestTaskKeepAtTopExpiresAt = 0;
   }
-  function setLatestTaskNoticeCount(state21, count) {
-    state21.latestTaskNoticeCount = count;
+  function setLatestTaskNoticeCount(state24, count) {
+    state24.latestTaskNoticeCount = count;
   }
-  function setTaskSearchQuery(state21, query) {
-    state21.taskSearchQuery = query;
+  function setTaskSearchQuery(state24, query) {
+    state24.taskSearchQuery = query;
   }
-  function applyTaskSearchHistoryResults(state21, tasks, resultIds, query) {
-    state21.tasks = tasks;
-    state21.taskSearchHistoryResultIds = resultIds;
-    state21.taskSearchHistoryResultQuery = query;
-    state21.tasksRenderKey = null;
+  function applyTaskSearchHistoryResults(state24, tasks, resultIds, query) {
+    state24.tasks = tasks;
+    state24.taskSearchHistoryResultIds = resultIds;
+    state24.taskSearchHistoryResultQuery = query;
+    state24.tasksRenderKey = null;
   }
-  function clearTaskSearchHistoryResultsInState(state21, keep) {
-    const previousResultIds = new Set((state21.taskSearchHistoryResultIds || []).map(String));
+  function clearTaskSearchHistoryResultsInState(state24, keep) {
+    const previousResultIds = new Set((state24.taskSearchHistoryResultIds || []).map(String));
     if (!previousResultIds.size) return;
-    state21.tasks = state21.tasks.filter((task) => {
+    state24.tasks = state24.tasks.filter((task) => {
       const taskId = String(task?.task_id || "");
       return !previousResultIds.has(taskId) || keep(task);
     });
-    state21.taskSearchHistoryResultIds = [];
-    state21.taskSearchHistoryResultQuery = "";
-    state21.tasksRenderKey = null;
+    state24.taskSearchHistoryResultIds = [];
+    state24.taskSearchHistoryResultQuery = "";
+    state24.tasksRenderKey = null;
   }
-  function setBatchMode(state21, enabled) {
-    state21.batchMode = enabled;
+  function setBatchMode(state24, enabled) {
+    state24.batchMode = enabled;
   }
-  function clearBatchSelection(state21) {
-    state21.batchSelectedTaskIds = [];
-    state21.batchSelectionAnchorTaskId = null;
-    state21.batchSelectionIncludesUnloaded = false;
+  function clearBatchSelection(state24) {
+    state24.batchSelectedTaskIds = [];
+    state24.batchSelectionAnchorTaskId = null;
+    state24.batchSelectionIncludesUnloaded = false;
   }
-  function resetBatchMode(state21) {
-    clearBatchSelection(state21);
-    state21.batchMode = false;
+  function resetBatchMode(state24) {
+    clearBatchSelection(state24);
+    state24.batchMode = false;
   }
-  function setBatchSelectedTaskIds(state21, ids, { anchorTaskId = void 0, includesUnloaded = void 0 } = {}) {
-    state21.batchSelectedTaskIds = ids;
-    if (anchorTaskId !== void 0) state21.batchSelectionAnchorTaskId = anchorTaskId;
-    if (includesUnloaded !== void 0) state21.batchSelectionIncludesUnloaded = includesUnloaded;
+  function setBatchSelectedTaskIds(state24, ids, { anchorTaskId = void 0, includesUnloaded = void 0 } = {}) {
+    state24.batchSelectedTaskIds = ids;
+    if (anchorTaskId !== void 0) state24.batchSelectionAnchorTaskId = anchorTaskId;
+    if (includesUnloaded !== void 0) state24.batchSelectionIncludesUnloaded = includesUnloaded;
   }
-  function addBatchSelectedTaskId(state21, id) {
-    if (!state21.batchSelectedTaskIds.includes(id)) state21.batchSelectedTaskIds.push(id);
-    state21.batchSelectionAnchorTaskId = id;
+  function addBatchSelectedTaskId(state24, id) {
+    if (!state24.batchSelectedTaskIds.includes(id)) state24.batchSelectedTaskIds.push(id);
+    state24.batchSelectionAnchorTaskId = id;
   }
-  function removeBatchSelectedTaskId(state21, id) {
-    state21.batchSelectedTaskIds = state21.batchSelectedTaskIds.filter((item) => item !== id);
+  function removeBatchSelectedTaskId(state24, id) {
+    state24.batchSelectedTaskIds = state24.batchSelectedTaskIds.filter((item) => item !== id);
   }
-  function setBatchSelectionAnchorTaskId(state21, id) {
-    state21.batchSelectionAnchorTaskId = id;
+  function setBatchSelectionAnchorTaskId(state24, id) {
+    state24.batchSelectionAnchorTaskId = id;
   }
-  function setBatchSelectionIncludesUnloaded(state21, value) {
-    state21.batchSelectionIncludesUnloaded = value;
+  function setBatchSelectionIncludesUnloaded(state24, value) {
+    state24.batchSelectionIncludesUnloaded = value;
   }
-  function setBatchSelectionDrag(state21, drag) {
-    state21.batchSelectionDrag = drag;
+  function setBatchSelectionDrag(state24, drag) {
+    state24.batchSelectionDrag = drag;
   }
-  function suppressTaskClickAfterDrag(state21, suppress) {
-    state21.suppressTaskClickAfterDrag = suppress;
+  function suppressTaskClickAfterDrag(state24, suppress) {
+    state24.suppressTaskClickAfterDrag = suppress;
   }
-  function startRunFeedbackInState(state21, { actionLabel, startedAt, timerId }) {
-    state21.runFeedbackAction = actionLabel;
-    state21.runStartedAt = startedAt;
-    state21.runTimerId = timerId;
+  function startRunFeedbackInState(state24, { actionLabel, startedAt, timerId }) {
+    state24.runFeedbackAction = actionLabel;
+    state24.runStartedAt = startedAt;
+    state24.runTimerId = timerId;
   }
-  function stopRunFeedbackInState(state21) {
-    state21.runTimerId = null;
-    state21.runStartedAt = null;
-    state21.runFeedbackAction = null;
+  function stopRunFeedbackInState(state24) {
+    state24.runTimerId = null;
+    state24.runStartedAt = null;
+    state24.runFeedbackAction = null;
   }
-  function setUiClockTimerId(state21, timerId) {
-    state21.uiClockTimerId = timerId;
+  function setUiClockTimerId(state24, timerId) {
+    state24.uiClockTimerId = timerId;
   }
 
   // codex_image/webui/frontend/src/task-cancellation.ts
@@ -21773,32 +21819,32 @@
     const incomingTime = Date.parse(incoming?.updated_at || incoming?.created_at || "");
     return Number.isFinite(previousTime) && Number.isFinite(incomingTime) && incomingTime < previousTime;
   }
-  function versionState(state21, version) {
+  function versionState(state24, version) {
     if (!version || !version.instance || !Number.isSafeInteger(version.revision) || version.revision < 1) return null;
-    let current = syncStates.get(state21);
+    let current = syncStates.get(state24);
     if (current?.retired.has(version.instance)) return false;
     if (!current || current.instance !== version.instance) {
       const retired = current?.retired || /* @__PURE__ */ new Set();
       if (current) retired.add(current.instance);
       current = { instance: version.instance, retired, queue: 0, tasks: 0, lastChange: 0, changes: /* @__PURE__ */ new Map() };
-      syncStates.set(state21, current);
+      syncStates.set(state24, current);
     }
     return current;
   }
-  function acceptQueueSnapshot(state21, version) {
-    const current = versionState(state21, version);
+  function acceptQueueSnapshot(state24, version) {
+    const current = versionState(state24, version);
     if (current === false) return false;
     if (!current || !version) return true;
     if (version.revision < Math.max(current.queue, current.tasks, current.lastChange)) return false;
     current.queue = version.revision;
     return true;
   }
-  function queueSnapshotIsNewer(state21, version) {
-    const current = versionState(state21, version);
+  function queueSnapshotIsNewer(state24, version) {
+    const current = versionState(state24, version);
     return current === null || Boolean(current && version && current.queue > version.revision);
   }
-  function reconcileTaskSnapshot(state21, tasks, version) {
-    const current = versionState(state21, version);
+  function reconcileTaskSnapshot(state24, tasks, version) {
+    const current = versionState(state24, version);
     if (current === false) return null;
     if (!current || !version) return tasks;
     if (version.revision < current.tasks) return null;
@@ -21818,8 +21864,8 @@
     }
     return reconciled;
   }
-  function acceptTaskUpdate(state21, task, version) {
-    const current = versionState(state21, version);
+  function acceptTaskUpdate(state24, task, version) {
+    const current = versionState(state24, version);
     if (current === false || !task?.task_id) return false;
     if (!current || !version) return true;
     const id = String(task.task_id);
@@ -21857,17 +21903,17 @@
   var getPromptText = (...args) => legacyMethod("getPromptText", ...args);
   var syncRunButtonLabel = (...args) => legacyMethod("syncRunButtonLabel", ...args);
   function updateTaskInState(task) {
-    const state21 = getLegacyBridge().state;
+    const state24 = getLegacyBridge().state;
     if (!task?.task_id) return false;
     const taskId = String(task.task_id);
-    const previousTask = state21.tasks.find((item) => String(item.task_id) === taskId);
+    const previousTask = state24.tasks.find((item) => String(item.task_id) === taskId);
     if (previousTask?.local_pending && !taskUpdateIsOlder(previousTask, task)) {
       revokeTaskUploadPreviewUrls(previousTask);
     }
-    const result = upsertTask(state21, task, taskUpdateIsOlder);
+    const result = upsertTask(state24, task, taskUpdateIsOlder);
     if (result === "stale" || result === "invalid") return false;
-    if (result === "replaced" && state21.pendingTaskId && String(state21.pendingTaskId) === taskId && !task.local_pending) {
-      setPendingTaskId(state21, null);
+    if (result === "replaced" && state24.pendingTaskId && String(state24.pendingTaskId) === taskId && !task.local_pending) {
+      setPendingTaskId(state24, null);
     }
     return true;
   }
@@ -21893,25 +21939,25 @@
   }
   var uiClockVisibilityBound = false;
   function startUiClock() {
-    const state21 = getLegacyBridge().state;
+    const state24 = getLegacyBridge().state;
     if (!uiClockVisibilityBound) {
       uiClockVisibilityBound = true;
       document.addEventListener("visibilitychange", handleUiClockVisibilityChange);
     }
-    if (state21.uiClockTimerId || document.hidden) return;
-    setUiClockTimerId(state21, window.setInterval(updateElapsedDisplays, 100));
+    if (state24.uiClockTimerId || document.hidden) return;
+    setUiClockTimerId(state24, window.setInterval(updateElapsedDisplays, 100));
   }
   function handleUiClockVisibilityChange() {
-    const state21 = getLegacyBridge().state;
+    const state24 = getLegacyBridge().state;
     if (document.hidden) {
-      if (state21.uiClockTimerId) {
-        window.clearInterval(state21.uiClockTimerId);
-        setUiClockTimerId(state21, null);
+      if (state24.uiClockTimerId) {
+        window.clearInterval(state24.uiClockTimerId);
+        setUiClockTimerId(state24, null);
       }
       return;
     }
-    if (!state21.uiClockTimerId) {
-      setUiClockTimerId(state21, window.setInterval(updateElapsedDisplays, 100));
+    if (!state24.uiClockTimerId) {
+      setUiClockTimerId(state24, window.setInterval(updateElapsedDisplays, 100));
       updateElapsedDisplays();
     }
   }
@@ -21951,12 +21997,12 @@
     });
   }
   function updateTaskElapsedDisplays() {
-    const { state: state21, els: els26 } = getLegacyBridge();
-    const activeTasks = state21.tasks.filter((task) => taskNeedsElapsedTick(task));
+    const { state: state24, els: els29 } = getLegacyBridge();
+    const activeTasks = state24.tasks.filter((task) => taskNeedsElapsedTick(task));
     if (!activeTasks.length) return;
     const tasksById = new Map(activeTasks.map((task) => [String(task.task_id || ""), task]));
     const visited = /* @__PURE__ */ new Set();
-    for (const root of /* @__PURE__ */ new Set([els26.taskActiveList, els26.taskList])) {
+    for (const root of /* @__PURE__ */ new Set([els29.taskActiveList, els29.taskList])) {
       if (!(root instanceof HTMLElement)) continue;
       root.querySelectorAll(".task-card[data-task-id]").forEach((card) => {
         if (visited.has(card)) return;
@@ -21967,9 +22013,9 @@
     }
   }
   function updatePreviewElapsedDisplay() {
-    const { els: els26 } = getLegacyBridge();
-    if (!els26.previewGrid) return;
-    els26.previewGrid.querySelectorAll("[data-preview-elapsed]").forEach((element2) => {
+    const { els: els29 } = getLegacyBridge();
+    if (!els29.previewGrid) return;
+    els29.previewGrid.querySelectorAll("[data-preview-elapsed]").forEach((element2) => {
       updateElapsedTimerElement(element2, elapsedMillisecondsSince(element2.dataset.previewStart));
     });
   }
@@ -22005,59 +22051,59 @@
     }
   }
   function updatePromptCount() {
-    const { els: els26 } = getLegacyBridge();
-    if (!els26.charCount) return;
-    els26.charCount.textContent = `${getPromptText().length}`;
+    const { els: els29 } = getLegacyBridge();
+    if (!els29.charCount) return;
+    els29.charCount.textContent = `${getPromptText().length}`;
     if (getPromptText().trim()) {
-      els26.promptEditor?.removeAttribute("aria-invalid");
+      els29.promptEditor?.removeAttribute("aria-invalid");
       const fieldError = document.getElementById("promptValidationError");
       if (fieldError) fieldError.hidden = true;
-      if (els26.statusText?.textContent === translate("status.emptyPrompt")) {
-        els26.statusText.textContent = "";
-        els26.statusText.classList.remove("error");
+      if (els29.statusText?.textContent === translate("status.emptyPrompt")) {
+        els29.statusText.textContent = "";
+        els29.statusText.classList.remove("error");
       }
     }
   }
   function addPendingTask(task) {
-    const state21 = getLegacyBridge().state;
-    invalidateHistoryTaskReveal(state21);
-    setPendingTaskId(state21, task.task_id);
-    selectTask(state21, task.task_id);
-    setTasks(state21, [task, ...state21.tasks.filter((item) => item.task_id !== task.task_id)]);
+    const state24 = getLegacyBridge().state;
+    invalidateHistoryTaskReveal(state24);
+    setPendingTaskId(state24, task.task_id);
+    selectTask(state24, task.task_id);
+    setTasks(state24, [task, ...state24.tasks.filter((item) => item.task_id !== task.task_id)]);
     renderTasks();
     renderPreview(task);
   }
   function replacePendingTask(pendingTaskId, completedTask) {
-    const state21 = getLegacyBridge().state;
-    const currentTask = state21.tasks.find((task) => task.task_id === completedTask.task_id && !task.local_pending);
+    const state24 = getLegacyBridge().state;
+    const currentTask = state24.tasks.find((task) => task.task_id === completedTask.task_id && !task.local_pending);
     if (currentTask && taskUpdateIsOlder(currentTask, completedTask)) completedTask = currentTask;
-    const removedPendingTasks = state21.tasks.filter((task) => task?.local_pending && (task.task_id === completedTask.task_id || task.task_id === pendingTaskId));
-    setTasks(state21, [
+    const removedPendingTasks = state24.tasks.filter((task) => task?.local_pending && (task.task_id === completedTask.task_id || task.task_id === pendingTaskId));
+    setTasks(state24, [
       completedTask,
-      ...state21.tasks.filter((task) => task.task_id !== completedTask.task_id && task.task_id !== pendingTaskId)
+      ...state24.tasks.filter((task) => task.task_id !== completedTask.task_id && task.task_id !== pendingTaskId)
     ]);
     removedPendingTasks.forEach(revokeTaskUploadPreviewUrls);
-    selectTask(state21, completedTask.task_id);
-    setPendingTaskId(state21, null);
+    selectTask(state24, completedTask.task_id);
+    setPendingTaskId(state24, null);
     renderTasks();
     renderPreview(completedTask);
   }
   function markPendingTaskFailed(pendingTaskId, message) {
-    const state21 = getLegacyBridge().state;
-    const task = state21.tasks.find((item) => item.task_id === pendingTaskId);
+    const state24 = getLegacyBridge().state;
+    const task = state24.tasks.find((item) => item.task_id === pendingTaskId);
     if (!task) return;
     task.status = "failed";
     task.error = message;
     task.updated_at = (/* @__PURE__ */ new Date()).toISOString();
-    selectTask(state21, pendingTaskId);
-    setPendingTaskId(state21, null);
+    selectTask(state24, pendingTaskId);
+    setPendingTaskId(state24, null);
     renderTasks();
     renderPreview(task);
   }
   function startRunFeedback(task, actionLabel = null) {
-    const { state: state21 } = getLegacyBridge();
+    const { state: state24 } = getLegacyBridge();
     stopRunFeedback();
-    startRunFeedbackInState(state21, {
+    startRunFeedbackInState(state24, {
       actionLabel,
       startedAt: timestampMs(task.started_at || task.created_at) || Date.now(),
       timerId: window.setInterval(updateRunFeedback, 100)
@@ -22065,22 +22111,22 @@
     updateRunFeedback();
   }
   function updateRunFeedback() {
-    const { state: state21 } = getLegacyBridge();
-    if (!state21.runStartedAt) return;
-    const elapsed = formatDurationTenths(elapsedMillisecondsSince(state21.runStartedAt));
-    const action = state21.runFeedbackAction || (state21.mode === "edit" ? translate("runFeedback.editing") : translate("runFeedback.generating"));
+    const { state: state24 } = getLegacyBridge();
+    if (!state24.runStartedAt) return;
+    const elapsed = formatDurationTenths(elapsedMillisecondsSince(state24.runStartedAt));
+    const action = state24.runFeedbackAction || (state24.mode === "edit" ? translate("runFeedback.editing") : translate("runFeedback.generating"));
     setStatus(formatTranslation("runFeedback.status", { action, elapsed }), "running");
     updateElapsedDisplays();
-    if (state21.selectedTaskId === state21.pendingTaskId) {
+    if (state24.selectedTaskId === state24.pendingTaskId) {
       renderPreview();
     }
   }
   function stopRunFeedback() {
-    const { state: state21 } = getLegacyBridge();
-    if (state21.runTimerId) {
-      window.clearInterval(state21.runTimerId);
+    const { state: state24 } = getLegacyBridge();
+    if (state24.runTimerId) {
+      window.clearInterval(state24.runTimerId);
     }
-    stopRunFeedbackInState(state21);
+    stopRunFeedbackInState(state24);
     syncRunButtonLabel();
   }
 
@@ -23301,26 +23347,26 @@
   // codex_image/webui/frontend/src/background-controls.ts
   var transparentPreference = false;
   function setBackgroundControl(value) {
-    const { els: els26 } = getLegacyBridge();
+    const { els: els29 } = getLegacyBridge();
     const background = value === "transparent" || value === "opaque" ? value : "auto";
     transparentPreference = background === "transparent";
-    if (els26.background) els26.background.value = background;
-    if (els26.transparentBackground) els26.transparentBackground.checked = background === "transparent";
+    if (els29.background) els29.background.value = background;
+    if (els29.transparentBackground) els29.transparentBackground.checked = background === "transparent";
   }
   function updateTransparencyControls() {
-    const { els: els26, state: state21 } = getLegacyBridge();
-    if (!els26.transparentBackground) return;
-    const supported = isGptImageModel(state21.generationCatalog, state21.selectedModelId);
-    const formatSupported = ["png", "webp", "svg"].includes(els26.outputFormat?.value || "png");
-    if (els26.background?.value === "transparent") transparentPreference = true;
+    const { els: els29, state: state24 } = getLegacyBridge();
+    if (!els29.transparentBackground) return;
+    const supported = isGptImageModel(state24.generationCatalog, state24.selectedModelId);
+    const formatSupported = ["png", "webp", "svg"].includes(els29.outputFormat?.value || "png");
+    if (els29.background?.value === "transparent") transparentPreference = true;
     const enabled = supported && formatSupported && transparentPreference;
-    if (supported && els26.background) {
-      if (enabled) els26.background.value = "transparent";
-      else if (els26.background.value === "transparent") els26.background.value = "auto";
+    if (supported && els29.background) {
+      if (enabled) els29.background.value = "transparent";
+      else if (els29.background.value === "transparent") els29.background.value = "auto";
     }
-    els26.transparentBackground.checked = enabled;
-    els26.transparentBackground.disabled = !supported || !formatSupported;
-    els26.transparentBackgroundField?.classList.toggle("hidden", !supported || gptModelAtLeast26(state21.generationCatalog, state21.selectedModelId) && !formatSupported);
+    els29.transparentBackground.checked = enabled;
+    els29.transparentBackground.disabled = !supported || !formatSupported;
+    els29.transparentBackgroundField?.classList.toggle("hidden", !supported || gptModelAtLeast26(state24.generationCatalog, state24.selectedModelId) && !formatSupported);
     const label = document.getElementById("transparentBackgroundLabel");
     const labelKey = formatSupported ? "output.transparentBackground" : "output.transparencyUnavailable";
     if (label) {
@@ -23328,8 +23374,8 @@
       label.textContent = translate(labelKey);
       label.title = label.textContent;
     }
-    if (els26.transparentBackgroundField) {
-      els26.transparentBackgroundField.title = formatSupported ? "" : translate("output.transparencyFormat");
+    if (els29.transparentBackgroundField) {
+      els29.transparentBackgroundField.title = formatSupported ? "" : translate("output.transparencyFormat");
     }
   }
 
@@ -23874,23 +23920,23 @@
     return eligible[0]?.id ?? null;
   }
   function selectedProviderBinding() {
-    const { state: state21 } = getLegacyBridge();
-    const provider = state21.generationCatalog?.providers.find((item) => item.id === state21.selectedProviderId);
-    const candidates = provider?.bindings.filter((binding) => binding.canonical_model_id === state21.selectedModelId && binding.operations.includes(state21.mode) && binding.available !== false) || [];
-    return candidates.find((binding) => binding.id === state21.selectedProviderBindingId) || candidates[0] || null;
+    const { state: state24 } = getLegacyBridge();
+    const provider = state24.generationCatalog?.providers.find((item) => item.id === state24.selectedProviderId);
+    const candidates = provider?.bindings.filter((binding) => binding.canonical_model_id === state24.selectedModelId && binding.operations.includes(state24.mode) && binding.available !== false) || [];
+    return candidates.find((binding) => binding.id === state24.selectedProviderBindingId) || candidates[0] || null;
   }
   function syncCodexCatalogMode(mode) {
-    const { state: state21 } = getLegacyBridge();
-    const catalog = state21.generationCatalog;
+    const { state: state24 } = getLegacyBridge();
+    const catalog = state24.generationCatalog;
     if (!catalog) return;
     catalog.codex.mode = mode;
-    if (state21.selectedProviderId !== "codex") return;
+    if (state24.selectedProviderId !== "codex") return;
     const selected = preferredProviderBinding(
-      eligibleProviderBindings(catalog, state21.selectedModelId, state21.mode),
+      eligibleProviderBindings(catalog, state24.selectedModelId, state24.mode),
       "codex",
       mode
     );
-    if (selected) state21.selectedProviderBindingId = selected.binding.id;
+    if (selected) state24.selectedProviderBindingId = selected.binding.id;
     renderProviderSelection();
   }
   function settingsTabForProvider(_providerId) {
@@ -23914,20 +23960,20 @@
     }
   }
   function renderProviderSelection() {
-    const { state: state21, els: els26 } = getLegacyBridge();
-    const select = els26.generationProviderSelect;
-    const catalog = state21.generationCatalog;
-    const entries = catalog ? providerMenuBindings(catalog, state21.selectedModelId, state21.mode) : [];
+    const { state: state24, els: els29 } = getLegacyBridge();
+    const select = els29.generationProviderSelect;
+    const catalog = state24.generationCatalog;
+    const entries = catalog ? providerMenuBindings(catalog, state24.selectedModelId, state24.mode) : [];
     const resolved = catalog ? resolveProviderSelection(
-      entries.filter((entry) => entry.binding.canonical_model_id === state21.selectedModelId),
-      state21.lastProviderSelectionByModel[state21.selectedModelId || ""],
-      state21.lastProviderByModel[state21.selectedModelId || ""],
-      catalog.default_provider_by_model[state21.selectedModelId || ""],
+      entries.filter((entry) => entry.binding.canonical_model_id === state24.selectedModelId),
+      state24.lastProviderSelectionByModel[state24.selectedModelId || ""],
+      state24.lastProviderByModel[state24.selectedModelId || ""],
+      catalog.default_provider_by_model[state24.selectedModelId || ""],
       catalog.codex.mode
     ) : null;
-    state21.selectedProviderId = resolved?.provider.id || null;
-    state21.selectedProviderBindingId = resolved?.binding.id || null;
-    state21.authAvailable = Boolean(resolved);
+    state24.selectedProviderId = resolved?.provider.id || null;
+    state24.selectedProviderBindingId = resolved?.binding.id || null;
+    state24.authAvailable = Boolean(resolved);
     if (select) {
       select.replaceChildren();
       if (!resolved) {
@@ -23952,35 +23998,35 @@
       select.setAttribute("aria-invalid", resolved ? "false" : "true");
       syncThemedSelect(select);
     }
-    if ((catalog || state21.generationCatalogError) && els26.statusText?.dataset.statusSource === "codex-health") {
+    if ((catalog || state24.generationCatalogError) && els29.statusText?.dataset.statusSource === "codex-health") {
       getLegacyBridge().methods.setStatus?.("", "");
     }
-    if (els26.runButton) els26.runButton.disabled = !resolved;
-    if (els26.generationAvailabilityNotice) {
-      els26.generationAvailabilityNotice.hidden = Boolean(resolved) || !catalog && !state21.generationCatalogError;
-      els26.generationAvailabilityMessage.textContent = translate(catalog ? "modelSelection.setupRequired" : "modelSelection.catalogLoadFailed");
-      els26.generationAvailabilityAction.textContent = translate(catalog ? "modelSelection.openSettings" : "action.refresh");
+    if (els29.runButton) els29.runButton.disabled = !resolved;
+    if (els29.generationAvailabilityNotice) {
+      els29.generationAvailabilityNotice.hidden = Boolean(resolved) || !catalog && !state24.generationCatalogError;
+      els29.generationAvailabilityMessage.textContent = translate(catalog ? "modelSelection.setupRequired" : "modelSelection.catalogLoadFailed");
+      els29.generationAvailabilityAction.textContent = translate(catalog ? "modelSelection.openSettings" : "action.refresh");
     }
   }
   function selectGenerationProvider(selectionOrProviderId) {
-    const { state: state21 } = getLegacyBridge();
-    const catalog = state21.generationCatalog;
-    if (!catalog || !state21.selectedModelId) return;
-    const entries = providerMenuBindings(catalog, state21.selectedModelId, state21.mode);
-    const selected = entries.find((entry) => entry.selectionKey === selectionOrProviderId) || preferredProviderBinding(entries.filter((entry) => entry.binding.canonical_model_id === state21.selectedModelId), selectionOrProviderId, catalog.codex.mode) || preferredProviderBinding(entries, selectionOrProviderId, catalog.codex.mode);
+    const { state: state24 } = getLegacyBridge();
+    const catalog = state24.generationCatalog;
+    if (!catalog || !state24.selectedModelId) return;
+    const entries = providerMenuBindings(catalog, state24.selectedModelId, state24.mode);
+    const selected = entries.find((entry) => entry.selectionKey === selectionOrProviderId) || preferredProviderBinding(entries.filter((entry) => entry.binding.canonical_model_id === state24.selectedModelId), selectionOrProviderId, catalog.codex.mode) || preferredProviderBinding(entries, selectionOrProviderId, catalog.codex.mode);
     if (!selected) {
       renderProviderSelection();
       return;
     }
     const modelId = selected.binding.canonical_model_id;
-    state21.lastProviderByModel[modelId] = selected.provider.id;
-    state21.lastProviderSelectionByModel[modelId] = selected.selectionKey;
-    if (modelId !== state21.selectedModelId) {
+    state24.lastProviderByModel[modelId] = selected.provider.id;
+    state24.lastProviderSelectionByModel[modelId] = selected.selectionKey;
+    if (modelId !== state24.selectedModelId) {
       getLegacyBridge().methods.selectConcreteModel?.(modelId);
       return;
     }
-    state21.selectedProviderId = selected.provider.id;
-    state21.selectedProviderBindingId = selected.binding.id;
+    state24.selectedProviderId = selected.provider.id;
+    state24.selectedProviderBindingId = selected.binding.id;
     getLegacyBridge().methods.persistModelSelection?.();
     renderProviderSelection();
     getLegacyBridge().methods.updateModeSpecificSettings?.();
@@ -24002,7 +24048,7 @@
 
   // codex_image/webui/frontend/src/gpt-model-controls.ts
   function syncGptModelControls(model) {
-    const { els: els26, state: state21 } = getLegacyBridge();
+    const { els: els29, state: state24 } = getLegacyBridge();
     const quality = model.parameters.find((parameter) => parameter.id === "gpt.quality");
     const format = model.parameters.find((parameter) => parameter.id === "output.format");
     const extended = !!quality?.allowed_values.includes("max");
@@ -24012,44 +24058,44 @@
     root?.classList.toggle("extended-quality", extended);
     root?.classList.toggle("image26-controls", complexity);
     document.getElementById("complexityField")?.classList.toggle("hidden", !complexity);
-    if (els26.complexity) els26.complexity.disabled = !complexity;
+    if (els29.complexity) els29.complexity.disabled = !complexity;
     document.querySelectorAll("#qualityGroup [data-val]").forEach((button) => {
       const supported = quality?.allowed_values.includes(button.dataset.val) ?? true;
       button.hidden = !supported;
       button.classList.toggle("hidden", !supported);
       button.disabled = !supported;
     });
-    for (const option2 of Array.from(els26.quality?.options || [])) {
+    for (const option2 of Array.from(els29.quality?.options || [])) {
       option2.disabled = !(quality?.allowed_values.includes(option2.value) ?? true);
     }
-    const select = els26.outputFormat;
+    const select = els29.outputFormat;
     if (!select) return;
     for (const option2 of Array.from(select.options)) {
       const supported = format?.allowed_values.includes(option2.value) ?? ["png", "jpeg", "webp"].includes(option2.value);
       option2.hidden = !supported;
-      option2.disabled = !supported || state21.mode === "edit" && ["svg", "gif"].includes(option2.value);
+      option2.disabled = !supported || state24.mode === "edit" && ["svg", "gif"].includes(option2.value);
     }
     if (select.selectedOptions[0]?.disabled) select.value = "png";
     if (complexity) mountThemedSelect(select);
     select.closest(".themed-select")?.classList.toggle("hidden", !complexity);
-    els26.outputFormatGroup?.classList.toggle("hidden", complexity);
+    els29.outputFormatGroup?.classList.toggle("hidden", complexity);
     syncThemedSelect(select);
   }
 
   // codex_image/webui/frontend/src/output-size-layout.ts
   function setCustomSizeModeLayout(isCustom) {
-    const { els: els26, state: state21 } = getLegacyBridge();
+    const { els: els29, state: state24 } = getLegacyBridge();
     const preset = document.getElementById("presetSizeFields");
     if (preset) {
       preset.inert = isCustom;
       preset.setAttribute("aria-hidden", String(isCustom));
     }
-    if (els26.customSize) {
-      els26.customSize.inert = !isCustom;
-      els26.customSize.setAttribute("aria-hidden", String(!isCustom));
+    if (els29.customSize) {
+      els29.customSize.inert = !isCustom;
+      els29.customSize.setAttribute("aria-hidden", String(!isCustom));
     }
-    els26.settingsGrid?.classList.toggle("custom-size-mode", isCustom);
-    state21.customSizeMode = isCustom;
+    els29.settingsGrid?.classList.toggle("custom-size-mode", isCustom);
+    state24.customSizeMode = isCustom;
   }
 
   // codex_image/webui/frontend/src/aspect-ratio-controls.ts
@@ -24362,11 +24408,11 @@
     return Object.fromEntries(model.parameters.filter((definition) => definition.operations.includes(operation)).filter((definition) => definition.control !== "notice").filter((definition) => definition.visible_when.every((condition) => conditionMatches(condition, values))).map((definition) => [definition.id, cloneValue(values[definition.id])]));
   }
   function activeParameterValues(model) {
-    const { state: state21 } = getLegacyBridge();
+    const { state: state24 } = getLegacyBridge();
     return activeParameterValuesFor(
       model,
-      state21.mode,
-      state21.parameterDraftsByModel[model.id] || {}
+      state24.mode,
+      state24.parameterDraftsByModel[model.id] || {}
     );
   }
   function fieldShell(definition) {
@@ -24388,8 +24434,8 @@
   }
   function interactiveModel(context) {
     if (context.readOnly) return context.model;
-    const { state: state21 } = getLegacyBridge();
-    return state21.generationCatalog?.models.find((model) => model.id === state21.selectedModelId) || context.model;
+    const { state: state24 } = getLegacyBridge();
+    return state24.generationCatalog?.models.find((model) => model.id === state24.selectedModelId) || context.model;
   }
   function commitValue(context, definition, value, rerender = false) {
     if (context.readOnly) return;
@@ -24568,12 +24614,12 @@
     return renderNumeric(definition, value, context, false);
   }
   function setValidationError(modelId, parameterId, message) {
-    const { state: state21, els: els26 } = getLegacyBridge();
-    const errors = state21.parameterValidationErrorsByModel[modelId] || {};
+    const { state: state24, els: els29 } = getLegacyBridge();
+    const errors = state24.parameterValidationErrorsByModel[modelId] || {};
     if (message) errors[parameterId] = message;
     else delete errors[parameterId];
-    state21.parameterValidationErrorsByModel[modelId] = errors;
-    if (els26.runButton) els26.runButton.disabled = !state21.authAvailable || Object.keys(errors).length > 0;
+    state24.parameterValidationErrorsByModel[modelId] = errors;
+    if (els29.runButton) els29.runButton.disabled = !state24.authAvailable || Object.keys(errors).length > 0;
   }
   function renderText(definition, value, context) {
     const field = fieldShell(definition);
@@ -24846,67 +24892,67 @@
     refreshSegmentedIndicators();
   }
   function ensureModelDraft(model) {
-    const { state: state21 } = getLegacyBridge();
-    const previous = state21.parameterDraftsByModel[model.id] || {};
+    const { state: state24 } = getLegacyBridge();
+    const previous = state24.parameterDraftsByModel[model.id] || {};
     const report = initializeParameterDraft(model, previous);
-    state21.parameterDraftsByModel[model.id] = report.values;
-    state21.parameterDraftVersionsByModel[model.id] = model.version;
+    state24.parameterDraftsByModel[model.id] = report.values;
+    state24.parameterDraftVersionsByModel[model.id] = model.version;
     return report;
   }
   function renderModelParameters(model, options = { readOnly: false }) {
-    const { state: state21, els: els26 } = getLegacyBridge();
-    const root = options.root || els26.modelParameterGrid;
+    const { state: state24, els: els29 } = getLegacyBridge();
+    const root = options.root || els29.modelParameterGrid;
     if (!root) return;
     if (options.readOnly) {
-      renderParameterDefinitionsInto(root, model, options.values || {}, { readOnly: true, operation: state21.mode });
+      renderParameterDefinitionsInto(root, model, options.values || {}, { readOnly: true, operation: state24.mode });
       return;
     }
     ensureModelDraft(model);
     syncGptModelControls(model);
-    const visibility = legacyParameterVisibility(state21.generationCatalog, model.id, els26.size?.value);
+    const visibility = legacyParameterVisibility(state24.generationCatalog, model.id, els29.size?.value);
     const legacyGpt = visibility.legacyGpt;
-    state21.customSizeTransitionSeq += 1;
-    state21.customSizeMode = visibility.customSize;
+    state24.customSizeTransitionSeq += 1;
+    state24.customSizeMode = visibility.customSize;
     const legacyElements = [
       document.getElementById("outputSizeSettings"),
       document.getElementById("outputFileSettings"),
-      els26.sizeModeGroup?.closest(".custom-size-control"),
-      els26.orientation?.closest(".orientation-field"),
-      els26.resolution?.closest(".resolution-field"),
-      els26.ratio?.closest(".ratio-field"),
-      els26.quality?.closest(".quantity-quality-row"),
-      els26.outputFormatField,
-      els26.moderation?.closest(".moderation-field")
+      els29.sizeModeGroup?.closest(".custom-size-control"),
+      els29.orientation?.closest(".orientation-field"),
+      els29.resolution?.closest(".resolution-field"),
+      els29.ratio?.closest(".ratio-field"),
+      els29.quality?.closest(".quantity-quality-row"),
+      els29.outputFormatField,
+      els29.moderation?.closest(".moderation-field")
     ].filter(Boolean);
     legacyElements.forEach((element2) => {
       element2.classList.toggle("hidden", !legacyGpt);
     });
     setCustomSizeModeLayout(visibility.customSize);
-    els26.webSearchField?.classList.toggle("hidden", !legacyGpt);
-    els26.transparentBackgroundField?.classList.toggle("hidden", !legacyGpt);
+    els29.webSearchField?.classList.toggle("hidden", !legacyGpt);
+    els29.transparentBackgroundField?.classList.toggle("hidden", !legacyGpt);
     root.classList.toggle("hidden", legacyGpt);
     if (legacyGpt) root.replaceChildren();
     else renderInteractiveParameterDefinitionsInto(
       root,
       model,
-      state21.parameterDraftsByModel[model.id] || {},
-      state21.mode
+      state24.parameterDraftsByModel[model.id] || {},
+      state24.mode
     );
   }
   function setParameterValue(modelId, parameterId, value) {
-    const { state: state21 } = getLegacyBridge();
-    const model = state21.generationCatalog?.models.find((item) => item.id === modelId);
+    const { state: state24 } = getLegacyBridge();
+    const model = state24.generationCatalog?.models.find((item) => item.id === modelId);
     const definition = model?.parameters.find((item) => item.id === parameterId);
-    if (!model || !definition || !modelParameterValueValid(model, definition, value, state21.parameterDraftsByModel[modelId] || {})) return;
-    state21.parameterDraftsByModel[modelId] = {
-      ...state21.parameterDraftsByModel[modelId] || {},
+    if (!model || !definition || !modelParameterValueValid(model, definition, value, state24.parameterDraftsByModel[modelId] || {})) return;
+    state24.parameterDraftsByModel[modelId] = {
+      ...state24.parameterDraftsByModel[modelId] || {},
       [parameterId]: cloneValue(value)
     };
     if (definition.scope === "application") {
-      state21.generationCatalog?.models.forEach((item) => {
+      state24.generationCatalog?.models.forEach((item) => {
         if (item.parameters.some((parameter) => parameter.id === parameterId)) {
-          state21.parameterDraftsByModel[item.id] = {
-            ...state21.parameterDraftsByModel[item.id] || {},
+          state24.parameterDraftsByModel[item.id] = {
+            ...state24.parameterDraftsByModel[item.id] || {},
             [parameterId]: cloneValue(value)
           };
         }
@@ -24916,8 +24962,8 @@
     getLegacyBridge().methods.updateRequestPreview?.();
   }
   function renderCurrentModelParameters() {
-    const { state: state21 } = getLegacyBridge();
-    const model = state21.generationCatalog?.models.find((item) => item.id === state21.selectedModelId);
+    const { state: state24 } = getLegacyBridge();
+    const model = state24.generationCatalog?.models.find((item) => item.id === state24.selectedModelId);
     if (model) renderModelParameters(model, { readOnly: false });
   }
   function initModelParametersFeature() {
@@ -24992,55 +25038,55 @@
     }));
   }
   function saveCurrentModelParameterDraft() {
-    const { state: state21, methods: methods2 } = getLegacyBridge();
-    const model = state21.generationCatalog?.models.find((item) => item.id === state21.selectedModelId);
+    const { state: state24, methods: methods2 } = getLegacyBridge();
+    const model = state24.generationCatalog?.models.find((item) => item.id === state24.selectedModelId);
     if (!model || typeof methods2.currentTaskParams !== "function") return;
-    if (!isGptImageModel(state21.generationCatalog, model.id)) {
+    if (!isGptImageModel(state24.generationCatalog, model.id)) {
       methods2.persistModelSelection?.();
       return;
     }
     const values = canonicalControlValues(methods2.currentTaskParams(), methods2.selectedProviderBinding?.()?.protocol_profile || "");
     const allowed = new Set(model.parameters.map((parameter) => parameter.id));
-    state21.parameterDraftsByModel[model.id] = {
-      ...state21.parameterDraftsByModel[model.id] || {},
+    state24.parameterDraftsByModel[model.id] = {
+      ...state24.parameterDraftsByModel[model.id] || {},
       ...Object.fromEntries(Object.entries(values).filter(([id]) => allowed.has(id)))
     };
     methods2.persistModelSelection?.();
   }
   function restoreCurrentModelParameterDraft() {
-    const { state: state21, els: els26, methods: methods2 } = getLegacyBridge();
-    const modelId = state21.selectedModelId || "";
-    const model = state21.generationCatalog?.models.find((item) => item.id === modelId);
+    const { state: state24, els: els29, methods: methods2 } = getLegacyBridge();
+    const modelId = state24.selectedModelId || "";
+    const model = state24.generationCatalog?.models.find((item) => item.id === modelId);
     if (!model) return;
-    if (!isGptImageModel(state21.generationCatalog, model.id)) {
+    if (!isGptImageModel(state24.generationCatalog, model.id)) {
       renderCurrentModelParameters();
       return;
     }
     syncGptModelControls(model);
     const draft = {
       ...Object.fromEntries(model.parameters.map((parameter) => [parameter.id, parameter.default])),
-      ...state21.parameterDraftsByModel[modelId] || {}
+      ...state24.parameterDraftsByModel[modelId] || {}
     };
-    if (typeof draft["canvas.resolution"] === "string" && els26.resolution) els26.resolution.value = draft["canvas.resolution"];
-    if (typeof draft["canvas.aspect_ratio"] === "string" && els26.ratio) els26.ratio.value = draft["canvas.aspect_ratio"];
+    if (typeof draft["canvas.resolution"] === "string" && els29.resolution) els29.resolution.value = draft["canvas.resolution"];
+    if (typeof draft["canvas.aspect_ratio"] === "string" && els29.ratio) els29.ratio.value = draft["canvas.aspect_ratio"];
     if ((draft["canvas.resolution"] || draft["canvas.aspect_ratio"]) && typeof methods2.updateSizeFromPreset === "function") {
       methods2.updateSizeFromPreset();
     }
     if (typeof draft["canvas.size"] === "string") methods2.syncSizeControlsFromSize?.(draft["canvas.size"]);
-    if (typeof draft["gpt.quality"] === "string" && els26.quality) els26.quality.value = draft["gpt.quality"];
-    if (typeof draft["output.format"] === "string" && els26.outputFormat) els26.outputFormat.value = draft["output.format"];
-    if (els26.outputFormat?.selectedOptions?.[0]?.disabled) els26.outputFormat.value = "png";
-    if (els26.complexity) els26.complexity.value = String(draft["gpt.complexity"] || "high");
-    if (els26.frameCount) els26.frameCount.value = String(draft["gpt.frame_count"] ?? 9);
-    if (els26.frameDuration) els26.frameDuration.value = String(draft["gpt.frame_duration_ms"] ?? 200);
+    if (typeof draft["gpt.quality"] === "string" && els29.quality) els29.quality.value = draft["gpt.quality"];
+    if (typeof draft["output.format"] === "string" && els29.outputFormat) els29.outputFormat.value = draft["output.format"];
+    if (els29.outputFormat?.selectedOptions?.[0]?.disabled) els29.outputFormat.value = "png";
+    if (els29.complexity) els29.complexity.value = String(draft["gpt.complexity"] || "high");
+    if (els29.frameCount) els29.frameCount.value = String(draft["gpt.frame_count"] ?? 9);
+    if (els29.frameDuration) els29.frameDuration.value = String(draft["gpt.frame_duration_ms"] ?? 200);
     setBackgroundControl(draft["gpt.background"]);
-    if (typeof draft["gpt.moderation"] === "string" && els26.moderation) els26.moderation.value = draft["gpt.moderation"];
-    if (typeof draft["gpt.output_compression"] === "number" && els26.compression) els26.compression.value = String(draft["gpt.output_compression"]);
-    if (typeof draft["gpt.web_search"] === "boolean" && els26.webSearch) {
-      els26.webSearch.checked = draft["gpt.web_search"] && (methods2.selectedProviderBinding?.()?.protocol_profile || "").endsWith("_responses");
+    if (typeof draft["gpt.moderation"] === "string" && els29.moderation) els29.moderation.value = draft["gpt.moderation"];
+    if (typeof draft["gpt.output_compression"] === "number" && els29.compression) els29.compression.value = String(draft["gpt.output_compression"]);
+    if (typeof draft["gpt.web_search"] === "boolean" && els29.webSearch) {
+      els29.webSearch.checked = draft["gpt.web_search"] && (methods2.selectedProviderBinding?.()?.protocol_profile || "").endsWith("_responses");
     }
-    if (typeof draft["output.count"] === "number" && els26.nInput) els26.nInput.value = String(draft["output.count"]);
-    methods2.syncRadioButtons?.(els26.complexity, els26.quality, els26.outputFormat, els26.moderation, els26.nInput);
+    if (typeof draft["output.count"] === "number" && els29.nInput) els29.nInput.value = String(draft["output.count"]);
+    methods2.syncRadioButtons?.(els29.complexity, els29.quality, els29.outputFormat, els29.moderation, els29.nInput);
     methods2.updateQuantity?.();
     methods2.updateCompression?.();
     renderCurrentModelParameters();
@@ -25055,24 +25101,24 @@
 
   // codex_image/webui/frontend/src/generation-request.ts
   function currentGenerationSelection() {
-    const { state: state21, methods: methods2 } = getLegacyBridge();
-    const model = state21.generationCatalog?.models.find((item) => item.id === state21.selectedModelId);
-    if (!model || !state21.selectedProviderId) {
+    const { state: state24, methods: methods2 } = getLegacyBridge();
+    const model = state24.generationCatalog?.models.find((item) => item.id === state24.selectedModelId);
+    if (!model || !state24.selectedProviderId) {
       return { canonicalModelId: "", providerId: "", bindingId: "", parameters: {} };
     }
-    let draft = state21.parameterDraftsByModel[model.id] || {};
-    if (isGptImageModel(state21.generationCatalog, model.id) && typeof methods2.currentTaskParams === "function") {
+    let draft = state24.parameterDraftsByModel[model.id] || {};
+    if (isGptImageModel(state24.generationCatalog, model.id) && typeof methods2.currentTaskParams === "function") {
       draft = {
         ...draft,
         ...canonicalControlValues(methods2.currentTaskParams(), selectedProviderBinding()?.protocol_profile || "")
       };
-      state21.parameterDraftsByModel[model.id] = draft;
+      state24.parameterDraftsByModel[model.id] = draft;
     }
     return {
       canonicalModelId: model.id,
-      providerId: state21.selectedProviderId,
+      providerId: state24.selectedProviderId,
       bindingId: selectedProviderBinding()?.id || "",
-      parameters: activeParameterValuesFor(model, state21.mode, draft)
+      parameters: activeParameterValuesFor(model, state24.mode, draft)
     };
   }
 
@@ -25081,9 +25127,9 @@
     const element2 = document.getElementById("executionSummary");
     if (!element2) return;
     const selection = currentGenerationSelection();
-    const { state: state21 } = getLegacyBridge();
-    const model = state21.generationCatalog?.models.find((item) => item.id === selection.canonicalModelId);
-    const provider = state21.generationCatalog?.providers.find((item) => item.id === selection.providerId);
+    const { state: state24 } = getLegacyBridge();
+    const model = state24.generationCatalog?.models.find((item) => item.id === selection.canonicalModelId);
+    const provider = state24.generationCatalog?.providers.find((item) => item.id === selection.providerId);
     const p = selection.parameters;
     const size = String(p["canvas.size"] || p["canvas.aspect_ratio"] || "").replace(/(\d+)x(\d+)/i, "$1 \xD7 $2");
     const resolution = String(p["output.resolution"] || p["canvas.resolution"] || "");
@@ -25509,7 +25555,7 @@
       ...context.getConnection(),
       protocol: card.querySelector("[data-binding-protocol]")?.value
     });
-    const setStatus15 = (card, message, error = false) => {
+    const setStatus18 = (card, message, error = false) => {
       const status = card.querySelector("[data-provider-models-status]");
       if (!status) return;
       status.textContent = message;
@@ -25531,7 +25577,7 @@
       if (results) results.hidden = true;
       const button = card.querySelector("[data-fetch-provider-models]");
       if (button) setBusy(button, false);
-      setStatus15(card, "");
+      setStatus18(card, "");
     };
     const clearAll = () => container.querySelectorAll("[data-binding-id]").forEach(clear);
     context.connectionInputs.forEach((input) => {
@@ -25548,7 +25594,7 @@
       const connectionFingerprint = fingerprint(card);
       requests.set(card, controller);
       setBusy(button, true);
-      setStatus15(card, translate("apiSettings.fetchingModels"));
+      setStatus18(card, translate("apiSettings.fetchingModels"));
       try {
         const protocol = card.querySelector("[data-binding-protocol]")?.value || "";
         const models = await fetchProviderModels(context.getConnection(), protocol, controller.signal);
@@ -25557,7 +25603,7 @@
         const select = card.querySelector("[data-provider-models-select]");
         if (!select || !results) return;
         if (!models.length) {
-          setStatus15(card, translate("apiSettings.modelsEmpty"));
+          setStatus18(card, translate("apiSettings.modelsEmpty"));
           return;
         }
         const placeholder = new Option(translate("apiSettings.selectAvailableModel"), "");
@@ -25568,11 +25614,11 @@
         results.hidden = false;
         mountThemedSelect(select);
         fingerprints.set(card, connectionFingerprint);
-        setStatus15(card, formatTranslation("apiSettings.modelsFetched", { count: models.length }));
+        setStatus18(card, formatTranslation("apiSettings.modelsFetched", { count: models.length }));
       } catch (error) {
         if (controller.signal.aborted || !container.contains(card) || requests.get(card) !== controller || fingerprint(card) !== connectionFingerprint) return;
         const key2 = error instanceof Error && error.message.startsWith("apiSettings.") ? error.message : "apiSettings.modelsFetchFailed";
-        setStatus15(card, translate(key2), true);
+        setStatus18(card, translate(key2), true);
       } finally {
         if (requests.get(card) === controller) {
           requests.delete(card);
@@ -26081,7 +26127,7 @@
 
   // codex_image/webui/frontend/src/api-provider-binding-editor.ts
   function handleProviderBindingEditorChange(event, context) {
-    const { state: state21, els: els26, updateProviderBindingCount: updateProviderBindingCount2 } = context;
+    const { state: state24, els: els29, updateProviderBindingCount: updateProviderBindingCount2 } = context;
     const target = event.target;
     const card = target?.closest("[data-binding-id]");
     if (!target || !card) return;
@@ -26113,15 +26159,15 @@
       }
       card.dataset.bindingProtocolChanged = "true";
       card.dataset.bindingCompatibilityChanged = "true";
-      if (state21.apiProviderDraftIsNew && defaultProtocol) {
+      if (state24.apiProviderDraftIsNew && defaultProtocol) {
         const suggestion = bindingTemplateSuggestion(bindingTemplateForProtocol(modelId, defaultProtocol));
-        const currentBase = String(els26.apiBaseUrl?.value || "").trim();
-        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els26.apiBaseUrl.value = suggestion.base_url;
+        const currentBase = String(els29.apiBaseUrl?.value || "").trim();
+        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els29.apiBaseUrl.value = suggestion.base_url;
       }
       const remoteInput = card.querySelector("[data-binding-remote-model]");
-      const model = state21.generationCatalog?.models.find((item) => item.id === modelId);
+      const model = state24.generationCatalog?.models.find((item) => item.id === modelId);
       const previousModelId = card.dataset.bindingPreviousModelId || card.dataset.bindingOriginalModelId || "";
-      const previousModel = state21.generationCatalog?.models.find((item) => item.id === previousModelId);
+      const previousModel = state24.generationCatalog?.models.find((item) => item.id === previousModelId);
       if (remoteInput) remoteInput.value = remoteModelAfterSelection(
         remoteInput.value,
         previousModel?.official_model_id || previousModelId,
@@ -26134,7 +26180,7 @@
     if (target.matches("[data-binding-default]")) {
       const modelId = card.querySelector("[data-binding-model]")?.value;
       if (modelId) {
-        els26.apiProviderBindings?.querySelectorAll("[data-binding-id]").forEach((item) => {
+        els29.apiProviderBindings?.querySelectorAll("[data-binding-id]").forEach((item) => {
           if (item === card) return;
           if (item.querySelector("[data-binding-model]")?.value !== modelId) return;
           const checkbox = item.querySelector("[data-binding-default]");
@@ -26158,16 +26204,16 @@
         syncThemedSelect(compatibilitySelect);
       }
       card.dataset.bindingCompatibilityChanged = "true";
-      if (state21.apiProviderDraftIsNew) {
+      if (state24.apiProviderDraftIsNew) {
         const templateId = bindingTemplateForProtocol(modelId, protocol);
         const suggestion = bindingTemplateSuggestion(templateId);
-        const currentBase = String(els26.apiBaseUrl?.value || "").trim();
-        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els26.apiBaseUrl.value = suggestion.base_url;
+        const currentBase = String(els29.apiBaseUrl?.value || "").trim();
+        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els29.apiBaseUrl.value = suggestion.base_url;
       }
     }
     if (target.matches("[data-binding-compatibility]")) {
       card.dataset.bindingCompatibilityChanged = "true";
-      if (state21.apiProviderDraftIsNew) {
+      if (state24.apiProviderDraftIsNew) {
         const modelId = card.querySelector("[data-binding-model]")?.value || "";
         const protocol = card.querySelector("[data-binding-protocol]")?.value || availableProtocolsForModel(modelId)[0];
         const templateId = bindingTemplateForCompatibility(
@@ -26176,8 +26222,8 @@
           target.value
         );
         const suggestion = bindingTemplateSuggestion(templateId);
-        const currentBase = String(els26.apiBaseUrl?.value || "").trim();
-        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els26.apiBaseUrl.value = suggestion.base_url;
+        const currentBase = String(els29.apiBaseUrl?.value || "").trim();
+        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els29.apiBaseUrl.value = suggestion.base_url;
       }
     }
     updateProviderBindingCount2();
@@ -26465,8 +26511,8 @@
     return Array.from(list.querySelectorAll(".api-provider-sort-row[data-api-provider-id]")).map((row) => row.dataset.apiProviderId || "").filter(Boolean);
   }
   function sortModeEnabled() {
-    const bridge25 = getLegacyBridge();
-    return Boolean(bridge25.state.apiProviderSortMode && providerList?.classList.contains("is-sorting"));
+    const bridge28 = getLegacyBridge();
+    return Boolean(bridge28.state.apiProviderSortMode && providerList?.classList.contains("is-sorting"));
   }
   function sameOrder(left, right) {
     return left.length === right.length && left.every((id, index) => id === right[index]);
@@ -26731,18 +26777,18 @@
     });
   }
   function selectModelFamily(familyId) {
-    const { state: state21 } = getLegacyBridge();
-    const catalog = state21.generationCatalog;
+    const { state: state24 } = getLegacyBridge();
+    const catalog = state24.generationCatalog;
     const family = catalog?.families.find((item) => item.id === familyId);
     if (!catalog || !family) return;
     const models = modelsForFamily(catalog, familyId);
-    const remembered = state21.lastModelByFamily[familyId];
+    const remembered = state24.lastModelByFamily[familyId];
     const model = models.find((item) => item.id === remembered) || models[0];
     if (!model) return;
     getLegacyBridge().methods.saveCurrentModelParameterDraft?.();
-    state21.selectedFamilyId = familyId;
-    state21.selectedModelId = model.id;
-    state21.lastModelByFamily[familyId] = model.id;
+    state24.selectedFamilyId = familyId;
+    state24.selectedModelId = model.id;
+    state24.lastModelByFamily[familyId] = model.id;
     getLegacyBridge().methods.persistModelSelection?.();
     renderModelSelectors();
     getLegacyBridge().methods.renderProviderSelection?.();
@@ -26754,24 +26800,24 @@
     focusFamilyOption(familyId);
   }
   function selectConcreteModel(modelId) {
-    const { state: state21 } = getLegacyBridge();
-    const model = state21.generationCatalog?.models.find((item) => item.id === modelId);
+    const { state: state24 } = getLegacyBridge();
+    const model = state24.generationCatalog?.models.find((item) => item.id === modelId);
     if (!model) return;
-    const sourceModel = state21.generationCatalog?.models.find((item) => item.id === state21.selectedModelId);
+    const sourceModel = state24.generationCatalog?.models.find((item) => item.id === state24.selectedModelId);
     const familyChanged = sourceModel?.family_id !== model.family_id;
     const methods2 = getLegacyBridge().methods;
     methods2.saveCurrentModelParameterDraft?.();
     if (sourceModel?.family_id === model.family_id && typeof methods2.migratePortableModelDraft === "function") {
-      state21.parameterDraftsByModel[model.id] = methods2.migratePortableModelDraft(
+      state24.parameterDraftsByModel[model.id] = methods2.migratePortableModelDraft(
         sourceModel,
         model,
-        state21.parameterDraftsByModel[sourceModel.id] || {},
-        state21.parameterDraftsByModel[model.id] || {}
+        state24.parameterDraftsByModel[sourceModel.id] || {},
+        state24.parameterDraftsByModel[model.id] || {}
       );
     }
-    state21.selectedModelId = model.id;
-    state21.selectedFamilyId = model.family_id;
-    state21.lastModelByFamily[model.family_id] = model.id;
+    state24.selectedModelId = model.id;
+    state24.selectedFamilyId = model.family_id;
+    state24.lastModelByFamily[model.family_id] = model.id;
     getLegacyBridge().methods.persistModelSelection?.();
     if (familyChanged) renderModelSelectors();
     else updateConcreteModelSelection(model.id);
@@ -26783,25 +26829,25 @@
     getLegacyBridge().methods.updateRequestPreview?.();
   }
   function updateConcreteModelSelection(modelId) {
-    const { state: state21, els: els26 } = getLegacyBridge();
-    const modelSelect = els26.concreteModelSelect;
-    const modelOptions = els26.concreteModelOptions;
+    const { state: state24, els: els29 } = getLegacyBridge();
+    const modelSelect = els29.concreteModelSelect;
+    const modelOptions = els29.concreteModelOptions;
     if (modelSelect) modelSelect.value = modelId;
     modelOptions?.querySelectorAll("[data-model-id]").forEach((button) => {
       const active = button.dataset.modelId === modelId;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
-    const model = state21.generationCatalog?.models.find((item) => item.id === modelId);
+    const model = state24.generationCatalog?.models.find((item) => item.id === modelId);
     if (modelSelect) modelSelect.title = model?.display_name || "";
     refreshSegmentedIndicators();
   }
   function renderModelSelectors() {
-    const { state: state21, els: els26 } = getLegacyBridge();
-    const catalog = state21.generationCatalog;
-    const familyOptions = els26.modelFamilyOptions;
-    const modelSelect = els26.concreteModelSelect;
-    const modelOptions = els26.concreteModelOptions;
+    const { state: state24, els: els29 } = getLegacyBridge();
+    const catalog = state24.generationCatalog;
+    const familyOptions = els29.modelFamilyOptions;
+    const modelSelect = els29.concreteModelSelect;
+    const modelOptions = els29.concreteModelOptions;
     const modelField = modelSelect?.closest(".concrete-model-field");
     if (!catalog) {
       if (familyOptions) {
@@ -26814,7 +26860,7 @@
       modelField?.classList.add("hidden");
       return;
     }
-    const selectedFamily = catalog.families.find((family) => family.id === state21.selectedFamilyId);
+    const selectedFamily = catalog.families.find((family) => family.id === state24.selectedFamilyId);
     if (familyOptions) {
       familyOptions.querySelectorAll("[data-family-id]").forEach((item) => item.remove());
       familyOptions.removeAttribute("aria-disabled");
@@ -26822,7 +26868,7 @@
         const item = document.createElement("button");
         item.type = "button";
         item.role = "radio";
-        const active = family.id === state21.selectedFamilyId;
+        const active = family.id === state24.selectedFamilyId;
         item.className = `model-family-segment radio-btn${active ? " active" : ""}`;
         item.dataset.familyId = family.id;
         item.title = family.display_name;
@@ -26840,7 +26886,7 @@
       });
     }
     if (modelSelect && selectedFamily) {
-      const familyModels = modelsForFamily(catalog, selectedFamily.id).filter((model) => selectedFamily.id !== "gpt-image" || model.id === "gpt-image-2" || model.id === state21.selectedModelId || catalog.providers.some((provider) => provider.bindings.some((binding) => binding.canonical_model_id === model.id && binding.operations.includes(state21.mode))));
+      const familyModels = modelsForFamily(catalog, selectedFamily.id).filter((model) => selectedFamily.id !== "gpt-image" || model.id === "gpt-image-2" || model.id === state24.selectedModelId || catalog.providers.some((provider) => provider.bindings.some((binding) => binding.canonical_model_id === model.id && binding.operations.includes(state24.mode))));
       const gptVersions = selectedFamily.id === "gpt-image";
       const expanded = !gptVersions && usesExpandedConcreteModelOptions(familyModels);
       modelField?.classList.toggle("hidden", gptVersions || !expanded);
@@ -26852,9 +26898,9 @@
         option2.title = model.display_name;
         modelSelect.append(option2);
       });
-      modelSelect.value = state21.selectedModelId || "";
+      modelSelect.value = state24.selectedModelId || "";
       modelSelect.disabled = modelSelect.options.length === 0;
-      modelSelect.title = catalog.models.find((model) => model.id === state21.selectedModelId)?.display_name || "";
+      modelSelect.title = catalog.models.find((model) => model.id === state24.selectedModelId)?.display_name || "";
       modelSelect.classList.toggle("hidden", expanded);
       if (modelOptions) {
         modelOptions.replaceChildren();
@@ -26862,7 +26908,7 @@
         if (expanded) {
           familyModels.forEach((model) => {
             const button = document.createElement("button");
-            const active = model.id === state21.selectedModelId;
+            const active = model.id === state24.selectedModelId;
             button.type = "button";
             button.className = `radio-btn${active ? " active" : ""}`;
             button.dataset.modelId = model.id;
@@ -26932,26 +26978,26 @@
   function restoreModelSelection() {
     try {
       const stored = JSON.parse(localStorage.getItem(MODEL_SELECTION_STORAGE_KEY) || "{}");
-      const { state: state21 } = getLegacyBridge();
-      state21.selectedModelId = typeof stored.selectedModelId === "string" ? stored.selectedModelId : null;
-      state21.lastModelByFamily = stringRecord(stored.lastModelByFamily);
-      state21.lastProviderByModel = stringRecord(stored.lastProviderByModel);
-      state21.lastProviderSelectionByModel = stringRecord(stored.lastProviderSelectionByModel);
-      state21.parameterDraftsByModel = draftRecord(stored.parameterDraftsByModel);
-      state21.parameterDraftVersionsByModel = positiveIntegerRecord(stored.parameterDraftVersionsByModel);
+      const { state: state24 } = getLegacyBridge();
+      state24.selectedModelId = typeof stored.selectedModelId === "string" ? stored.selectedModelId : null;
+      state24.lastModelByFamily = stringRecord(stored.lastModelByFamily);
+      state24.lastProviderByModel = stringRecord(stored.lastProviderByModel);
+      state24.lastProviderSelectionByModel = stringRecord(stored.lastProviderSelectionByModel);
+      state24.parameterDraftsByModel = draftRecord(stored.parameterDraftsByModel);
+      state24.parameterDraftVersionsByModel = positiveIntegerRecord(stored.parameterDraftVersionsByModel);
     } catch {
       localStorage.removeItem(MODEL_SELECTION_STORAGE_KEY);
     }
   }
   function persistModelSelection() {
-    const { state: state21 } = getLegacyBridge();
+    const { state: state24 } = getLegacyBridge();
     const stored = {
-      ...state21.selectedModelId ? { selectedModelId: state21.selectedModelId } : {},
-      lastModelByFamily: stringRecord(state21.lastModelByFamily),
-      lastProviderByModel: stringRecord(state21.lastProviderByModel),
-      lastProviderSelectionByModel: stringRecord(state21.lastProviderSelectionByModel),
-      parameterDraftsByModel: draftRecord(state21.parameterDraftsByModel),
-      parameterDraftVersionsByModel: positiveIntegerRecord(state21.parameterDraftVersionsByModel)
+      ...state24.selectedModelId ? { selectedModelId: state24.selectedModelId } : {},
+      lastModelByFamily: stringRecord(state24.lastModelByFamily),
+      lastProviderByModel: stringRecord(state24.lastProviderByModel),
+      lastProviderSelectionByModel: stringRecord(state24.lastProviderSelectionByModel),
+      parameterDraftsByModel: draftRecord(state24.parameterDraftsByModel),
+      parameterDraftVersionsByModel: positiveIntegerRecord(state24.parameterDraftVersionsByModel)
     };
     localStorage.setItem(MODEL_SELECTION_STORAGE_KEY, JSON.stringify(stored));
   }
@@ -27035,76 +27081,76 @@
     };
   }
   async function refreshGenerationCatalog() {
-    const { state: state21 } = getLegacyBridge();
+    const { state: state24 } = getLegacyBridge();
     let followedBindingModel = false;
     try {
       const response = await fetch("/api/generation-catalog", { headers: { Accept: "application/json" } });
       const payload = await response.json();
       if (!response.ok || !isGenerationCatalog(payload)) throw new Error("generation catalog unavailable");
       const previousBinding = selectedProviderBinding();
-      const updatedBinding = payload.providers.find((provider) => provider.id === state21.selectedProviderId)?.bindings.find((binding) => binding.id === previousBinding?.id);
-      const sourceModel = state21.generationCatalog?.models.find((model) => model.id === state21.selectedModelId);
+      const updatedBinding = payload.providers.find((provider) => provider.id === state24.selectedProviderId)?.bindings.find((binding) => binding.id === previousBinding?.id);
+      const sourceModel = state24.generationCatalog?.models.find((model) => model.id === state24.selectedModelId);
       const targetModel = payload.models.find((model) => model.id === updatedBinding?.canonical_model_id);
-      const updatedEntry = targetModel && eligibleProviderBindings(payload, targetModel.id, state21.mode).find((entry) => entry.provider.id === state21.selectedProviderId && entry.binding.id === previousBinding?.id);
+      const updatedEntry = targetModel && eligibleProviderBindings(payload, targetModel.id, state24.mode).find((entry) => entry.provider.id === state24.selectedProviderId && entry.binding.id === previousBinding?.id);
       if (sourceModel && targetModel && updatedEntry && sourceModel.id !== targetModel.id) {
         saveCurrentModelParameterDraft();
         if (sourceModel.family_id === targetModel.family_id) {
-          state21.parameterDraftsByModel[targetModel.id] = migratePortableModelDraft(
+          state24.parameterDraftsByModel[targetModel.id] = migratePortableModelDraft(
             sourceModel,
             targetModel,
-            state21.parameterDraftsByModel[sourceModel.id] || {},
-            state21.parameterDraftsByModel[targetModel.id] || {}
+            state24.parameterDraftsByModel[sourceModel.id] || {},
+            state24.parameterDraftsByModel[targetModel.id] || {}
           );
         }
-        state21.selectedModelId = targetModel.id;
-        state21.lastModelByFamily[targetModel.family_id] = targetModel.id;
-        state21.lastProviderByModel[targetModel.id] = updatedEntry.provider.id;
-        state21.lastProviderSelectionByModel[targetModel.id] = updatedEntry.selectionKey;
+        state24.selectedModelId = targetModel.id;
+        state24.lastModelByFamily[targetModel.family_id] = targetModel.id;
+        state24.lastProviderByModel[targetModel.id] = updatedEntry.provider.id;
+        state24.lastProviderSelectionByModel[targetModel.id] = updatedEntry.selectionKey;
         followedBindingModel = true;
       }
-      state21.generationCatalog = payload;
-      state21.generationCatalogError = null;
+      state24.generationCatalog = payload;
+      state24.generationCatalogError = null;
       const selection = initialCatalogSelection(
         payload,
-        state21.selectedModelId,
-        state21.lastProviderByModel,
-        state21.mode,
-        state21.lastProviderSelectionByModel
+        state24.selectedModelId,
+        state24.lastProviderByModel,
+        state24.mode,
+        state24.lastProviderSelectionByModel
       );
-      if (!followedBindingModel && selection.modelId !== state21.selectedModelId && isGptImageModel(payload, state21.selectedModelId) && isGptImageModel(payload, selection.modelId)) {
-        const previousModel = payload.models.find((model) => model.id === state21.selectedModelId);
+      if (!followedBindingModel && selection.modelId !== state24.selectedModelId && isGptImageModel(payload, state24.selectedModelId) && isGptImageModel(payload, selection.modelId)) {
+        const previousModel = payload.models.find((model) => model.id === state24.selectedModelId);
         const restoredModel = payload.models.find((model) => model.id === selection.modelId);
         if (previousModel) {
-          state21.parameterDraftsByModel[restoredModel.id] = migratePortableModelDraft(
+          state24.parameterDraftsByModel[restoredModel.id] = migratePortableModelDraft(
             previousModel,
             restoredModel,
-            state21.parameterDraftsByModel[previousModel.id] || {},
-            state21.parameterDraftsByModel[restoredModel.id] || {}
+            state24.parameterDraftsByModel[previousModel.id] || {},
+            state24.parameterDraftsByModel[restoredModel.id] || {}
           );
         }
-        state21.lastModelByFamily[restoredModel.family_id] = restoredModel.id;
+        state24.lastModelByFamily[restoredModel.family_id] = restoredModel.id;
         followedBindingModel = true;
       }
-      state21.selectedFamilyId = selection.familyId;
-      state21.selectedModelId = selection.modelId;
-      state21.selectedProviderId = selection.providerId;
-      state21.selectedProviderBindingId = selection.bindingId;
+      state24.selectedFamilyId = selection.familyId;
+      state24.selectedModelId = selection.modelId;
+      state24.selectedProviderId = selection.providerId;
+      state24.selectedProviderBindingId = selection.bindingId;
       if (selection.modelId && selection.providerId && selection.bindingId) {
-        state21.lastProviderByModel[selection.modelId] = selection.providerId;
-        state21.lastProviderSelectionByModel[selection.modelId] = `${selection.providerId}::${selection.bindingId}`;
+        state24.lastProviderByModel[selection.modelId] = selection.providerId;
+        state24.lastProviderSelectionByModel[selection.modelId] = `${selection.providerId}::${selection.bindingId}`;
       }
       persistModelSelection();
     } catch (error) {
-      state21.generationCatalog = null;
-      state21.generationCatalogError = error instanceof Error ? error.message : "generation catalog unavailable";
-      state21.selectedFamilyId = null;
-      state21.selectedModelId = null;
-      state21.selectedProviderId = null;
-      state21.selectedProviderBindingId = null;
+      state24.generationCatalog = null;
+      state24.generationCatalogError = error instanceof Error ? error.message : "generation catalog unavailable";
+      state24.selectedFamilyId = null;
+      state24.selectedModelId = null;
+      state24.selectedProviderId = null;
+      state24.selectedProviderBindingId = null;
     }
     renderModelSelectors();
     renderProviderSelection();
-    if (state21.generationCatalog && (followedBindingModel || !getLegacyBridge().methods.isOutputSettingsLocked?.())) {
+    if (state24.generationCatalog && (followedBindingModel || !getLegacyBridge().methods.isOutputSettingsLocked?.())) {
       getLegacyBridge().methods.restoreCurrentModelParameterDraft?.();
     }
     if (followedBindingModel) {
@@ -27145,12 +27191,12 @@
     return void 0;
   }
   function systemSettingsPanel() {
-    const { els: els26 } = getLegacyBridge();
-    return els26.systemSettingsModal?.querySelector(".system-settings-modal-panel") || null;
+    const { els: els29 } = getLegacyBridge();
+    return els29.systemSettingsModal?.querySelector(".system-settings-modal-panel") || null;
   }
   function shouldAnimateSystemSettingsHeight() {
-    const { els: els26 } = getLegacyBridge();
-    if (els26.systemSettingsModal?.classList.contains("hidden")) return false;
+    const { els: els29 } = getLegacyBridge();
+    if (els29.systemSettingsModal?.classList.contains("hidden")) return false;
     return !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   }
   function clearSystemSettingsHeightAnimation(panel) {
@@ -27164,8 +27210,8 @@
     panel.style.height = "";
   }
   function positionSystemSettingsModal() {
-    const { els: els26 } = getLegacyBridge();
-    const modal = els26.systemSettingsModal;
+    const { els: els29 } = getLegacyBridge();
+    const modal = els29.systemSettingsModal;
     const panel = systemSettingsPanel();
     if (!modal || !panel || modal.classList.contains("hidden")) return;
     const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
@@ -27216,13 +27262,13 @@
   }
   function setSystemSettingsTab(tab, options = {}) {
     const selected = normalizedTab(tab);
-    const { els: els26 } = getLegacyBridge();
-    if (userConfigBackupViewIsOpen()) userConfigBackupScrollTop = els26.userConfigBackupView.scrollTop;
+    const { els: els29 } = getLegacyBridge();
+    if (userConfigBackupViewIsOpen()) userConfigBackupScrollTop = els29.userConfigBackupView.scrollTop;
     const panel = systemSettingsPanel();
     const animateHeight = Boolean(panel && shouldAnimateSystemSettingsHeight());
     const beforeHeight = animateHeight && panel ? panel.getBoundingClientRect().height : 0;
     if (animateHeight && panel) clearSystemSettingsHeightAnimation(panel);
-    const buttons = Array.from(els26.systemSettingsTabs?.querySelectorAll("[data-system-settings-tab]") || []);
+    const buttons = Array.from(els29.systemSettingsTabs?.querySelectorAll("[data-system-settings-tab]") || []);
     buttons.forEach((button) => {
       const active = button.dataset.systemSettingsTab === selected;
       button.classList.toggle("active", active);
@@ -27230,17 +27276,17 @@
       button.tabIndex = active ? 0 : -1;
     });
     [
-      ["api", els26.systemSettingsApiPanel],
-      ["network", els26.systemSettingsNetworkPanel],
-      ["language", els26.systemSettingsLanguagePanel],
-      ["storage", els26.systemSettingsStoragePanel]
+      ["api", els29.systemSettingsApiPanel],
+      ["network", els29.systemSettingsNetworkPanel],
+      ["language", els29.systemSettingsLanguagePanel],
+      ["storage", els29.systemSettingsStoragePanel]
     ].forEach(([name, panel2]) => {
       if (!panel2) return;
       const active = name === selected;
       panel2.hidden = !active;
       panel2.setAttribute("aria-hidden", active ? "false" : "true");
     });
-    if (selected === "storage" && userConfigBackupOpen) els26.userConfigBackupView.scrollTop = userConfigBackupScrollTop;
+    if (selected === "storage" && userConfigBackupOpen) els29.userConfigBackupView.scrollTop = userConfigBackupScrollTop;
     if (options.refresh === false) return;
     if (selected === "storage" && !userConfigBackupOpen) maybeCall("refreshSettings");
     if (selected === "network") {
@@ -27258,25 +27304,25 @@
     if (animateHeight && panel) animateSystemSettingsPanelHeight(panel, beforeHeight);
   }
   function userConfigBackupViewIsOpen() {
-    const { els: els26 } = getLegacyBridge();
-    return userConfigBackupOpen && !els26.systemSettingsStoragePanel?.hidden && !els26.systemSettingsModal?.classList.contains("hidden");
+    const { els: els29 } = getLegacyBridge();
+    return userConfigBackupOpen && !els29.systemSettingsStoragePanel?.hidden && !els29.systemSettingsModal?.classList.contains("hidden");
   }
   function showStorageChild(backup) {
-    const { els: els26 } = getLegacyBridge();
-    for (const child of Array.from(els26.systemSettingsStoragePanel?.children || [])) {
+    const { els: els29 } = getLegacyBridge();
+    for (const child of Array.from(els29.systemSettingsStoragePanel?.children || [])) {
       if (!(child instanceof HTMLElement)) continue;
-      const visible = child === els26.userConfigBackupView === backup;
+      const visible = child === els29.userConfigBackupView === backup;
       child.hidden = !visible;
       child.inert = !visible;
       child.setAttribute("aria-hidden", String(!visible));
     }
   }
   function openUserConfigBackupView(trigger) {
-    const { els: els26 } = getLegacyBridge();
+    const { els: els29 } = getLegacyBridge();
     setSystemSettingsTab("storage", { refresh: false });
     if (userConfigBackupOpen) return;
     userConfigBackupTrigger = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    const scroll = els26.systemSettingsStoragePanel?.querySelector(".system-settings-scroll");
+    const scroll = els29.systemSettingsStoragePanel?.querySelector(".system-settings-scroll");
     storagePanelScrollTop = Number(scroll?.scrollTop || 0);
     const panel = systemSettingsPanel();
     const animateHeight = Boolean(panel && shouldAnimateSystemSettingsHeight());
@@ -27284,27 +27330,27 @@
     if (animateHeight && panel) clearSystemSettingsHeightAnimation(panel);
     userConfigBackupOpen = true;
     showStorageChild(true);
-    els26.userConfigBackupView.scrollTop = userConfigBackupScrollTop;
+    els29.userConfigBackupView.scrollTop = userConfigBackupScrollTop;
     if (!userConfigBackupControllerActive) {
       userConfigBackupControllerActive = true;
       maybeCall("openUserConfigBackupController");
     }
     refreshSegmentedIndicators();
     if (animateHeight && panel) animateSystemSettingsPanelHeight(panel, beforeHeight);
-    els26.userConfigBackupBackButton?.focus({ preventScroll: true });
+    els29.userConfigBackupBackButton?.focus({ preventScroll: true });
   }
   function closeUserConfigBackupView(options = {}) {
     if (!userConfigBackupOpen) return true;
-    const { els: els26 } = getLegacyBridge();
+    const { els: els29 } = getLegacyBridge();
     const panel = systemSettingsPanel();
     const animateHeight = Boolean(panel && shouldAnimateSystemSettingsHeight());
     const beforeHeight = animateHeight && panel ? panel.getBoundingClientRect().height : 0;
     if (animateHeight && panel) clearSystemSettingsHeightAnimation(panel);
-    if (userConfigBackupViewIsOpen()) userConfigBackupScrollTop = els26.userConfigBackupView.scrollTop;
+    if (userConfigBackupViewIsOpen()) userConfigBackupScrollTop = els29.userConfigBackupView.scrollTop;
     userConfigBackupOpen = false;
     showStorageChild(false);
     setSystemSettingsTab("storage", { refresh: false });
-    const scroll = els26.systemSettingsStoragePanel?.querySelector(".system-settings-scroll");
+    const scroll = els29.systemSettingsStoragePanel?.querySelector(".system-settings-scroll");
     if (scroll) scroll.scrollTop = storagePanelScrollTop;
     refreshSegmentedIndicators();
     if (animateHeight && panel) animateSystemSettingsPanelHeight(panel, beforeHeight);
@@ -27315,8 +27361,8 @@
     return true;
   }
   function openSystemSettingsModal(tab = "api") {
-    const { els: els26 } = getLegacyBridge();
-    const modal = els26.systemSettingsModal;
+    const { els: els29 } = getLegacyBridge();
+    const modal = els29.systemSettingsModal;
     const wasHidden = modal?.classList.contains("hidden") ?? true;
     if (wasHidden) {
       const activeElement = document.activeElement;
@@ -27333,8 +27379,8 @@
     closeUserConfigBackupView({ restoreFocus: false });
     if (userConfigBackupControllerActive) maybeCall("closeUserConfigBackupController");
     userConfigBackupControllerActive = false;
-    const { els: els26 } = getLegacyBridge();
-    const modal = els26.systemSettingsModal;
+    const { els: els29 } = getLegacyBridge();
+    const modal = els29.systemSettingsModal;
     const activeElement = document.activeElement;
     if (modal && activeElement instanceof HTMLElement && modal.contains(activeElement)) {
       const returnFocus = systemSettingsReturnFocus;
@@ -27393,11 +27439,11 @@
   function initSystemSettingsFeature() {
     if (systemSettingsFeatureInitialized) return;
     systemSettingsFeatureInitialized = true;
-    const { els: els26 } = getLegacyBridge();
-    els26.systemSettingsTabs?.addEventListener("click", handleSystemSettingsTabClick);
-    els26.systemSettingsTabs?.addEventListener("keydown", handleSystemSettingsTabKeydown);
-    els26.openUserConfigBackupButton?.addEventListener("click", handleUserConfigBackupEntry);
-    els26.userConfigBackupBackButton?.addEventListener("click", () => closeUserConfigBackupView());
+    const { els: els29 } = getLegacyBridge();
+    els29.systemSettingsTabs?.addEventListener("click", handleSystemSettingsTabClick);
+    els29.systemSettingsTabs?.addEventListener("keydown", handleSystemSettingsTabKeydown);
+    els29.openUserConfigBackupButton?.addEventListener("click", handleUserConfigBackupEntry);
+    els29.userConfigBackupBackButton?.addEventListener("click", () => closeUserConfigBackupView());
     window.addEventListener("resize", handleSystemSettingsResize);
     document.addEventListener("keydown", handleSystemSettingsKeydown, true);
     Object.assign(getLegacyBridge().methods, {
@@ -28382,21 +28428,21 @@
   function initApiSettingsFeature() {
     if (apiSettingsFeatureInitialized) return;
     apiSettingsFeatureInitialized = true;
-    const { els: els26, state: state21 } = getLegacyBridge();
+    const { els: els29, state: state24 } = getLegacyBridge();
     initProviderModelDiscovery({
-      container: els26.apiProviderBindings,
-      connectionInputs: [els26.apiBaseUrl, els26.apiKey],
+      container: els29.apiProviderBindings,
+      connectionInputs: [els29.apiBaseUrl, els29.apiKey],
       getConnection: () => ({
-        provider_id: String(state21.apiProviderDraft?.id || ""),
-        api_key_source_provider_id: String(state21.apiProviderDraft?.api_key_source_provider_id || ""),
-        base_url: String(els26.apiBaseUrl?.value || "").trim(),
-        api_key: String(els26.apiKey?.value || "").trim()
+        provider_id: String(state24.apiProviderDraft?.id || ""),
+        api_key_source_provider_id: String(state24.apiProviderDraft?.api_key_source_provider_id || ""),
+        base_url: String(els29.apiBaseUrl?.value || "").trim(),
+        api_key: String(els29.apiKey?.value || "").trim()
       })
     });
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
-      const bridge25 = getLegacyBridge();
-      renderAuthSource(bridge25.state.authStatus);
-      if (!bridge25.els.systemSettingsModal?.classList.contains("hidden") && !bridge25.els.systemSettingsApiPanel?.hidden) {
+      const bridge28 = getLegacyBridge();
+      renderAuthSource(bridge28.state.authStatus);
+      if (!bridge28.els.systemSettingsModal?.classList.contains("hidden") && !bridge28.els.systemSettingsApiPanel?.hidden) {
         setApiSettingsFeedback("", "");
       }
     });
@@ -28473,60 +28519,60 @@
   function defaultTaskNotificationSettings() {
     return { inApp: true, system: false };
   }
-  function openNotificationCenterState(state21) {
-    state21.taskNotificationCenterOpen = true;
-    state21.taskNotifications = state21.taskNotifications.map((notification) => ({
+  function openNotificationCenterState(state24) {
+    state24.taskNotificationCenterOpen = true;
+    state24.taskNotifications = state24.taskNotifications.map((notification) => ({
       ...notification,
       unread: false
     }));
   }
-  function closeNotificationCenterState(state21) {
-    if (!state21.taskNotificationCenterOpen) return false;
-    state21.taskNotificationCenterOpen = false;
+  function closeNotificationCenterState(state24) {
+    if (!state24.taskNotificationCenterOpen) return false;
+    state24.taskNotificationCenterOpen = false;
     return true;
   }
-  function addTaskNotificationToState(state21, notification) {
-    state21.taskNotifications = [notification, ...state21.taskNotifications].slice(0, MAX_TASK_NOTIFICATIONS);
+  function addTaskNotificationToState(state24, notification) {
+    state24.taskNotifications = [notification, ...state24.taskNotifications].slice(0, MAX_TASK_NOTIFICATIONS);
   }
-  function clearTaskNotificationsInState(state21) {
-    state21.taskNotifications = [];
+  function clearTaskNotificationsInState(state24) {
+    state24.taskNotifications = [];
   }
-  function markTaskNotificationReadInState(state21, notificationId) {
-    state21.taskNotifications = state21.taskNotifications.map((notification) => notification.id === notificationId ? { ...notification, unread: false } : notification);
+  function markTaskNotificationReadInState(state24, notificationId) {
+    state24.taskNotifications = state24.taskNotifications.map((notification) => notification.id === notificationId ? { ...notification, unread: false } : notification);
   }
-  function unreadTaskNotificationCount(state21) {
-    return state21.taskNotifications.filter((notification) => notification.unread).length;
+  function unreadTaskNotificationCount(state24) {
+    return state24.taskNotifications.filter((notification) => notification.unread).length;
   }
-  function syncUnreadTaskNotificationCount(state21) {
-    const count = unreadTaskNotificationCount(state21);
-    state21.taskNotificationUnreadCount = count;
+  function syncUnreadTaskNotificationCount(state24) {
+    const count = unreadTaskNotificationCount(state24);
+    state24.taskNotificationUnreadCount = count;
     return count;
   }
-  function setTaskNotificationSettings(state21, patch) {
-    state21.taskNotificationSettings = { ...state21.taskNotificationSettings, ...patch };
+  function setTaskNotificationSettings(state24, patch) {
+    state24.taskNotificationSettings = { ...state24.taskNotificationSettings, ...patch };
   }
-  function restoreTaskNotificationSettingsInState(state21, stored, systemPermissionGranted) {
-    state21.taskNotificationSettings = {
+  function restoreTaskNotificationSettingsInState(state24, stored, systemPermissionGranted) {
+    state24.taskNotificationSettings = {
       inApp: stored.inApp !== false,
       system: stored.system === true && systemPermissionGranted
     };
   }
-  function registerTaskNotificationToastTimer(state21, timerId) {
-    state21.taskNotificationToastTimerIds.push(timerId);
+  function registerTaskNotificationToastTimer(state24, timerId) {
+    state24.taskNotificationToastTimerIds.push(timerId);
   }
-  function unregisterTaskNotificationToastTimer(state21, timerId) {
-    state21.taskNotificationToastTimerIds = state21.taskNotificationToastTimerIds.filter((id) => id !== timerId);
+  function unregisterTaskNotificationToastTimer(state24, timerId) {
+    state24.taskNotificationToastTimerIds = state24.taskNotificationToastTimerIds.filter((id) => id !== timerId);
   }
-  function rememberTaskNotificationKey(state21, key2) {
-    state21.taskNotificationSeenKeys.add(key2);
-    while (state21.taskNotificationSeenKeys.size > MAX_SEEN_TASK_NOTIFICATION_KEYS) {
-      const firstKey = state21.taskNotificationSeenKeys.values().next().value;
+  function rememberTaskNotificationKey(state24, key2) {
+    state24.taskNotificationSeenKeys.add(key2);
+    while (state24.taskNotificationSeenKeys.size > MAX_SEEN_TASK_NOTIFICATION_KEYS) {
+      const firstKey = state24.taskNotificationSeenKeys.values().next().value;
       if (typeof firstKey !== "string") break;
-      state21.taskNotificationSeenKeys.delete(firstKey);
+      state24.taskNotificationSeenKeys.delete(firstKey);
     }
   }
-  function restoreTaskNotificationSeenKeysInState(state21, stored) {
-    state21.taskNotificationSeenKeys = new Set(
+  function restoreTaskNotificationSeenKeysInState(state24, stored) {
+    state24.taskNotificationSeenKeys = new Set(
       Array.isArray(stored) ? stored.filter((key2) => typeof key2 === "string") : []
     );
   }
@@ -28604,36 +28650,36 @@
     openTaskNotificationCenter();
   }
   function renderTaskNotifications() {
-    const bridge25 = getLegacyBridge();
-    const state21 = bridge25.state;
-    const els26 = bridge25.els;
-    const unreadCount = syncUnreadTaskNotificationCount(state21);
+    const bridge28 = getLegacyBridge();
+    const state24 = bridge28.state;
+    const els29 = bridge28.els;
+    const unreadCount = syncUnreadTaskNotificationCount(state24);
     const unreadLabel = unreadCount > 0 ? formatTranslation("notifications.unread", { count: unreadCount }) : translate("notifications.title");
-    if (els26.taskNotificationBadge) {
-      els26.taskNotificationBadge.textContent = "";
-      els26.taskNotificationBadge.setAttribute("aria-hidden", "true");
-      els26.taskNotificationBadge.classList.toggle("hidden", unreadCount === 0);
+    if (els29.taskNotificationBadge) {
+      els29.taskNotificationBadge.textContent = "";
+      els29.taskNotificationBadge.setAttribute("aria-hidden", "true");
+      els29.taskNotificationBadge.classList.toggle("hidden", unreadCount === 0);
     }
-    if (els26.taskNotificationButton) {
-      els26.taskNotificationButton.classList.toggle("has-unread", unreadCount > 0);
-      els26.taskNotificationButton.setAttribute("aria-label", unreadLabel);
-      els26.taskNotificationButton.title = unreadLabel;
-      els26.taskNotificationButton.setAttribute("aria-expanded", state21.taskNotificationCenterOpen ? "true" : "false");
+    if (els29.taskNotificationButton) {
+      els29.taskNotificationButton.classList.toggle("has-unread", unreadCount > 0);
+      els29.taskNotificationButton.setAttribute("aria-label", unreadLabel);
+      els29.taskNotificationButton.title = unreadLabel;
+      els29.taskNotificationButton.setAttribute("aria-expanded", state24.taskNotificationCenterOpen ? "true" : "false");
     }
-    if (els26.taskNotificationUnreadSummary) {
-      els26.taskNotificationUnreadSummary.textContent = formatTranslation("notifications.unreadSummary", { count: unreadCount });
-      els26.taskNotificationUnreadSummary.classList.toggle("hidden", unreadCount === 0);
+    if (els29.taskNotificationUnreadSummary) {
+      els29.taskNotificationUnreadSummary.textContent = formatTranslation("notifications.unreadSummary", { count: unreadCount });
+      els29.taskNotificationUnreadSummary.classList.toggle("hidden", unreadCount === 0);
     }
-    if (els26.taskNotificationCenter) {
-      els26.taskNotificationCenter.classList.toggle("hidden", !state21.taskNotificationCenterOpen);
-      els26.taskNotificationCenter.setAttribute("aria-hidden", state21.taskNotificationCenterOpen ? "false" : "true");
+    if (els29.taskNotificationCenter) {
+      els29.taskNotificationCenter.classList.toggle("hidden", !state24.taskNotificationCenterOpen);
+      els29.taskNotificationCenter.setAttribute("aria-hidden", state24.taskNotificationCenterOpen ? "false" : "true");
     }
-    if (!els26.taskNotificationList) return;
-    if (!state21.taskNotifications.length) {
-      els26.taskNotificationList.innerHTML = `<div class="task-notification-empty">${translate("notifications.empty")}</div>`;
+    if (!els29.taskNotificationList) return;
+    if (!state24.taskNotifications.length) {
+      els29.taskNotificationList.innerHTML = `<div class="task-notification-empty">${translate("notifications.empty")}</div>`;
       return;
     }
-    els26.taskNotificationList.innerHTML = state21.taskNotifications.map((notification) => taskNotificationItemHtml(notification)).join("");
+    els29.taskNotificationList.innerHTML = state24.taskNotifications.map((notification) => taskNotificationItemHtml(notification)).join("");
   }
   async function requestSystemNotificationPermission() {
     if (typeof Notification === "undefined") {
@@ -28654,23 +28700,23 @@
     return true;
   }
   function bindTaskNotificationEvents() {
-    const els26 = getLegacyBridge().els;
-    els26.taskNotificationButton?.addEventListener("click", (event) => {
+    const els29 = getLegacyBridge().els;
+    els29.taskNotificationButton?.addEventListener("click", (event) => {
       event.stopPropagation();
       toggleTaskNotificationCenter();
     });
-    els26.taskNotificationClearButton?.addEventListener("click", (event) => {
+    els29.taskNotificationClearButton?.addEventListener("click", (event) => {
       event.stopPropagation();
       clearTaskNotifications();
     });
-    els26.taskNotificationList?.addEventListener("click", (event) => {
+    els29.taskNotificationList?.addEventListener("click", (event) => {
       const item = eventTargetElement(event)?.closest("[data-task-notification-id]");
       if (!(item instanceof HTMLElement)) return;
       const notification = notificationById(item.dataset.taskNotificationId);
       if (notification) void openNotificationTask(notification);
     });
-    els26.taskNotificationInApp?.addEventListener("change", handleTaskNotificationInAppChange);
-    els26.taskNotificationSystem?.addEventListener("change", (event) => {
+    els29.taskNotificationInApp?.addEventListener("change", handleTaskNotificationInAppChange);
+    els29.taskNotificationSystem?.addEventListener("change", (event) => {
       void handleTaskNotificationSystemChange(event);
     });
     document.addEventListener("click", handleTaskNotificationDocumentClick);
@@ -28685,22 +28731,22 @@
   async function handleTaskNotificationSystemChange(event) {
     const input = event.currentTarget;
     if (!(input instanceof HTMLInputElement)) return;
-    const state21 = getLegacyBridge().state;
+    const state24 = getLegacyBridge().state;
     if (!input.checked) {
-      setTaskNotificationSettings(state21, { system: false });
+      setTaskNotificationSettings(state24, { system: false });
       persistTaskNotificationSettings();
       return;
     }
     const granted = await requestSystemNotificationPermission();
-    setTaskNotificationSettings(state21, { system: granted });
+    setTaskNotificationSettings(state24, { system: granted });
     input.checked = granted;
     persistTaskNotificationSettings();
   }
   function handleTaskNotificationDocumentClick(event) {
     const target = event.target;
-    const els26 = getLegacyBridge().els;
+    const els29 = getLegacyBridge().els;
     if (!(target instanceof Node)) return;
-    if (els26.taskNotificationCenter?.contains(target) || els26.taskNotificationButton?.contains(target)) return;
+    if (els29.taskNotificationCenter?.contains(target) || els29.taskNotificationButton?.contains(target)) return;
     closeTaskNotificationCenter();
   }
   function handleTaskNotificationKeydown(event) {
@@ -28715,8 +28761,8 @@
     renderTaskNotifications();
   }
   function showTaskNotificationToast(notification) {
-    const bridge25 = getLegacyBridge();
-    const region = bridge25.els.taskNotificationToastRegion;
+    const bridge28 = getLegacyBridge();
+    const region = bridge28.els.taskNotificationToastRegion;
     if (!region) return;
     const toast = document.createElement("button");
     toast.type = "button";
@@ -28730,9 +28776,9 @@
     region.prepend(toast);
     const timerId = window.setTimeout(() => {
       toast.remove();
-      unregisterTaskNotificationToastTimer(bridge25.state, timerId);
+      unregisterTaskNotificationToastTimer(bridge28.state, timerId);
     }, TASK_NOTIFICATION_TOAST_MS);
-    registerTaskNotificationToastTimer(bridge25.state, timerId);
+    registerTaskNotificationToastTimer(bridge28.state, timerId);
   }
   function sendSystemTaskNotification(notification) {
     const settings = getLegacyBridge().state.taskNotificationSettings;
@@ -28747,8 +28793,8 @@
     };
   }
   async function openNotificationTask(notification) {
-    const bridge25 = getLegacyBridge();
-    const task = bridge25.state.tasks.find((item) => String(item.task_id) === String(notification.task_id));
+    const bridge28 = getLegacyBridge();
+    const task = bridge28.state.tasks.find((item) => String(item.task_id) === String(notification.task_id));
     markTaskNotificationRead(notification.id);
     closeTaskNotificationCenter();
     if (!task) {
@@ -28757,7 +28803,7 @@
     }
     window.focus();
     try {
-      const selectTask4 = bridge25.methods.selectTask;
+      const selectTask4 = bridge28.methods.selectTask;
       if (typeof selectTask4 !== "function") throw new Error("selectTask is unavailable");
       await selectTask4(task.task_id);
     } catch {
@@ -28824,8 +28870,8 @@
     return notification.message;
   }
   function firstTaskThumbnailUrl(task) {
-    const bridge25 = getLegacyBridge();
-    const urls = bridge25.methods.taskThumbnailUrls?.(task);
+    const bridge28 = getLegacyBridge();
+    const urls = bridge28.methods.taskThumbnailUrls?.(task);
     if (Array.isArray(urls) && urls[0]) return String(urls[0]);
     if (Array.isArray(task.thumbnail_urls) && task.thumbnail_urls[0]) return String(task.thumbnail_urls[0]);
     const output = Array.isArray(task.outputs) ? task.outputs.find((record4) => record4?.status === "completed") : null;
@@ -28878,16 +28924,16 @@
     persistTaskNotificationSeenKeys();
   }
   function restoreTaskNotificationSettings() {
-    const state21 = getLegacyBridge().state;
+    const state24 = getLegacyBridge().state;
     try {
       const stored = JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SETTINGS_KEY) || "{}");
       restoreTaskNotificationSettingsInState(
-        state21,
+        state24,
         stored,
         typeof Notification !== "undefined" && Notification.permission === "granted"
       );
     } catch {
-      state21.taskNotificationSettings = defaultTaskNotificationSettings();
+      state24.taskNotificationSettings = defaultTaskNotificationSettings();
     }
     persistTaskNotificationSettings();
     syncTaskNotificationSettingsInputs();
@@ -28900,21 +28946,21 @@
     syncTaskNotificationSettingsInputs();
   }
   function syncTaskNotificationSettingsInputs() {
-    const bridge25 = getLegacyBridge();
-    const settings = bridge25.state.taskNotificationSettings;
-    if (bridge25.els.taskNotificationInApp instanceof HTMLInputElement) {
-      bridge25.els.taskNotificationInApp.checked = settings.inApp;
+    const bridge28 = getLegacyBridge();
+    const settings = bridge28.state.taskNotificationSettings;
+    if (bridge28.els.taskNotificationInApp instanceof HTMLInputElement) {
+      bridge28.els.taskNotificationInApp.checked = settings.inApp;
     }
-    if (bridge25.els.taskNotificationSystem instanceof HTMLInputElement) {
-      bridge25.els.taskNotificationSystem.checked = settings.system;
+    if (bridge28.els.taskNotificationSystem instanceof HTMLInputElement) {
+      bridge28.els.taskNotificationSystem.checked = settings.system;
     }
   }
   function restoreTaskNotificationSeenKeys() {
-    const state21 = getLegacyBridge().state;
+    const state24 = getLegacyBridge().state;
     try {
-      restoreTaskNotificationSeenKeysInState(state21, JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SEEN_KEY) || "[]"));
+      restoreTaskNotificationSeenKeysInState(state24, JSON.parse(localStorage.getItem(TASK_NOTIFICATION_SEEN_KEY) || "[]"));
     } catch {
-      state21.taskNotificationSeenKeys = /* @__PURE__ */ new Set();
+      state24.taskNotificationSeenKeys = /* @__PURE__ */ new Set();
     }
   }
   function persistTaskNotificationSeenKeys() {
@@ -29143,13 +29189,13 @@
   var lastRenderedNetworkForm = null;
   var restoredNetworkDraft = false;
   function networkFormSnapshot() {
-    const { els: els26 } = getLegacyBridge();
+    const { els: els29 } = getLegacyBridge();
     return JSON.stringify([
-      els26.networkEgressMode?.value,
-      els26.networkEgressCustomProxy?.value,
-      els26.networkEgressTimeoutMinutes?.value,
-      els26.networkEgressRetryCount?.value,
-      els26.networkEgressFakeIpDnsFallback?.checked
+      els29.networkEgressMode?.value,
+      els29.networkEgressCustomProxy?.value,
+      els29.networkEgressTimeoutMinutes?.value,
+      els29.networkEgressRetryCount?.value,
+      els29.networkEgressFakeIpDnsFallback?.checked
     ]);
   }
   function normalizedMode(value) {
@@ -29159,32 +29205,32 @@
     return `networkEgress.${mode}`;
   }
   function setNetworkEgressFeedback(message, type = "") {
-    const { els: els26 } = getLegacyBridge();
-    if (!els26.networkEgressStatus) return;
-    els26.networkEgressStatus.textContent = message;
-    els26.networkEgressStatus.classList.toggle("ok", type === "ok");
-    els26.networkEgressStatus.classList.toggle("error", type === "error");
-    els26.networkEgressStatus.classList.toggle("running", type === "running");
+    const { els: els29 } = getLegacyBridge();
+    if (!els29.networkEgressStatus) return;
+    els29.networkEgressStatus.textContent = message;
+    els29.networkEgressStatus.classList.toggle("ok", type === "ok");
+    els29.networkEgressStatus.classList.toggle("error", type === "error");
+    els29.networkEgressStatus.classList.toggle("running", type === "running");
   }
   function selectedNetworkEgressMode() {
-    const { els: els26 } = getLegacyBridge();
-    return normalizedMode(els26.networkEgressMode?.value);
+    const { els: els29 } = getLegacyBridge();
+    return normalizedMode(els29.networkEgressMode?.value);
   }
   function clearNetworkRequestPolicyError(field) {
-    const { els: els26 } = getLegacyBridge();
+    const { els: els29 } = getLegacyBridge();
     const fields = field ? [field] : ["timeout", "retry"];
     fields.forEach((name) => {
-      const input = name === "timeout" ? els26.networkEgressTimeoutMinutes : els26.networkEgressRetryCount;
-      const error = name === "timeout" ? els26.networkEgressTimeoutError : els26.networkEgressRetryError;
+      const input = name === "timeout" ? els29.networkEgressTimeoutMinutes : els29.networkEgressRetryCount;
+      const error = name === "timeout" ? els29.networkEgressTimeoutError : els29.networkEgressRetryError;
       input?.removeAttribute("aria-invalid");
       if (error) error.hidden = true;
     });
   }
   function showNetworkRequestPolicyError(result) {
-    const { els: els26 } = getLegacyBridge();
+    const { els: els29 } = getLegacyBridge();
     clearNetworkRequestPolicyError();
-    const input = result.field === "timeout" ? els26.networkEgressTimeoutMinutes : els26.networkEgressRetryCount;
-    const error = result.field === "timeout" ? els26.networkEgressTimeoutError : els26.networkEgressRetryError;
+    const input = result.field === "timeout" ? els29.networkEgressTimeoutMinutes : els29.networkEgressRetryCount;
+    const error = result.field === "timeout" ? els29.networkEgressTimeoutError : els29.networkEgressRetryError;
     input?.setAttribute("aria-invalid", "true");
     if (error) {
       error.textContent = translate(result.errorKey);
@@ -29193,58 +29239,58 @@
     input?.focus();
   }
   function renderNetworkEgressMode(mode) {
-    const { els: els26 } = getLegacyBridge();
-    if (els26.networkEgressMode) els26.networkEgressMode.value = mode;
+    const { els: els29 } = getLegacyBridge();
+    if (els29.networkEgressMode) els29.networkEgressMode.value = mode;
     const buttons = Array.from(
-      els26.systemSettingsNetworkPanel?.querySelectorAll("[data-network-egress-mode]") || []
+      els29.systemSettingsNetworkPanel?.querySelectorAll("[data-network-egress-mode]") || []
     );
     buttons.forEach((button) => {
       const active = button.dataset.networkEgressMode === mode;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
-    if (els26.networkEgressCustomProxyField) {
-      els26.networkEgressCustomProxyField.hidden = mode !== "custom";
+    if (els29.networkEgressCustomProxyField) {
+      els29.networkEgressCustomProxyField.hidden = mode !== "custom";
     }
   }
   function renderNetworkEgress(payload, preserveDraft = false) {
-    const { els: els26 } = getLegacyBridge();
+    const { els: els29 } = getLegacyBridge();
     const keepDraft = preserveDraft && lastRenderedNetworkForm !== null && networkFormSnapshot() !== lastRenderedNetworkForm;
     currentNetworkEgress = payload;
     if (!keepDraft) {
       const mode = normalizedMode(payload.settings?.mode);
       renderNetworkEgressMode(mode);
-      if (els26.networkEgressCustomProxy) {
-        els26.networkEgressCustomProxy.value = payload.settings?.custom_proxy_url || "";
+      if (els29.networkEgressCustomProxy) {
+        els29.networkEgressCustomProxy.value = payload.settings?.custom_proxy_url || "";
       }
-      if (els26.networkEgressTimeoutMinutes) {
-        els26.networkEgressTimeoutMinutes.value = String(
+      if (els29.networkEgressTimeoutMinutes) {
+        els29.networkEgressTimeoutMinutes.value = String(
           editableTimeoutMinutes(payload.settings?.image_request_timeout_seconds)
         );
       }
-      if (els26.networkEgressRetryCount) {
-        els26.networkEgressRetryCount.value = String(
+      if (els29.networkEgressRetryCount) {
+        els29.networkEgressRetryCount.value = String(
           payload.settings?.image_request_retry_count ?? 2
         );
       }
-      if (els26.networkEgressFakeIpDnsFallback) {
-        els26.networkEgressFakeIpDnsFallback.checked = payload.settings?.asset_fake_ip_dns_fallback === true;
-        els26.networkEgressFakeIpDnsFallback.disabled = false;
+      if (els29.networkEgressFakeIpDnsFallback) {
+        els29.networkEgressFakeIpDnsFallback.checked = payload.settings?.asset_fake_ip_dns_fallback === true;
+        els29.networkEgressFakeIpDnsFallback.disabled = false;
       }
       clearNetworkRequestPolicyError();
       lastRenderedNetworkForm = networkFormSnapshot();
       restoredNetworkDraft = false;
     }
-    if (els26.networkEgressCompatibilityNotice) {
+    if (els29.networkEgressCompatibilityNotice) {
       const environmentFallback = payload.resolved?.image_request_timeout_source === "environment";
-      els26.networkEgressCompatibilityNotice.hidden = !environmentFallback;
-      els26.networkEgressCompatibilityNotice.textContent = environmentFallback ? formatTranslation("networkEgress.environmentTimeoutActive", {
+      els29.networkEgressCompatibilityNotice.hidden = !environmentFallback;
+      els29.networkEgressCompatibilityNotice.textContent = environmentFallback ? formatTranslation("networkEgress.environmentTimeoutActive", {
         seconds: payload.resolved.image_request_timeout_seconds
       }) : "";
     }
-    if (els26.networkEgressCurrentRoute) {
+    if (els29.networkEgressCurrentRoute) {
       const resolvedMode = normalizedMode(payload.resolved?.mode);
-      els26.networkEgressCurrentRoute.textContent = formatTranslation(
+      els29.networkEgressCurrentRoute.textContent = formatTranslation(
         "networkEgress.currentRoute",
         { route: translate(modeTranslationKey(resolvedMode)) }
       );
@@ -29252,25 +29298,25 @@
     return keepDraft;
   }
   function networkEgressRouteFormPayload() {
-    const { els: els26 } = getLegacyBridge();
+    const { els: els29 } = getLegacyBridge();
     return {
       mode: selectedNetworkEgressMode(),
-      custom_proxy_url: String(els26.networkEgressCustomProxy?.value || "").trim()
+      custom_proxy_url: String(els29.networkEgressCustomProxy?.value || "").trim()
     };
   }
   function networkEgressFormPayload() {
-    const { els: els26 } = getLegacyBridge();
+    const { els: els29 } = getLegacyBridge();
     const routePayload = networkEgressRouteFormPayload();
     const commonPayload = {
       ...routePayload,
-      asset_fake_ip_dns_fallback: els26.networkEgressFakeIpDnsFallback?.checked === true
+      asset_fake_ip_dns_fallback: els29.networkEgressFakeIpDnsFallback?.checked === true
     };
-    if (!els26.networkEgressTimeoutMinutes && !els26.networkEgressRetryCount) {
+    if (!els29.networkEgressTimeoutMinutes && !els29.networkEgressRetryCount) {
       return { ok: true, payload: commonPayload };
     }
     const policy = parseNetworkRequestPolicy(
-      String(els26.networkEgressTimeoutMinutes?.value || ""),
-      String(els26.networkEgressRetryCount?.value || "")
+      String(els29.networkEgressTimeoutMinutes?.value || ""),
+      String(els29.networkEgressRetryCount?.value || "")
     );
     if (!policy.ok) return policy;
     return {
@@ -29306,8 +29352,8 @@
     }
   }
   async function saveNetworkEgress() {
-    const { els: els26 } = getLegacyBridge();
-    if (!els26.saveNetworkEgressButton) return;
+    const { els: els29 } = getLegacyBridge();
+    if (!els29.saveNetworkEgressButton) return;
     const routePayload = networkEgressRouteFormPayload();
     if (!networkEgressPayloadIsValid(routePayload)) {
       setNetworkEgressFeedback(translate("networkEgress.saveFailed"), "error");
@@ -29320,8 +29366,8 @@
       return;
     }
     clearNetworkRequestPolicyError();
-    els26.saveNetworkEgressButton.disabled = true;
-    if (els26.networkEgressFakeIpDnsFallback) els26.networkEgressFakeIpDnsFallback.disabled = true;
+    els29.saveNetworkEgressButton.disabled = true;
+    if (els29.networkEgressFakeIpDnsFallback) els29.networkEgressFakeIpDnsFallback.disabled = true;
     try {
       const response = await fetch("/api/network-egress", {
         method: "PATCH",
@@ -29338,22 +29384,22 @@
         "error"
       );
     } finally {
-      els26.saveNetworkEgressButton.disabled = false;
-      if (els26.networkEgressFakeIpDnsFallback) els26.networkEgressFakeIpDnsFallback.disabled = false;
+      els29.saveNetworkEgressButton.disabled = false;
+      if (els29.networkEgressFakeIpDnsFallback) els29.networkEgressFakeIpDnsFallback.disabled = false;
     }
   }
   async function testNetworkEgress() {
-    const { els: els26, state: state21 } = getLegacyBridge();
-    if (!els26.testNetworkEgressButton) return;
+    const { els: els29, state: state24 } = getLegacyBridge();
+    if (!els29.testNetworkEgressButton) return;
     const routePayload = networkEgressRouteFormPayload();
     if (!networkEgressPayloadIsValid(routePayload)) {
       setNetworkEgressFeedback(translate("networkEgress.testFailed"), "error");
       return;
     }
-    els26.testNetworkEgressButton.disabled = true;
+    els29.testNetworkEgressButton.disabled = true;
     setNetworkEgressFeedback(translate("networkEgress.test"), "running");
     try {
-      const selectedProviderId = String(state21.selectedProviderId || "").trim();
+      const selectedProviderId = String(state24.selectedProviderId || "").trim();
       const payload = networkEgressRoutePayload(routePayload);
       const testPayload = {
         ...payload,
@@ -29381,7 +29427,7 @@
         "error"
       );
     } finally {
-      els26.testNetworkEgressButton.disabled = false;
+      els29.testNetworkEgressButton.disabled = false;
     }
   }
   function handleNetworkEgressModeClick(event) {
@@ -29394,17 +29440,17 @@
   function initNetworkEgressSettingsFeature() {
     if (networkEgressFeatureInitialized) return;
     networkEgressFeatureInitialized = true;
-    const { els: els26 } = getLegacyBridge();
-    els26.systemSettingsNetworkPanel?.addEventListener(
+    const { els: els29 } = getLegacyBridge();
+    els29.systemSettingsNetworkPanel?.addEventListener(
       "click",
       handleNetworkEgressModeClick
     );
-    els26.testNetworkEgressButton?.addEventListener("click", testNetworkEgress);
-    els26.saveNetworkEgressButton?.addEventListener("click", saveNetworkEgress);
-    els26.networkEgressTimeoutMinutes?.addEventListener("input", () => {
+    els29.testNetworkEgressButton?.addEventListener("click", testNetworkEgress);
+    els29.saveNetworkEgressButton?.addEventListener("click", saveNetworkEgress);
+    els29.networkEgressTimeoutMinutes?.addEventListener("input", () => {
       clearNetworkRequestPolicyError("timeout");
     });
-    els26.networkEgressRetryCount?.addEventListener("input", () => {
+    els29.networkEgressRetryCount?.addEventListener("input", () => {
       clearNetworkRequestPolicyError("retry");
     });
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
@@ -29424,10 +29470,10 @@
   var saving = false;
   var initialized2 = false;
   function feedback(message, error = false) {
-    const { els: els26 } = getLegacyBridge();
-    if (!els26.lanAccessStatus) return;
-    els26.lanAccessStatus.textContent = message;
-    els26.lanAccessStatus.classList.toggle("error", error);
+    const { els: els29 } = getLegacyBridge();
+    if (!els29.lanAccessStatus) return;
+    els29.lanAccessStatus.textContent = message;
+    els29.lanAccessStatus.classList.toggle("error", error);
   }
   async function copyAddress(input, button) {
     try {
@@ -29446,15 +29492,15 @@
     }
   }
   function render(settings) {
-    const { els: els26 } = getLegacyBridge();
+    const { els: els29 } = getLegacyBridge();
     currentSettings = settings;
-    if (els26.lanAccessEnabled) els26.lanAccessEnabled.checked = settings.enabled;
+    if (els29.lanAccessEnabled) els29.lanAccessEnabled.checked = settings.enabled;
     const key2 = settings.host_override ? "hostOverride" : settings.restart_required ? settings.enabled ? "pendingEnable" : "pendingDisable" : settings.active ? "active" : "localOnly";
     feedback(translate(`lanAccess.${key2}`));
-    if (!els26.lanAccessAddresses) return;
-    els26.lanAccessAddresses.replaceChildren();
-    els26.lanAccessAddresses.hidden = !settings.enabled && !settings.active;
-    if (els26.lanAccessAddresses.hidden) return;
+    if (!els29.lanAccessAddresses) return;
+    els29.lanAccessAddresses.replaceChildren();
+    els29.lanAccessAddresses.hidden = !settings.enabled && !settings.active;
+    if (els29.lanAccessAddresses.hidden) return;
     const addresses = settings.addresses.filter((address) => {
       try {
         return !/^198\.(18|19)\./.test(new URL(address).hostname);
@@ -29466,7 +29512,7 @@
       const note = document.createElement("p");
       note.className = "lan-access-help";
       note.textContent = translate("lanAccess.noAddress");
-      els26.lanAccessAddresses.append(note);
+      els29.lanAccessAddresses.append(note);
     }
     for (const address of addresses) {
       const row = document.createElement("div");
@@ -29483,14 +29529,14 @@
       button.setAttribute("aria-label", formatTranslation("lanAccess.copyAddress", { address }));
       button.addEventListener("click", () => void copyAddress(input, button));
       row.append(input, button);
-      els26.lanAccessAddresses.append(row);
+      els29.lanAccessAddresses.append(row);
     }
   }
   async function refreshLanAccess() {
     if (saving) return;
     const sequence = ++requestSequence;
-    const { els: els26 } = getLegacyBridge();
-    if (els26.lanAccessEnabled) els26.lanAccessEnabled.disabled = true;
+    const { els: els29 } = getLegacyBridge();
+    if (els29.lanAccessEnabled) els29.lanAccessEnabled.disabled = true;
     try {
       const response = await fetch("/api/lan-access");
       if (!response.ok) throw new Error("read failed");
@@ -29499,19 +29545,19 @@
     } catch {
       if (sequence === requestSequence) feedback(translate("lanAccess.failed"), true);
     } finally {
-      if (sequence === requestSequence && els26.lanAccessEnabled) {
-        els26.lanAccessEnabled.disabled = currentSettings === null;
+      if (sequence === requestSequence && els29.lanAccessEnabled) {
+        els29.lanAccessEnabled.disabled = currentSettings === null;
       }
     }
   }
   async function saveLanAccess() {
-    const { els: els26 } = getLegacyBridge();
-    if (saving || !els26.lanAccessEnabled || !currentSettings) return;
+    const { els: els29 } = getLegacyBridge();
+    if (saving || !els29.lanAccessEnabled || !currentSettings) return;
     saving = true;
-    const restoreFocus = document.activeElement === els26.lanAccessEnabled;
+    const restoreFocus = document.activeElement === els29.lanAccessEnabled;
     ++requestSequence;
-    els26.lanAccessEnabled.disabled = true;
-    const enabled = els26.lanAccessEnabled.checked;
+    els29.lanAccessEnabled.disabled = true;
+    const enabled = els29.lanAccessEnabled.checked;
     feedback(translate("lanAccess.saving"));
     try {
       const response = await fetch("/api/lan-access", {
@@ -29522,19 +29568,19 @@
       if (!response.ok) throw new Error("save failed");
       render(await response.json());
     } catch {
-      els26.lanAccessEnabled.checked = currentSettings.enabled;
+      els29.lanAccessEnabled.checked = currentSettings.enabled;
       feedback(translate("lanAccess.failed"), true);
     } finally {
       saving = false;
-      els26.lanAccessEnabled.disabled = false;
-      if (restoreFocus && document.activeElement === document.body) els26.lanAccessEnabled.focus();
+      els29.lanAccessEnabled.disabled = false;
+      if (restoreFocus && document.activeElement === document.body) els29.lanAccessEnabled.focus();
     }
   }
   function initLanAccessSettingsFeature() {
     if (initialized2) return;
     initialized2 = true;
-    const { els: els26, methods: methods2 } = getLegacyBridge();
-    els26.lanAccessEnabled?.addEventListener("change", () => void saveLanAccess());
+    const { els: els29, methods: methods2 } = getLegacyBridge();
+    els29.lanAccessEnabled?.addEventListener("change", () => void saveLanAccess());
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
       if (currentSettings && !saving) render(currentSettings);
     });
@@ -30389,14 +30435,14 @@
     window.updateQueueElapsedDisplays = updateQueueElapsedDisplays;
   }
   function bindQueueControls() {
-    const els26 = getEls();
-    els26.queueButton?.addEventListener("click", jumpToActiveTaskGroup);
+    const els29 = getEls();
+    els29.queueButton?.addEventListener("click", jumpToActiveTaskGroup);
   }
   function startRealtimeUpdates({ migrateLegacyArchives = false } = {}) {
-    const state21 = getState();
+    const state24 = getState();
     closeRealtimeUpdates();
     realtimeUpdatesEnabled = true;
-    setRealtimeSnapshotNeedsArchiveMigration(state21, migrateLegacyArchives);
+    setRealtimeSnapshotNeedsArchiveMigration(state24, migrateLegacyArchives);
     if (!window.EventSource) {
       realtimeConnectionNeedsResync = true;
       void requestRealtimeResync();
@@ -30406,13 +30452,13 @@
     return true;
   }
   function connectRealtimeSource() {
-    const state21 = getState();
-    state21.realtimeSource?.close();
+    const state24 = getState();
+    state24.realtimeSource?.close();
     const source = new EventSource(REALTIME_EVENTS_URL);
-    setRealtimeSource(state21, source);
+    setRealtimeSource(state24, source);
     resetRealtimeWatchdog(source);
     source.onopen = () => {
-      if (state21.realtimeSource !== source) return;
+      if (state24.realtimeSource !== source) return;
       resetRealtimeWatchdog(source);
       if (!realtimeConnectionNeedsResync) return;
       realtimeConnectionNeedsResync = false;
@@ -30423,19 +30469,19 @@
       clearRealtimeReconnectStatus();
     };
     source.addEventListener("heartbeat", () => {
-      if (state21.realtimeSource === source) resetRealtimeWatchdog(source);
+      if (state24.realtimeSource === source) resetRealtimeWatchdog(source);
     });
     source.onmessage = (event) => {
-      if (state21.realtimeSource !== source) return;
+      if (state24.realtimeSource !== source) return;
       resetRealtimeWatchdog(source);
       handleRealtimeMessage(event).catch((error) => {
-        if (state21.realtimeSource !== source) return;
+        if (state24.realtimeSource !== source) return;
         console.error(error);
         getLegacyBridge().methods.setStatus(errorMessage(error, translate("queue.realtimeUpdateFailed")), "error");
       });
     };
     source.onerror = () => {
-      if (state21.realtimeSource !== source) return;
+      if (state24.realtimeSource !== source) return;
       realtimeConnectionNeedsResync = true;
       void requestRealtimeResync();
       if (!realtimePollingHealthy) {
@@ -30474,7 +30520,7 @@
     realtimeResyncPromise = null;
   }
   function closeRealtimeUpdates() {
-    const state21 = getState();
+    const state24 = getState();
     realtimeUpdatesEnabled = false;
     realtimePollingHealthy = false;
     realtimeConnectionNeedsResync = false;
@@ -30482,17 +30528,17 @@
     stopRealtimeFallback();
     if (realtimeWatchdogTimerId !== null) window.clearTimeout(realtimeWatchdogTimerId);
     realtimeWatchdogTimerId = null;
-    if (!state21.realtimeSource) return;
-    state21.realtimeSource.close();
-    setRealtimeSource(state21, null);
+    if (!state24.realtimeSource) return;
+    state24.realtimeSource.close();
+    setRealtimeSource(state24, null);
   }
   async function resyncRealtimeState(signal) {
-    const bridge25 = getLegacyBridge();
-    const state21 = bridge25.state;
-    const shouldMigrateArchives = state21.realtimeSnapshotNeedsArchiveMigration;
+    const bridge28 = getLegacyBridge();
+    const state24 = bridge28.state;
+    const shouldMigrateArchives = state24.realtimeSnapshotNeedsArchiveMigration;
     await refreshQueue({ signal, throwOnError: true });
     signal.throwIfAborted();
-    await bridge25.methods.refreshTasks({ migrateLegacyArchives: shouldMigrateArchives, signal });
+    await bridge28.methods.refreshTasks({ migrateLegacyArchives: shouldMigrateArchives, signal });
   }
   function requestRealtimeResync() {
     realtimeResyncRequested = true;
@@ -30520,23 +30566,23 @@
         if (generation !== realtimeGeneration) return;
         if (realtimeConnectionNeedsResync) {
           realtimePollingHealthy = true;
-          const bridge25 = getLegacyBridge();
-          if (["", translate("status.waiting"), translate("queue.realtimeDisconnected")].includes(bridge25.els.statusText?.textContent || "")) {
-            bridge25.methods.setStatus(translate("queue.realtimePolling"), "");
+          const bridge28 = getLegacyBridge();
+          if (["", translate("status.waiting"), translate("queue.realtimeDisconnected")].includes(bridge28.els.statusText?.textContent || "")) {
+            bridge28.methods.setStatus(translate("queue.realtimePolling"), "");
           }
         }
       }
     })().catch((error) => {
       if (generation !== realtimeGeneration) return;
-      const bridge25 = getLegacyBridge();
+      const bridge28 = getLegacyBridge();
       if (realtimeConnectionNeedsResync) {
         realtimePollingHealthy = false;
-        bridge25.methods.setStatus(translate("queue.realtimeDisconnected"), "error");
+        bridge28.methods.setStatus(translate("queue.realtimeDisconnected"), "error");
         return;
       }
       if (error instanceof DOMException && error.name === "AbortError") return;
       console.error(error);
-      bridge25.methods.setStatus(errorMessage(error, translate("queue.realtimeUpdateFailed")), "error");
+      bridge28.methods.setStatus(errorMessage(error, translate("queue.realtimeUpdateFailed")), "error");
     }).finally(() => {
       if (generation !== realtimeGeneration) return;
       realtimeResyncPromise = null;
@@ -30546,9 +30592,9 @@
     return resyncPromise;
   }
   function clearRealtimeReconnectStatus() {
-    const bridge25 = getLegacyBridge();
-    if (![translate("queue.realtimeDisconnected"), translate("queue.realtimePolling")].includes(bridge25.els.statusText?.textContent || "")) return;
-    bridge25.methods.setStatus("", "");
+    const bridge28 = getLegacyBridge();
+    if (![translate("queue.realtimeDisconnected"), translate("queue.realtimePolling")].includes(bridge28.els.statusText?.textContent || "")) return;
+    bridge28.methods.setStatus("", "");
   }
   async function handleRealtimeMessage(event) {
     if (!event.data) return;
@@ -30557,33 +30603,33 @@
   }
   async function handleRealtimePayload(payload, { signal } = {}) {
     signal?.throwIfAborted();
-    const bridge25 = getLegacyBridge();
-    const state21 = bridge25.state;
+    const bridge28 = getLegacyBridge();
+    const state24 = bridge28.state;
     if (payload?.type === "snapshot") {
       applyQueueState(payload.queue, { sync: payload.sync });
-      await bridge25.methods.applyTasksSnapshot(payload.tasks || [], {
-        migrateLegacyArchives: state21.realtimeSnapshotNeedsArchiveMigration,
+      await bridge28.methods.applyTasksSnapshot(payload.tasks || [], {
+        migrateLegacyArchives: state24.realtimeSnapshotNeedsArchiveMigration,
         ...payload.task_groups ? { taskGroups: payload.task_groups } : {},
         sync: payload.sync,
         signal
       });
       signal?.throwIfAborted();
-      if (acceptQueueSnapshot(state21, payload.sync)) applyQueueTasks(state21.queue);
+      if (acceptQueueSnapshot(state24, payload.sync)) applyQueueTasks(state24.queue);
       return;
     }
     if (payload?.type === "queue") {
       const updatedTasks = payload.tasks || [];
-      const queueMutated = Boolean(payload.queue?.updated_at && payload.queue.updated_at !== state21.queue.updated_at);
+      const queueMutated = Boolean(payload.queue?.updated_at && payload.queue.updated_at !== state24.queue.updated_at);
       applyQueueState(payload.queue, { deferTaskListRender: true, sync: payload.sync });
       await applyRealtimeTaskPayloads(updatedTasks, payload.sync);
-      if (!acceptQueueSnapshot(state21, payload.sync)) return;
+      if (!acceptQueueSnapshot(state24, payload.sync)) return;
       if (queueMutated && !updatedTasks.length && !queueTaskCount(payload.queue)) {
-        await bridge25.methods.refreshTasks({ signal });
+        await bridge28.methods.refreshTasks({ signal });
         return;
       }
-      applyQueueTasks(state21.queue);
+      applyQueueTasks(state24.queue);
       if (!updatedTasks.length && !queueTaskCount(payload.queue)) {
-        bridge25.methods.renderTasks?.({ preserveScroll: true });
+        bridge28.methods.renderTasks?.({ preserveScroll: true });
       }
       return;
     }
@@ -30592,39 +30638,39 @@
     }
   }
   async function applyRealtimeTaskPayloads(tasks, sync) {
-    const bridge25 = getLegacyBridge();
-    const state21 = bridge25.state;
+    const bridge28 = getLegacyBridge();
+    const state24 = bridge28.state;
     for (const task of tasks) {
-      if (!acceptTaskUpdate(state21, task, sync)) continue;
-      const previousTask = state21.tasks.find((item) => String(item.task_id) === String(task?.task_id));
-      bridge25.methods.notifyTaskUpdate?.(previousTask, task);
-      await bridge25.methods.applyTaskUpdate(task);
+      if (!acceptTaskUpdate(state24, task, sync)) continue;
+      const previousTask = state24.tasks.find((item) => String(item.task_id) === String(task?.task_id));
+      bridge28.methods.notifyTaskUpdate?.(previousTask, task);
+      await bridge28.methods.applyTaskUpdate(task);
     }
   }
   async function refreshQueue({ signal, throwOnError = false } = {}) {
-    const bridge25 = getLegacyBridge();
-    const state21 = bridge25.state;
-    let requestSeq = bumpQueueRequestSeq(state21);
+    const bridge28 = getLegacyBridge();
+    const state24 = bridge28.state;
+    let requestSeq = bumpQueueRequestSeq(state24);
     const generation = realtimeGeneration;
-    let expectedQueue = state21.queue;
+    let expectedQueue = state24.queue;
     try {
       const response = await fetch("/api/queue", { signal: signal ?? null });
       const data = await response.json();
       signal?.throwIfAborted();
-      if (requestSeq !== state21.queueRequestSeq) return;
+      if (requestSeq !== state24.queueRequestSeq) return;
       if (!response.ok) {
         throw new Error(data.detail || translate("queue.readFailed"));
       }
-      if (!acceptQueueSnapshot(state21, data.sync)) return;
+      if (!acceptQueueSnapshot(state24, data.sync)) return;
       const applying = handleRealtimePayload({ type: "queue", queue: data, sync: data.sync }, { signal });
-      expectedQueue = state21.queue;
-      requestSeq = state21.queueRequestSeq;
+      expectedQueue = state24.queue;
+      requestSeq = state24.queueRequestSeq;
       await applying;
     } catch (error) {
       if (signal?.aborted) throw error;
-      if (requestSeq !== state21.queueRequestSeq || generation !== realtimeGeneration || state21.queue !== expectedQueue) return;
+      if (requestSeq !== state24.queueRequestSeq || generation !== realtimeGeneration || state24.queue !== expectedQueue) return;
       if (throwOnError) throw error;
-      bridge25.methods.setStatus(errorMessage(error, translate("queue.readFailed")), "error");
+      bridge28.methods.setStatus(errorMessage(error, translate("queue.readFailed")), "error");
     }
   }
   function defaultQueueState() {
@@ -30643,18 +30689,18 @@
     bumpQueueRequestSeq(getState());
   }
   function applyQueueState(queue, { deferTaskListRender = false, sync } = {}) {
-    const state21 = getState();
-    if (!acceptQueueSnapshot(state21, sync)) return;
+    const state24 = getState();
+    if (!acceptQueueSnapshot(state24, sync)) return;
     if (!sync) invalidateQueueRequests();
-    applyQueueStateToSlice(state21, normalizeQueueState(queue));
+    applyQueueStateToSlice(state24, normalizeQueueState(queue));
     renderQueue({ deferTaskListRender });
   }
   function renderQueue({ deferTaskListRender = false } = {}) {
-    const bridge25 = getLegacyBridge();
-    const state21 = bridge25.state;
-    const summary = state21.queue.summary || {};
-    const waitingCount = Number(summary.waiting_count ?? state21.queue.waiting.length ?? 0);
-    const runningCount = Number(summary.running_count ?? state21.queue.running.length ?? 0);
+    const bridge28 = getLegacyBridge();
+    const state24 = bridge28.state;
+    const summary = state24.queue.summary || {};
+    const waitingCount = Number(summary.waiting_count ?? state24.queue.waiting.length ?? 0);
+    const runningCount = Number(summary.running_count ?? state24.queue.running.length ?? 0);
     const channelCount = Number(summary.channel_count ?? 0);
     const usableChannelCount = Number(summary.usable_channel_count ?? channelCount);
     const dispatchPending = isQueueDispatchPending();
@@ -30665,18 +30711,18 @@
       usableChannelCount,
       dispatchPending
     });
-    bridge25.methods.updateDocumentTitle();
+    bridge28.methods.updateDocumentTitle();
     if (dispatchPending) {
       scheduleQueueDispatchSync();
     } else {
       clearQueueDispatchSync();
     }
     const nextRenderKey = queueListRenderKey();
-    if (state21.queueRenderKey === nextRenderKey) {
+    if (state24.queueRenderKey === nextRenderKey) {
       updateQueueElapsedDisplays();
       return;
     }
-    setQueueRenderKey(state21, nextRenderKey);
+    setQueueRenderKey(state24, nextRenderKey);
     if (!deferTaskListRender) {
       renderActiveTaskGroupForQueueChange();
     }
@@ -30685,8 +30731,8 @@
     return (Array.isArray(queue?.waiting) ? queue.waiting.length : 0) + (Array.isArray(queue?.running) ? queue.running.length : 0);
   }
   function renderActiveTaskGroupForQueueChange() {
-    const bridge25 = getLegacyBridge();
-    bridge25.methods.renderTasks?.({ preserveScroll: true });
+    const bridge28 = getLegacyBridge();
+    bridge28.methods.renderTasks?.({ preserveScroll: true });
   }
   function renderQueueStatusChip({
     waitingCount,
@@ -30695,56 +30741,56 @@
     usableChannelCount,
     dispatchPending
   }) {
-    const els26 = getEls();
+    const els29 = getEls();
     const total = waitingCount + runningCount;
     const channelText = usableChannelCount === channelCount ? formatTranslation("queue.channel", { count: channelCount }) : formatTranslation("queue.availableChannels", { usable: usableChannelCount, total: channelCount });
     const text = dispatchPending ? formatTranslation("queue.dispatching", { waiting: waitingCount }) : total ? formatTranslation("queue.runningWaiting", { running: runningCount, waiting: waitingCount }) : translate("queue.empty");
     const label = total ? formatTranslation("queue.statusLabel", { text, channelText }) : translate("queue.emptyAria");
-    if (els26.queueStatusText) els26.queueStatusText.textContent = text;
-    if (els26.queueButton) {
-      els26.queueButton.setAttribute("aria-label", label);
-      els26.queueButton.title = total ? translate("queue.jumpTitle") : translate("queue.emptyTitle");
-      els26.queueButton.classList.toggle("has-queue", total > 0 || dispatchPending);
+    if (els29.queueStatusText) els29.queueStatusText.textContent = text;
+    if (els29.queueButton) {
+      els29.queueButton.setAttribute("aria-label", label);
+      els29.queueButton.title = total ? translate("queue.jumpTitle") : translate("queue.emptyTitle");
+      els29.queueButton.classList.toggle("has-queue", total > 0 || dispatchPending);
     }
   }
   function jumpToActiveTaskGroup() {
-    const bridge25 = getLegacyBridge();
-    const state21 = bridge25.state;
-    const hasActiveTasks = Boolean((state21.queue.running || []).length || (state21.queue.waiting || []).length);
-    bridge25.methods.openCompactTasks?.();
+    const bridge28 = getLegacyBridge();
+    const state24 = bridge28.state;
+    const hasActiveTasks = Boolean((state24.queue.running || []).length || (state24.queue.waiting || []).length);
+    bridge28.methods.openCompactTasks?.();
     if (!hasActiveTasks) return;
-    bridge25.methods.revealActiveTaskGroup?.();
+    bridge28.methods.revealActiveTaskGroup?.();
   }
   function isQueueDispatchPending() {
-    const state21 = getState();
-    const summary = state21.queue.summary || {};
-    const waitingCount = Number(summary.waiting_count ?? state21.queue.waiting.length ?? 0);
-    const runningCount = Number(summary.running_count ?? state21.queue.running.length ?? 0);
+    const state24 = getState();
+    const summary = state24.queue.summary || {};
+    const waitingCount = Number(summary.waiting_count ?? state24.queue.waiting.length ?? 0);
+    const runningCount = Number(summary.running_count ?? state24.queue.running.length ?? 0);
     const channelCount = Number(summary.channel_count ?? 0);
     const usableChannelCount = Number(summary.usable_channel_count ?? channelCount);
     return waitingCount > 0 && runningCount === 0 && usableChannelCount > 0;
   }
   function scheduleQueueDispatchSync() {
-    const state21 = getState();
-    if (state21.queueDispatchSyncTimerId) return;
-    setQueueDispatchSyncTimerId(state21, window.setTimeout(() => {
-      setQueueDispatchSyncTimerId(state21, null);
+    const state24 = getState();
+    if (state24.queueDispatchSyncTimerId) return;
+    setQueueDispatchSyncTimerId(state24, window.setTimeout(() => {
+      setQueueDispatchSyncTimerId(state24, null);
       if (isQueueDispatchPending()) {
         void refreshQueue();
       }
     }, QUEUE_DISPATCH_RESYNC_DELAY_MS));
   }
   function clearQueueDispatchSync() {
-    const state21 = getState();
-    if (!state21.queueDispatchSyncTimerId) return;
-    window.clearTimeout(state21.queueDispatchSyncTimerId);
-    setQueueDispatchSyncTimerId(state21, null);
+    const state24 = getState();
+    if (!state24.queueDispatchSyncTimerId) return;
+    window.clearTimeout(state24.queueDispatchSyncTimerId);
+    setQueueDispatchSyncTimerId(state24, null);
   }
   function queueListRenderKey() {
-    const state21 = getState();
+    const state24 = getState();
     return JSON.stringify({
-      summary: state21.queue.summary || {},
-      running: (state21.queue.running || []).map((task) => [
+      summary: state24.queue.summary || {},
+      running: (state24.queue.running || []).map((task) => [
         task.task_id,
         task.status,
         task.viewed_at,
@@ -30754,7 +30800,7 @@
         task.started_at,
         task.attempts
       ]),
-      waiting: (state21.queue.waiting || []).map((task) => [
+      waiting: (state24.queue.waiting || []).map((task) => [
         task.task_id,
         task.status,
         task.prompt,
@@ -30764,11 +30810,11 @@
     });
   }
   function queueItemTitleText(task, position = null) {
-    const bridge25 = getLegacyBridge();
+    const bridge28 = getLegacyBridge();
     const queueTask = task;
-    const prefix = position ? `#${position}` : bridge25.methods.formatTaskStatus(task) || translate("taskStatus.task");
+    const prefix = position ? `#${position}` : bridge28.methods.formatTaskStatus(task) || translate("taskStatus.task");
     const mode = taskModeLabel(task);
-    const count = formatTranslation("taskCard.count", { count: bridge25.methods.taskTotalCount(task) });
+    const count = formatTranslation("taskCard.count", { count: bridge28.methods.taskTotalCount(task) });
     const size = queueTask.output_size || task.params?.size || "";
     return [prefix, mode, count, size].filter(Boolean).join(" \xB7 ");
   }
@@ -30778,7 +30824,7 @@
     return "";
   }
   async function promoteQueueTask(taskId) {
-    const bridge25 = getLegacyBridge();
+    const bridge28 = getLegacyBridge();
     if (!taskId) return false;
     invalidateQueueRequests();
     try {
@@ -30786,10 +30832,10 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || translate("queue.promoteFailed"));
       applyQueueState(data);
-      await bridge25.methods.refreshTasks();
+      await bridge28.methods.refreshTasks();
       return true;
     } catch (error) {
-      bridge25.methods.setStatus(errorMessage(error, translate("queue.promoteFailed")), "error");
+      bridge28.methods.setStatus(errorMessage(error, translate("queue.promoteFailed")), "error");
       return false;
     }
   }
@@ -30808,7 +30854,7 @@
     void reorderQueue(nextIds);
   }
   async function performCancelWaitingTask(taskId) {
-    const bridge25 = getLegacyBridge();
+    const bridge28 = getLegacyBridge();
     invalidateQueueRequests();
     try {
       const response = await fetch("/api/queue/cancel-batch", {
@@ -30819,11 +30865,11 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || formatTranslation("batch.cancelFailed"));
       await refreshQueue();
-      await bridge25.methods.refreshTasks();
-      bridge25.methods.renderPreview();
+      await bridge28.methods.refreshTasks();
+      bridge28.methods.renderPreview();
       const summary = data.summary || {};
       const failed = Number(summary.failed || 0);
-      bridge25.methods.setStatus(formatTranslation("batch.cancelResult", {
+      bridge28.methods.setStatus(formatTranslation("batch.cancelResult", {
         cancelled: Number(summary.cancelled || 0),
         requested: Number(summary.cancellation_requested || 0),
         skipped: Number(summary.skipped || 0),
@@ -30831,16 +30877,16 @@
       }), failed > 0 ? "error" : "ok");
       return failed === 0;
     } catch (error) {
-      bridge25.methods.setStatus(errorMessage(error, formatTranslation("batch.cancelFailed")), "error");
+      bridge28.methods.setStatus(errorMessage(error, formatTranslation("batch.cancelFailed")), "error");
       return false;
     }
   }
   function cancelRunningTask(button, taskId) {
-    const bridge25 = getLegacyBridge();
+    const bridge28 = getLegacyBridge();
     if (!taskId) return;
-    const task = bridge25.state.queue.running.find((item) => item.task_id === taskId);
+    const task = bridge28.state.queue.running.find((item) => item.task_id === taskId);
     const title = task ? queueItemTitleText(task) : taskId;
-    bridge25.methods.openConfirmPopover(button, {
+    bridge28.methods.openConfirmPopover(button, {
       title: translate("queue.cancelRunningTitleConfirm"),
       message: translate("queue.cancelRunningMessage"),
       detail: title,
@@ -30851,25 +30897,25 @@
     });
   }
   async function performCancelRunningTask(taskId) {
-    const bridge25 = getLegacyBridge();
+    const bridge28 = getLegacyBridge();
     invalidateQueueRequests();
     try {
       const response = await fetch(`/api/queue/${encodeURIComponent(taskId)}`, { method: "DELETE" });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || translate("queue.cancelRunningFailed"));
       await refreshQueue();
-      await bridge25.methods.refreshTasks();
-      bridge25.methods.renderPreview();
-      bridge25.methods.setStatus(
+      await bridge28.methods.refreshTasks();
+      bridge28.methods.renderPreview();
+      bridge28.methods.setStatus(
         data.cancellation_pending ? translate("queue.cancellationPending") : translate("queue.runningCancelled"),
         data.cancellation_pending ? "running" : "ok"
       );
     } catch (error) {
-      bridge25.methods.setStatus(errorMessage(error, translate("queue.cancelRunningFailed")), "error");
+      bridge28.methods.setStatus(errorMessage(error, translate("queue.cancelRunningFailed")), "error");
     }
   }
   async function reorderQueue(taskIds) {
-    const bridge25 = getLegacyBridge();
+    const bridge28 = getLegacyBridge();
     invalidateQueueRequests();
     try {
       const response = await fetch(`/api/queue/reorder`, {
@@ -30880,14 +30926,14 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || translate("queue.reorderFailed"));
       applyQueueState(data);
-      await bridge25.methods.refreshTasks();
+      await bridge28.methods.refreshTasks();
     } catch (error) {
-      bridge25.methods.setStatus(errorMessage(error, translate("queue.reorderFailed")), "error");
+      bridge28.methods.setStatus(errorMessage(error, translate("queue.reorderFailed")), "error");
       await refreshQueue();
     }
   }
   function applyQueueTasks(queue) {
-    const bridge25 = getLegacyBridge();
+    const bridge28 = getLegacyBridge();
     const tasks = [
       ...Array.isArray(queue?.waiting) ? queue.waiting : [],
       ...Array.isArray(queue?.running) ? queue.running : []
@@ -30896,37 +30942,37 @@
     const needsTaskReconcile = activeTasksNeedQueueReconcile(queueTaskIds);
     if (!tasks.length) {
       if (needsTaskReconcile) {
-        void bridge25.methods.refreshTasks();
+        void bridge28.methods.refreshTasks();
       }
       return;
     }
     let changed = false;
     tasks.forEach((task) => {
-      const previousTask = bridge25.state.tasks.find((item) => String(item.task_id) === String(task.task_id));
-      bridge25.methods.notifyTaskUpdate?.(previousTask, task);
-      changed = bridge25.methods.updateTaskInState(task) || changed;
-      if (String(task.task_id) === String(bridge25.state.selectedTaskId) && bridge25.methods.taskHasViewableUpdate(task)) {
-        void bridge25.methods.markTaskViewed(task.task_id);
+      const previousTask = bridge28.state.tasks.find((item) => String(item.task_id) === String(task.task_id));
+      bridge28.methods.notifyTaskUpdate?.(previousTask, task);
+      changed = bridge28.methods.updateTaskInState(task) || changed;
+      if (String(task.task_id) === String(bridge28.state.selectedTaskId) && bridge28.methods.taskHasViewableUpdate(task)) {
+        void bridge28.methods.markTaskViewed(task.task_id);
       }
     });
     if (!changed) {
       if (needsTaskReconcile) {
-        void bridge25.methods.refreshTasks();
+        void bridge28.methods.refreshTasks();
       }
       return;
     }
-    bridge25.methods.cleanupSessionSelections();
-    bridge25.methods.renderTasks({ preserveScroll: true });
-    bridge25.methods.renderArchiveButton();
-    bridge25.methods.renderArchiveModal();
-    bridge25.methods.renderPreview();
+    bridge28.methods.cleanupSessionSelections();
+    bridge28.methods.renderTasks({ preserveScroll: true });
+    bridge28.methods.renderArchiveButton();
+    bridge28.methods.renderArchiveModal();
+    bridge28.methods.renderPreview();
     if (needsTaskReconcile) {
-      void bridge25.methods.refreshTasks();
+      void bridge28.methods.refreshTasks();
     }
   }
   function activeTasksNeedQueueReconcile(queueTaskIds) {
-    const bridge25 = getLegacyBridge();
-    return bridge25.state.tasks.some((task) => {
+    const bridge28 = getLegacyBridge();
+    return bridge28.state.tasks.some((task) => {
       const taskId = String(task?.task_id || "");
       if (!taskId || queueTaskIds.has(taskId) || task?.local_pending) return false;
       const status = String(task?.status || "");
@@ -30941,30 +30987,30 @@
   }
 
   // codex_image/webui/frontend/src/batch-cartesian-state.ts
-  function clearBatchSelection2(state21, side) {
+  function clearBatchSelection2(state24, side) {
     if (!side || side === "style") {
-      state21.batchStyleIds = [];
-      state21.batchStyleSources = [];
+      state24.batchStyleIds = [];
+      state24.batchStyleSources = [];
     }
     if (!side || side === "template") {
-      state21.batchTemplateIds = [];
-      state21.batchTemplateSources = [];
+      state24.batchTemplateIds = [];
+      state24.batchTemplateSources = [];
     }
   }
-  function setBatchSideSources(state21, side, sources) {
+  function setBatchSideSources(state24, side, sources) {
     if (side === "style") {
-      state21.batchStyleSources = sources.slice();
-      state21.batchStyleIds = sources.map((source) => source.key);
+      state24.batchStyleSources = sources.slice();
+      state24.batchStyleIds = sources.map((source) => source.key);
       return;
     }
-    state21.batchTemplateSources = sources.slice();
-    state21.batchTemplateIds = sources.map((source) => source.key);
+    state24.batchTemplateSources = sources.slice();
+    state24.batchTemplateIds = sources.map((source) => source.key);
   }
-  function batchCombinationCount(state21) {
-    return state21.batchStyleIds.length * state21.batchTemplateIds.length;
+  function batchCombinationCount(state24) {
+    return state24.batchStyleIds.length * state24.batchTemplateIds.length;
   }
-  function setBatchSubmitting(state21, submitting) {
-    state21.batchSubmitting = submitting;
+  function setBatchSubmitting(state24, submitting) {
+    state24.batchSubmitting = submitting;
   }
 
   // codex_image/webui/frontend/src/upload-thumbnails.ts
@@ -31038,6 +31084,19 @@
       missing: Boolean(item.missing)
     };
   }
+  function uploaderAssetSource(item) {
+    return {
+      kind: "asset",
+      id: String(item.id || ""),
+      name: String(item.name || item.filename || ""),
+      filename: String(item.filename || ""),
+      mime_type: String(item.mime_type || ""),
+      image_url: String(item.image_url || ""),
+      thumbnail_url: String(item.thumbnail_url || ""),
+      previewUrl: String(item.thumbnail_url || item.image_url || ""),
+      missing: Boolean(item.missing)
+    };
+  }
   function uploaderUploadSource(file) {
     return {
       kind: "upload",
@@ -31066,7 +31125,7 @@
     let drawerOpen = false;
     let activeCategory = "";
     let destroyed = false;
-    const setStatus15 = (message, type) => {
+    const setStatus18 = (message, type) => {
       options.onStatus?.(message, type);
     };
     root.classList.add("image-uploader-component");
@@ -31115,6 +31174,7 @@
       </div>
       <div class="gallery-drawer-category-tabs" data-uploader-drawer-tabs></div>
       <div class="image-uploader-drawer-grid" data-uploader-drawer-grid></div>
+      <div class="image-uploader-drawer-footer" data-uploader-drawer-footer hidden></div>
     </div>
   `;
     const grid = root.querySelector("[data-uploader-grid]");
@@ -31125,6 +31185,8 @@
     const drawerBackdrop = root.querySelector("[data-uploader-drawer-backdrop]");
     const drawerTabs = root.querySelector("[data-uploader-drawer-tabs]");
     const drawerGrid = root.querySelector("[data-uploader-drawer-grid]");
+    const drawerFooter = root.querySelector("[data-uploader-drawer-footer]");
+    let drawerGroupButton = null;
     const notifyChange = () => {
       render2();
       options.onChange(sources.slice());
@@ -31157,14 +31219,14 @@
       const room = Math.max(0, maxImages - sources.length);
       const accepted = imageFiles.slice(0, room);
       if (!accepted.length) {
-        setStatus15(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
+        setStatus18(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
         return false;
       }
       sources.push(...accepted.map(uploaderUploadSource));
       if (accepted.length < imageFiles.length) {
-        setStatus15(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
+        setStatus18(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
       } else if (options_.successMessage) {
-        setStatus15(options_.successMessage(accepted.length), "ok");
+        setStatus18(options_.successMessage(accepted.length), "ok");
       }
       notifyChange();
       return true;
@@ -31177,11 +31239,42 @@
         return;
       }
       if (sources.length >= maxImages) {
-        setStatus15(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
+        setStatus18(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
         return;
       }
       sources.push(uploaderGallerySource(item, options.categoryLabel));
       notifyChange();
+    }
+    function addSources(incoming) {
+      const candidates = Array.isArray(incoming) ? incoming : [];
+      if (!candidates.length) return;
+      const existingIds = new Set(
+        sources.filter((source) => source.id).map((source) => String(source.id))
+      );
+      let appended = 0;
+      let skippedLimit = false;
+      for (const source of candidates) {
+        const id = String(source?.id || "");
+        if (id && existingIds.has(id)) continue;
+        if (sources.length >= maxImages) {
+          skippedLimit = true;
+          break;
+        }
+        sources.push(source);
+        if (id) existingIds.add(id);
+        appended += 1;
+      }
+      if (!appended && !skippedLimit) return;
+      if (skippedLimit) {
+        setStatus18(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
+      }
+      if (appended) notifyChange();
+    }
+    function addGalleryCategoryGroup(categoryId) {
+      const picked = itemsInCategory(categoryId).map((item) => uploaderGallerySource(item, options.categoryLabel));
+      const before = sources.length;
+      addSources(picked);
+      return sources.length - before;
     }
     function removeAt(index) {
       const removed = sources[index];
@@ -31202,12 +31295,12 @@
       thumbItems.innerHTML = "";
       sources.forEach((source, index) => {
         const wrapper = document.createElement("div");
-        wrapper.className = `thumb ${source.kind === "gallery" ? "gallery-thumb" : "upload-thumb"}${source.missing ? " missing-thumb" : ""}`;
+        wrapper.className = `thumb ${source.kind === "gallery" ? "gallery-thumb" : source.kind === "asset" ? "asset-thumb" : "upload-thumb"}${source.missing ? " missing-thumb" : ""}`;
         const image = document.createElement("img");
         const isUploadedImage = source.kind === "upload" && source.file instanceof File;
         const preserveAnimation = isUploadedImage && (/^image\/gif$/i.test(source.file.type) || /\.gif$/i.test(source.file.name));
-        if (source.kind === "gallery") {
-          image.src = source.image_url || source.previewUrl || "";
+        if (source.kind === "gallery" || source.kind === "asset") {
+          image.src = source.thumbnail_url || source.image_url || source.previewUrl || "";
         } else if (isUploadedImage && !preserveAnimation) {
           if (source.thumbnail_url) {
             image.src = source.thumbnail_url;
@@ -31231,7 +31324,7 @@
         wrapper.title = source.name || "";
         const badge = document.createElement("span");
         badge.className = "thumb-badge";
-        badge.textContent = source.kind === "gallery" ? options.categoryLabel(String(source.category || "")) : translate("imageInput.uploadBadge");
+        badge.textContent = source.kind === "gallery" ? options.categoryLabel(String(source.category || "")) : source.kind === "asset" ? translate("imageInput.recentBadge") : translate("imageInput.uploadBadge");
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "thumb-remove";
@@ -31262,6 +31355,19 @@
           renderDrawer();
         });
       });
+      drawerFooter.innerHTML = "";
+      drawerFooter.hidden = !options.drawerEnhancer;
+      drawerGroupButton = null;
+      if (options.drawerEnhancer) {
+        drawerGroupButton = document.createElement("button");
+        drawerGroupButton.type = "button";
+        drawerGroupButton.className = "ghost-button text-sm image-uploader-drawer-group-button";
+        drawerFooter.appendChild(drawerGroupButton);
+        options.drawerEnhancer(
+          { drawer, drawerBackdrop, drawerTabs, drawerGrid, drawerGroupButton },
+          { categories: cats, activeCategory }
+        );
+      }
       const items = itemsInCategory(activeCategory);
       if (!items.length) {
         drawerGrid.innerHTML = `<div class="image-uploader-drawer-empty">${escapeHtml(formatTranslation("quickGallery.empty", { category: options.categoryLabel(activeCategory) || activeCategory }))}</div>`;
@@ -31349,7 +31455,7 @@
       setDropActive(false);
       const files = dataTransferFiles(dragEvent.dataTransfer).filter(isImageFile);
       if (!files.length) {
-        setStatus15(translate("inputSource.dropImagesOnly"), "error");
+        setStatus18(translate("inputSource.dropImagesOnly"), "error");
         return;
       }
       addFiles(files, {
@@ -31398,6 +31504,8 @@
       refreshGallery: () => {
         if (drawerOpen) renderDrawer();
       },
+      addSources,
+      addGalleryCategoryGroup,
       destroy: () => {
         destroyed = true;
         sources.forEach(revokeUploadPreview);
@@ -31740,7 +31848,32 @@
   var initialized3 = false;
   function imageSourceKey(source) {
     if (source.kind === "upload") return `upload:${source.file?.name || ""}:${source.file?.size || 0}:${source.file?.lastModified || 0}`;
+    if (source.kind === "asset") return `asset:${source.id || ""}`;
     return `${source.kind}:${source.id || ""}`;
+  }
+  function addBatchRecentAsset(item) {
+    if (!item?.id) return false;
+    const current = uploaderSources.get("style") || [];
+    if (current.some((source) => source.kind === "asset" && String(source.id) === String(item.id))) {
+      return false;
+    }
+    const before = current.length;
+    styleUploader?.addSources([uploaderAssetSource(item)]);
+    return (uploaderSources.get("style") || []).length > before;
+  }
+  function enhanceTemplateDrawer(elements, context) {
+    const button = elements.drawerGroupButton;
+    if (!button) return;
+    const category = context.categories.find((candidate) => candidate.id === context.activeCategory);
+    const items = galleryItems().filter((item) => item.category === context.activeCategory);
+    button.textContent = context.activeCategory ? formatTranslation("batch.selectCategoryGroup", { category: category?.name || context.activeCategory, count: items.length }) : translate("batch.selectCategoryGroupEmpty");
+    button.disabled = !context.activeCategory || !items.length;
+    button.addEventListener("click", () => {
+      const added = templateUploader?.addGalleryCategoryGroup(context.activeCategory) || 0;
+      if (added > 0) {
+        setStatus9(formatTranslation("batch.categoryGroupAdded", { count: added }), "ok");
+      }
+    });
   }
   function makeUploader(side, root) {
     return createImageUploader({
@@ -31757,7 +31890,8 @@
         );
         uploaderSources.set(side, sources.slice());
         renderBatchOrchestrator();
-      }
+      },
+      ...side === "template" ? { drawerEnhancer: enhanceTemplateDrawer } : {}
     });
   }
   var uploaderSources = /* @__PURE__ */ new Map();
@@ -31874,10 +32008,10 @@
     legacyMethod11("renderModelSelectors");
   }
   function renderParameterGrid() {
-    const state21 = bridge10().state;
+    const state24 = bridge10().state;
     const root = parameterGridRoot();
     if (!root) return;
-    const model = state21.generationCatalog?.models.find((item) => item.id === state21.selectedModelId);
+    const model = state24.generationCatalog?.models.find((item) => item.id === state24.selectedModelId);
     if (!model) {
       root.replaceChildren();
       return;
@@ -31885,19 +32019,19 @@
     renderInteractiveParameterDefinitionsInto(
       root,
       model,
-      state21.parameterDraftsByModel[model.id] || {},
-      state21.mode
+      state24.parameterDraftsByModel[model.id] || {},
+      state24.mode
     );
   }
   function renderBatchOrchestrator() {
-    const state21 = bridge10().state;
+    const state24 = bridge10().state;
     const styleRoot = document.querySelector("#batchStyleUploader");
     const templateRoot = document.querySelector("#batchTemplateUploader");
     if (!styleRoot || !templateRoot) return;
     if (!styleUploader) styleUploader = makeUploader("style", styleRoot);
     if (!templateUploader) templateUploader = makeUploader("template", templateRoot);
-    const styleCount = state21.batchStyleIds.length;
-    const templateCount = state21.batchTemplateIds.length;
+    const styleCount = state24.batchStyleIds.length;
+    const templateCount = state24.batchTemplateIds.length;
     const total = batchCombinationCount(slice());
     const countTargets = [
       ["#batchStyleCount", styleCount],
@@ -31913,7 +32047,7 @@
     }
     const submitButton = document.querySelector("#batchSubmitButton");
     if (submitButton) {
-      submitButton.disabled = !total || state21.batchSubmitting || !state21.authAvailable;
+      submitButton.disabled = !total || state24.batchSubmitting || !state24.authAvailable;
     }
     renderLastBatchIndicator();
     syncResultsGrid();
@@ -31952,13 +32086,15 @@
         });
       } else if (source.kind === "gallery" && source.id) {
         entries.push({ kind: "gallery", id: String(source.id) });
+      } else if (source.kind === "asset" && source.id) {
+        entries.push({ kind: "asset", id: String(source.id) });
       }
     }
     return entries;
   }
   async function submitBatch() {
-    const state21 = bridge10().state;
-    if (state21.batchSubmitting) return;
+    const state24 = bridge10().state;
+    if (state24.batchSubmitting) return;
     const prompt = (promptInput()?.value || "").trim();
     if (!prompt) {
       setStatus9(translate("status.emptyPrompt"), "error");
@@ -31971,7 +32107,7 @@
       setStatus9(translate("batch.selectionRequired"), "error");
       return;
     }
-    if (!state21.selectedModelId || !state21.selectedProviderId || !state21.authAvailable) {
+    if (!state24.selectedModelId || !state24.selectedProviderId || !state24.authAvailable) {
       setStatus9(translate("modelSelection.providerUnavailable"), "error");
       return;
     }
@@ -31990,7 +32126,7 @@
         binding_id: selection.bindingId,
         parameters_json: JSON.stringify(selection.parameters)
       };
-      if (isGptImageModel(state21.generationCatalog, state21.selectedModelId)) {
+      if (isGptImageModel(state24.generationCatalog, state24.selectedModelId)) {
         payload.main_model = "";
         payload.prompt_fidelity = "strict";
       }
@@ -32108,9 +32244,9 @@
     }
     return { found: true, targetIndex, offsets };
   }
-  function historyTaskRevealLayoutReady(state21) {
+  function historyTaskRevealLayoutReady(state24) {
     return Boolean(
-      state21.cardFound && state21.groupRenderComplete && state21.groupLayoutStable
+      state24.cardFound && state24.groupRenderComplete && state24.groupLayoutStable
     );
   }
 
@@ -33037,13 +33173,13 @@
   function compressedTaskImageState(states) {
     if (states.includes("failed")) return "failed";
     if (states.includes("running")) return "running";
-    if (states.length && states.every((state21) => state21 === "completed")) return "completed";
+    if (states.length && states.every((state24) => state24 === "completed")) return "completed";
     if (states.includes("queued")) return "queued";
     return "waiting";
   }
   function taskImageStatusCounts(states) {
-    return states.reduce((counts, state21) => {
-      counts[state21] = (counts[state21] || 0) + 1;
+    return states.reduce((counts, state24) => {
+      counts[state24] = (counts[state24] || 0) + 1;
       return counts;
     }, { completed: 0, failed: 0, running: 0, queued: 0, waiting: 0 });
   }
@@ -33347,6 +33483,2125 @@
     });
   }
 
+  // codex_image/webui/frontend/src/recent-assets.ts
+  var bridge12 = getLegacyBridge();
+  var state9 = bridge12.state;
+  var els13 = bridge12.els;
+  var recentAssetsFeatureInitialized = false;
+  var RECENT_ASSET_RENDER_BATCH_SIZE = 12;
+  var RECENT_ASSET_LOAD_AHEAD_PX = 96;
+  var RECENT_ASSET_REFRESH_TIMEOUT_MS = 5e3;
+  var RECENT_ASSET_PREVIEW_VISIBILITY_KEY = "codex-image-recent-asset-previews-hidden";
+  var recentAssetRenderLimit = RECENT_ASSET_RENDER_BATCH_SIZE;
+  var recentAssetPreviewsHidden = false;
+  var recentAssetLoadState = "idle";
+  var recentAssetLoadError = "";
+  var recentAssetRefreshController = null;
+  function legacyMethod14(name, ...args) {
+    const method = getLegacyBridge().methods[name];
+    if (typeof method !== "function") {
+      throw new Error("Legacy method " + name + " is not initialized");
+    }
+    return method(...args);
+  }
+  function escapeHtml6(value) {
+    return legacyMethod14("escapeHtml", value);
+  }
+  function setStatus10(message, type) {
+    legacyMethod14("setStatus", message, type);
+  }
+  function openConfirmPopover4(anchor, options) {
+    legacyMethod14("openConfirmPopover", anchor, options);
+  }
+  function setMode2(mode) {
+    legacyMethod14("setMode", mode);
+  }
+  function addReferenceAssetInput(item) {
+    legacyMethod14("addReferenceAssetInput", item);
+  }
+  function renderImageStrip3() {
+    legacyMethod14("renderImageStrip");
+  }
+  function updateRequestPreview6() {
+    legacyMethod14("updateRequestPreview");
+  }
+  function recentAssetName(item) {
+    return item?.filename || translate("recentAssets.defaultName");
+  }
+  function recentAssetReferenceCount(item) {
+    const count = Number(item?.reference_count);
+    return Number.isInteger(count) && count > 0 ? count : 0;
+  }
+  function recentAssetRequiresHide(item) {
+    return recentAssetReferenceCount(item) > 0 || item?.deletable === false;
+  }
+  function recentAssetRequestError(data, fallback) {
+    const detail = data?.detail;
+    if (detail?.code === "reference_asset_in_use") {
+      const count = Math.max(1, Number(detail.reference_count) || 1);
+      return formatTranslation("recentAssets.inUse", { count });
+    }
+    if (typeof detail === "string" && detail.trim()) return detail;
+    if (typeof detail?.message === "string" && detail.message.trim()) return detail.message;
+    return fallback;
+  }
+  function syncRecentAssetPreviewVisibility() {
+    els13.recentAssetDock?.classList.toggle("previews-hidden", recentAssetPreviewsHidden);
+    els13.recentAssetList?.setAttribute("aria-hidden", String(recentAssetPreviewsHidden));
+    els13.recentAssetList?.toggleAttribute("inert", recentAssetPreviewsHidden);
+    const label = translate(recentAssetPreviewsHidden ? "recentAssets.showPreviews" : "recentAssets.hidePreviews");
+    els13.recentAssetVisibilityToggle?.setAttribute("aria-expanded", String(!recentAssetPreviewsHidden));
+    els13.recentAssetVisibilityToggle?.setAttribute("aria-label", label);
+    els13.recentAssetVisibilityToggle?.setAttribute("title", label);
+  }
+  function readRecentAssetPreviewsHidden() {
+    try {
+      return localStorage.getItem(RECENT_ASSET_PREVIEW_VISIBILITY_KEY) === "true";
+    } catch {
+      return false;
+    }
+  }
+  function toggleRecentAssetPreviews() {
+    recentAssetPreviewsHidden = !recentAssetPreviewsHidden;
+    try {
+      localStorage.setItem(RECENT_ASSET_PREVIEW_VISIBILITY_KEY, String(recentAssetPreviewsHidden));
+    } catch {
+    }
+    syncRecentAssetPreviewVisibility();
+  }
+  async function refreshRecentAssets() {
+    const list = els13.recentAssetList;
+    if (!list) return;
+    recentAssetRefreshController?.abort();
+    const controller = new AbortController();
+    recentAssetRefreshController = controller;
+    const { signal } = controller;
+    const timeout = window.setTimeout(() => controller.abort(), RECENT_ASSET_REFRESH_TIMEOUT_MS);
+    recentAssetLoadState = "loading";
+    recentAssetLoadError = "";
+    list.setAttribute("aria-busy", "true");
+    renderRecentAssetDock(list.childElementCount > 0);
+    let preparedImages;
+    try {
+      const response = await fetch("/api/reference-assets/recent?limit=50", { signal });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.detail || translate("recentAssets.loadFailed"));
+      }
+      signal.throwIfAborted();
+      const items = Array.isArray(data.items) ? data.items : [];
+      preparedImages = await prepareRecentAssetImages(list, items, signal);
+      signal.throwIfAborted();
+      state9.recentAssets = items;
+      recentAssetLoadState = "idle";
+    } catch (error) {
+      if (recentAssetRefreshController !== controller) return;
+      recentAssetLoadState = "error";
+      recentAssetLoadError = signal.aborted ? translate("recentAssets.loadFailed") : error?.message || translate("recentAssets.loadFailed");
+    } finally {
+      window.clearTimeout(timeout);
+      controller.abort();
+      if (recentAssetRefreshController === controller) {
+        recentAssetRefreshController = null;
+        list.removeAttribute("aria-busy");
+        renderRecentAssets(preparedImages);
+      }
+    }
+  }
+  function renderRecentAssetStatus() {
+    if (!els13.recentAssetStatus) return;
+    if (recentAssetLoadState === "idle") {
+      els13.recentAssetStatus.hidden = true;
+      els13.recentAssetStatus.innerHTML = "";
+      return;
+    }
+    els13.recentAssetStatus.hidden = false;
+    if (recentAssetLoadState === "loading") {
+      els13.recentAssetStatus.className = "recent-asset-status is-loading";
+      els13.recentAssetStatus.textContent = translate("history.loading");
+      return;
+    }
+    els13.recentAssetStatus.className = "recent-asset-status is-error";
+    els13.recentAssetStatus.innerHTML = `
+    <span>${escapeHtml6(recentAssetLoadError || translate("recentAssets.loadFailed"))}</span>
+    <button class="ghost-button text-sm" type="button" data-recent-assets-retry>${escapeHtml6(translate("action.refresh"))}</button>
+  `;
+  }
+  function renderRecentAssetDock(hasItems) {
+    els13.recentAssetDock?.classList.toggle("hidden", !hasItems && recentAssetLoadState === "idle");
+    els13.recentAssetDock?.classList.toggle("is-loading", recentAssetLoadState === "loading");
+    renderRecentAssetStatus();
+    syncRecentAssetPreviewVisibility();
+  }
+  function recentAssetCards(list) {
+    return new Map(Array.from(
+      list.querySelectorAll(".recent-asset-button"),
+      (card) => [card.dataset.recentAssetId, card]
+    ));
+  }
+  function setRecentAssetImageSource(image, item) {
+    const thumbnailUrl = item.thumbnail_url || item.image_url;
+    if (image.dataset.thumbnailSrc === thumbnailUrl && image.dataset.fullSrc === item.image_url) return;
+    image.dataset.thumbnailSrc = thumbnailUrl;
+    image.dataset.fullSrc = item.image_url;
+    image.src = thumbnailUrl;
+  }
+  function useRecentAssetImageFallback(image) {
+    const originalUrl = image.dataset.fullSrc;
+    if (!originalUrl || image.getAttribute("src") === originalUrl) return false;
+    image.src = originalUrl;
+    return true;
+  }
+  function recentAssetsInViewport(list, items) {
+    if (recentAssetPreviewsHidden || !list.firstElementChild || !list.clientWidth) return [];
+    const style = getComputedStyle(list);
+    const gap = parseFloat(style.columnGap) || 0;
+    const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+    const stride = list.firstElementChild.getBoundingClientRect().width + gap;
+    if (!stride) return [];
+    const count = Math.min(items.length, recentAssetRenderLimit);
+    const maxScroll = Math.max(0, count * stride - gap + padding - list.clientWidth);
+    const start = Math.min(Math.max(0, list.scrollLeft), maxScroll);
+    return items.slice(
+      Math.max(0, Math.floor(start / stride) - 1),
+      Math.min(count, Math.ceil((start + list.clientWidth) / stride) + 1)
+    );
+  }
+  async function decodeRecentAssetImage(item, signal) {
+    signal.throwIfAborted();
+    const image = new Image();
+    image.decoding = "async";
+    let cancel;
+    const aborted = new Promise((_resolve, reject) => {
+      cancel = () => {
+        image.removeAttribute("src");
+        reject(signal.reason);
+      };
+      signal.addEventListener("abort", cancel, { once: true });
+    });
+    try {
+      setRecentAssetImageSource(image, item);
+      try {
+        await Promise.race([image.decode(), aborted]);
+      } catch {
+        signal.throwIfAborted();
+        if (!useRecentAssetImageFallback(image)) throw new Error(translate("recentAssets.loadFailed"));
+        await Promise.race([image.decode(), aborted]).catch(() => {
+          signal.throwIfAborted();
+          throw new Error(translate("recentAssets.loadFailed"));
+        });
+      }
+      signal.throwIfAborted();
+      return image;
+    } finally {
+      signal.removeEventListener("abort", cancel);
+    }
+  }
+  async function prepareRecentAssetImages(list, items, signal) {
+    const validItems = items.filter((item) => item?.id && item?.image_url);
+    const cards = recentAssetCards(list);
+    const prepared = /* @__PURE__ */ new Map();
+    while (!signal.aborted) {
+      const missing = recentAssetsInViewport(list, validItems).filter((item) => {
+        if (prepared.has(item.id)) return false;
+        const current = cards.get(item.id)?.querySelector("img");
+        return !(current?.complete && current.naturalWidth > 0 && current.dataset.thumbnailSrc === (item.thumbnail_url || item.image_url) && current.dataset.fullSrc === item.image_url);
+      });
+      if (!missing.length) break;
+      await Promise.all(missing.map(async (item) => {
+        prepared.set(item.id, await decodeRecentAssetImage(item, signal));
+      }));
+    }
+    return prepared;
+  }
+  function createRecentAssetCard(id) {
+    const card = document.createElement("div");
+    card.className = "recent-asset-button";
+    card.dataset.recentAssetId = id;
+    card.innerHTML = `
+      <button class="recent-asset-use" type="button">
+        <img loading="lazy" decoding="async">
+        <span></span>
+      </button>
+      <button class="recent-asset-delete" type="button">\xD7</button>
+  `;
+    card.querySelector(".recent-asset-use").dataset.referenceAssetId = id;
+    return card;
+  }
+  function updateRecentAssetCard(card, item, preparedImage) {
+    const name = recentAssetName(item);
+    const hideOnly = recentAssetRequiresHide(item);
+    const use = card.querySelector(".recent-asset-use");
+    const action = card.querySelector(".recent-asset-delete");
+    let image = use.querySelector("img");
+    if (preparedImage) {
+      image.replaceWith(preparedImage);
+      image = preparedImage;
+    }
+    setRecentAssetImageSource(image, item);
+    image.alt = name;
+    card.title = name;
+    use.querySelector("span").textContent = name;
+    use.setAttribute("aria-label", formatTranslation("recentAssets.use", { name }));
+    action.classList.toggle("is-hide", hideOnly);
+    action.removeAttribute(hideOnly ? "data-reference-asset-delete" : "data-reference-asset-hide");
+    action.setAttribute(hideOnly ? "data-reference-asset-hide" : "data-reference-asset-delete", item.id);
+    action.setAttribute("aria-label", formatTranslation(hideOnly ? "recentAssets.hide" : "recentAssets.delete", { name }));
+    action.title = hideOnly ? formatTranslation("recentAssets.inUse", { count: recentAssetReferenceCount(item) }) : translate("recentAssets.deleteTitle");
+  }
+  function renderRecentAssets(preparedImages) {
+    const list = els13.recentAssetList;
+    if (!list) return;
+    const items = state9.recentAssets.filter((item) => item?.id && item?.image_url);
+    const visibleItems = items.slice(0, recentAssetRenderLimit);
+    const desiredIds = new Set(visibleItems.map((item) => item.id));
+    const cards = recentAssetCards(list);
+    const scrollLeft = list.scrollLeft;
+    const focused = document.activeElement;
+    renderRecentAssetDock(items.length > 0);
+    cards.forEach((card, id) => {
+      if (!desiredIds.has(id)) card.remove();
+    });
+    visibleItems.forEach((item, index) => {
+      const card = cards.get(item.id) || createRecentAssetCard(item.id);
+      updateRecentAssetCard(card, item, preparedImages?.get(item.id));
+      if (list.children[index] !== card) list.insertBefore(card, list.children[index] || null);
+    });
+    if (focused && list.contains(focused) && focused !== document.activeElement) focused.focus({ preventScroll: true });
+    if (list.scrollLeft !== scrollLeft) list.scrollLeft = scrollLeft;
+  }
+  function handleRecentAssetImageError(event) {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement)) return;
+    useRecentAssetImageFallback(image);
+  }
+  function handleRecentAssetClick(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    const hideButton = target?.closest("[data-reference-asset-hide]");
+    if (hideButton) {
+      event.stopPropagation();
+      const item2 = state9.recentAssets.find((candidate) => candidate.id === hideButton.dataset.referenceAssetHide);
+      if (!item2) return;
+      const referenceCount = recentAssetReferenceCount(item2);
+      openConfirmPopover4(hideButton, {
+        title: translate("recentAssets.hideTitle"),
+        message: formatTranslation("recentAssets.hideMessage", { count: referenceCount }),
+        detail: `${recentAssetName(item2)} \xB7 ${formatTranslation("recentAssets.inUse", { count: referenceCount })}`,
+        confirmText: translate("action.confirm"),
+        danger: false,
+        onConfirm: () => hideRecentAsset(item2.id)
+      });
+      return;
+    }
+    const deleteButton = target?.closest("[data-reference-asset-delete]");
+    if (deleteButton) {
+      event.stopPropagation();
+      const item2 = state9.recentAssets.find((candidate) => candidate.id === deleteButton.dataset.referenceAssetDelete);
+      if (!item2) return;
+      openConfirmPopover4(deleteButton, {
+        title: translate("recentAssets.deleteTitle"),
+        message: translate("recentAssets.deleteMessage"),
+        detail: recentAssetName(item2),
+        confirmText: translate("action.delete"),
+        onConfirm: () => deleteRecentAsset(item2.id)
+      });
+      return;
+    }
+    const useButton = target?.closest("[data-reference-asset-id]");
+    if (!useButton) return;
+    const item = state9.recentAssets.find((candidate) => candidate.id === useButton.dataset.referenceAssetId);
+    if (item) addReferenceAssetInput(item);
+  }
+  function handleRecentAssetScroll() {
+    const list = els13.recentAssetList;
+    if (!list || recentAssetRenderLimit >= state9.recentAssets.length) return;
+    const remaining = list.scrollWidth - list.clientWidth - list.scrollLeft;
+    if (remaining > RECENT_ASSET_LOAD_AHEAD_PX) return;
+    recentAssetRenderLimit += RECENT_ASSET_RENDER_BATCH_SIZE;
+    renderRecentAssets();
+  }
+  function wheelDeltaInPixels(event) {
+    const dominantDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) return dominantDelta * 16;
+    if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) {
+      return dominantDelta * Math.max(1, els13.recentAssetList?.clientWidth || 1);
+    }
+    return dominantDelta;
+  }
+  function handleRecentAssetWheel(event) {
+    const list = els13.recentAssetList;
+    if (!list) return;
+    const maxScrollLeft = Math.max(0, list.scrollWidth - list.clientWidth);
+    if (!maxScrollLeft) return;
+    const wheelDelta = wheelDeltaInPixels(event);
+    if (!wheelDelta) return;
+    const nextScrollLeft = Math.min(maxScrollLeft, Math.max(0, list.scrollLeft + wheelDelta));
+    if (nextScrollLeft === list.scrollLeft) return;
+    event.preventDefault();
+    list.scrollLeft = nextScrollLeft;
+  }
+  async function hideRecentAsset(assetId) {
+    if (!assetId) return;
+    try {
+      const response = await fetch(`/api/reference-assets/${encodeURIComponent(assetId)}/hide`, {
+        method: "POST"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(recentAssetRequestError(data, translate("recentAssets.hideFailed")));
+      }
+      state9.recentAssets = state9.recentAssets.filter((item) => item.id !== assetId);
+      renderRecentAssets();
+      if (recentAssetLoadState === "loading") void refreshRecentAssets();
+      setStatus10(translate("recentAssets.hidden"), "ok");
+    } catch (error) {
+      setStatus10(error.message || translate("recentAssets.hideFailed"), "error");
+    }
+  }
+  async function deleteRecentAsset(assetId) {
+    if (!assetId) return;
+    try {
+      const response = await fetch(`/api/reference-assets/${encodeURIComponent(assetId)}`, {
+        method: "DELETE"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (data?.detail?.code === "reference_asset_in_use") {
+          const referenceCount = Math.max(1, Number(data.detail.reference_count) || 1);
+          state9.recentAssets = state9.recentAssets.map((item) => item.id === assetId ? { ...item, reference_count: referenceCount, deletable: false } : item);
+          renderRecentAssets();
+        }
+        throw new Error(recentAssetRequestError(data, translate("recentAssets.deleteFailed")));
+      }
+      state9.recentAssets = state9.recentAssets.filter((item) => item.id !== assetId);
+      state9.images = state9.images.filter((source) => !(source.kind === "asset" && source.id === assetId));
+      if (!state9.images.length) {
+        setMode2("generate");
+      }
+      renderRecentAssets();
+      if (recentAssetLoadState === "loading") void refreshRecentAssets();
+      renderImageStrip3();
+      updateRequestPreview6();
+      setStatus10(translate("recentAssets.deleted"), "ok");
+    } catch (error) {
+      setStatus10(error.message || translate("recentAssets.deleteFailed"), "error");
+    }
+  }
+  function initRecentAssetsFeature() {
+    if (recentAssetsFeatureInitialized) return;
+    recentAssetsFeatureInitialized = true;
+    recentAssetPreviewsHidden = readRecentAssetPreviewsHidden();
+    syncRecentAssetPreviewVisibility();
+    els13.recentAssetList?.addEventListener("wheel", handleRecentAssetWheel, { passive: false });
+    els13.recentAssetList?.addEventListener("scroll", handleRecentAssetScroll, { passive: true });
+    els13.recentAssetList?.addEventListener("click", handleRecentAssetClick);
+    els13.recentAssetList?.addEventListener("error", handleRecentAssetImageError, true);
+    els13.recentAssetStatus?.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target?.closest("[data-recent-assets-retry]")) return;
+      void refreshRecentAssets();
+    });
+    els13.recentAssetVisibilityToggle?.addEventListener("click", toggleRecentAssetPreviews);
+    document.addEventListener(LOCALE_CHANGE_EVENT, () => renderRecentAssets());
+    Object.assign(getLegacyBridge().methods, {
+      refreshRecentAssets,
+      renderRecentAssets,
+      handleRecentAssetWheel,
+      handleRecentAssetScroll,
+      toggleRecentAssetPreviews,
+      hideRecentAsset,
+      deleteRecentAsset
+    });
+  }
+
+  // codex_image/webui/frontend/src/prompt-templates.ts
+  var PROMPT_TEMPLATES_ENDPOINT = "/api/prompt-templates";
+  var PROMPT_TEMPLATE_CATEGORIES_ENDPOINT = "/api/prompt-template-categories";
+  var PROMPT_TEMPLATE_IMPORT_ENDPOINT = "/api/prompt-templates/import";
+  var PROMPT_TEMPLATE_EXPORT_ENDPOINT = "/api/prompt-templates/export.json";
+  var PROMPT_TEMPLATE_CATEGORY_COMMON = "\u5E38\u7528";
+  var PROMPT_TEMPLATE_CATEGORY_PORTRAIT = "\u4EBA\u50CF";
+  var PROMPT_TEMPLATE_CATEGORY_PRODUCT = "\u4EA7\u54C1";
+  var PROMPT_TEMPLATE_CATEGORY_REPAIR = "\u4FEE\u590D";
+  var PROMPT_TEMPLATE_CATEGORY_POSTER = "\u6D77\u62A5";
+  var PROMPT_TEMPLATE_CATEGORY_ECOMMERCE = "\u7535\u5546";
+  var DEFAULT_PROMPT_TEMPLATE_CATEGORIES = [
+    PROMPT_TEMPLATE_CATEGORY_COMMON,
+    PROMPT_TEMPLATE_CATEGORY_PORTRAIT,
+    PROMPT_TEMPLATE_CATEGORY_PRODUCT,
+    PROMPT_TEMPLATE_CATEGORY_REPAIR,
+    PROMPT_TEMPLATE_CATEGORY_POSTER,
+    PROMPT_TEMPLATE_CATEGORY_ECOMMERCE
+  ];
+  var DEFAULT_PROMPT_TEMPLATE_CATEGORY_I18N_KEYS = {
+    [PROMPT_TEMPLATE_CATEGORY_COMMON]: "templates.categoryCommon",
+    [PROMPT_TEMPLATE_CATEGORY_PORTRAIT]: "templates.categoryPortrait",
+    [PROMPT_TEMPLATE_CATEGORY_PRODUCT]: "templates.categoryProduct",
+    [PROMPT_TEMPLATE_CATEGORY_REPAIR]: "templates.categoryRepair",
+    [PROMPT_TEMPLATE_CATEGORY_POSTER]: "templates.categoryPoster",
+    [PROMPT_TEMPLATE_CATEGORY_ECOMMERCE]: "templates.categoryEcommerce"
+  };
+  var bridge13 = getLegacyBridge();
+  var state10 = bridge13.state;
+  var els14 = bridge13.els;
+  var promptTemplateSearchAcceptManualInput = false;
+  var lastPromptTemplateTrigger = null;
+  var promptTemplateLoading = false;
+  var promptTemplateLoadError = "";
+  function legacyMethod15(name, ...args) {
+    const method = getLegacyBridge().methods[name];
+    if (typeof method !== "function") {
+      throw new Error("Legacy method " + name + " is not initialized");
+    }
+    return method(...args);
+  }
+  function escapeHtml7(value) {
+    return legacyMethod15("escapeHtml", value);
+  }
+  function setStatus11(message, type) {
+    legacyMethod15("setStatus", message, type);
+  }
+  function getPromptText2() {
+    return legacyMethod15("getPromptText");
+  }
+  function appendPromptText(text) {
+    legacyMethod15("appendPromptText", text);
+  }
+  function setPromptText2(text) {
+    legacyMethod15("setPromptText", text);
+  }
+  function syncPromptFromEditor() {
+    legacyMethod15("syncPromptFromEditor");
+  }
+  function updatePromptCount3() {
+    legacyMethod15("updatePromptCount");
+  }
+  function updateRequestPreview7() {
+    legacyMethod15("updateRequestPreview");
+  }
+  function normalizePromptTemplate(value) {
+    if (!value || typeof value !== "object") return null;
+    const title = String(value.title || "").trim();
+    const content = String(value.content || "").trim();
+    if (!title || !content) return null;
+    const tags = Array.isArray(value.tags) ? value.tags.map((tag) => String(tag || "").trim()).filter(Boolean) : [];
+    const usageCount = Number.isFinite(Number(value.usage_count)) ? Number.parseInt(value.usage_count, 10) : 0;
+    return {
+      id: String(value.id || title).trim() || title,
+      title,
+      short_title: String(value.short_title || title).trim().slice(0, 12) || title.slice(0, 12),
+      content,
+      category: String(value.category || PROMPT_TEMPLATE_CATEGORY_COMMON).trim() || PROMPT_TEMPLATE_CATEGORY_COMMON,
+      tags,
+      mode: String(value.mode || "any"),
+      model_hint: String(value.model_hint || "gpt-image-2"),
+      notes: String(value.notes || ""),
+      thumbnail_url: String(value.thumbnail_url || "").trim(),
+      favorite: Boolean(value.favorite),
+      variables: Array.isArray(value.variables) ? value.variables.map((item) => String(item || "").trim()).filter(Boolean) : [],
+      usage_count: Math.max(0, usageCount),
+      created_at: value.created_at || "",
+      updated_at: value.updated_at || "",
+      last_used_at: value.last_used_at || ""
+    };
+  }
+  function normalizePromptTemplateCategory(value, index = 0) {
+    const rawName = typeof value === "string" ? value : value?.name || value?.id;
+    const name = String(rawName || "").trim().slice(0, 32);
+    if (!name) return null;
+    const orderValue = Number.parseInt(value?.order ?? "", 10);
+    return {
+      id: name,
+      name,
+      order: Number.isFinite(orderValue) ? Math.max(0, orderValue) : (index + 1) * 10
+    };
+  }
+  function normalizePromptTemplateList(items) {
+    return (Array.isArray(items) ? items : []).map(normalizePromptTemplate).filter(Boolean).sort((left, right) => Number(right.favorite) - Number(left.favorite) || Number(Boolean(right.last_used_at)) - Number(Boolean(left.last_used_at)) || right.usage_count - left.usage_count || left.title.localeCompare(right.title, "zh-Hans-CN"));
+  }
+  function normalizePromptTemplateCategoryList(items) {
+    const seen = /* @__PURE__ */ new Set();
+    const categories = (Array.isArray(items) && items.length ? items : DEFAULT_PROMPT_TEMPLATE_CATEGORIES).map((item, index) => normalizePromptTemplateCategory(item, index)).filter(Boolean).filter((category) => {
+      const key2 = category.id.toLowerCase();
+      if (seen.has(key2)) return false;
+      seen.add(key2);
+      return true;
+    }).sort((left, right) => left.order - right.order || left.name.localeCompare(right.name, "zh-Hans-CN"));
+    if (!categories.some((category) => category.id === PROMPT_TEMPLATE_CATEGORY_COMMON)) {
+      categories.unshift({ id: PROMPT_TEMPLATE_CATEGORY_COMMON, name: PROMPT_TEMPLATE_CATEGORY_COMMON, order: 10 });
+    }
+    return categories;
+  }
+  function applyPromptTemplateSettingsResponse(data) {
+    state10.promptTemplates = normalizePromptTemplateList(data?.templates);
+    state10.promptTemplateCategories = normalizePromptTemplateCategoryList(data?.categories);
+    if (state10.promptTemplateCategory && !state10.promptTemplateCategories.some((category) => category.id === state10.promptTemplateCategory)) {
+      state10.promptTemplateCategory = "";
+    }
+    renderPromptTemplateRecentDock();
+    if (promptTemplateDrawerIsOpen()) {
+      renderPromptTemplateCategories();
+      renderPromptTemplateCategoryPanel();
+      renderPromptTemplateList();
+    }
+  }
+  function promptTemplateDrawerIsOpen() {
+    return Boolean(els14.promptTemplateDrawer?.classList.contains("open"));
+  }
+  async function refreshPromptTemplates() {
+    promptTemplateLoading = true;
+    promptTemplateLoadError = "";
+    els14.promptTemplateList?.setAttribute("aria-busy", "true");
+    if (promptTemplateDrawerIsOpen()) renderPromptTemplateList();
+    try {
+      const response = await fetch(PROMPT_TEMPLATES_ENDPOINT);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || translate("templates.loadFailed"));
+      applyPromptTemplateSettingsResponse(data);
+    } catch (error) {
+      promptTemplateLoadError = error.message || translate("templates.loadFailed");
+      console.warn(promptTemplateLoadError);
+    } finally {
+      promptTemplateLoading = false;
+      els14.promptTemplateList?.removeAttribute("aria-busy");
+      if (promptTemplateDrawerIsOpen()) renderPromptTemplateList();
+    }
+  }
+  function syncPromptTemplateSearchInput() {
+    const input = els14.promptTemplateSearch;
+    if (!input) {
+      updatePromptTemplateSearchClearButton();
+      return;
+    }
+    const nextValue = String(state10.promptTemplateQuery || "");
+    if (input.value !== nextValue) input.value = nextValue;
+    updatePromptTemplateSearchClearButton();
+  }
+  function promptTemplateSearchHasValue() {
+    return Boolean(String(state10.promptTemplateQuery || "").trim());
+  }
+  function updatePromptTemplateSearchClearButton() {
+    const button = els14.promptTemplateSearchClearButton;
+    if (!button) return;
+    button.hidden = !promptTemplateSearchHasValue();
+  }
+  function clearPromptTemplateSearch() {
+    const input = els14.promptTemplateSearch;
+    state10.promptTemplateQuery = "";
+    promptTemplateSearchAcceptManualInput = false;
+    setPromptTemplateSearchLocked(false);
+    if (input) {
+      input.value = "";
+      input.focus({ preventScroll: true });
+    }
+    updatePromptTemplateSearchClearButton();
+    renderPromptTemplateList();
+  }
+  function setPromptTemplateSearchLocked(locked) {
+    const input = els14.promptTemplateSearch;
+    if (!input) return;
+    input.readOnly = locked;
+    if (locked) {
+      input.setAttribute("readonly", "");
+    } else {
+      input.removeAttribute("readonly");
+    }
+  }
+  function guardPromptTemplateSearchInput(delays = [0, 120, 360, 900]) {
+    delays.forEach((delay) => {
+      window.setTimeout(() => {
+        if (!els14.promptTemplateDrawer?.classList.contains("open")) return;
+        syncPromptTemplateSearchInput();
+      }, delay);
+    });
+  }
+  function openPromptTemplateDrawer() {
+    legacyMethod15("closeGallery", { restoreFocus: false });
+    lastPromptTemplateTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : els14.promptTemplateButton;
+    els14.promptTemplateDrawer?.classList.add("open");
+    els14.promptTemplateDrawer?.setAttribute("aria-hidden", "false");
+    els14.promptTemplateDrawerBackdrop?.classList.remove("hidden");
+    els14.promptTemplateButton?.setAttribute("aria-expanded", "true");
+    promptTemplateSearchAcceptManualInput = false;
+    setPromptTemplateSearchLocked(true);
+    renderPromptTemplateCategories();
+    renderPromptTemplateList();
+    syncPromptTemplateSearchInput();
+    guardPromptTemplateSearchInput();
+    window.setTimeout(() => {
+      syncPromptTemplateSearchInput();
+      els14.promptTemplateDrawerClose?.focus({ preventScroll: true });
+    }, 0);
+  }
+  function closePromptTemplateDrawer2(options = {}) {
+    if (!els14.promptTemplateDrawer?.classList.contains("open")) return;
+    const restoreFocus = options?.restoreFocus !== false;
+    els14.promptTemplateDrawer?.classList.remove("open");
+    els14.promptTemplateDrawer?.setAttribute("aria-hidden", "true");
+    els14.promptTemplateDrawerBackdrop?.classList.add("hidden");
+    els14.promptTemplateButton?.setAttribute("aria-expanded", "false");
+    promptTemplateSearchAcceptManualInput = false;
+    setPromptTemplateSearchLocked(true);
+    hidePromptTemplateDetail();
+    hidePromptTemplateForm();
+    hidePromptTemplateCategoryPanel();
+    if (restoreFocus) {
+      const focusTarget = lastPromptTemplateTrigger || els14.promptTemplateButton;
+      focusTarget?.focus?.({ preventScroll: true });
+    }
+  }
+  function renderPromptTemplateCategories() {
+    if (!els14.promptTemplateCategoryList) return;
+    const categories = normalizePromptTemplateCategoryList(state10.promptTemplateCategories);
+    state10.promptTemplateCategories = categories;
+    els14.promptTemplateCategoryList.innerHTML = [
+      `<button class="prompt-template-category ${state10.promptTemplateCategory ? "" : "active"}" data-prompt-template-category="" type="button">${translate("templates.all")}</button>`,
+      ...categories.map((category) => `
+      <button class="prompt-template-category ${state10.promptTemplateCategory === category.id ? "active" : ""}" data-prompt-template-category="${escapeHtml7(category.id)}" type="button">
+        ${escapeHtml7(promptTemplateCategoryLabel(category.name))}
+      </button>
+    `)
+    ].join("");
+  }
+  function promptTemplateCategoryLabel(category) {
+    const name = String(category || "").trim();
+    const key2 = DEFAULT_PROMPT_TEMPLATE_CATEGORY_I18N_KEYS[name];
+    return key2 ? translate(key2) : name;
+  }
+  function renderPromptTemplateCategoryPanel() {
+    if (!els14.promptTemplateCategoryPanel) return;
+    const categories = normalizePromptTemplateCategoryList(state10.promptTemplateCategories);
+    els14.promptTemplateCategoryPanel.innerHTML = `
+    <div class="prompt-template-category-create">
+      <input class="control" type="text" maxlength="32" placeholder="${escapeHtml7(translate("templates.newCategory"))}" data-prompt-template-category-new>
+      <button class="ghost-button text-sm" type="button" data-prompt-template-category-create>${escapeHtml7(translate("action.add"))}</button>
+    </div>
+    <div class="prompt-template-category-manage-list">
+      ${categories.map((category) => `
+        <div class="prompt-template-category-manage-row" data-prompt-template-category-row="${escapeHtml7(category.id)}">
+          <input class="control" type="text" maxlength="32" value="${escapeHtml7(category.name)}" data-prompt-template-category-name>
+          <button class="ghost-button text-sm" type="button" data-prompt-template-category-rename>${escapeHtml7(translate("action.save"))}</button>
+          <button class="ghost-button text-sm quiet-danger-button" type="button" data-prompt-template-category-delete ${category.id === PROMPT_TEMPLATE_CATEGORY_COMMON ? "disabled" : ""}>${escapeHtml7(translate("action.delete"))}</button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  }
+  function togglePromptTemplateCategoryPanel() {
+    if (!els14.promptTemplateCategoryPanel) return;
+    const isHidden = els14.promptTemplateCategoryPanel.classList.contains("hidden");
+    if (isHidden) {
+      renderPromptTemplateCategoryPanel();
+      els14.promptTemplateCategoryPanel.classList.remove("hidden");
+      els14.promptTemplateCategoryManageButton?.setAttribute("aria-expanded", "true");
+    } else {
+      hidePromptTemplateCategoryPanel();
+    }
+  }
+  function hidePromptTemplateCategoryPanel() {
+    els14.promptTemplateCategoryPanel?.classList.add("hidden");
+    els14.promptTemplateCategoryManageButton?.setAttribute("aria-expanded", "false");
+  }
+  function promptTemplatesForDisplay() {
+    const query = String(state10.promptTemplateQuery || "").trim().toLowerCase();
+    return (state10.promptTemplates || []).filter((template) => {
+      if (state10.promptTemplateFilter === "favorite" && !template.favorite) return false;
+      if (state10.promptTemplateFilter === "recent" && !template.last_used_at) return false;
+      if (state10.promptTemplateCategory && template.category !== state10.promptTemplateCategory) return false;
+      if (!query) return true;
+      return [
+        template.title,
+        template.short_title,
+        template.content,
+        template.category,
+        template.notes,
+        template.model_hint,
+        ...template.tags || []
+      ].join(" ").toLowerCase().includes(query);
+    });
+  }
+  function renderPromptTemplateList() {
+    if (!els14.promptTemplateList) return;
+    const templates = promptTemplatesForDisplay();
+    const statusHtml = promptTemplateLoading ? `<div class="prompt-template-load-state is-loading" role="status">${escapeHtml7(translate("history.loading"))}</div>` : promptTemplateLoadError ? `<div class="prompt-template-load-state is-error" role="alert">
+          <span>${escapeHtml7(promptTemplateLoadError)}</span>
+          <button class="ghost-button text-sm" type="button" data-prompt-template-retry>${escapeHtml7(translate("action.refresh"))}</button>
+        </div>` : "";
+    if (els14.promptTemplateSummary) {
+      els14.promptTemplateSummary.className = `prompt-template-summary${promptTemplateLoadError ? " is-error" : ""}`;
+      els14.promptTemplateSummary.textContent = promptTemplateLoadError ? promptTemplateLoadError : templates.length ? formatTranslation("templates.availableCount", { count: templates.length }) : translate("templates.noMatch");
+    }
+    if (!templates.length) {
+      els14.promptTemplateList.innerHTML = statusHtml || `<div class="prompt-template-empty">${translate("templates.empty")}</div>`;
+      return;
+    }
+    els14.promptTemplateList.innerHTML = statusHtml + templates.map((template) => `
+    <button class="prompt-template-card" type="button" data-prompt-template-id="${escapeHtml7(template.id)}">
+      ${template.thumbnail_url ? `<span class="prompt-template-card-thumb"><img src="${escapeHtml7(template.thumbnail_url)}" alt="" loading="lazy" decoding="async"></span>` : ""}
+      <span class="prompt-template-card-title">${escapeHtml7(promptTemplateCardTitle(template))}</span>
+      ${promptTemplateCardSubtitle(template) ? `<span class="prompt-template-card-subtitle">${escapeHtml7(promptTemplateCardSubtitle(template))}</span>` : ""}
+      <span class="prompt-template-card-preview">${escapeHtml7(promptTemplatePreview(template.content, 64))}</span>
+      <span class="prompt-template-card-meta">
+        <span>${escapeHtml7(promptTemplateCategoryLabel(template.category))}</span>
+        <span>${template.favorite ? translate("templates.favoriteBadge") : formatTranslation("templates.usageCount", { count: template.usage_count || 0 })}</span>
+      </span>
+    </button>
+  `).join("");
+  }
+  function promptTemplateCardTitle(template) {
+    const title = String(template?.title || "").trim();
+    return String(template?.short_title || "").trim() || title;
+  }
+  function promptTemplateCardSubtitle(template) {
+    const title = String(template?.title || "").trim();
+    const primaryTitle = promptTemplateCardTitle(template);
+    return title && title !== primaryTitle ? title : "";
+  }
+  function renderPromptTemplateRecentDock() {
+    if (!els14.promptTemplateRecentDock) return;
+    const recent = (state10.promptTemplates || []).filter((template) => template.last_used_at || template.favorite).slice(0, 4);
+    if (!recent.length) {
+      els14.promptTemplateRecentDock.classList.add("hidden");
+      els14.promptTemplateRecentDock.innerHTML = "";
+      return;
+    }
+    els14.promptTemplateRecentDock.innerHTML = recent.map((template) => `
+    <button class="prompt-template-recent-chip" type="button" data-prompt-template-insert="${escapeHtml7(template.id)}">
+      ${escapeHtml7(template.short_title)}
+    </button>
+  `).join("");
+    els14.promptTemplateRecentDock.classList.remove("hidden");
+  }
+  function selectPromptTemplate(templateId) {
+    const template = findPromptTemplateById(templateId);
+    if (!template || !els14.promptTemplateDetail) return;
+    state10.selectedPromptTemplateId = template.id;
+    hidePromptTemplateForm();
+    els14.promptTemplateDetail.innerHTML = `
+    <div class="prompt-template-detail-header">
+      <button class="ghost-button prompt-template-detail-back" type="button" data-prompt-template-back>${translate("templates.back")}</button>
+      <button class="ghost-button prompt-template-detail-edit" type="button" data-prompt-template-edit="${escapeHtml7(template.id)}">${translate("templates.edit")}</button>
+    </div>
+    ${template.thumbnail_url ? `<img class="prompt-template-detail-thumb" src="${escapeHtml7(template.thumbnail_url)}" alt="" loading="lazy" decoding="async">` : ""}
+    <h3>${escapeHtml7(template.title)}</h3>
+    <div class="prompt-template-detail-meta">
+      <span>${escapeHtml7(promptTemplateCategoryLabel(template.category))}</span>
+      <span>${escapeHtml7(template.model_hint)}</span>
+      ${template.favorite ? `<span>${translate("templates.favoriteBadge")}</span>` : ""}
+    </div>
+    <div class="prompt-template-detail-content">${escapeHtml7(template.content)}</div>
+    ${template.notes ? `<p class="prompt-template-detail-notes">${escapeHtml7(template.notes)}</p>` : ""}
+    <div class="prompt-template-detail-actions">
+      <div class="prompt-template-detail-secondary-actions">
+        <button class="ghost-button text-sm" type="button" data-prompt-template-copy="${escapeHtml7(template.id)}">${translate("templates.copy")}</button>
+        <button class="ghost-button text-sm" type="button" data-prompt-template-insert="${escapeHtml7(template.id)}">${translate("templates.insert")}</button>
+      </div>
+      <button class="ghost-button text-sm prompt-template-detail-replace" type="button" data-prompt-template-replace="${escapeHtml7(template.id)}">${translate("action.replace")}</button>
+    </div>
+  `;
+    els14.promptTemplateList?.classList.add("hidden");
+    els14.promptTemplateDetail.classList.remove("hidden");
+  }
+  async function applyPromptTemplate(template, mode) {
+    if (!template) return;
+    const content = String(template.content || "").trim();
+    if (!content) return;
+    if (mode === "replace") {
+      setPromptText2(content);
+    } else {
+      const current = getPromptText2();
+      if (current && !/\s$/.test(current)) appendPromptText("\n\n");
+      appendPromptText(content);
+      syncPromptFromEditor();
+    }
+    updatePromptCount3();
+    updateRequestPreview7();
+    await afterPromptTemplateApplied(template);
+    closePromptTemplateDrawer2();
+  }
+  async function afterPromptTemplateApplied(template) {
+    try {
+      const response = await fetch(`${PROMPT_TEMPLATES_ENDPOINT}/${encodeURIComponent(template.id)}/use`, { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || translate("templates.useStateUpdateFailed"));
+      applyPromptTemplateSettingsResponse(data);
+    } catch (error) {
+      console.warn(error.message || translate("templates.useStateUpdateFailed"));
+    }
+  }
+  async function copyPromptTemplateContent(template) {
+    if (!template) return;
+    try {
+      if (!await copyTextToClipboard(template.content)) return;
+      setStatus11(translate("templates.copied"), "ok");
+    } catch {
+      setStatus11(translate("templates.copyFailed"), "error");
+    }
+  }
+  function renderPromptTemplateForm(template = null) {
+    if (!els14.promptTemplateForm) return;
+    const value = template || {
+      id: "",
+      title: "",
+      short_title: "",
+      content: imageMentionTemplateText(),
+      category: PROMPT_TEMPLATE_CATEGORY_COMMON,
+      tags: [],
+      notes: "",
+      thumbnail_url: "",
+      favorite: false
+    };
+    hidePromptTemplateDetail();
+    els14.promptTemplateList?.classList.add("hidden");
+    const categories = promptTemplateCategoriesForSelect(value.category);
+    els14.promptTemplateForm.innerHTML = `
+    <form class="prompt-template-form" data-prompt-template-form-id="${escapeHtml7(value.id || "")}">
+      <div class="prompt-template-form-header">
+        <button class="ghost-button text-sm" type="button" data-prompt-template-back>${escapeHtml7(translate("templates.back"))}</button>
+        ${value.id ? `<button class="ghost-button text-sm danger-button" type="button" data-prompt-template-delete="${escapeHtml7(value.id)}">${escapeHtml7(translate("action.delete"))}</button>` : ""}
+      </div>
+      <label class="prompt-template-field">
+        <span>${escapeHtml7(translate("templates.formTitle"))}</span>
+        <input class="control" type="text" maxlength="80" value="${escapeHtml7(value.title || "")}" data-prompt-template-title>
+      </label>
+      <label class="prompt-template-field">
+        <span>${escapeHtml7(translate("templates.formShortTitle"))}</span>
+        <input class="control" type="text" maxlength="12" value="${escapeHtml7(value.short_title || "")}" data-prompt-template-short-title>
+      </label>
+      <label class="prompt-template-field">
+        <span>${escapeHtml7(translate("templates.formCategory"))}</span>
+        <select class="control" data-prompt-template-category-input>
+          ${categories.map((category) => `<option value="${escapeHtml7(category.id)}" ${category.id === value.category ? "selected" : ""}>${escapeHtml7(promptTemplateCategoryLabel(category.name))}</option>`).join("")}
+        </select>
+      </label>
+      <label class="prompt-template-field prompt-template-field-full">
+        <span>${escapeHtml7(translate("templates.formTags"))}</span>
+        <input class="control" type="text" value="${escapeHtml7((value.tags || []).join("\uFF0C"))}" data-prompt-template-tags>
+      </label>
+      <div class="prompt-template-field prompt-template-field-full prompt-template-thumbnail-field">
+        <span>${escapeHtml7(translate("templates.formThumbnail"))}</span>
+        <input type="hidden" value="${escapeHtml7(value.thumbnail_url || "")}" data-prompt-template-thumbnail-url>
+        <div class="prompt-template-thumbnail-row">
+          <div class="prompt-template-thumbnail-preview" data-prompt-template-thumbnail-preview></div>
+          <button class="ghost-button text-sm" type="button" data-prompt-template-thumbnail-clear>${escapeHtml7(translate("templates.thumbnailClear"))}</button>
+        </div>
+        <div class="prompt-template-thumbnail-picker" data-prompt-template-thumbnail-picker></div>
+      </div>
+      <label class="prompt-template-field prompt-template-field-full">
+        <span>${escapeHtml7(translate("templates.formContent"))}</span>
+        <textarea class="control prompt-template-textarea" maxlength="8000" data-prompt-template-content>${escapeHtml7(value.content || "")}</textarea>
+      </label>
+      <label class="prompt-template-field prompt-template-field-full">
+        <span>${escapeHtml7(translate("templates.formNotes"))}</span>
+        <textarea class="control prompt-template-notes" maxlength="500" data-prompt-template-notes>${escapeHtml7(value.notes || "")}</textarea>
+      </label>
+      <label class="prompt-template-check">
+        <input type="checkbox" ${value.favorite ? "checked" : ""} data-prompt-template-favorite>
+        <span>${escapeHtml7(translate("templates.formFavorite"))}</span>
+      </label>
+      <button class="run-button prompt-template-save" type="submit">${escapeHtml7(translate("action.save"))}</button>
+    </form>
+  `;
+    els14.promptTemplateForm.classList.remove("hidden");
+    renderPromptTemplateThumbnailPicker(value.thumbnail_url || "");
+  }
+  function promptTemplateCategoriesForSelect(selectedCategory) {
+    const categories = normalizePromptTemplateCategoryList(state10.promptTemplateCategories);
+    const selected = String(selectedCategory || "").trim();
+    if (selected && !categories.some((category) => category.id === selected)) {
+      categories.push({ id: selected, name: selected, order: categories.length * 10 + 10 });
+    }
+    return categories;
+  }
+  function historyTemplateThumbnails() {
+    const seen = /* @__PURE__ */ new Set();
+    const items = [];
+    (state10.tasks || []).forEach((task) => {
+      const urls = [];
+      if (Array.isArray(task?.outputs)) {
+        task.outputs.forEach((output) => {
+          if (output?.status === "completed" && output?.url) urls.push(String(output.url));
+        });
+      }
+      if (Array.isArray(task?.output_urls)) urls.push(...task.output_urls.map((url) => String(url || "")).filter(Boolean));
+      if (task?.output_url) urls.push(String(task.output_url));
+      urls.forEach((url, index) => {
+        if (!url || seen.has(url)) return;
+        seen.add(url);
+        items.push({
+          url,
+          label: `${promptTemplatePreview(task?.prompt || task?.prompt_for_model || task?.task_id || translate("templates.history"), 18)} ${index + 1}`
+        });
+      });
+    });
+    return items.slice(0, 16);
+  }
+  function renderPromptTemplateThumbnailPicker(selectedUrl = "") {
+    const form = els14.promptTemplateForm?.querySelector(".prompt-template-form");
+    if (!form) return;
+    const picker = form.querySelector("[data-prompt-template-thumbnail-picker]");
+    const preview = form.querySelector("[data-prompt-template-thumbnail-preview]");
+    const input = form.querySelector("[data-prompt-template-thumbnail-url]");
+    if (input) input.value = selectedUrl;
+    if (preview) {
+      preview.innerHTML = selectedUrl ? `<img src="${escapeHtml7(selectedUrl)}" alt=""><span>${escapeHtml7(promptTemplatePreview(selectedUrl, 30))}</span>` : `<span>${escapeHtml7(translate("templates.thumbnailNone"))}</span>`;
+    }
+    if (!picker) return;
+    const thumbnails = historyTemplateThumbnails();
+    if (!thumbnails.length) {
+      picker.innerHTML = `<div class="prompt-template-thumbnail-empty">${escapeHtml7(translate("templates.thumbnailEmpty"))}</div>`;
+      return;
+    }
+    picker.innerHTML = thumbnails.map((item) => `
+    <button class="prompt-template-thumbnail-option ${item.url === selectedUrl ? "active" : ""}" type="button" data-prompt-template-thumbnail-select="${escapeHtml7(item.url)}" title="${escapeHtml7(item.label)}">
+      <img src="${escapeHtml7(item.url)}" alt="">
+    </button>
+  `).join("");
+  }
+  function setPromptTemplateThumbnailUrl(url) {
+    renderPromptTemplateThumbnailPicker(String(url || "").trim());
+  }
+  function setPromptTemplateSummary(message, type = "") {
+    if (!els14.promptTemplateSummary) return;
+    els14.promptTemplateSummary.textContent = message;
+    els14.promptTemplateSummary.className = ["prompt-template-summary", type].filter(Boolean).join(" ");
+  }
+  async function savePromptTemplateFromDrawer() {
+    const form = els14.promptTemplateForm?.querySelector(".prompt-template-form");
+    if (!form) return;
+    const templateId = form.dataset.promptTemplateFormId || "";
+    const payload = {
+      title: form.querySelector("[data-prompt-template-title]")?.value || "",
+      short_title: form.querySelector("[data-prompt-template-short-title]")?.value || "",
+      category: form.querySelector("[data-prompt-template-category-input]")?.value || PROMPT_TEMPLATE_CATEGORY_COMMON,
+      tags: (form.querySelector("[data-prompt-template-tags]")?.value || "").split(/[，,]/).map((tag) => tag.trim()).filter(Boolean),
+      content: form.querySelector("[data-prompt-template-content]")?.value || "",
+      notes: form.querySelector("[data-prompt-template-notes]")?.value || "",
+      thumbnail_url: form.querySelector("[data-prompt-template-thumbnail-url]")?.value || "",
+      favorite: Boolean(form.querySelector("[data-prompt-template-favorite]")?.checked),
+      ...templateId ? {} : { model_hint: state10.selectedModelId || "gpt-image-2" }
+    };
+    try {
+      const response = await fetch(templateId ? `${PROMPT_TEMPLATES_ENDPOINT}/${encodeURIComponent(templateId)}` : PROMPT_TEMPLATES_ENDPOINT, {
+        method: templateId ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || translate("templates.saveFailed"));
+      applyPromptTemplateSettingsResponse(data);
+      hidePromptTemplateForm();
+      setStatus11(translate("templates.saved"), "ok");
+    } catch (error) {
+      setStatus11(error.message || translate("templates.saveFailed"), "error");
+    }
+  }
+  async function deletePromptTemplate(template) {
+    if (!template) return;
+    try {
+      const response = await fetch(`${PROMPT_TEMPLATES_ENDPOINT}/${encodeURIComponent(template.id)}`, { method: "DELETE" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || translate("templates.deleteFailed"));
+      applyPromptTemplateSettingsResponse(data);
+      hidePromptTemplateForm();
+      hidePromptTemplateDetail();
+      setStatus11(translate("templates.deleted"), "ok");
+    } catch (error) {
+      setStatus11(error.message || translate("templates.deleteFailed"), "error");
+    }
+  }
+  async function createPromptTemplateCategory(name) {
+    const clean = String(name || "").trim();
+    if (!clean) return;
+    try {
+      const response = await fetch(PROMPT_TEMPLATE_CATEGORIES_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: clean })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || translate("templates.categoryAddFailed"));
+      applyPromptTemplateSettingsResponse(data);
+      renderPromptTemplateCategoryPanel();
+      setStatus11(translate("templates.categoryAdded"), "ok");
+    } catch (error) {
+      setStatus11(error.message || translate("templates.categoryAddFailed"), "error");
+    }
+  }
+  async function updatePromptTemplateCategory(categoryId, name) {
+    const clean = String(name || "").trim();
+    if (!categoryId || !clean) return;
+    try {
+      const response = await fetch(`${PROMPT_TEMPLATE_CATEGORIES_ENDPOINT}/${encodeURIComponent(String(categoryId))}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: clean })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || translate("templates.categorySaveFailed"));
+      applyPromptTemplateSettingsResponse(data);
+      renderPromptTemplateCategoryPanel();
+      setStatus11(translate("templates.categorySaved"), "ok");
+    } catch (error) {
+      setStatus11(error.message || translate("templates.categorySaveFailed"), "error");
+    }
+  }
+  async function deletePromptTemplateCategory(categoryId) {
+    if (!categoryId) return;
+    try {
+      const response = await fetch(`${PROMPT_TEMPLATE_CATEGORIES_ENDPOINT}/${encodeURIComponent(String(categoryId))}`, { method: "DELETE" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || translate("templates.categoryDeleteFailed"));
+      applyPromptTemplateSettingsResponse(data);
+      renderPromptTemplateCategoryPanel();
+      setStatus11(translate("templates.categoryDeleted"), "ok");
+    } catch (error) {
+      setStatus11(error.message || translate("templates.categoryDeleteFailed"), "error");
+    }
+  }
+  async function importPromptTemplatePack(file) {
+    if (!file) return;
+    const formData = new FormData();
+    formData.append("file", file);
+    try {
+      const response = await fetch(PROMPT_TEMPLATE_IMPORT_ENDPOINT, { method: "POST", body: formData });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || translate("templates.importFailed"));
+      applyPromptTemplateSettingsResponse(data);
+      const message = formatTranslation("templates.importedCount", { count: data.imported || 0 });
+      setPromptTemplateSummary(message, "ok");
+      setStatus11(message, "ok");
+    } catch (error) {
+      const message = error.message || translate("templates.importFailed");
+      setPromptTemplateSummary(message, "error");
+      setStatus11(message, "error");
+    }
+  }
+  async function exportPromptTemplatePack() {
+    const button = els14.promptTemplateExportButton;
+    if (button) button.disabled = true;
+    try {
+      const response = await fetch(PROMPT_TEMPLATE_EXPORT_ENDPOINT, {
+        headers: { Accept: "application/json" }
+      });
+      const text = await response.text();
+      if (!response.ok) {
+        let message = translate("templates.exportFailed");
+        try {
+          const data = JSON.parse(text);
+          message = data?.detail || message;
+        } catch {
+        }
+        throw new Error(message);
+      }
+      const blob = new Blob([text], { type: "application/json;charset=utf-8" });
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = "webui-prompt-templates.json";
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      window.setTimeout(() => {
+        URL.revokeObjectURL(objectUrl);
+        link.remove();
+      }, 0);
+      setPromptTemplateSummary(translate("templates.exported"), "ok");
+      setStatus11(translate("templates.exported"), "ok");
+    } catch (error) {
+      const message = error.message || translate("templates.exportFailed");
+      setPromptTemplateSummary(message, "error");
+      setStatus11(message, "error");
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+  function hidePromptTemplateDetail() {
+    if (!els14.promptTemplateDetail) return;
+    els14.promptTemplateDetail.classList.add("hidden");
+    els14.promptTemplateDetail.innerHTML = "";
+    els14.promptTemplateList?.classList.remove("hidden");
+  }
+  function hidePromptTemplateForm() {
+    if (!els14.promptTemplateForm) return;
+    els14.promptTemplateForm.classList.add("hidden");
+    els14.promptTemplateForm.innerHTML = "";
+    els14.promptTemplateList?.classList.remove("hidden");
+  }
+  function findPromptTemplateById(id) {
+    return (state10.promptTemplates || []).find((template) => template.id === id) || null;
+  }
+  function promptTemplatePreview(text, length = 80) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    return clean.length > length ? `${clean.slice(0, length)}...` : clean;
+  }
+  function bindPromptTemplateEvents() {
+    els14.promptTemplateButton?.addEventListener("click", openPromptTemplateDrawer);
+    els14.promptTemplateDrawerClose?.addEventListener("click", closePromptTemplateDrawer2);
+    els14.promptTemplateDrawerBackdrop?.addEventListener("click", closePromptTemplateDrawer2);
+    els14.promptTemplateCreateButton?.addEventListener("click", () => renderPromptTemplateForm());
+    els14.promptTemplateCategoryManageButton?.addEventListener("click", togglePromptTemplateCategoryPanel);
+    els14.promptTemplateImportButton?.addEventListener("click", () => els14.promptTemplateImportInput?.click());
+    els14.promptTemplateExportButton?.addEventListener("click", () => {
+      void exportPromptTemplatePack();
+    });
+    els14.promptTemplateImportInput?.addEventListener("change", () => {
+      const input = els14.promptTemplateImportInput;
+      const file = input?.files?.[0];
+      void importPromptTemplatePack(file);
+      if (input) input.value = "";
+    });
+    els14.promptTemplateSearchClearButton?.addEventListener("click", clearPromptTemplateSearch);
+    els14.promptTemplateSearch?.addEventListener("pointerdown", (event) => {
+      const input = els14.promptTemplateSearch;
+      if (!input?.readOnly) return;
+      event.preventDefault();
+      setPromptTemplateSearchLocked(false);
+      syncPromptTemplateSearchInput();
+      input.focus({ preventScroll: true });
+    });
+    els14.promptTemplateSearch?.addEventListener("keydown", (event) => {
+      const input = els14.promptTemplateSearch;
+      if (input?.readOnly && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        const key2 = event.key || "";
+        const isPrintable = key2.length === 1;
+        const isClearKey = key2 === "Backspace" || key2 === "Delete";
+        if (isPrintable || isClearKey) {
+          event.preventDefault();
+          setPromptTemplateSearchLocked(false);
+          promptTemplateSearchAcceptManualInput = true;
+          const nextValue = isClearKey ? "" : key2;
+          input.value = nextValue;
+          state10.promptTemplateQuery = nextValue;
+          updatePromptTemplateSearchClearButton();
+          renderPromptTemplateList();
+        }
+        return;
+      }
+      promptTemplateSearchAcceptManualInput = true;
+    });
+    els14.promptTemplateSearch?.addEventListener("paste", () => {
+      promptTemplateSearchAcceptManualInput = true;
+    });
+    els14.promptTemplateSearch?.addEventListener("drop", () => {
+      promptTemplateSearchAcceptManualInput = true;
+    });
+    els14.promptTemplateSearch?.addEventListener("blur", () => {
+      promptTemplateSearchAcceptManualInput = false;
+      setPromptTemplateSearchLocked(true);
+    });
+    els14.promptTemplateSearch?.addEventListener("input", () => {
+      if (!promptTemplateSearchAcceptManualInput) {
+        syncPromptTemplateSearchInput();
+        guardPromptTemplateSearchInput([120, 360, 900]);
+        return;
+      }
+      state10.promptTemplateQuery = els14.promptTemplateSearch?.value || "";
+      updatePromptTemplateSearchClearButton();
+      renderPromptTemplateList();
+    });
+    els14.promptTemplateSearch?.addEventListener("focus", () => {
+      promptTemplateSearchAcceptManualInput = false;
+      guardPromptTemplateSearchInput();
+    });
+    els14.promptTemplateDrawer?.addEventListener("click", (event) => {
+      const target = event.target;
+      const retry = target?.closest("[data-prompt-template-retry]");
+      const filter = target?.closest("[data-prompt-template-filter]");
+      const category = target?.closest("[data-prompt-template-category]");
+      const categoryCreate = target?.closest("[data-prompt-template-category-create]");
+      const categoryRename = target?.closest("[data-prompt-template-category-rename]");
+      const categoryDelete = target?.closest("[data-prompt-template-category-delete]");
+      const thumbnailSelect = target?.closest("[data-prompt-template-thumbnail-select]");
+      const thumbnailClear = target?.closest("[data-prompt-template-thumbnail-clear]");
+      const card = target?.closest("[data-prompt-template-id]");
+      const insert = target?.closest("[data-prompt-template-insert]");
+      const replace = target?.closest("[data-prompt-template-replace]");
+      const copy = target?.closest("[data-prompt-template-copy]");
+      const edit = target?.closest("[data-prompt-template-edit]");
+      const remove = target?.closest("[data-prompt-template-delete]");
+      const back = target?.closest("[data-prompt-template-back]");
+      if (retry) {
+        void refreshPromptTemplates();
+        return;
+      }
+      if (filter) {
+        state10.promptTemplateFilter = filter.dataset.promptTemplateFilter || "all";
+        els14.promptTemplateDrawer?.querySelectorAll("[data-prompt-template-filter]").forEach((button) => {
+          button.classList.toggle("active", button === filter);
+        });
+        renderPromptTemplateList();
+        return;
+      }
+      if (category) {
+        state10.promptTemplateCategory = category.dataset.promptTemplateCategory || "";
+        renderPromptTemplateCategories();
+        renderPromptTemplateList();
+        return;
+      }
+      if (categoryCreate) {
+        const input = els14.promptTemplateCategoryPanel?.querySelector("[data-prompt-template-category-new]");
+        void createPromptTemplateCategory(input?.value || "");
+        return;
+      }
+      if (categoryRename || categoryDelete) {
+        const row = target?.closest("[data-prompt-template-category-row]");
+        const categoryId = row?.dataset.promptTemplateCategoryRow || "";
+        if (categoryRename) {
+          const input = row?.querySelector("[data-prompt-template-category-name]");
+          void updatePromptTemplateCategory(categoryId, input?.value || "");
+        } else {
+          void deletePromptTemplateCategory(categoryId);
+        }
+        return;
+      }
+      if (thumbnailSelect) {
+        setPromptTemplateThumbnailUrl(thumbnailSelect.dataset.promptTemplateThumbnailSelect || "");
+        return;
+      }
+      if (thumbnailClear) {
+        setPromptTemplateThumbnailUrl("");
+        return;
+      }
+      if (back) {
+        hidePromptTemplateDetail();
+        hidePromptTemplateForm();
+        return;
+      }
+      if (insert) {
+        const template = findPromptTemplateById(insert.dataset.promptTemplateInsert);
+        void applyPromptTemplate(template, "insert");
+      } else if (replace) {
+        const template = findPromptTemplateById(replace.dataset.promptTemplateReplace);
+        void applyPromptTemplate(template, "replace");
+      } else if (copy) {
+        void copyPromptTemplateContent(findPromptTemplateById(copy.dataset.promptTemplateCopy));
+      } else if (edit) {
+        renderPromptTemplateForm(findPromptTemplateById(edit.dataset.promptTemplateEdit));
+      } else if (remove) {
+        void deletePromptTemplate(findPromptTemplateById(remove.dataset.promptTemplateDelete));
+      } else if (card) {
+        selectPromptTemplate(card.dataset.promptTemplateId);
+      }
+    });
+    els14.promptTemplateForm?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void savePromptTemplateFromDrawer();
+    });
+    els14.promptTemplateRecentDock?.addEventListener("click", (event) => {
+      const button = event.target?.closest("[data-prompt-template-insert]");
+      if (!button) return;
+      const template = findPromptTemplateById(button.dataset.promptTemplateInsert);
+      void applyPromptTemplate(template, "insert");
+    });
+  }
+  function initPromptTemplatesFeature() {
+    document.addEventListener(LOCALE_CHANGE_EVENT, () => {
+      if (promptTemplateDrawerIsOpen()) {
+        renderPromptTemplateCategories();
+        renderPromptTemplateList();
+        if (state10.selectedPromptTemplateId && !els14.promptTemplateDetail?.classList.contains("hidden")) {
+          selectPromptTemplate(state10.selectedPromptTemplateId);
+        }
+      }
+    });
+    Object.assign(getLegacyBridge().methods, {
+      normalizePromptTemplate,
+      normalizePromptTemplateCategory,
+      normalizePromptTemplateList,
+      normalizePromptTemplateCategoryList,
+      refreshPromptTemplates,
+      openPromptTemplateDrawer,
+      closePromptTemplateDrawer: closePromptTemplateDrawer2,
+      renderPromptTemplateCategories,
+      promptTemplateCategoryLabel,
+      renderPromptTemplateCategoryPanel,
+      togglePromptTemplateCategoryPanel,
+      promptTemplatesForDisplay,
+      renderPromptTemplateList,
+      renderPromptTemplateRecentDock,
+      selectPromptTemplate,
+      applyPromptTemplate,
+      afterPromptTemplateApplied,
+      copyPromptTemplateContent,
+      renderPromptTemplateForm,
+      historyTemplateThumbnails,
+      renderPromptTemplateThumbnailPicker,
+      importPromptTemplatePack,
+      exportPromptTemplatePack,
+      savePromptTemplateFromDrawer,
+      deletePromptTemplate,
+      createPromptTemplateCategory,
+      updatePromptTemplateCategory,
+      deletePromptTemplateCategory,
+      hidePromptTemplateDetail,
+      hidePromptTemplateForm,
+      findPromptTemplateById,
+      promptTemplatePreview
+    });
+    bindPromptTemplateEvents();
+  }
+
+  // codex_image/webui/frontend/src/prompt-popover-position.ts
+  var PROMPT_POPOVER_MARGIN = 8;
+  var PROMPT_POPOVER_GAP = 8;
+  var PROMPT_POPOVER_MIN_HEIGHT = 88;
+  function clamp(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+  }
+  function viewportSize() {
+    return {
+      width: window.innerWidth || document.documentElement.clientWidth || 0,
+      height: window.innerHeight || document.documentElement.clientHeight || 0
+    };
+  }
+  function boundedPromptPopoverWidth(hostRect, options, viewportWidth) {
+    const availableWidth = Math.max(
+      0,
+      Math.min(hostRect.width - PROMPT_POPOVER_MARGIN * 2, viewportWidth - PROMPT_POPOVER_MARGIN * 2)
+    );
+    const preferredWidth = Math.min(options.maxWidth, availableWidth);
+    return Math.max(Math.min(options.minWidth, availableWidth), preferredWidth);
+  }
+  function positionPromptPopoverAtAnchor(popover, host, anchorRect, vars, options) {
+    if (!popover || !host || !anchorRect) return;
+    const hostRect = host.getBoundingClientRect();
+    const viewport = viewportSize();
+    const popupWidth = boundedPromptPopoverWidth(hostRect, options, viewport.width);
+    const minLeft = Math.max(PROMPT_POPOVER_MARGIN, hostRect.left + PROMPT_POPOVER_MARGIN);
+    const maxLeft = Math.max(
+      minLeft,
+      Math.min(
+        viewport.width - popupWidth - PROMPT_POPOVER_MARGIN,
+        hostRect.right - popupWidth - PROMPT_POPOVER_MARGIN
+      )
+    );
+    const left = clamp(anchorRect.left, minLeft, maxLeft);
+    const belowTop = anchorRect.bottom + PROMPT_POPOVER_GAP;
+    const belowRoom = viewport.height - belowTop - PROMPT_POPOVER_MARGIN;
+    const aboveRoom = anchorRect.top - PROMPT_POPOVER_GAP - PROMPT_POPOVER_MARGIN;
+    const minVisibleHeight = Math.min(options.minVisibleHeight || 120, options.maxHeight);
+    const placeAbove = belowRoom < minVisibleHeight && aboveRoom > belowRoom;
+    const availableHeight = placeAbove ? aboveRoom : belowRoom;
+    const maxHeight = Math.max(
+      PROMPT_POPOVER_MIN_HEIGHT,
+      Math.min(options.maxHeight, Math.max(0, availableHeight))
+    );
+    const top = placeAbove ? Math.max(PROMPT_POPOVER_MARGIN, anchorRect.top - PROMPT_POPOVER_GAP - maxHeight) : Math.max(PROMPT_POPOVER_MARGIN, belowTop);
+    popover.style.setProperty(vars.left, `${left}px`);
+    popover.style.setProperty(vars.top, `${top}px`);
+    popover.style.setProperty(vars.width, `${popupWidth}px`);
+    popover.style.setProperty(vars.maxHeight, `${maxHeight}px`);
+  }
+
+  // codex_image/webui/frontend/src/prompt-snippets.ts
+  var PROMPT_SNIPPETS_ENDPOINT = "/api/prompt-snippets";
+  var DEFAULT_PROMPT_SNIPPET_CATEGORY = "\u5E38\u7528";
+  var PROMPT_SNIPPET_TRIGGER_CHARS = "~\uFF5E\u301C\u223C\u02DC";
+  var PROMPT_SNIPPET_BOUNDARY_CHARS = `\uFF0C\u3002,.\uFF1B;\uFF1A:\uFF01\uFF1F!?\u3001\uFF08\uFF09()[]\u3010\u3011"'\u201C\u201D\u2018\u2019`;
+  var PROMPT_SNIPPET_TRIGGER_PATTERN = /(^|[\s\n，。,.；;：:！？!?、（）()\[\]【】"'“”‘’])([~～〜∼˜]+)([^\s~～〜∼˜@#，。,.；;：:！？!?、（）()\[\]【】"'“”‘’]*)$/;
+  var bridge14 = getLegacyBridge();
+  var state11 = bridge14.state;
+  var els15 = bridge14.els;
+  var promptSnippetSuggestEl = null;
+  var promptSnippetSelectionButtonEl = null;
+  var promptSnippetPopoverEl = null;
+  var promptSnippetPopoverState = {
+    mode: null,
+    chip: null,
+    snippetId: null
+  };
+  function legacyMethod16(name, ...args) {
+    const method = getLegacyBridge().methods[name];
+    if (typeof method !== "function") {
+      throw new Error("Legacy method " + name + " is not initialized");
+    }
+    return method(...args);
+  }
+  function escapeHtml8(value) {
+    return legacyMethod16("escapeHtml", value);
+  }
+  function setStatus12(message, type) {
+    legacyMethod16("setStatus", message, type);
+  }
+  function getPromptText3() {
+    return legacyMethod16("getPromptText");
+  }
+  function promptTextFromRange(range) {
+    return legacyMethod16("promptTextFromRange", range);
+  }
+  function rangeIntersectsNode(range, node) {
+    return legacyMethod16("rangeIntersectsNode", range, node);
+  }
+  function appendPromptText2(text) {
+    legacyMethod16("appendPromptText", text);
+  }
+  function mentionRangeRect(range) {
+    return legacyMethod16("mentionRangeRect", range);
+  }
+  function removePromptGalleryChip(chip) {
+    legacyMethod16("removePromptGalleryChip", chip);
+  }
+  function syncPromptAfterChipMutation() {
+    legacyMethod16("syncPromptAfterChipMutation");
+  }
+  function setCaretAfterNode(node) {
+    legacyMethod16("setCaretAfterNode", node);
+  }
+  function normalizePromptSnippet(value) {
+    if (!value || typeof value !== "object") return null;
+    const tag = String(value.tag || "").trim().replace(/^[~～〜∼˜]+/, "");
+    const content = String(value.content || "").trim();
+    if (!tag || !content) return null;
+    return {
+      id: String(value.id || tag).trim() || tag,
+      tag,
+      title: String(value.title || tag).trim() || tag,
+      content,
+      category: String(value.category || DEFAULT_PROMPT_SNIPPET_CATEGORY).trim() || DEFAULT_PROMPT_SNIPPET_CATEGORY,
+      order: Number.isFinite(Number(value.order)) ? Number.parseInt(value.order, 10) : 0,
+      created_at: value.created_at || "",
+      updated_at: value.updated_at || ""
+    };
+  }
+  function normalizePromptSnippetList(items) {
+    return (Array.isArray(items) ? items : []).map(normalizePromptSnippet).filter(Boolean).sort((left, right) => left.order - right.order || left.tag.localeCompare(right.tag, "zh-Hans-CN"));
+  }
+  function isPromptSnippetTriggerChar(value) {
+    const candidate = String(value || "");
+    return candidate.length === 1 && PROMPT_SNIPPET_TRIGGER_CHARS.includes(candidate);
+  }
+  function isPromptSnippetBoundaryChar(value) {
+    return !value || /\s/.test(String(value)) || PROMPT_SNIPPET_BOUNDARY_CHARS.includes(String(value));
+  }
+  function normalizePromptSnippetTrigger(value) {
+    return String(value || "").split("").some((char) => isPromptSnippetTriggerChar(char)) ? "~" : "";
+  }
+  async function refreshPromptSnippets() {
+    try {
+      const response = await fetch(PROMPT_SNIPPETS_ENDPOINT);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || translate("snippets.loadFailed"));
+      state11.promptSnippets = normalizePromptSnippetList(data.snippets);
+      updatePromptSnippetSuggest();
+    } catch (error) {
+      console.warn(error.message || translate("snippets.loadFailed"));
+      state11.promptSnippets = [];
+    }
+  }
+  function promptSnippetSuggestElement() {
+    if (promptSnippetSuggestEl) return promptSnippetSuggestEl;
+    promptSnippetSuggestEl = document.createElement("div");
+    promptSnippetSuggestEl.className = "prompt-snippet-suggest hidden";
+    promptSnippetSuggestEl.setAttribute("aria-label", translate("snippets.suggestLabel"));
+    els15.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetSuggestEl);
+    return promptSnippetSuggestEl;
+  }
+  function promptSnippetSelectionButtonElement() {
+    if (promptSnippetSelectionButtonEl) return promptSnippetSelectionButtonEl;
+    promptSnippetSelectionButtonEl = document.createElement("button");
+    promptSnippetSelectionButtonEl.className = "prompt-snippet-save-button hidden";
+    promptSnippetSelectionButtonEl.type = "button";
+    promptSnippetSelectionButtonEl.textContent = translate("snippets.saveSelection");
+    promptSnippetSelectionButtonEl.setAttribute("aria-label", translate("snippets.saveSelectionLabel"));
+    promptSnippetSelectionButtonEl.addEventListener("mousedown", (event) => event.preventDefault());
+    promptSnippetSelectionButtonEl.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      openPromptSnippetSavePopover();
+    });
+    els15.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetSelectionButtonEl);
+    return promptSnippetSelectionButtonEl;
+  }
+  function promptSnippetPopoverElement() {
+    if (promptSnippetPopoverEl) return promptSnippetPopoverEl;
+    promptSnippetPopoverEl = document.createElement("div");
+    promptSnippetPopoverEl.className = "prompt-snippet-popover hidden";
+    promptSnippetPopoverEl.setAttribute("role", "dialog");
+    promptSnippetPopoverEl.setAttribute("aria-label", translate("snippets.popoverLabel"));
+    els15.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetPopoverEl);
+    return promptSnippetPopoverEl;
+  }
+  function activePromptSnippetMatch() {
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount || !selection.isCollapsed || !els15.promptEditor) return null;
+    if (!els15.promptEditor.contains(selection.anchorNode)) return null;
+    const selectionRange = selection.getRangeAt(0);
+    let container = selectionRange.startContainer;
+    let offset = selectionRange.startOffset;
+    if (container.nodeType === Node.ELEMENT_NODE) {
+      const previousNode = container.childNodes[offset - 1];
+      if (previousNode?.nodeType !== Node.TEXT_NODE) return null;
+      container = previousNode;
+      offset = (previousNode.textContent || "").length;
+    }
+    if (container.nodeType !== Node.TEXT_NODE) return null;
+    const textBeforeCaret = (container.textContent || "").slice(0, offset);
+    const match = textBeforeCaret.match(PROMPT_SNIPPET_TRIGGER_PATTERN);
+    if (!match) return null;
+    if (!normalizePromptSnippetTrigger(match[2])) return null;
+    const token = `${match[2]}${match[3] || ""}`;
+    const tokenStart = offset - token.length;
+    const range = document.createRange();
+    range.setStart(container, tokenStart);
+    range.setEnd(container, offset);
+    return {
+      query: match[3] || "",
+      range
+    };
+  }
+  function updatePromptSnippetSuggest() {
+    const suggest = promptSnippetSuggestElement();
+    if (!suggest || !els15.promptEditor) return;
+    const match = activePromptSnippetMatch();
+    if (!match) {
+      hidePromptSnippetSuggest2();
+      return;
+    }
+    const query = match.query.toLowerCase();
+    const snippets = promptSnippetsForQuery(query).slice(0, 8);
+    if (!snippets.length) {
+      hidePromptSnippetSuggest2();
+      return;
+    }
+    state11.activePromptSnippetRange = match.range.cloneRange();
+    suggest.innerHTML = snippets.map((snippet) => `
+    <button type="button" class="prompt-snippet-option" data-prompt-snippet-id="${escapeHtml8(snippet.id)}">
+      <span class="prompt-snippet-option-tag">~${escapeHtml8(snippet.tag)}</span>
+      <span class="prompt-snippet-option-main">
+        <span>${escapeHtml8(snippet.title)}</span>
+        <small>${escapeHtml8(promptSnippetPreview(snippet.content))}</small>
+      </span>
+      <small>${escapeHtml8(snippet.category)}</small>
+    </button>
+  `).join("");
+    suggest.querySelectorAll("[data-prompt-snippet-id]").forEach((button) => {
+      button.addEventListener("mousedown", (event) => event.preventDefault());
+      button.addEventListener("click", () => {
+        const snippet = findPromptSnippetById(button.dataset.promptSnippetId);
+        if (snippet) insertPromptSnippet(snippet);
+      });
+    });
+    positionPromptSnippetSuggestAtCaret(match);
+    suggest.classList.remove("hidden");
+  }
+  function promptSnippetsForQuery(query) {
+    const normalized = String(query || "").trim().toLowerCase();
+    if (!normalized) return state11.promptSnippets.slice();
+    return state11.promptSnippets.filter((snippet) => snippet.tag.toLowerCase().includes(normalized) || snippet.title.toLowerCase().includes(normalized) || snippet.content.toLowerCase().includes(normalized));
+  }
+  function promptSnippetPreview(text) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    return clean.length > 42 ? `${clean.slice(0, 42)}...` : clean;
+  }
+  function positionPromptSnippetSuggestAtCaret(match) {
+    const suggest = promptSnippetSuggestElement();
+    if (!suggest || !els15.promptEditor || !match?.range) return;
+    const host = els15.promptEditor.closest(".prompt-editor-wrap") || els15.promptEditor;
+    const anchorRect = mentionRangeRect(match.range) || els15.promptEditor.getBoundingClientRect();
+    positionPromptPopoverAtAnchor(
+      suggest,
+      host,
+      anchorRect,
+      {
+        left: "--prompt-snippet-left",
+        top: "--prompt-snippet-top",
+        width: "--prompt-snippet-width",
+        maxHeight: "--prompt-popover-max-height"
+      },
+      { minWidth: 260, maxWidth: 380, maxHeight: 260 }
+    );
+  }
+  function insertPromptSnippet(snippet) {
+    const normalized = normalizePromptSnippet(snippet);
+    if (!normalized || !els15.promptEditor) return;
+    let match = activePromptSnippetMatch();
+    if (!match?.range && state11.activePromptSnippetRange) {
+      match = { query: "", range: state11.activePromptSnippetRange };
+    }
+    let trailingSpace = null;
+    if (match?.range) {
+      match.range.deleteContents();
+      const chip = createPromptSnippetChip(normalized);
+      trailingSpace = document.createTextNode(" ");
+      match.range.insertNode(chip);
+      chip.after(trailingSpace);
+    } else {
+      const currentText = getPromptText3();
+      if (currentText && !/\s$/.test(currentText)) appendPromptText2(" ");
+      els15.promptEditor.append(createPromptSnippetChip(normalized));
+      trailingSpace = document.createTextNode(" ");
+      els15.promptEditor.append(trailingSpace);
+    }
+    syncPromptAfterChipMutation();
+    hidePromptSnippetSuggest2();
+    setCaretAfterNode(trailingSpace);
+  }
+  function createPromptSnippetChip(snippet) {
+    const normalized = normalizePromptSnippet(snippet) || {
+      id: "",
+      tag: "",
+      title: "",
+      content: "",
+      category: DEFAULT_PROMPT_SNIPPET_CATEGORY
+    };
+    const chip = document.createElement("span");
+    chip.className = "prompt-snippet-chip";
+    chip.contentEditable = "false";
+    chip.tabIndex = 0;
+    chip.draggable = true;
+    chip.dataset.promptChip = "snippet";
+    chip.dataset.promptSnippetId = normalized.id;
+    chip.dataset.promptSnippetTag = normalized.tag;
+    chip.dataset.promptSnippetTitle = normalized.title;
+    chip.dataset.promptSnippetContent = normalized.content;
+    chip.dataset.promptSnippetCategory = normalized.category;
+    chip.title = normalized.content;
+    const mark = document.createElement("span");
+    mark.className = "prompt-snippet-chip-mark";
+    mark.textContent = "~";
+    const label = document.createElement("span");
+    label.className = "prompt-snippet-chip-label";
+    label.textContent = normalized.tag;
+    const remove = document.createElement("button");
+    remove.className = "prompt-snippet-chip-remove";
+    remove.type = "button";
+    remove.setAttribute("data-remove-prompt-snippet-chip", "");
+    remove.setAttribute("aria-label", formatTranslation("snippets.remove", { tag: normalized.tag }));
+    remove.textContent = "\xD7";
+    chip.append(mark, label, remove);
+    chip.addEventListener("keydown", (event) => {
+      if (event.key === "Backspace" || event.key === "Delete") {
+        event.preventDefault();
+        removePromptGalleryChip(chip);
+      }
+      if (event.key === "Enter") {
+        event.preventDefault();
+        openPromptSnippetChipPopover(chip);
+      }
+    });
+    return chip;
+  }
+  function findPromptSnippetRefAt(promptText, cursor) {
+    const trigger = promptText[cursor];
+    if (!isPromptSnippetTriggerChar(trigger)) return null;
+    const previous = cursor > 0 ? promptText[cursor - 1] : "";
+    if (!isPromptSnippetBoundaryChar(previous)) return null;
+    let tagStart = cursor + 1;
+    while (isPromptSnippetTriggerChar(promptText[tagStart])) tagStart += 1;
+    const rest = promptText.slice(tagStart);
+    const match = rest.match(/^([^\s~～〜∼˜@#，。,.；;：:！？!?、（）()\[\]【】"'“”‘’]+)/);
+    if (!match) return null;
+    const tag = match[1];
+    const snippet = findPromptSnippetByTag(tag);
+    if (!snippet) return null;
+    return { snippet, end: tagStart + tag.length };
+  }
+  function findPromptSnippetById(id) {
+    return state11.promptSnippets.find((snippet) => snippet.id === id) || null;
+  }
+  function findPromptSnippetByTag(tag) {
+    const key2 = String(tag || "").replace(/^[~～〜∼˜]+/, "").toLowerCase();
+    return state11.promptSnippets.find((snippet) => snippet.tag.toLowerCase() === key2) || null;
+  }
+  function expandPromptSnippets(prompt) {
+    const text = String(prompt || "");
+    let previousSnippetEnd = -1;
+    return text.replace(/([~～〜∼˜]+)([^\s~～〜∼˜@#，。,.；;：:！？!?、（）()\[\]【】"'“”‘’]+)/g, (full, _trigger, tag, offset) => {
+      const previous = offset > 0 ? text[offset - 1] : "";
+      const followsSnippet = offset === previousSnippetEnd;
+      if (!isPromptSnippetBoundaryChar(previous) && !followsSnippet) {
+        previousSnippetEnd = -1;
+        return full;
+      }
+      const snippet = findPromptSnippetByTag(tag);
+      if (!snippet) {
+        previousSnippetEnd = -1;
+        return full;
+      }
+      previousSnippetEnd = offset + full.length;
+      return snippet.content;
+    });
+  }
+  function getPromptSelectionForSnippet() {
+    const selection = window.getSelection();
+    if (!selection || !selection.rangeCount || selection.isCollapsed || !els15.promptEditor) return null;
+    const range = selection.getRangeAt(0);
+    if (!rangeIntersectsNode(range, els15.promptEditor)) return null;
+    const text = promptTextFromRange(range).replace(/\u00a0/g, " ").trim();
+    if (!text || selectionContainsPromptAtomicChip(range)) return null;
+    return { range: range.cloneRange(), text };
+  }
+  function selectionContainsPromptAtomicChip(range) {
+    if (!range || range.collapsed) return false;
+    const fragment = range.cloneContents();
+    return Boolean(fragment.querySelector?.(".gallery-chip, .color-chip, .prompt-snippet-chip"));
+  }
+  function updatePromptSnippetSelectionButton() {
+    if (promptSnippetPopoverEl && !promptSnippetPopoverEl.classList.contains("hidden")) return;
+    const selection = getPromptSelectionForSnippet();
+    if (!selection) {
+      hidePromptSnippetSelectionButton2();
+      return;
+    }
+    showPromptSnippetSelectionButton(selection);
+  }
+  function showPromptSnippetSelectionButton(selection) {
+    const button = promptSnippetSelectionButtonElement();
+    if (!button || !selection?.range) return;
+    state11.promptSnippetSelectionRange = selection.range.cloneRange();
+    state11.promptSnippetSelectionText = selection.text;
+    const editorRect = promptSnippetVisibleEditorRect();
+    const rect = promptSnippetSelectionAnchorRect(selection, editorRect);
+    if (!rect || !editorRect) return;
+    const buttonWidth = 54;
+    const buttonHeight = 30;
+    const gap = 6;
+    const viewportWidth = window.innerWidth || document.documentElement.clientWidth || rect.right;
+    const maxLeft = Math.max(8, viewportWidth - buttonWidth - 8);
+    const minTop = Math.max(8, editorRect.top + 4);
+    const maxTop = Math.max(minTop, editorRect.bottom - buttonHeight - 4);
+    const endpointLeft = rect.right;
+    const inlineLeft = endpointLeft + gap;
+    const left = inlineLeft <= maxLeft ? Math.max(8, inlineLeft) : Math.min(maxLeft, Math.max(8, endpointLeft - buttonWidth));
+    const preferredTop = inlineLeft <= maxLeft ? Math.max(8, rect.top + Math.max(0, (rect.height - buttonHeight) / 2)) : Math.max(8, rect.bottom + gap);
+    const top = Math.min(maxTop, Math.max(minTop, preferredTop));
+    button.style.setProperty("--prompt-snippet-save-left", `${left}px`);
+    button.style.setProperty("--prompt-snippet-save-top", `${top}px`);
+    button.classList.remove("hidden");
+  }
+  function promptSnippetSelectionAnchorRect(selection, editorRect) {
+    if (!selection?.range || !editorRect) return null;
+    const endRange = selection.range.cloneRange();
+    endRange.collapse(false);
+    const endRect = clipRectToBounds(mentionRangeRect(endRange), editorRect);
+    if (endRect && (endRect.width || endRect.height)) return endRect;
+    const visibleRects = promptSnippetSelectionVisibleRects(selection.range, editorRect);
+    return visibleRects.length ? visibleRects[visibleRects.length - 1] : promptSnippetFallbackVisibleAnchorRect(editorRect);
+  }
+  function promptSnippetVisibleEditorRect() {
+    if (!els15.promptEditor) return null;
+    const rect = els15.promptEditor.getBoundingClientRect();
+    const viewportWidth = window.innerWidth || document.documentElement.clientWidth || rect.right;
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight || rect.bottom;
+    return clipRectToBounds(rect, {
+      left: 8,
+      top: 8,
+      right: Math.max(8, viewportWidth - 8),
+      bottom: Math.max(8, viewportHeight - 8)
+    });
+  }
+  function promptSnippetSelectionVisibleRects(range, editorRect) {
+    return Array.from(range.getClientRects()).map((rect) => clipRectToBounds(rect, editorRect)).filter((rect) => rect && (rect.width || rect.height));
+  }
+  function promptSnippetFallbackVisibleAnchorRect(editorRect) {
+    if (!editorRect) return null;
+    const width = Math.max(1, Math.min(12, editorRect.width));
+    const height = Math.max(1, Math.min(24, editorRect.height));
+    return {
+      left: Math.max(editorRect.left, editorRect.right - width),
+      right: editorRect.right,
+      top: Math.max(editorRect.top, editorRect.bottom - height),
+      bottom: editorRect.bottom,
+      width,
+      height
+    };
+  }
+  function clipRectToBounds(rect, bounds) {
+    if (!rect || !bounds) return null;
+    const left = Math.max(rect.left, bounds.left);
+    const right = Math.min(rect.right, bounds.right);
+    const top = Math.max(rect.top, bounds.top);
+    const bottom = Math.min(rect.bottom, bounds.bottom);
+    const width = Math.max(0, right - left);
+    const height = Math.max(0, bottom - top);
+    if (!width && !height) return null;
+    return { left, right, top, bottom, width, height };
+  }
+  function hidePromptSnippetSelectionButton2() {
+    const button = promptSnippetSelectionButtonElement();
+    button?.classList.add("hidden");
+    button?.style.removeProperty("--prompt-snippet-save-left");
+    button?.style.removeProperty("--prompt-snippet-save-top");
+    state11.promptSnippetSelectionRange = null;
+    state11.promptSnippetSelectionText = "";
+  }
+  function openPromptSnippetSavePopover() {
+    if (!state11.promptSnippetSelectionText || !state11.promptSnippetSelectionRange) return;
+    const snippet = {
+      tag: suggestPromptSnippetTag(state11.promptSnippetSelectionText),
+      title: "",
+      content: state11.promptSnippetSelectionText,
+      category: DEFAULT_PROMPT_SNIPPET_CATEGORY
+    };
+    renderPromptSnippetForm("save", snippet);
+    positionPromptSnippetPopoverAtSelectionButton();
+  }
+  function openPromptSnippetChipPopover(chip) {
+    const snippet = promptSnippetFromChip(chip);
+    if (!snippet) return;
+    const popover = promptSnippetPopoverElement();
+    if (!popover) return;
+    promptSnippetPopoverState.mode = "chip";
+    promptSnippetPopoverState.chip = chip;
+    promptSnippetPopoverState.snippetId = snippet.id;
+    popover.innerHTML = `
+    <div class="prompt-snippet-popover-title">~${escapeHtml8(snippet.tag)}</div>
+    <div class="prompt-snippet-popover-meta">${escapeHtml8(snippet.title)} \xB7 ${escapeHtml8(snippet.category)}</div>
+    <div class="prompt-snippet-popover-preview">${escapeHtml8(snippet.content)}</div>
+    <div class="prompt-snippet-popover-actions">
+      <button class="ghost-button text-sm" type="button" data-prompt-snippet-expand>${escapeHtml8(translate("snippets.expand"))}</button>
+      <button class="ghost-button text-sm" type="button" data-prompt-snippet-edit>${escapeHtml8(translate("snippets.edit"))}</button>
+      <button class="ghost-button text-sm" type="button" data-prompt-snippet-close>${escapeHtml8(translate("snippets.close"))}</button>
+    </div>
+  `;
+    function handlePopoverActionClick(event, action) {
+      event.preventDefault();
+      event.stopPropagation();
+      action();
+    }
+    popover.querySelector("[data-prompt-snippet-expand]")?.addEventListener("click", (event) => handlePopoverActionClick(event, () => expandPromptSnippetChip(chip)));
+    popover.querySelector("[data-prompt-snippet-edit]")?.addEventListener("click", (event) => handlePopoverActionClick(event, () => renderPromptSnippetForm("edit", snippet, chip)));
+    popover.querySelector("[data-prompt-snippet-close]")?.addEventListener("click", (event) => handlePopoverActionClick(event, closePromptSnippetPopover3));
+    positionPromptSnippetPopoverAtChip(chip);
+    popover.classList.remove("hidden");
+  }
+  function renderPromptSnippetForm(mode, snippet, chip = null) {
+    const popover = promptSnippetPopoverElement();
+    if (!popover) return;
+    promptSnippetPopoverState.mode = mode;
+    promptSnippetPopoverState.chip = chip;
+    promptSnippetPopoverState.snippetId = snippet.id || null;
+    popover.innerHTML = `
+    <form class="prompt-snippet-form">
+      <div class="prompt-snippet-popover-title">${escapeHtml8(mode === "edit" ? translate("snippets.editTitle") : translate("snippets.saveTitle"))}</div>
+      <label class="prompt-snippet-field">
+        <span>${escapeHtml8(translate("snippets.shortTag"))}</span>
+        <input class="prompt-snippet-input" type="text" maxlength="24" value="${escapeHtml8(snippet.tag || "")}" data-prompt-snippet-tag>
+      </label>
+      <label class="prompt-snippet-field">
+        <span>${escapeHtml8(translate("snippets.title"))}</span>
+        <input class="prompt-snippet-input" type="text" maxlength="80" value="${escapeHtml8(snippet.title || "")}" placeholder="${escapeHtml8(translate("snippets.titlePlaceholder"))}" data-prompt-snippet-title>
+      </label>
+      <label class="prompt-snippet-field">
+        <span>${escapeHtml8(translate("snippets.category"))}</span>
+        <input class="prompt-snippet-input" type="text" maxlength="32" value="${escapeHtml8(snippet.category || DEFAULT_PROMPT_SNIPPET_CATEGORY)}" data-prompt-snippet-category>
+      </label>
+      <label class="prompt-snippet-field">
+        <span>${escapeHtml8(translate("snippets.content"))}</span>
+        <textarea class="prompt-snippet-input prompt-snippet-textarea" maxlength="4000" data-prompt-snippet-content>${escapeHtml8(snippet.content || "")}</textarea>
+      </label>
+      <div class="prompt-snippet-popover-actions">
+        <button class="ghost-button text-sm" type="button" data-prompt-snippet-cancel>${escapeHtml8(translate("snippets.cancel"))}</button>
+        <button class="ghost-button text-sm" type="submit">${escapeHtml8(mode === "edit" ? translate("snippets.save") : translate("snippets.saveSelection"))}</button>
+      </div>
+    </form>
+  `;
+    popover.querySelector("[data-prompt-snippet-cancel]")?.addEventListener("click", closePromptSnippetPopover3);
+    popover.querySelector(".prompt-snippet-form")?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      savePromptSnippetFromPopover();
+    });
+    popover.classList.remove("hidden");
+    window.setTimeout(() => popover.querySelector("[data-prompt-snippet-tag]")?.focus(), 0);
+  }
+  async function savePromptSnippetFromPopover() {
+    const popover = promptSnippetPopoverElement();
+    if (!popover) return;
+    const payload = {
+      tag: popover.querySelector("[data-prompt-snippet-tag]")?.value || "",
+      title: popover.querySelector("[data-prompt-snippet-title]")?.value || "",
+      category: popover.querySelector("[data-prompt-snippet-category]")?.value || DEFAULT_PROMPT_SNIPPET_CATEGORY,
+      content: popover.querySelector("[data-prompt-snippet-content]")?.value || ""
+    };
+    try {
+      const isEdit = promptSnippetPopoverState.mode === "edit" && promptSnippetPopoverState.snippetId;
+      const response = await fetch(isEdit ? `${PROMPT_SNIPPETS_ENDPOINT}/${encodeURIComponent(promptSnippetPopoverState.snippetId)}` : PROMPT_SNIPPETS_ENDPOINT, {
+        method: isEdit ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || translate("snippets.saveFailed"));
+      state11.promptSnippets = normalizePromptSnippetList(data.snippets);
+      const snippet = normalizePromptSnippet(data.snippet);
+      if (isEdit && promptSnippetPopoverState.chip) {
+        updatePromptSnippetChip(promptSnippetPopoverState.chip, snippet);
+        syncPromptAfterChipMutation();
+      } else if (snippet) {
+        replacePromptSelectionWithSnippet(snippet);
+      }
+      closePromptSnippetPopover3();
+      hidePromptSnippetSelectionButton2();
+      setStatus12(translate("snippets.saved"), "ok");
+    } catch (error) {
+      setStatus12(error.message || translate("snippets.saveFailed"), "error");
+    }
+  }
+  function replacePromptSelectionWithSnippet(snippet) {
+    if (!state11.promptSnippetSelectionRange || !els15.promptEditor) return;
+    const range = state11.promptSnippetSelectionRange;
+    if (!els15.promptEditor.contains(range.commonAncestorContainer)) return;
+    range.deleteContents();
+    const chip = createPromptSnippetChip(snippet);
+    const trailingSpace = document.createTextNode(" ");
+    range.insertNode(chip);
+    chip.after(trailingSpace);
+    syncPromptAfterChipMutation();
+    setCaretAfterNode(trailingSpace);
+  }
+  function promptSnippetFromChip(chip) {
+    if (!chip) return null;
+    const byId = findPromptSnippetById(chip.dataset.promptSnippetId);
+    return byId || normalizePromptSnippet({
+      id: chip.dataset.promptSnippetId,
+      tag: chip.dataset.promptSnippetTag,
+      title: chip.dataset.promptSnippetTitle,
+      content: chip.dataset.promptSnippetContent,
+      category: chip.dataset.promptSnippetCategory
+    });
+  }
+  function updatePromptSnippetChip(chip, snippet) {
+    const normalized = normalizePromptSnippet(snippet);
+    if (!chip || !normalized) return;
+    chip.dataset.promptSnippetId = normalized.id;
+    chip.dataset.promptSnippetTag = normalized.tag;
+    chip.dataset.promptSnippetTitle = normalized.title;
+    chip.dataset.promptSnippetContent = normalized.content;
+    chip.dataset.promptSnippetCategory = normalized.category;
+    chip.title = normalized.content;
+    const label = chip.querySelector(".prompt-snippet-chip-label");
+    if (label) label.textContent = normalized.tag;
+    const remove = chip.querySelector("[data-remove-prompt-snippet-chip]");
+    if (remove) remove.setAttribute("aria-label", formatTranslation("snippets.remove", { tag: normalized.tag }));
+  }
+  function expandPromptSnippetChip(chip) {
+    const snippet = promptSnippetFromChip(chip);
+    if (!snippet || !els15.promptEditor?.contains(chip)) return;
+    const text = document.createTextNode(snippet.content);
+    chip.replaceWith(text);
+    closePromptSnippetPopover3();
+    syncPromptAfterChipMutation();
+    setCaretAfterNode(text);
+  }
+  function suggestPromptSnippetTag(text) {
+    const clean = String(text || "").replace(/[~～@#，。,.]/g, " ").replace(/\s+/g, "").trim();
+    return clean.slice(0, 8) || translate("snippets.defaultTag");
+  }
+  function positionPromptSnippetPopoverAtSelectionButton() {
+    const popover = promptSnippetPopoverElement();
+    const button = promptSnippetSelectionButtonElement();
+    if (!popover || !button) return;
+    const buttonRect = button.getBoundingClientRect();
+    positionPromptSnippetPopover(buttonRect);
+  }
+  function positionPromptSnippetPopoverAtChip(chip) {
+    if (!chip || !els15.promptEditor) return;
+    const chipRect = chip.getBoundingClientRect();
+    positionPromptSnippetPopover(chipRect);
+  }
+  function positionPromptSnippetPopover(anchorRect) {
+    const popover = promptSnippetPopoverElement();
+    if (!popover || !els15.promptEditor) return;
+    const host = els15.promptEditor.closest(".prompt-editor-wrap") || els15.promptEditor;
+    positionPromptPopoverAtAnchor(
+      popover,
+      host,
+      anchorRect,
+      {
+        left: "--prompt-snippet-popover-left",
+        top: "--prompt-snippet-popover-top",
+        width: "--prompt-snippet-popover-width",
+        maxHeight: "--prompt-popover-max-height"
+      },
+      { minWidth: 280, maxWidth: 380, maxHeight: 360, minVisibleHeight: 150 }
+    );
+  }
+  function closePromptSnippetPopover3() {
+    if (!promptSnippetPopoverEl) return;
+    promptSnippetPopoverEl.classList.add("hidden");
+    promptSnippetPopoverEl.innerHTML = "";
+    promptSnippetPopoverEl.style.removeProperty("--prompt-snippet-popover-left");
+    promptSnippetPopoverEl.style.removeProperty("--prompt-snippet-popover-top");
+    promptSnippetPopoverEl.style.removeProperty("--prompt-snippet-popover-width");
+    promptSnippetPopoverEl.style.removeProperty("--prompt-popover-max-height");
+    promptSnippetPopoverState.mode = null;
+    promptSnippetPopoverState.chip = null;
+    promptSnippetPopoverState.snippetId = null;
+    state11.promptSnippetSelectionRange = null;
+    state11.promptSnippetSelectionText = "";
+  }
+  function hidePromptSnippetSuggest2() {
+    const suggest = promptSnippetSuggestElement();
+    if (!suggest) return;
+    suggest.classList.add("hidden");
+    suggest.innerHTML = "";
+    suggest.style.removeProperty("--prompt-snippet-left");
+    suggest.style.removeProperty("--prompt-snippet-top");
+    suggest.style.removeProperty("--prompt-snippet-width");
+    suggest.style.removeProperty("--prompt-popover-max-height");
+    state11.activePromptSnippetRange = null;
+  }
+  function handlePromptSnippetDocumentClick(target) {
+    if (promptSnippetSuggestEl && !promptSnippetSuggestEl.classList.contains("hidden")) {
+      const clickedSuggest = promptSnippetSuggestEl.contains(target);
+      const clickedPromptEditor = els15.promptEditor?.contains(target);
+      if (!clickedSuggest && !clickedPromptEditor) {
+        hidePromptSnippetSuggest2();
+      }
+    }
+    if (promptSnippetPopoverEl && !promptSnippetPopoverEl.classList.contains("hidden")) {
+      const clickedPopover = promptSnippetPopoverEl.contains(target);
+      const clickedChip = target.closest?.(".prompt-snippet-chip");
+      const clickedSave = promptSnippetSelectionButtonEl?.contains(target);
+      if (!clickedPopover && !clickedChip && !clickedSave) {
+        closePromptSnippetPopover3();
+      }
+    }
+  }
+  function initPromptSnippetsFeature() {
+    Object.assign(getLegacyBridge().methods, {
+      normalizePromptSnippet,
+      normalizePromptSnippetList,
+      refreshPromptSnippets,
+      promptSnippetSuggestElement,
+      promptSnippetSelectionButtonElement,
+      promptSnippetPopoverElement,
+      activePromptSnippetMatch,
+      updatePromptSnippetSuggest,
+      promptSnippetsForQuery,
+      promptSnippetPreview,
+      positionPromptSnippetSuggestAtCaret,
+      insertPromptSnippet,
+      createPromptSnippetChip,
+      findPromptSnippetRefAt,
+      findPromptSnippetById,
+      findPromptSnippetByTag,
+      expandPromptSnippets,
+      getPromptSelectionForSnippet,
+      selectionContainsPromptAtomicChip,
+      updatePromptSnippetSelectionButton,
+      showPromptSnippetSelectionButton,
+      promptSnippetSelectionAnchorRect,
+      hidePromptSnippetSelectionButton: hidePromptSnippetSelectionButton2,
+      openPromptSnippetSavePopover,
+      openPromptSnippetChipPopover,
+      renderPromptSnippetForm,
+      savePromptSnippetFromPopover,
+      replacePromptSelectionWithSnippet,
+      promptSnippetFromChip,
+      updatePromptSnippetChip,
+      expandPromptSnippetChip,
+      suggestPromptSnippetTag,
+      positionPromptSnippetPopoverAtSelectionButton,
+      positionPromptSnippetPopoverAtChip,
+      positionPromptSnippetPopover,
+      closePromptSnippetPopover: closePromptSnippetPopover3,
+      hidePromptSnippetSuggest: hidePromptSnippetSuggest2,
+      handlePromptSnippetDocumentClick
+    });
+  }
+
   // codex_image/webui/frontend/src/grounding-attribution.ts
   function record(value) {
     return value && typeof value === "object" && !Array.isArray(value) ? value : null;
@@ -33642,12 +35897,12 @@
 
   // codex_image/webui/frontend/src/task-card-view.ts
   function createTaskCardView(dependencies) {
-    const { getState: getState2, activeTaskSections: activeTaskSections2, compressTaskImageBlockStates: compressTaskImageBlockStates3, elapsedTimerSpan: elapsedTimerSpan3, escapeHtml: escapeHtml10, formatTaskCardStatus: formatTaskCardStatus3, formatTaskStatus: formatTaskStatus5, queueTaskIdsBySection: queueTaskIdsBySection2, taskApiProviderId: taskApiProviderId3, taskApiProviderLabel: taskApiProviderLabel3, taskCardRetryStateText: taskCardRetryStateText3, taskCompletionTimestampText: taskCompletionTimestampText3, taskCompletionTimestampTitle: taskCompletionTimestampTitle3, taskDurationText: taskDurationText3, taskGroupCount: taskGroupCount3, taskHasUnreadUpdate: taskHasUnreadUpdate2, taskImageBlockStates: taskImageBlockStates3, taskImageStatusCounts: taskImageStatusCounts3, taskInputPreviewUrls: taskInputPreviewUrls3, taskOutputUrls: taskOutputUrls5, taskProgressStartValue: taskProgressStartValue4, taskQueueSection: taskQueueSection2, taskRetryStateText: taskRetryStateText4, taskRuntimeText: taskRuntimeText3, taskThumbnailUrls: taskThumbnailUrls3, timestampMs: timestampMs4, waitingQueueIndex: waitingQueueIndex2, isQueueDispatchPending: isQueueDispatchPending2 } = dependencies;
+    const { getState: getState2, activeTaskSections: activeTaskSections2, compressTaskImageBlockStates: compressTaskImageBlockStates3, elapsedTimerSpan: elapsedTimerSpan3, escapeHtml: escapeHtml13, formatTaskCardStatus: formatTaskCardStatus3, formatTaskStatus: formatTaskStatus5, queueTaskIdsBySection: queueTaskIdsBySection2, taskApiProviderId: taskApiProviderId3, taskApiProviderLabel: taskApiProviderLabel3, taskCardRetryStateText: taskCardRetryStateText3, taskCompletionTimestampText: taskCompletionTimestampText3, taskCompletionTimestampTitle: taskCompletionTimestampTitle3, taskDurationText: taskDurationText3, taskGroupCount: taskGroupCount3, taskHasUnreadUpdate: taskHasUnreadUpdate2, taskImageBlockStates: taskImageBlockStates3, taskImageStatusCounts: taskImageStatusCounts3, taskInputPreviewUrls: taskInputPreviewUrls3, taskOutputUrls: taskOutputUrls5, taskProgressStartValue: taskProgressStartValue4, taskQueueSection: taskQueueSection2, taskRetryStateText: taskRetryStateText4, taskRuntimeText: taskRuntimeText3, taskThumbnailUrls: taskThumbnailUrls3, timestampMs: timestampMs4, waitingQueueIndex: waitingQueueIndex2, isQueueDispatchPending: isQueueDispatchPending2 } = dependencies;
     const TASK_THUMB_OUTER_SPIN_DURATION_MS = 1300;
     const TASK_THUMB_INNER_SPIN_DURATION_MS = 950;
     const TASK_THUMB_INNER_SPIN_OFFSET_MS = 280;
     function expandedTaskGroupHeaderHtml2(group, options = {}) {
-      const groupKey = escapeHtml10(group.key);
+      const groupKey = escapeHtml13(group.key);
       const startExpanded = options.startExpanded !== false;
       return `
     <button
@@ -33656,11 +35911,11 @@
       data-task-group-toggle-key="${groupKey}"
       data-task-group-expanded="true"
       aria-expanded="${startExpanded ? "true" : "false"}"
-      aria-label="${escapeHtml10(formatTranslation("taskGroup.collapse", { label: group.label }))}"
+      aria-label="${escapeHtml13(formatTranslation("taskGroup.collapse", { label: group.label }))}"
     >
       <span class="task-group-label-button">
         <span class="task-group-title">
-          <span class="task-group-label">${escapeHtml10(group.label)}</span>
+          <span class="task-group-label">${escapeHtml13(group.label)}</span>
           <span class="task-group-count-separator" aria-hidden="true">\xB7</span>
           <span class="task-group-count">${taskGroupCount3(group)}</span>
         </span>
@@ -33677,7 +35932,7 @@
   `;
     }
     function renderExpandedTaskGroupBodyShellHtml2(group) {
-      const groupKey = escapeHtml10(group.key);
+      const groupKey = escapeHtml13(group.key);
       return `
     <section class="task-group task-group-expanded" data-task-group="${groupKey}">
       <div class="task-group-items task-group-items-expanded" data-expanded-task-group-items-key="${groupKey}"></div>
@@ -33685,7 +35940,7 @@
   `;
     }
     function renderExpandedTaskGroupShellHtml2(group, options = {}) {
-      const groupKey = escapeHtml10(group.key);
+      const groupKey = escapeHtml13(group.key);
       return `
     <section class="task-group task-group-expanded" data-task-group="${groupKey}">
       ${expandedTaskGroupHeaderHtml2(group, options)}
@@ -33702,7 +35957,7 @@
     <div ${sectionClass} ${sectionData}>
       <div class="task-active-section-title">
         <span class="task-active-section-heading">
-          <span>${escapeHtml10(label)}</span>
+          <span>${escapeHtml13(label)}</span>
           <span class="task-active-section-count-separator" aria-hidden="true">\xB7</span>
           <span class="task-active-section-count">${tasks.length}</span>
         </span>
@@ -33722,19 +35977,19 @@
   `;
     }
     function activeTaskGroupHtml2(group) {
-      const state21 = getState2();
-      const groupKey = escapeHtml10(group.key);
+      const state24 = getState2();
+      const groupKey = escapeHtml13(group.key);
       const sections = activeTaskSections2(group.tasks || []);
       const dispatchPending = Boolean(isQueueDispatchPending2());
-      const collapsed = Boolean(state21.activeTaskGroupCollapsed);
+      const collapsed = Boolean(state24.activeTaskGroupCollapsed);
       const body = [
         activeTaskSectionHtml2("running", translate("taskGroup.running"), sections.running),
         activeTaskSectionHtml2("waiting", translate("taskGroup.waiting"), sections.waiting),
         !sections.running.length && !sections.waiting.length && dispatchPending ? activeTaskDispatchPendingHtml2() : ""
       ].join("");
-      const activeLabel = escapeHtml10(group.label);
+      const activeLabel = escapeHtml13(group.label);
       const activeCount = group.tasks.length;
-      const toggleLabel = escapeHtml10(formatTranslation(collapsed ? "taskGroup.expand" : "taskGroup.collapse", { label: group.label }));
+      const toggleLabel = escapeHtml13(formatTranslation(collapsed ? "taskGroup.expand" : "taskGroup.collapse", { label: group.label }));
       return `
     <section class="task-group task-group-expanded task-group-active${collapsed ? " task-active-collapsed" : ""}" data-task-group="${groupKey}">
       <button
@@ -33764,7 +36019,7 @@
   `;
     }
     function expandedTaskGroupHtml2(group) {
-      const groupKey = escapeHtml10(group.key);
+      const groupKey = escapeHtml13(group.key);
       return `
     <section class="task-group task-group-expanded" data-task-group="${groupKey}">
       ${expandedTaskGroupHeaderHtml2(group)}
@@ -33790,7 +36045,7 @@
     }
     function taskQueueReorderHintHtml2(waitingCount) {
       if (!taskQueueReorderHintVisible2(waitingCount)) return "";
-      return `<span class="task-queue-reorder-hint">${escapeHtml10(translate("queue.dragWaiting"))}</span>`;
+      return `<span class="task-queue-reorder-hint">${escapeHtml13(translate("queue.dragWaiting"))}</span>`;
     }
     function taskCardSwipeActionLabel2(action) {
       if (action === "archive") return translate("action.archive");
@@ -33807,13 +36062,13 @@
     }
     function taskCardSwipeActionHtml2(action) {
       if (!action) return "";
-      const label = escapeHtml10(taskCardSwipeActionLabel2(action));
-      const title = escapeHtml10(taskCardSwipeActionTitle2(action));
+      const label = escapeHtml13(taskCardSwipeActionLabel2(action));
+      const title = escapeHtml13(taskCardSwipeActionTitle2(action));
       return `<button class="task-card-swipe-action task-card-swipe-${action}" type="button" data-task-card-action="${action}" aria-label="${title}" title="${title}" tabindex="-1" disabled>${label}</button>`;
     }
     function taskCardSwipeActionsHtml2(actions) {
       if (!actions.positive && !actions.negative) return "";
-      const actionGroupLabel = escapeHtml10(translate("taskActions.group"));
+      const actionGroupLabel = escapeHtml13(translate("taskActions.group"));
       return `
       <div class="task-card-swipe-actions" role="group" aria-label="${actionGroupLabel}" aria-hidden="true" inert>
         ${taskCardSwipeActionHtml2(actions.positive)}
@@ -33829,49 +36084,49 @@
       return shortcuts.join(" ");
     }
     function taskCardHtml2(task) {
-      const state21 = getState2();
+      const state24 = getState2();
       const image = taskThumbHtml3(task);
-      const active = String(task.task_id) === String(state21.selectedTaskId) ? " active" : "";
+      const active = String(task.task_id) === String(state24.selectedTaskId) ? " active" : "";
       const activeCurrent = active ? ' aria-current="true"' : "";
       const unread = taskHasUnreadUpdate2(task);
       const unreadClass = unread ? " unread" : "";
-      const statusClass = task.status ? ` ${escapeHtml10(task.status)}` : "";
-      const title = escapeHtml10(task.prompt || task.mode || "Untitled");
-      const taskId = escapeHtml10(task.task_id);
+      const statusClass = task.status ? ` ${escapeHtml13(task.status)}` : "";
+      const title = escapeHtml13(task.prompt || task.mode || "Untitled");
+      const taskId = escapeHtml13(task.task_id);
       const showImageSummary = taskImageSummaryVisible2(task);
       const imageBlocks = showImageSummary ? taskImageBlocksHtml2(task) : "";
-      const imageSummary = showImageSummary ? escapeHtml10(taskImageSummaryText2(task)) : "";
+      const imageSummary = showImageSummary ? escapeHtml13(taskImageSummaryText2(task)) : "";
       const imageSummaryHtml = imageSummary ? `<span class="task-image-summary">${imageSummary}</span>` : "";
       const groundingCount = groundingSourceCount(task);
-      const groundingHtml = groundingCount > 0 ? `<span class="task-grounding-badge">${escapeHtml10(formatTranslation("grounding.sourceCount", { count: groundingCount }))}</span>` : "";
+      const groundingHtml = groundingCount > 0 ? `<span class="task-grounding-badge">${escapeHtml13(formatTranslation("grounding.sourceCount", { count: groundingCount }))}</span>` : "";
       const retryFullText = taskRetryStateText4(task);
       const retryText = taskCardRetryStateText3(task) || retryFullText;
       const runningTimerHtml = taskCardRunningTimerHtml2(task, taskId);
       const statusLabel = taskStatusLabelHtml2(task);
       const modelFamilyIcon = taskModelFamilyIconHtml2(task);
       const statusMetaText = retryText ? taskMetaDetailsWithCompletionText2(task) : taskMetaDetailsText3(task);
-      const statusMeta = escapeHtml10(statusMetaText);
+      const statusMeta = escapeHtml13(statusMetaText);
       const taskTime = taskCardCompletionTimeText2(task);
       const runtime = taskCardRuntimeText3(task);
       const runtimeFullText = taskRuntimeText3(task);
       const completionTitle = taskCompletionTimestampTitle3(task);
       const runtimeTitleText = [runtimeFullText, completionTitle].filter(Boolean).join(" \xB7 ");
-      const runtimeTitle = runtimeTitleText ? ` title="${escapeHtml10(runtimeTitleText)}"` : "";
-      const runtimeHtml = runtime ? `<span class="task-runtime" data-task-runtime-id="${taskId}" data-task-completed-at-id="${taskId}"${runtimeTitle}>${escapeHtml10(runtime)}</span>` : "";
+      const runtimeTitle = runtimeTitleText ? ` title="${escapeHtml13(runtimeTitleText)}"` : "";
+      const runtimeHtml = runtime ? `<span class="task-runtime" data-task-runtime-id="${taskId}" data-task-completed-at-id="${taskId}"${runtimeTitle}>${escapeHtml13(runtime)}</span>` : "";
       const topTimeHtml = runningTimerHtml || runtimeHtml;
       const imageRow = showImageSummary ? `
           <span class="task-image-row">
             ${imageBlocks}
-            <span class="task-status-row task-status-inline" aria-label="${escapeHtml10(taskStatusAccessibleLabel3(task))}">
+            <span class="task-status-row task-status-inline" aria-label="${escapeHtml13(taskStatusAccessibleLabel3(task))}">
               ${statusLabel}
               ${modelFamilyIcon}
             </span>
             ${imageSummaryHtml}
           </span>
     ` : "";
-      const retryTitle = retryFullText && retryFullText !== retryText ? ` title="${escapeHtml10(retryFullText)}"` : "";
-      const retryHtml = retryText ? `<span class="task-retry-state" data-task-retry-id="${taskId}"${retryTitle}>${escapeHtml10(retryText)}</span>` : "";
-      const timeHtml = !retryText && taskTime ? `<span class="task-card-time">${escapeHtml10(taskTime)}</span>` : "";
+      const retryTitle = retryFullText && retryFullText !== retryText ? ` title="${escapeHtml13(retryFullText)}"` : "";
+      const retryHtml = retryText ? `<span class="task-retry-state" data-task-retry-id="${taskId}"${retryTitle}>${escapeHtml13(retryText)}</span>` : "";
+      const timeHtml = !retryText && taskTime ? `<span class="task-card-time">${escapeHtml13(taskTime)}</span>` : "";
       const detailRightHtml = retryHtml || timeHtml;
       const detailRowClass = detailRightHtml ? "task-detail-row" : "task-detail-row task-detail-row-meta-only";
       const detailRow = statusMeta || detailRightHtml ? `
@@ -33880,15 +36135,15 @@
           ${detailRightHtml}
         </div>
     ` : "";
-      const batchSelected = state21.batchSelectedTaskIds.includes(String(task.task_id));
-      const batchClass = state21.batchMode ? " batch-mode" : "";
+      const batchSelected = state24.batchSelectedTaskIds.includes(String(task.task_id));
+      const batchClass = state24.batchMode ? " batch-mode" : "";
       const batchSelectedClass = batchSelected ? " batch-selected" : "";
       const queueIds = queueTaskIdsBySection2();
       const queueSection = taskQueueSection2(task, queueIds);
-      const queueClass = queueSection ? ` queue-${escapeHtml10(queueSection)}` : "";
+      const queueClass = queueSection ? ` queue-${escapeHtml13(queueSection)}` : "";
       const waitingIndexValue = waitingQueueIndex2(task.task_id, queueIds);
-      const queueReorderable = queueSection === "waiting" && waitingIndexValue >= 0 && (state21.queue.waiting || []).length > 1;
-      const queueReorderDescription = queueReorderable ? escapeHtml10(translate("queue.dragWaiting")) : "";
+      const queueReorderable = queueSection === "waiting" && waitingIndexValue >= 0 && (state24.queue.waiting || []).length > 1;
+      const queueReorderDescription = queueReorderable ? escapeHtml13(translate("queue.dragWaiting")) : "";
       const queueReorderData = queueReorderable ? ` data-queue-reorderable="true" aria-description="${queueReorderDescription}"` : "";
       const queueTaskData = queueSection === "waiting" ? ` data-queue-task-id="${taskId}"${queueReorderData}` : "";
       const swipeActions = taskCardSwipeActionsForState(
@@ -33898,19 +36153,19 @@
       );
       const swipeEnabled = Boolean(swipeActions.positive || swipeActions.negative);
       const swipeActionsHtml = taskCardSwipeActionsHtml2(swipeActions);
-      const swipeKeyboardShortcuts = escapeHtml10(taskCardSwipeKeyboardShortcuts2(swipeActions, queueReorderable));
-      const batchSelect = state21.batchMode ? `
-      <button class="task-select-button" type="button" role="checkbox" data-batch-select-task-id="${taskId}" aria-checked="${batchSelected ? "true" : "false"}" aria-label="${escapeHtml10(translate("taskList.selectSession"))}">
+      const swipeKeyboardShortcuts = escapeHtml13(taskCardSwipeKeyboardShortcuts2(swipeActions, queueReorderable));
+      const batchSelect = state24.batchMode ? `
+      <button class="task-select-button" type="button" role="checkbox" data-batch-select-task-id="${taskId}" aria-checked="${batchSelected ? "true" : "false"}" aria-label="${escapeHtml13(translate("taskList.selectSession"))}">
         <span></span>
       </button>
     ` : "";
-      const unreadDot = unread ? `<span class="task-unread-dot" aria-label="${escapeHtml10(translate("taskList.unreadUpdate"))}"></span>` : "";
-      const activeLabel = escapeHtml10(translate("taskList.viewing"));
+      const unreadDot = unread ? `<span class="task-unread-dot" aria-label="${escapeHtml13(translate("taskList.unreadUpdate"))}"></span>` : "";
+      const activeLabel = escapeHtml13(translate("taskList.viewing"));
       return `
-    <div class="task-card${active}${unreadClass}${statusClass}${batchClass}${batchSelectedClass}${queueClass}" role="button" tabindex="0" data-task-id="${taskId}" data-task-unread="${unread ? "true" : "false"}" data-task-swipe-enabled="${swipeEnabled ? "true" : "false"}" data-task-swipe-positive-action="${escapeHtml10(swipeActions.positive || "")}" data-task-swipe-negative-action="${escapeHtml10(swipeActions.negative || "")}" data-active-label="${activeLabel}" aria-keyshortcuts="${swipeKeyboardShortcuts}"${activeCurrent}${queueTaskData}>
+    <div class="task-card${active}${unreadClass}${statusClass}${batchClass}${batchSelectedClass}${queueClass}" role="button" tabindex="0" data-task-id="${taskId}" data-task-unread="${unread ? "true" : "false"}" data-task-swipe-enabled="${swipeEnabled ? "true" : "false"}" data-task-swipe-positive-action="${escapeHtml13(swipeActions.positive || "")}" data-task-swipe-negative-action="${escapeHtml13(swipeActions.negative || "")}" data-active-label="${activeLabel}" aria-keyshortcuts="${swipeKeyboardShortcuts}"${activeCurrent}${queueTaskData}>
       ${swipeActionsHtml}
       <div class="task-card-swipe-surface">
-        <button type="button" class="task-touch-menu ghost-button" data-task-context-trigger aria-label="${escapeHtml10(translate("mobile.taskActions"))}" aria-haspopup="menu">\xB7\xB7\xB7</button>
+        <button type="button" class="task-touch-menu ghost-button" data-task-context-trigger aria-label="${escapeHtml13(translate("mobile.taskActions"))}" aria-haspopup="menu">\xB7\xB7\xB7</button>
         ${batchSelect}
         ${image}
         <div class="task-info">
@@ -33930,17 +36185,17 @@
   `;
     }
     function taskGroupLoadMoreHtml2(group) {
-      const state21 = getState2();
+      const state24 = getState2();
       const renderedCount = Array.isArray(group?.tasks) ? group.tasks.length : 0;
       const loadedCount = Math.max(
         renderedCount,
-        Math.max(0, Number(state21.taskSidebarGroupLoadedCounts?.[String(group?.key || "")] || 0))
+        Math.max(0, Number(state24.taskSidebarGroupLoadedCounts?.[String(group?.key || "")] || 0))
       );
       const totalCount = Math.max(0, Number(group?.count || 0));
       if (!group?.key || loadedCount >= totalCount) return "";
-      const loading = String(state21.taskSidebarGroupLoading || "") === String(group.key);
-      const failed = String(state21.taskSidebarGroupLoadError || "") === String(group.key);
-      const groupKey = escapeHtml10(group.key);
+      const loading = String(state24.taskSidebarGroupLoading || "") === String(group.key);
+      const failed = String(state24.taskSidebarGroupLoadError || "") === String(group.key);
+      const groupKey = escapeHtml13(group.key);
       if (loading) {
         return `
       <div
@@ -33959,7 +36214,7 @@
         class="ghost-button text-sm task-group-load-more task-group-load-more-error"
         type="button"
         data-load-more-task-group="${groupKey}"
-      >${escapeHtml10(translate("taskGroup.loadFailedRetry"))}</button>
+      >${escapeHtml13(translate("taskGroup.loadFailedRetry"))}</button>
     `;
       }
       return `
@@ -33991,61 +36246,61 @@
       const loading = taskThumbShowsLoading2(task);
       const outputImageUrl = outputThumbnailUrl || outputUrl || (!loading ? task.preview_url : "");
       const imageUrl = outputImageUrl || inputPreviewUrl || task.preview_url;
-      const safeClassName = escapeHtml10(className);
+      const safeClassName = escapeHtml13(className);
       const loadingSpinner = loading ? `<span class="task-thumb-stack-spinner" aria-hidden="true"${taskThumbSpinnerStyle2(task)}></span>` : "";
       if (outputImageUrl && inputPreviewUrl && outputImageUrl !== inputPreviewUrl) {
-        const imageToImageLabel = escapeHtml10(translate("taskCard.imageToImageThumb"));
+        const imageToImageLabel = escapeHtml13(translate("taskCard.imageToImageThumb"));
         return `
       <div class="${safeClassName} task-thumb-stack" aria-label="${imageToImageLabel}">
-        <img class="task-thumb-output" src="${escapeHtml10(outputImageUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
+        <img class="task-thumb-output" src="${escapeHtml13(outputImageUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
         <span class="task-thumb-reference-badge" aria-hidden="true">
-          <img class="task-thumb-reference" src="${escapeHtml10(inputPreviewUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
+          <img class="task-thumb-reference" src="${escapeHtml13(inputPreviewUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
         </span>
         ${loadingSpinner}
       </div>
     `;
       }
       if (inputPreviewUrl && loading) {
-        const imageToImageLabel = escapeHtml10(translate("taskCard.imageToImageThumb"));
+        const imageToImageLabel = escapeHtml13(translate("taskCard.imageToImageThumb"));
         return `
       <div class="${safeClassName} task-thumb-single task-thumb-loading-reference" aria-label="${imageToImageLabel}">
-        <img class="task-thumb-single-image" src="${escapeHtml10(inputPreviewUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
+        <img class="task-thumb-single-image" src="${escapeHtml13(inputPreviewUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
         ${loadingSpinner}
       </div>
     `;
       }
       if (imageUrl) {
-        const thumbnailLabel = escapeHtml10(translate(inputPreviewUrl ? "taskCard.imageToImageThumb" : "taskCard.textToImageThumb"));
+        const thumbnailLabel = escapeHtml13(translate(inputPreviewUrl ? "taskCard.imageToImageThumb" : "taskCard.textToImageThumb"));
         return `
       <div class="${safeClassName} task-thumb-single" aria-label="${thumbnailLabel}">
-        <img class="task-thumb-single-image" src="${escapeHtml10(imageUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
+        <img class="task-thumb-single-image" src="${escapeHtml13(imageUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
       </div>
     `;
       }
       if (taskWasCancelled(task)) {
-        return `<div class="${safeClassName} failed-thumb task-cancelled-thumb" aria-label="${escapeHtml10(translate("queue.runningCancelled"))}"><span>\xD7</span></div>`;
+        return `<div class="${safeClassName} failed-thumb task-cancelled-thumb" aria-label="${escapeHtml13(translate("queue.runningCancelled"))}"><span>\xD7</span></div>`;
       }
       if (task.status === "failed") {
-        return `<div class="${safeClassName} failed-thumb" aria-label="${escapeHtml10(translate("taskCard.failedThumb"))}"><span>!</span></div>`;
+        return `<div class="${safeClassName} failed-thumb" aria-label="${escapeHtml13(translate("taskCard.failedThumb"))}"><span>!</span></div>`;
       }
       return `<div class="${safeClassName} running-thumb"><span${taskThumbSpinnerStyle2(task)}></span></div>`;
     }
     function taskStatusLabelHtml2(task) {
-      const label = escapeHtml10(formatTaskCardStatus3(task) || translate("taskStatus.unknown"));
-      const taskId = escapeHtml10(task?.task_id || "");
+      const label = escapeHtml13(formatTaskCardStatus3(task) || translate("taskStatus.unknown"));
+      const taskId = escapeHtml13(task?.task_id || "");
       return `<span class="task-status-label" data-task-status-id="${taskId}">${label}</span>`;
     }
     function taskModelFamilyIconHtml2(task) {
-      const state21 = getState2();
-      const familyId = taskModelFamilyId(task, state21.generationCatalog);
-      const modelName = taskModelDisplayName(task, state21.generationCatalog);
-      return `<span class="task-model-family-icon task-model-family-icon-${familyId}" title="${escapeHtml10(modelName)}">${modelFamilyBrandMarkHtml(familyId, "task-model-family-brand-mark")}</span>`;
+      const state24 = getState2();
+      const familyId = taskModelFamilyId(task, state24.generationCatalog);
+      const modelName = taskModelDisplayName(task, state24.generationCatalog);
+      return `<span class="task-model-family-icon task-model-family-icon-${familyId}" title="${escapeHtml13(modelName)}">${modelFamilyBrandMarkHtml(familyId, "task-model-family-brand-mark")}</span>`;
     }
     function taskStatusAccessibleLabel3(task) {
-      const state21 = getState2();
+      const state24 = getState2();
       return [
         formatTaskCardStatus3(task) || translate("taskStatus.unknown"),
-        taskModelDisplayName(task, state21.generationCatalog),
+        taskModelDisplayName(task, state24.generationCatalog),
         taskImageSummaryText2(task),
         taskMetaDetailsText3(task)
       ].filter(Boolean).join(" \xB7 ");
@@ -34065,7 +36320,7 @@
     }
     function taskCardElapsedLineHtml2(key2, values, elapsedHtml) {
       const marker = "__TASK_CARD_ELAPSED_TIMER__";
-      return formatTranslation(key2, { ...values, elapsed: marker }).split(marker).map((part) => escapeHtml10(part)).join(elapsedHtml);
+      return formatTranslation(key2, { ...values, elapsed: marker }).split(marker).map((part) => escapeHtml13(part)).join(elapsedHtml);
     }
     function taskCardRunningTimerHtml2(task, taskId) {
       if (!["running", "cancelling"].includes(String(task?.status || ""))) return "";
@@ -34159,10 +36414,10 @@
       };
     }
     function taskSearchHistoryResultMatches2(taskId, query) {
-      const state21 = getState2();
+      const state24 = getState2();
       if (!taskId || !query) return false;
-      if (String(state21.taskSearchHistoryResultQuery || "") !== query) return false;
-      return (state21.taskSearchHistoryResultIds || []).some((id) => String(id) === taskId);
+      if (String(state24.taskSearchHistoryResultQuery || "") !== query) return false;
+      return (state24.taskSearchHistoryResultIds || []).some((id) => String(id) === taskId);
     }
     function taskMatchesSearch2(task, query) {
       const normalizedQuery = String(query || "").trim().toLowerCase();
@@ -34221,9 +36476,9 @@
       return queueIds.waiting.get(normalizedTaskId) ?? -1;
     }
     function taskHasUnreadUpdate2(task) {
-      const state21 = getState2();
+      const state24 = getState2();
       if (!task || task.local_pending) return false;
-      if (String(task.task_id) === String(state21.selectedTaskId)) return false;
+      if (String(task.task_id) === String(state24.selectedTaskId)) return false;
       if (!task.viewed_at) return false;
       if (!taskHasViewableUpdate3(task)) return false;
       const viewedAt = timestampMs4(task.viewed_at);
@@ -34235,7 +36490,7 @@
       return ["completed", "failed", "partial_failed"].includes(status) || taskOutputUrls5(task).length > 0;
     }
     function taskHistoryGroups2(tasks, query) {
-      const state21 = getState2();
+      const state24 = getState2();
       if (query) {
         return [{
           key: "search",
@@ -34262,11 +36517,11 @@
       };
       const filters = taskFilterValues3();
       const useServerCounts = Object.values(filters).every((value) => !String(value || ""));
-      const serverCount = (key2) => useServerCounts ? Math.max(0, Number(state21.taskSidebarGroupCounts?.[key2] || 0)) : 0;
+      const serverCount = (key2) => useServerCounts ? Math.max(0, Number(state24.taskSidebarGroupCounts?.[key2] || 0)) : 0;
       const historicalTasks = tasks.filter((task) => !isAlwaysVisibleTask2(task)).slice().sort((left, right) => taskHistoryActivityTimestamp2(right) - taskHistoryActivityTimestamp2(left) || String(right?.task_id || "").localeCompare(String(left?.task_id || "")));
       const unassignedTasks = () => historicalTasks.filter((task) => !assignedTaskIds.has(String(task.task_id)));
-      const reveal = state21.historyTaskReveal;
-      const transientTaskId = reveal?.ready && reveal?.kind === "transient" && String(reveal?.taskId || "") === String(state21.selectedTaskId || "") ? String(reveal.taskId) : "";
+      const reveal = state24.historyTaskReveal;
+      const transientTaskId = reveal?.ready && reveal?.kind === "transient" && String(reveal?.taskId || "") === String(state24.selectedTaskId || "") ? String(reveal.taskId) : "";
       if (transientTaskId) {
         addGroup(
           "current",
@@ -34300,15 +36555,15 @@
       return Boolean(task?.local_pending || ["submitting", "queued", "running", "cancelling"].includes(status));
     }
     function queueTaskIdsBySection2() {
-      const state21 = getState2();
-      const runningIds = (state21.queue.running || []).map((task) => String(task.task_id || ""));
-      const waitingIds = (state21.queue.waiting || []).map((task) => String(task.task_id || ""));
+      const state24 = getState2();
+      const runningIds = (state24.queue.running || []).map((task) => String(task.task_id || ""));
+      const waitingIds = (state24.queue.waiting || []).map((task) => String(task.task_id || ""));
       const cacheKey = `${runningIds.join("|")}::${waitingIds.join("|")}`;
       if (queueTaskIdsCache && queueTaskIdsCacheKey === cacheKey) return queueTaskIdsCache;
       queueTaskIdsCacheKey = cacheKey;
       queueTaskIdsCache = {
-        running: new Map((state21.queue.running || []).map((task, index) => [String(task.task_id), index])),
-        waiting: new Map((state21.queue.waiting || []).map((task, index) => [String(task.task_id), index]))
+        running: new Map((state24.queue.running || []).map((task, index) => [String(task.task_id), index])),
+        waiting: new Map((state24.queue.waiting || []).map((task, index) => [String(task.task_id), index]))
       };
       return queueTaskIdsCache;
     }
@@ -34337,18 +36592,18 @@
       return Math.max(loadedCount, Math.max(0, Number(group?.count || 0)));
     }
     function taskListRenderKey2(tasks, query, layout = {}, filters = {}, activeGroup = null) {
-      const state21 = getState2();
+      const state24 = getState2();
       return JSON.stringify({
         query,
         filters,
         activeQueue: activeQueueTaskListRenderKey2(),
         activeGroup: activeGroup ? [activeGroup.key, activeGroup.label, activeGroup.tasks.length] : null,
-        activeTaskGroupCollapsed: Boolean(state21.activeTaskGroupCollapsed),
-        batchMode: state21.batchMode,
-        batchSelectedTaskIds: state21.batchSelectedTaskIds.map(String).sort(),
-        archivedTaskIds: state21.tasks.filter(taskArchived3).map((task) => String(task.task_id)).sort(),
-        expandedTaskGroupKey: state21.expandedTaskGroupKey,
-        historyTaskReveal: state21.historyTaskReveal?.ready ? [state21.historyTaskReveal.kind, state21.historyTaskReveal.groupKey, state21.historyTaskReveal.taskId] : null,
+        activeTaskGroupCollapsed: Boolean(state24.activeTaskGroupCollapsed),
+        batchMode: state24.batchMode,
+        batchSelectedTaskIds: state24.batchSelectedTaskIds.map(String).sort(),
+        archivedTaskIds: state24.tasks.filter(taskArchived3).map((task) => String(task.task_id)).sort(),
+        expandedTaskGroupKey: state24.expandedTaskGroupKey,
+        historyTaskReveal: state24.historyTaskReveal?.ready ? [state24.historyTaskReveal.kind, state24.historyTaskReveal.groupKey, state24.historyTaskReveal.taskId] : null,
         queryMode: Boolean(layout.queryMode),
         expandedGroup: layout.expandedGroup ? [layout.expandedGroup.key, layout.expandedGroup.label, taskGroupCount3(layout.expandedGroup)] : null,
         anchorGroups: [
@@ -34392,10 +36647,10 @@
       });
     }
     function activeQueueTaskListRenderKey2() {
-      const state21 = getState2();
+      const state24 = getState2();
       return {
-        running: (state21.queue.running || []).map((task) => String(task.task_id || "")),
-        waiting: (state21.queue.waiting || []).map((task) => String(task.task_id || ""))
+        running: (state24.queue.running || []).map((task) => String(task.task_id || "")),
+        waiting: (state24.queue.waiting || []).map((task) => String(task.task_id || ""))
       };
     }
     return { taskAnchorLayout: taskAnchorLayout2, taskSearchHistoryResultMatches: taskSearchHistoryResultMatches2, taskMatchesSearch: taskMatchesSearch2, taskMatchesFilters: taskMatchesFilters2, activeTaskSections: activeTaskSections2, activeTaskGroup: activeTaskGroup2, taskQueueSection: taskQueueSection2, waitingQueueIndex: waitingQueueIndex2, taskHasUnreadUpdate: taskHasUnreadUpdate2, taskHasViewableUpdate: taskHasViewableUpdate3, taskHistoryGroups: taskHistoryGroups2, isAlwaysVisibleTask: isAlwaysVisibleTask2, queueTaskIdsBySection: queueTaskIdsBySection2, activeTaskOrderIndex: activeTaskOrderIndex2, activeTasksForGroup: activeTasksForGroup2, taskHistoryActivityTimestamp: taskHistoryActivityTimestamp2, taskDateBucket: taskDateBucket2, taskGroupCount: taskGroupCount3, taskListRenderKey: taskListRenderKey2, activeQueueTaskListRenderKey: activeQueueTaskListRenderKey2 };
@@ -34403,7 +36658,7 @@
 
   // codex_image/webui/frontend/src/task-list-viewport.ts
   function createTaskListViewport(dependencies) {
-    const { getState: getState2, els: els26, consumeLatestTaskNavigationScrollAnchor: consumeLatestTaskNavigationScrollAnchor3, expandedTaskGroupHeaderHtml: expandedTaskGroupHeaderHtml2, scheduleLatestTaskNavigationRefresh: scheduleLatestTaskNavigationRefresh3, scheduleSidebarTaskGroupAutoLoad: scheduleSidebarTaskGroupAutoLoad3, taskCardHtml: taskCardHtml2, taskGroupCount: taskGroupCount3, taskGroupLoadMoreHtml: taskGroupLoadMoreHtml2, updateTaskElapsedDisplays: updateTaskElapsedDisplays3, cancelActiveTaskQueueReorder: cancelActiveTaskQueueReorder2, consumeExpansionAnimation } = dependencies;
+    const { getState: getState2, els: els29, consumeLatestTaskNavigationScrollAnchor: consumeLatestTaskNavigationScrollAnchor3, expandedTaskGroupHeaderHtml: expandedTaskGroupHeaderHtml2, scheduleLatestTaskNavigationRefresh: scheduleLatestTaskNavigationRefresh3, scheduleSidebarTaskGroupAutoLoad: scheduleSidebarTaskGroupAutoLoad3, taskCardHtml: taskCardHtml2, taskGroupCount: taskGroupCount3, taskGroupLoadMoreHtml: taskGroupLoadMoreHtml2, updateTaskElapsedDisplays: updateTaskElapsedDisplays3, cancelActiveTaskQueueReorder: cancelActiveTaskQueueReorder2, consumeExpansionAnimation } = dependencies;
     let expandedTaskGroupRenderToken = 0;
     let deferredActiveTaskHtml = null;
     const pendingScrollRestorations = /* @__PURE__ */ new WeakMap();
@@ -34412,12 +36667,12 @@
     const EXPANDED_TASK_GROUP_ANIMATION_FALLBACK_MS = 320;
     function captureTaskListScrollAnchors2() {
       const historyAnchor = captureTaskListScrollAnchor2(
-        els26.sidebarContent || els26.taskHistoryShell || els26.taskList,
-        els26.taskList,
+        els29.sidebarContent || els29.taskHistoryShell || els29.taskList,
+        els29.taskList,
         { retryMissingTask: true }
       );
       return [
-        captureTaskListScrollAnchor2(els26.taskActiveList, els26.taskActiveList),
+        captureTaskListScrollAnchor2(els29.taskActiveList, els29.taskActiveList),
         consumeLatestTaskNavigationScrollAnchor3(historyAnchor)
       ].filter((anchor) => Boolean(anchor));
     }
@@ -34479,36 +36734,36 @@
       restore();
     }
     function applyActiveTaskGroupHtml2(activeHtml) {
-      if (!els26.taskActiveList) return;
-      els26.taskActiveList.innerHTML = activeHtml;
-      els26.taskActiveList.classList.toggle("hidden", !activeHtml);
+      if (!els29.taskActiveList) return;
+      els29.taskActiveList.innerHTML = activeHtml;
+      els29.taskActiveList.classList.toggle("hidden", !activeHtml);
     }
     function draggedTaskStillWaiting2() {
-      const state21 = getState2();
-      const taskId = String(state21.queueDragTaskId || "");
-      return Boolean(taskId && (state21.queue.waiting || []).some(
+      const state24 = getState2();
+      const taskId = String(state24.queueDragTaskId || "");
+      return Boolean(taskId && (state24.queue.waiting || []).some(
         (task) => String(task?.task_id || "") === taskId
       ));
     }
     function renderActiveTaskGroup2(activeHtml) {
-      const state21 = getState2();
-      if (!els26.taskActiveList) return;
-      if (state21.queueDragTaskId && draggedTaskStillWaiting2()) {
+      const state24 = getState2();
+      if (!els29.taskActiveList) return;
+      if (state24.queueDragTaskId && draggedTaskStillWaiting2()) {
         deferredActiveTaskHtml = activeHtml;
         return;
       }
-      if (state21.queueDragTaskId) {
+      if (state24.queueDragTaskId) {
         cancelActiveTaskQueueReorder2({ flushDeferred: false });
       }
       deferredActiveTaskHtml = null;
       applyActiveTaskGroupHtml2(activeHtml);
     }
     function flushDeferredActiveTaskGroupRender2() {
-      const state21 = getState2();
-      if (state21.queueDragTaskId || deferredActiveTaskHtml === null) return false;
+      const state24 = getState2();
+      if (state24.queueDragTaskId || deferredActiveTaskHtml === null) return false;
       const activeHtml = deferredActiveTaskHtml;
       deferredActiveTaskHtml = null;
-      const anchor = captureTaskListScrollAnchor2(els26.taskActiveList, els26.taskActiveList);
+      const anchor = captureTaskListScrollAnchor2(els29.taskActiveList, els29.taskActiveList);
       applyActiveTaskGroupHtml2(activeHtml);
       restoreTaskListScrollAnchor2(anchor);
       updateTaskElapsedDisplays3();
@@ -34521,10 +36776,10 @@
     }
     function expandedTaskGroupBodyElements2(groupKey) {
       const escapedGroupKey = cssEscape(groupKey);
-      const body = els26.taskList?.querySelector(
+      const body = els29.taskList?.querySelector(
         `.task-group-items-expanded[data-expanded-task-group-items-key="${escapedGroupKey}"]`
       );
-      const headerButton = els26.taskHistoryCurrentAnchor?.querySelector(
+      const headerButton = els29.taskHistoryCurrentAnchor?.querySelector(
         `.task-group-header-split[data-task-group-toggle-key="${escapedGroupKey}"]`
       );
       return { body, headerButton };
@@ -34567,14 +36822,14 @@
       fallbackTimerId = window.setTimeout(finalize, EXPANDED_TASK_GROUP_ANIMATION_FALLBACK_MS);
     }
     function expandedTaskGroupItemsContainer2(groupKey) {
-      if (!els26.taskList) return null;
-      return els26.taskList.querySelector(
+      if (!els29.taskList) return null;
+      return els29.taskList.querySelector(
         `.task-group-items-expanded[data-expanded-task-group-items-key="${cssEscape(groupKey)}"]`
       );
     }
     function updateExpandedTaskGroupCount2(group) {
-      if (!group || !els26.taskHistoryCurrentAnchor) return;
-      const count = els26.taskHistoryCurrentAnchor.querySelector(".task-group-count");
+      if (!group || !els29.taskHistoryCurrentAnchor) return;
+      const count = els29.taskHistoryCurrentAnchor.querySelector(".task-group-count");
       if (count) count.textContent = String(taskGroupCount3(group));
     }
     function appendExpandedTaskGroupPage2(group, requestedGroupKey, activeGroupKey = null) {
@@ -34646,10 +36901,10 @@
       requestAnimationFrame(renderChunk);
     }
     function renderExpandedTaskGroupHeader2(group, options = {}) {
-      if (!els26.taskHistoryCurrentAnchor) return;
+      if (!els29.taskHistoryCurrentAnchor) return;
       const html = group ? expandedTaskGroupHeaderHtml2(group, options) : "";
-      els26.taskHistoryCurrentAnchor.innerHTML = html;
-      els26.taskHistoryCurrentAnchor.classList.toggle("hidden", !html);
+      els29.taskHistoryCurrentAnchor.innerHTML = html;
+      els29.taskHistoryCurrentAnchor.classList.toggle("hidden", !html);
     }
     function invalidateTaskGroupRender2() {
       expandedTaskGroupRenderToken += 1;
@@ -34658,98 +36913,98 @@
   }
 
   // codex_image/webui/frontend/src/task-list-render.ts
-  var bridge12 = getLegacyBridge();
-  var state9 = bridge12.state;
-  var els13 = bridge12.els;
-  function legacyMethod14(name, ...args) {
+  var bridge15 = getLegacyBridge();
+  var state12 = bridge15.state;
+  var els16 = bridge15.els;
+  function legacyMethod17(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
     }
     return method(...args);
   }
-  function escapeHtml6(...args) {
-    return legacyMethod14("escapeHtml", ...args);
+  function escapeHtml9(...args) {
+    return legacyMethod17("escapeHtml", ...args);
   }
   function updateDocumentTitle2(...args) {
-    return legacyMethod14("updateDocumentTitle", ...args);
+    return legacyMethod17("updateDocumentTitle", ...args);
   }
   function isTaskArchived(...args) {
-    return legacyMethod14("isTaskArchived", ...args);
+    return legacyMethod17("isTaskArchived", ...args);
   }
   function taskArchived(...args) {
-    return legacyMethod14("taskArchived", ...args);
+    return legacyMethod17("taskArchived", ...args);
   }
   function renderBatchToolbar(...args) {
-    return legacyMethod14("renderBatchToolbar", ...args);
+    return legacyMethod17("renderBatchToolbar", ...args);
   }
   function updateTaskElapsedDisplays2(...args) {
-    return legacyMethod14("updateTaskElapsedDisplays", ...args);
+    return legacyMethod17("updateTaskElapsedDisplays", ...args);
   }
   function taskBackendLabel2(...args) {
-    return legacyMethod14("taskBackendLabel", ...args);
+    return legacyMethod17("taskBackendLabel", ...args);
   }
   function taskApiProviderId2(...args) {
-    return legacyMethod14("taskApiProviderId", ...args);
+    return legacyMethod17("taskApiProviderId", ...args);
   }
   function taskApiProviderLabel2(...args) {
-    return legacyMethod14("taskApiProviderLabel", ...args);
+    return legacyMethod17("taskApiProviderLabel", ...args);
   }
   function formatTaskCardStatus2(...args) {
-    return legacyMethod14("formatTaskCardStatus", ...args);
+    return legacyMethod17("formatTaskCardStatus", ...args);
   }
   function formatTaskStatus3(...args) {
-    return legacyMethod14("formatTaskStatus", ...args);
+    return legacyMethod17("formatTaskStatus", ...args);
   }
   function ensureExpandedTaskGroupKey(...args) {
-    return legacyMethod14("ensureExpandedTaskGroupKey", ...args);
+    return legacyMethod17("ensureExpandedTaskGroupKey", ...args);
   }
   function renderTaskHistoryAnchors(...args) {
-    return legacyMethod14("renderTaskHistoryAnchors", ...args);
+    return legacyMethod17("renderTaskHistoryAnchors", ...args);
   }
   function scrollExpandedTaskGroupToTop(...args) {
-    return legacyMethod14("scrollExpandedTaskGroupToTop", ...args);
+    return legacyMethod17("scrollExpandedTaskGroupToTop", ...args);
   }
   function captureTaskHistoryLayout(...args) {
-    return legacyMethod14("captureTaskHistoryLayout", ...args);
+    return legacyMethod17("captureTaskHistoryLayout", ...args);
   }
   function animateTaskHistoryLayout(...args) {
-    return legacyMethod14("animateTaskHistoryLayout", ...args);
+    return legacyMethod17("animateTaskHistoryLayout", ...args);
   }
   function scheduleLatestTaskNavigationRefresh(...args) {
-    return legacyMethod14("scheduleLatestTaskNavigationRefresh", ...args);
+    return legacyMethod17("scheduleLatestTaskNavigationRefresh", ...args);
   }
   function scheduleSidebarTaskGroupAutoLoad(...args) {
     const method = getLegacyBridge().methods.scheduleSidebarTaskGroupAutoLoad;
     return typeof method === "function" ? method(...args) : void 0;
   }
   function consumeLatestTaskNavigationScrollAnchor(...args) {
-    return legacyMethod14("consumeLatestTaskNavigationScrollAnchor", ...args);
+    return legacyMethod17("consumeLatestTaskNavigationScrollAnchor", ...args);
   }
   function rememberLatestTaskNavigationBeforeRender(...args) {
-    return legacyMethod14("rememberLatestTaskNavigationBeforeRender", ...args);
+    return legacyMethod17("rememberLatestTaskNavigationBeforeRender", ...args);
   }
-  var taskRatio2 = (...args) => legacyMethod14("taskRatio", ...args);
-  var taskOrientation2 = (...args) => legacyMethod14("taskOrientation", ...args);
-  var taskPromptFidelity2 = (...args) => legacyMethod14("taskPromptFidelity", ...args);
-  var taskResolution2 = (...args) => legacyMethod14("taskResolution", ...args);
-  var taskInputPreviewUrls2 = (...args) => legacyMethod14("taskInputPreviewUrls", ...args);
-  var taskThumbnailUrls2 = (...args) => legacyMethod14("taskThumbnailUrls", ...args);
-  var taskOutputUrls3 = (...args) => legacyMethod14("taskOutputUrls", ...args);
-  var taskImageBlockStates2 = (...args) => legacyMethod14("taskImageBlockStates", ...args);
-  var compressTaskImageBlockStates2 = (...args) => legacyMethod14("compressTaskImageBlockStates", ...args);
-  var taskImageStatusCounts2 = (...args) => legacyMethod14("taskImageStatusCounts", ...args);
-  var taskRetryStateText3 = (...args) => legacyMethod14("taskRetryStateText", ...args);
-  var taskCardRetryStateText2 = (...args) => legacyMethod14("taskCardRetryStateText", ...args);
-  var taskDurationText2 = (...args) => legacyMethod14("taskDurationText", ...args);
-  var taskRuntimeText2 = (...args) => legacyMethod14("taskRuntimeText", ...args);
-  var taskProgressStartValue3 = (...args) => legacyMethod14("taskProgressStartValue", ...args);
-  var elapsedTimerSpan2 = (...args) => legacyMethod14("elapsedTimerSpan", ...args);
-  var taskCompletionTimestampText2 = (...args) => legacyMethod14("taskCompletionTimestampText", ...args);
-  var taskCompletionTimestampTitle2 = (...args) => legacyMethod14("taskCompletionTimestampTitle", ...args);
-  var timestampMs3 = (...args) => legacyMethod14("timestampMs", ...args);
+  var taskRatio2 = (...args) => legacyMethod17("taskRatio", ...args);
+  var taskOrientation2 = (...args) => legacyMethod17("taskOrientation", ...args);
+  var taskPromptFidelity2 = (...args) => legacyMethod17("taskPromptFidelity", ...args);
+  var taskResolution2 = (...args) => legacyMethod17("taskResolution", ...args);
+  var taskInputPreviewUrls2 = (...args) => legacyMethod17("taskInputPreviewUrls", ...args);
+  var taskThumbnailUrls2 = (...args) => legacyMethod17("taskThumbnailUrls", ...args);
+  var taskOutputUrls3 = (...args) => legacyMethod17("taskOutputUrls", ...args);
+  var taskImageBlockStates2 = (...args) => legacyMethod17("taskImageBlockStates", ...args);
+  var compressTaskImageBlockStates2 = (...args) => legacyMethod17("compressTaskImageBlockStates", ...args);
+  var taskImageStatusCounts2 = (...args) => legacyMethod17("taskImageStatusCounts", ...args);
+  var taskRetryStateText3 = (...args) => legacyMethod17("taskRetryStateText", ...args);
+  var taskCardRetryStateText2 = (...args) => legacyMethod17("taskCardRetryStateText", ...args);
+  var taskDurationText2 = (...args) => legacyMethod17("taskDurationText", ...args);
+  var taskRuntimeText2 = (...args) => legacyMethod17("taskRuntimeText", ...args);
+  var taskProgressStartValue3 = (...args) => legacyMethod17("taskProgressStartValue", ...args);
+  var elapsedTimerSpan2 = (...args) => legacyMethod17("elapsedTimerSpan", ...args);
+  var taskCompletionTimestampText2 = (...args) => legacyMethod17("taskCompletionTimestampText", ...args);
+  var taskCompletionTimestampTitle2 = (...args) => legacyMethod17("taskCompletionTimestampTitle", ...args);
+  var timestampMs3 = (...args) => legacyMethod17("timestampMs", ...args);
   var { taskAnchorLayout, taskSearchHistoryResultMatches, taskMatchesSearch, taskMatchesFilters, activeTaskSections, activeTaskGroup, taskQueueSection, waitingQueueIndex, taskHasUnreadUpdate, taskHasViewableUpdate: taskHasViewableUpdate2, taskHistoryGroups, isAlwaysVisibleTask, queueTaskIdsBySection, activeTaskOrderIndex, activeTasksForGroup, taskHistoryActivityTimestamp, taskDateBucket, taskGroupCount, taskListRenderKey, activeQueueTaskListRenderKey } = createTaskListModel({
-    getState: () => ({ activeTaskGroupCollapsed: state9.activeTaskGroupCollapsed, batchMode: state9.batchMode, batchSelectedTaskIds: state9.batchSelectedTaskIds, expandedTaskGroupKey: state9.expandedTaskGroupKey, historyTaskReveal: state9.historyTaskReveal, queue: state9.queue, selectedTaskId: state9.selectedTaskId, taskSearchHistoryResultIds: state9.taskSearchHistoryResultIds, taskSearchHistoryResultQuery: state9.taskSearchHistoryResultQuery, taskSidebarGroupCounts: state9.taskSidebarGroupCounts, tasks: state9.tasks }),
+    getState: () => ({ activeTaskGroupCollapsed: state12.activeTaskGroupCollapsed, batchMode: state12.batchMode, batchSelectedTaskIds: state12.batchSelectedTaskIds, expandedTaskGroupKey: state12.expandedTaskGroupKey, historyTaskReveal: state12.historyTaskReveal, queue: state12.queue, selectedTaskId: state12.selectedTaskId, taskSearchHistoryResultIds: state12.taskSearchHistoryResultIds, taskSearchHistoryResultQuery: state12.taskSearchHistoryResultQuery, taskSidebarGroupCounts: state12.taskSidebarGroupCounts, tasks: state12.tasks }),
     taskArchived: (...args) => taskArchived(...args),
     taskBackendLabel: (...args) => taskBackendLabel2(...args),
     taskFilterValues: (...args) => taskFilterValues(...args),
@@ -34761,11 +37016,11 @@
     timestampMs: (...args) => timestampMs3(...args)
   });
   var { expandedTaskGroupHeaderHtml, renderExpandedTaskGroupBodyShellHtml, renderExpandedTaskGroupShellHtml, activeTaskSectionHtml, activeTaskDispatchPendingHtml, activeTaskGroupHtml, expandedTaskGroupHtml, taskGroupHtml, taskGroupButtonLabel, taskQueueReorderHintVisible, taskQueueReorderHintHtml, taskCardSwipeActionLabel, taskCardSwipeActionTitle, taskCardSwipeActionHtml, taskCardSwipeActionsHtml, taskCardSwipeKeyboardShortcuts, taskCardHtml, taskGroupLoadMoreHtml, taskThumbShowsLoading, taskThumbSpinnerStyle, taskThumbHtml, taskStatusLabelHtml, taskModelFamilyIconHtml, taskStatusAccessibleLabel: taskStatusAccessibleLabel2, taskMetaDetailsText: taskMetaDetailsText2, taskMetaDetailsWithCompletionText, taskCardCompletionTimeText, taskCardElapsedLineHtml, taskCardRunningTimerHtml, taskCardProviderLabel, taskCardRuntimeText: taskCardRuntimeText2, taskImageBlocksHtml, taskImageSummaryText, taskImageSummaryVisible, taskMetaText } = createTaskCardView({
-    getState: () => ({ activeTaskGroupCollapsed: state9.activeTaskGroupCollapsed, batchMode: state9.batchMode, batchSelectedTaskIds: state9.batchSelectedTaskIds, generationCatalog: state9.generationCatalog, queue: state9.queue, selectedTaskId: state9.selectedTaskId, taskSidebarGroupLoadError: state9.taskSidebarGroupLoadError, taskSidebarGroupLoadedCounts: state9.taskSidebarGroupLoadedCounts, taskSidebarGroupLoading: state9.taskSidebarGroupLoading }),
+    getState: () => ({ activeTaskGroupCollapsed: state12.activeTaskGroupCollapsed, batchMode: state12.batchMode, batchSelectedTaskIds: state12.batchSelectedTaskIds, generationCatalog: state12.generationCatalog, queue: state12.queue, selectedTaskId: state12.selectedTaskId, taskSidebarGroupLoadError: state12.taskSidebarGroupLoadError, taskSidebarGroupLoadedCounts: state12.taskSidebarGroupLoadedCounts, taskSidebarGroupLoading: state12.taskSidebarGroupLoading }),
     activeTaskSections: (...args) => activeTaskSections(...args),
     compressTaskImageBlockStates: (...args) => compressTaskImageBlockStates2(...args),
     elapsedTimerSpan: (...args) => elapsedTimerSpan2(...args),
-    escapeHtml: (...args) => escapeHtml6(...args),
+    escapeHtml: (...args) => escapeHtml9(...args),
     formatTaskCardStatus: (...args) => formatTaskCardStatus2(...args),
     formatTaskStatus: (...args) => formatTaskStatus3(...args),
     queueTaskIdsBySection: (...args) => queueTaskIdsBySection(...args),
@@ -34788,11 +37043,11 @@
     taskThumbnailUrls: (...args) => taskThumbnailUrls2(...args),
     timestampMs: (...args) => timestampMs3(...args),
     waitingQueueIndex: (...args) => waitingQueueIndex(...args),
-    isQueueDispatchPending: () => legacyMethod14("isQueueDispatchPending")
+    isQueueDispatchPending: () => legacyMethod17("isQueueDispatchPending")
   });
   var { captureTaskListScrollAnchors, captureTaskListScrollAnchor, restoreTaskListScrollAnchors, restoreTaskListScrollAnchor, applyActiveTaskGroupHtml, draggedTaskStillWaiting, renderActiveTaskGroup, flushDeferredActiveTaskGroupRender, discardDeferredActiveTaskGroupRender, expandedTaskGroupBodyElements, finalizeExpandedTaskGroupBody, animateExpandedTaskGroupBody, expandedTaskGroupItemsContainer, updateExpandedTaskGroupCount, appendExpandedTaskGroupPage, scheduleExpandedTaskGroupItemsRender, renderExpandedTaskGroupHeader, invalidateTaskGroupRender } = createTaskListViewport({
-    getState: () => ({ queue: state9.queue, queueDragTaskId: state9.queueDragTaskId }),
-    els: { taskHistoryShell: els13.taskHistoryShell, sidebarContent: els13.sidebarContent, taskActiveList: els13.taskActiveList, taskList: els13.taskList, taskHistoryCurrentAnchor: els13.taskHistoryCurrentAnchor },
+    getState: () => ({ queue: state12.queue, queueDragTaskId: state12.queueDragTaskId }),
+    els: { taskHistoryShell: els16.taskHistoryShell, sidebarContent: els16.sidebarContent, taskActiveList: els16.taskActiveList, taskList: els16.taskList, taskHistoryCurrentAnchor: els16.taskHistoryCurrentAnchor },
     consumeLatestTaskNavigationScrollAnchor: (...args) => consumeLatestTaskNavigationScrollAnchor(...args),
     expandedTaskGroupHeaderHtml: (...args) => expandedTaskGroupHeaderHtml(...args),
     scheduleLatestTaskNavigationRefresh: (...args) => scheduleLatestTaskNavigationRefresh(...args),
@@ -34803,8 +37058,8 @@
     updateTaskElapsedDisplays: (...args) => updateTaskElapsedDisplays2(...args),
     cancelActiveTaskQueueReorder: (options) => getLegacyBridge().methods.cancelActiveTaskQueueReorder?.(options),
     consumeExpansionAnimation: () => {
-      const pending = state9.expandedTaskGroupAnimationPending === true;
-      state9.expandedTaskGroupAnimationPending = false;
+      const pending = state12.expandedTaskGroupAnimationPending === true;
+      state12.expandedTaskGroupAnimationPending = false;
       return pending;
     }
   });
@@ -34814,15 +37069,15 @@
     const query = taskSearchQuery();
     const filters = taskFilterValues();
     const revealedTaskId = String(
-      state9.historyTaskReveal?.ready && String(state9.historyTaskReveal?.taskId || "") === String(state9.selectedTaskId || "") ? state9.historyTaskReveal.taskId : ""
+      state12.historyTaskReveal?.ready && String(state12.historyTaskReveal?.taskId || "") === String(state12.selectedTaskId || "") ? state12.historyTaskReveal.taskId : ""
     );
-    const visibleTasks = state9.tasks.filter((task) => !isTaskArchived(task.task_id) || String(task?.task_id || "") === revealedTaskId);
+    const visibleTasks = state12.tasks.filter((task) => !isTaskArchived(task.task_id) || String(task?.task_id || "") === revealedTaskId);
     const tasks = visibleTasks.filter((task) => {
       return String(task?.task_id || "") === revealedTaskId || taskMatchesSearch(task, query) && taskMatchesFilters(task, filters);
     });
     const visibleTaskIds = visibleTasks.map((task) => String(task.task_id));
-    if (!state9.batchSelectionIncludesUnloaded) {
-      state9.batchSelectedTaskIds = state9.batchSelectedTaskIds.filter((taskId) => visibleTaskIds.includes(String(taskId)));
+    if (!state12.batchSelectionIncludesUnloaded) {
+      state12.batchSelectedTaskIds = state12.batchSelectedTaskIds.filter((taskId) => visibleTaskIds.includes(String(taskId)));
     }
     renderBatchToolbar();
     const activeGroup = activeTaskGroup(tasks, query);
@@ -34832,7 +37087,7 @@
     const nextRenderKey = taskListRenderKey(tasks, query, layout, filters, activeGroup);
     const appendGroupKey = String(options.appendGroupKey || "");
     if (appendGroupKey && appendExpandedTaskGroupPage(layout.expandedGroup, appendGroupKey, layout.expandedKey)) {
-      state9.tasksRenderKey = nextRenderKey;
+      state12.tasksRenderKey = nextRenderKey;
       updateExpandedTaskGroupCount(layout.expandedGroup);
       updateTaskElapsedDisplays2();
       updateTaskSelectionVisuals();
@@ -34841,20 +37096,20 @@
       scheduleLatestTaskNavigationRefresh();
       return;
     }
-    if (!appendGroupKey && state9.tasksRenderKey === nextRenderKey) {
+    if (!appendGroupKey && state12.tasksRenderKey === nextRenderKey) {
       updateTaskElapsedDisplays2();
       restoreTaskListScrollAnchors(scrollAnchors);
       scheduleLatestTaskNavigationRefresh();
       return;
     }
-    state9.tasksRenderKey = nextRenderKey;
+    state12.tasksRenderKey = nextRenderKey;
     renderTaskHistoryAnchors(layout);
     const activeHtml = activeGroup ? activeTaskGroupHtml(activeGroup) : "";
     renderActiveTaskGroup(activeHtml);
     if (!tasks.length) {
       invalidateTaskGroupRender();
       renderExpandedTaskGroupHeader(null);
-      els13.taskList.innerHTML = `<div class="task-meta">${escapeHtml6(translate("taskList.empty"))}</div>`;
+      els16.taskList.innerHTML = `<div class="task-meta">${escapeHtml9(translate("taskList.empty"))}</div>`;
       updateDocumentTitle2();
       restoreTaskListScrollAnchors(scrollAnchors);
       scheduleLatestTaskNavigationRefresh();
@@ -34863,32 +37118,32 @@
     if (!layout.expandedGroup) {
       invalidateTaskGroupRender();
       renderExpandedTaskGroupHeader(null);
-      els13.taskList.innerHTML = "";
+      els16.taskList.innerHTML = "";
       updateDocumentTitle2();
       restoreTaskListScrollAnchors(scrollAnchors);
       scheduleLatestTaskNavigationRefresh();
       return;
     }
     const group = layout.expandedGroup;
-    const shouldAnimateExpandedGroup = state9.expandedTaskGroupAnimationPending === true;
+    const shouldAnimateExpandedGroup = state12.expandedTaskGroupAnimationPending === true;
     renderExpandedTaskGroupHeader(group, {
       startExpanded: !shouldAnimateExpandedGroup
     });
-    els13.taskList.innerHTML = renderExpandedTaskGroupBodyShellHtml(group);
+    els16.taskList.innerHTML = renderExpandedTaskGroupBodyShellHtml(group);
     scheduleExpandedTaskGroupItemsRender(group, layout.expandedKey || group?.key || null);
     updateDocumentTitle2();
     restoreTaskListScrollAnchors(scrollAnchors);
     scheduleLatestTaskNavigationRefresh();
   }
   function taskCardRoot() {
-    return els13.taskHistoryShell || els13.sidebarContent || els13.taskList;
+    return els16.taskHistoryShell || els16.sidebarContent || els16.taskList;
   }
   function taskCardElement(taskId) {
     const root = taskCardRoot();
     if (!root || taskId == null) return null;
     return root.querySelector(`.task-card[data-task-id="${cssEscape(taskId)}"]`);
   }
-  function updateTaskSelectionVisuals(taskId = state9.selectedTaskId) {
+  function updateTaskSelectionVisuals(taskId = state12.selectedTaskId) {
     const root = taskCardRoot();
     if (!root) return;
     const selectedId = taskId == null ? "" : String(taskId);
@@ -34910,29 +37165,29 @@
     updateDocumentTitle2();
   }
   function taskSearchQuery() {
-    return String(state9.taskSearchQuery || "").trim().toLowerCase();
+    return String(state12.taskSearchQuery || "").trim().toLowerCase();
   }
   function taskFilterValues() {
     return {
-      status: els13.taskStatusFilter?.value || "",
-      ratio: els13.taskRatioFilter?.value || "",
-      orientation: els13.taskOrientationFilter?.value || "",
-      promptFidelity: els13.taskPromptFidelityFilter?.value || "",
-      resolution: els13.taskResolutionFilter?.value || ""
+      status: els16.taskStatusFilter?.value || "",
+      ratio: els16.taskRatioFilter?.value || "",
+      orientation: els16.taskOrientationFilter?.value || "",
+      promptFidelity: els16.taskPromptFidelityFilter?.value || "",
+      resolution: els16.taskResolutionFilter?.value || ""
     };
   }
   function filteredVisibleTasks(query = taskSearchQuery(), filters = taskFilterValues()) {
-    return state9.tasks.filter((task) => {
+    return state12.tasks.filter((task) => {
       return !isTaskArchived(task.task_id) && taskMatchesSearch(task, query) && taskMatchesFilters(task, filters);
     });
   }
   function clearTaskListFiltersForActiveGroup() {
     let changed = false;
-    if (els13.taskSearch?.value) {
-      els13.taskSearch.value = "";
+    if (els16.taskSearch?.value) {
+      els16.taskSearch.value = "";
       changed = true;
     }
-    [els13.taskStatusFilter, els13.taskRatioFilter, els13.taskOrientationFilter, els13.taskPromptFidelityFilter, els13.taskResolutionFilter].filter(Boolean).forEach((element2) => {
+    [els16.taskStatusFilter, els16.taskRatioFilter, els16.taskOrientationFilter, els16.taskPromptFidelityFilter, els16.taskResolutionFilter].filter(Boolean).forEach((element2) => {
       if (element2.value) {
         element2.value = "";
         changed = true;
@@ -34944,7 +37199,7 @@
     return changed;
   }
   function revealActiveTaskGroup() {
-    const activeTasks = state9.tasks.filter((task) => !isTaskArchived(task.task_id) && isAlwaysVisibleTask(task));
+    const activeTasks = state12.tasks.filter((task) => !isTaskArchived(task.task_id) && isAlwaysVisibleTask(task));
     if (!activeTasks.length) return;
     const visibleActiveTasks = filteredVisibleTasks().filter((task) => isAlwaysVisibleTask(task));
     const clearedControls = visibleActiveTasks.length ? false : clearTaskListFiltersForActiveGroup();
@@ -34955,12 +37210,12 @@
     }
     scrollExpandedTaskGroupToTop("smooth");
     if (clearedControls) {
-      legacyMethod14("setStatus", translate("status.shownActiveTasks"), "ok");
+      legacyMethod17("setStatus", translate("status.shownActiveTasks"), "ok");
     }
   }
   function initTaskListRenderFeature() {
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
-      state9.tasksRenderKey = null;
+      state12.tasksRenderKey = null;
       renderTasks4();
     });
     Object.assign(getLegacyBridge().methods, {
@@ -35008,9 +37263,9 @@
   }
 
   // codex_image/webui/frontend/src/task-history-anchors.ts
-  var bridge13 = getLegacyBridge();
-  var state10 = bridge13.state;
-  var els14 = bridge13.els;
+  var bridge16 = getLegacyBridge();
+  var state13 = bridge16.state;
+  var els17 = bridge16.els;
   var latestTaskNavigationFrameId = 0;
   var latestTaskNavigationPinToken = 0;
   var latestTaskNavigationInitialized = false;
@@ -35021,18 +37276,18 @@
   var TASK_HISTORY_LAYOUT_DURATION_MS = 180;
   var TASK_GROUP_ORDER = ["active", "current", "today", "yesterday", "last7", "older", "search"];
   var TASK_HISTORY_ALL_COLLAPSED_SENTINEL = "__all_collapsed__";
-  function legacyMethod15(name, ...args) {
+  function legacyMethod18(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
     }
     return method(...args);
   }
-  function escapeHtml7(...args) {
-    return legacyMethod15("escapeHtml", ...args);
+  function escapeHtml10(...args) {
+    return legacyMethod18("escapeHtml", ...args);
   }
   function taskGroupCount2(...args) {
-    return legacyMethod15("taskGroupCount", ...args);
+    return legacyMethod18("taskGroupCount", ...args);
   }
   function element(node) {
     return node instanceof HTMLElement ? node : null;
@@ -35079,10 +37334,10 @@
   }
   function consumeLatestTaskNavigationScrollAnchor2(anchor) {
     const keepAtTop = Boolean(
-      state10.latestTaskKeepAtTop === true && Number(state10.latestTaskKeepAtTopExpiresAt || 0) >= Date.now()
+      state13.latestTaskKeepAtTop === true && Number(state13.latestTaskKeepAtTopExpiresAt || 0) >= Date.now()
     );
     if (!keepAtTop) {
-      releaseLatestTaskTopPin(state10);
+      releaseLatestTaskTopPin(state13);
     }
     return latestTaskNavigationPinnedScrollAnchor(anchor, keepAtTop);
   }
@@ -35090,26 +37345,26 @@
     const token = ++latestTaskNavigationPinToken;
     let remainingFrames = 4;
     const pinToTop = () => {
-      if (token !== latestTaskNavigationPinToken || state10.latestTaskKeepAtTop !== true) return;
-      const sidebarContent = element(els14.sidebarContent);
+      if (token !== latestTaskNavigationPinToken || state13.latestTaskKeepAtTop !== true) return;
+      const sidebarContent = element(els17.sidebarContent);
       if (sidebarContent) sidebarContent.scrollTop = 0;
       remainingFrames -= 1;
       if (remainingFrames > 0) {
         requestAnimationFrame(pinToTop);
         return;
       }
-      releaseLatestTaskTopPin(state10);
+      releaseLatestTaskTopPin(state13);
       scheduleLatestTaskNavigationRefresh2();
     };
     requestAnimationFrame(pinToTop);
   }
   function cancelLatestTaskNavigationTopPin() {
-    if (state10.latestTaskKeepAtTop !== true) return;
-    releaseLatestTaskTopPin(state10);
+    if (state13.latestTaskKeepAtTop !== true) return;
+    releaseLatestTaskTopPin(state13);
     latestTaskNavigationPinToken += 1;
   }
   function handleLatestTaskNavigationKeydown(event) {
-    const sidebarContent = element(els14.sidebarContent);
+    const sidebarContent = element(els17.sidebarContent);
     if (!sidebarContent || !(document.activeElement instanceof Node)) return;
     if (!sidebarContent.contains(document.activeElement)) return;
     if (!["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) return;
@@ -35126,15 +37381,15 @@
   function restoreExpandedTaskGroupKey() {
     try {
       const stored = localStorage.getItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY) || "";
-      setExpandedTaskGroupKeyInState(state10, stored || null);
+      setExpandedTaskGroupKeyInState(state13, stored || null);
     } catch {
-      setExpandedTaskGroupKeyInState(state10, null);
+      setExpandedTaskGroupKeyInState(state13, null);
     }
   }
   function persistExpandedTaskGroupKey() {
     try {
-      if (state10.expandedTaskGroupKey) {
-        localStorage.setItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY, state10.expandedTaskGroupKey);
+      if (state13.expandedTaskGroupKey) {
+        localStorage.setItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY, state13.expandedTaskGroupKey);
       } else {
         localStorage.removeItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY);
       }
@@ -35158,18 +37413,18 @@
   function ensureExpandedTaskGroupKey2(groups) {
     const visible = groups.filter((group) => taskGroupCount2(group) > 0);
     if (!visible.length) {
-      setExpandedTaskGroupKeyInState(state10, null);
+      setExpandedTaskGroupKeyInState(state13, null);
       persistExpandedTaskGroupKey();
       return null;
     }
-    if (isAllCollapsedExpandedTaskGroupKey(state10.expandedTaskGroupKey)) {
+    if (isAllCollapsedExpandedTaskGroupKey(state13.expandedTaskGroupKey)) {
       return null;
     }
-    const existing = visible.find((group) => String(group.key) === String(state10.expandedTaskGroupKey));
+    const existing = visible.find((group) => String(group.key) === String(state13.expandedTaskGroupKey));
     if (existing) return existing;
-    const fallbackKey = nearestVisibleGroupKey(visible, state10.expandedTaskGroupKey);
+    const fallbackKey = nearestVisibleGroupKey(visible, state13.expandedTaskGroupKey);
     const fallback = visible.find((group) => String(group.key) === String(fallbackKey)) || visible[0] || null;
-    setExpandedTaskGroupKeyInState(state10, fallback?.key || null);
+    setExpandedTaskGroupKeyInState(state13, fallback?.key || null);
     persistExpandedTaskGroupKey();
     return fallback;
   }
@@ -35183,18 +37438,18 @@
   }
   function setExpandedTaskGroupKey(groupKey, { immediate = false } = {}) {
     const key2 = normalizedExpandedTaskGroupKey(groupKey);
-    if (state10.expandedTaskGroupKey === key2) {
+    if (state13.expandedTaskGroupKey === key2) {
       if (immediate) applyImmediateAnchorSelection(isAllCollapsedExpandedTaskGroupKey(key2) ? "" : key2);
       return false;
     }
-    setExpandedTaskGroupKeyInState(state10, key2, { animate: !isAllCollapsedExpandedTaskGroupKey(key2) });
+    setExpandedTaskGroupKeyInState(state13, key2, { animate: !isAllCollapsedExpandedTaskGroupKey(key2) });
     persistExpandedTaskGroupKey();
     if (immediate) applyImmediateAnchorSelection(isAllCollapsedExpandedTaskGroupKey(key2) ? "" : key2);
-    invalidateTasksRenderKey(state10);
+    invalidateTasksRenderKey(state13);
     return true;
   }
   function scrollExpandedTaskGroupToTop2(behavior = "smooth") {
-    const sidebarContent = element(els14.sidebarContent);
+    const sidebarContent = element(els17.sidebarContent);
     if (!sidebarContent) return;
     sidebarContent.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : behavior });
   }
@@ -35207,20 +37462,20 @@
     return Array.from(keys);
   }
   function currentTaskHistoryGroupKey() {
-    const group = els14.taskList?.querySelector?.("[data-task-group]");
-    return String(group?.dataset?.taskGroup || state10.expandedTaskGroupKey || "");
+    const group = els17.taskList?.querySelector?.("[data-task-group]");
+    return String(group?.dataset?.taskGroup || state13.expandedTaskGroupKey || "");
   }
   function taskHistoryRenderInProgress() {
-    const expandedItems = els14.taskList?.querySelector?.(".task-group-items-expanded");
+    const expandedItems = els17.taskList?.querySelector?.(".task-group-items-expanded");
     return Boolean(
       expandedItems && expandedItems instanceof HTMLElement && expandedItems.dataset.renderComplete !== "true"
     );
   }
   function latestTaskNavigationCurrentViewModel() {
-    const sidebarContent = element(els14.sidebarContent);
+    const sidebarContent = element(els17.sidebarContent);
     const renderInProgress = taskHistoryRenderInProgress();
     const currentGroupKey = currentTaskHistoryGroupKey();
-    const firstTask = element(els14.taskList?.querySelector?.(".task-group-items-expanded .task-card[data-task-id]:not(.task-card-removing)"));
+    const firstTask = element(els17.taskList?.querySelector?.(".task-group-items-expanded .task-card[data-task-id]:not(.task-card-removing)"));
     return latestTaskNavigationViewModel({
       scrollTop: sidebarContent?.scrollTop || 0,
       scrollHeight: sidebarContent?.scrollHeight || 0,
@@ -35229,9 +37484,9 @@
       viewportTop: sidebarContent ? sidebarContent.getBoundingClientRect().top + sidebarContent.clientTop : 0,
       currentGroupKey,
       visibleGroupKeys: visibleTaskHistoryGroupKeys(),
-      searchActive: Boolean(String(els14.taskSearch?.value || "").trim()),
-      batchMode: Boolean(state10.batchMode),
-      noticeCount: state10.latestTaskNoticeCount,
+      searchActive: Boolean(String(els17.taskSearch?.value || "").trim()),
+      batchMode: Boolean(state13.batchMode),
+      noticeCount: state13.latestTaskNoticeCount,
       renderInProgress,
       preRenderAtLatest: renderInProgress ? latestTaskNavigationPreRenderAtLatest : null,
       preRenderFirstTaskAboveViewport: renderInProgress && currentGroupKey === latestTaskNavigationPreRenderGroupKey ? latestTaskNavigationPreRenderFirstTaskAboveViewport : null
@@ -35245,18 +37500,18 @@
     latestTaskNavigationPreRenderGroupKey = currentTaskHistoryGroupKey();
   }
   function focusExpandedTaskGroupHeader() {
-    const header = els14.taskHistoryCurrentAnchor?.querySelector?.(".task-group-header-split");
+    const header = els17.taskHistoryCurrentAnchor?.querySelector?.(".task-group-header-split");
     if (header instanceof HTMLElement) header.focus({ preventScroll: true });
   }
   function refreshLatestTaskNavigation() {
-    const button = element(els14.taskLatestButton);
-    const badge = element(els14.taskLatestBadge);
+    const button = element(els17.taskLatestButton);
+    const badge = element(els17.taskLatestBadge);
     if (!button) return;
     const viewModel = latestTaskNavigationCurrentViewModel();
-    if (viewModel.shouldClearNotice && state10.latestTaskNoticeCount) {
-      setLatestTaskNoticeCount(state10, 0);
+    if (viewModel.shouldClearNotice && state13.latestTaskNoticeCount) {
+      setLatestTaskNoticeCount(state13, 0);
     }
-    const noticeCount = Math.max(0, Number(state10.latestTaskNoticeCount || 0));
+    const noticeCount = Math.max(0, Number(state13.latestTaskNoticeCount || 0));
     const badgeText = noticeCount > 9 ? "9+" : noticeCount > 0 ? String(noticeCount) : "";
     const shouldHide = !viewModel.visible;
     if (shouldHide && document.activeElement === button) {
@@ -35281,17 +37536,17 @@
     });
   }
   function notifyLatestTaskAvailable(task) {
-    const incomingGroupKey = String(legacyMethod15("taskDateBucket", task) || "");
+    const incomingGroupKey = String(legacyMethod18("taskDateBucket", task) || "");
     const viewModel = latestTaskNavigationCurrentViewModel();
     const atIncomingTask = Boolean(
       incomingGroupKey && viewModel.latestGroupKey === incomingGroupKey && viewModel.atLatest
     );
     if (atIncomingTask) {
-      pinLatestTaskAtTop(state10, Date.now() + 500);
+      pinLatestTaskAtTop(state13, Date.now() + 500);
       settleLatestTaskNavigationAtTop();
     }
-    setLatestTaskNoticeCount(state10, latestTaskNavigationNextNoticeCount(
-      state10.latestTaskNoticeCount,
+    setLatestTaskNoticeCount(state13, latestTaskNavigationNextNoticeCount(
+      state13.latestTaskNoticeCount,
       atIncomingTask
     ));
     scheduleLatestTaskNavigationRefresh2();
@@ -35299,10 +37554,10 @@
   function returnToLatestTask() {
     const viewModel = latestTaskNavigationCurrentViewModel();
     if (!viewModel.latestGroupKey) return;
-    setLatestTaskNoticeCount(state10, 0);
+    setLatestTaskNoticeCount(state13, 0);
     const changed = setExpandedTaskGroupKey(viewModel.latestGroupKey, { immediate: true });
     if (changed) {
-      legacyMethod15("renderTasks");
+      legacyMethod18("renderTasks");
     }
     requestAnimationFrame(() => {
       focusExpandedTaskGroupHeader();
@@ -35311,7 +37566,7 @@
     });
   }
   function anchorRowHtml(group) {
-    const key2 = escapeHtml7(group.key);
+    const key2 = escapeHtml10(group.key);
     return `
     <button
       class="task-history-anchor-row"
@@ -35319,11 +37574,11 @@
       data-task-group-anchor-key="${key2}"
       data-task-group-toggle-key="${key2}"
       aria-expanded="false"
-      aria-label="${escapeHtml7(formatTranslation("taskGroup.expand", { label: group.label }))}"
+      aria-label="${escapeHtml10(formatTranslation("taskGroup.expand", { label: group.label }))}"
     >
       <span class="task-history-anchor-label">
         <span class="task-group-title">
-          <span class="task-group-label">${escapeHtml7(group.label)}</span>
+          <span class="task-group-label">${escapeHtml10(group.label)}</span>
           <span class="task-group-count-separator" aria-hidden="true">\xB7</span>
           <span class="task-group-count">${taskGroupCount2(group)}</span>
         </span>
@@ -35340,8 +37595,8 @@
   `;
   }
   function renderTaskHistoryAnchors2(layout) {
-    const topAnchors = element(els14.taskHistoryTopAnchors);
-    const bottomAnchors = element(els14.taskHistoryBottomAnchors);
+    const topAnchors = element(els17.taskHistoryTopAnchors);
+    const bottomAnchors = element(els17.taskHistoryBottomAnchors);
     if (!topAnchors || !bottomAnchors) return;
     topAnchors.innerHTML = layout.top.map((group) => anchorRowHtml(group)).join("");
     bottomAnchors.innerHTML = layout.bottom.map((group) => anchorRowHtml(group)).join("");
@@ -35350,7 +37605,7 @@
     applyImmediateAnchorSelection(layout.expandedKey || "");
   }
   function taskHistoryLayoutElements() {
-    const shell = element(els14.taskHistoryShell);
+    const shell = element(els17.taskHistoryShell);
     if (!shell) return [];
     return Array.from(
       shell.querySelectorAll(".task-history-anchor-row, .task-group-header-split")
@@ -35440,10 +37695,10 @@
     });
     if (!latestTaskNavigationInitialized) {
       latestTaskNavigationInitialized = true;
-      els14.sidebarContent?.addEventListener("scroll", scheduleLatestTaskNavigationRefresh2, { passive: true });
-      els14.sidebarContent?.addEventListener("wheel", cancelLatestTaskNavigationTopPin, { passive: true });
-      els14.sidebarContent?.addEventListener("pointerdown", cancelLatestTaskNavigationTopPin, { passive: true });
-      els14.taskLatestButton?.addEventListener("click", returnToLatestTask);
+      els17.sidebarContent?.addEventListener("scroll", scheduleLatestTaskNavigationRefresh2, { passive: true });
+      els17.sidebarContent?.addEventListener("wheel", cancelLatestTaskNavigationTopPin, { passive: true });
+      els17.sidebarContent?.addEventListener("pointerdown", cancelLatestTaskNavigationTopPin, { passive: true });
+      els17.taskLatestButton?.addEventListener("click", returnToLatestTask);
       window.addEventListener("resize", scheduleLatestTaskNavigationRefresh2);
       document.addEventListener(LOCALE_CHANGE_EVENT, scheduleLatestTaskNavigationRefresh2);
       document.addEventListener("keydown", handleLatestTaskNavigationKeydown);
@@ -35452,10 +37707,10 @@
   }
 
   // codex_image/webui/frontend/src/task-archive-controls.ts
-  var bridge14 = getLegacyBridge();
-  var state11 = bridge14.state;
-  var els15 = bridge14.els;
-  function legacyMethod16(name, ...args) {
+  var bridge17 = getLegacyBridge();
+  var state14 = bridge17.state;
+  var els18 = bridge17.els;
+  function legacyMethod19(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -35466,26 +37721,26 @@
   function errorMessage2(error, fallback) {
     return error instanceof Error ? error.message || fallback : fallback;
   }
-  function setStatus10(...args) {
-    return legacyMethod16("setStatus", ...args);
+  function setStatus13(...args) {
+    return legacyMethod19("setStatus", ...args);
   }
   function renderTasks5(...args) {
-    return legacyMethod16("renderTasks", ...args);
+    return legacyMethod19("renderTasks", ...args);
   }
   function closePromptPopover5(...args) {
-    return legacyMethod16("closePromptPopover", ...args);
+    return legacyMethod19("closePromptPopover", ...args);
   }
   function taskThumbHtml2(...args) {
-    return legacyMethod16("taskThumbHtml", ...args);
+    return legacyMethod19("taskThumbHtml", ...args);
   }
-  function escapeHtml8(...args) {
-    return legacyMethod16("escapeHtml", ...args);
+  function escapeHtml11(...args) {
+    return legacyMethod19("escapeHtml", ...args);
   }
   function formatTaskStatus4(...args) {
-    return legacyMethod16("formatTaskStatus", ...args);
+    return legacyMethod19("formatTaskStatus", ...args);
   }
   function openTaskDeleteConfirm(...args) {
-    return legacyMethod16("openTaskDeleteConfirm", ...args);
+    return legacyMethod19("openTaskDeleteConfirm", ...args);
   }
   function taskArchived2(task) {
     return Boolean(task?.archived_at);
@@ -35493,9 +37748,9 @@
   function restoreLegacyArchivedTasks() {
     try {
       const stored = JSON.parse(localStorage.getItem(ARCHIVED_TASKS_STORAGE_KEY) || "[]");
-      state11.legacyArchivedTaskIds = Array.isArray(stored) ? stored.filter(Boolean).map(String) : [];
+      state14.legacyArchivedTaskIds = Array.isArray(stored) ? stored.filter(Boolean).map(String) : [];
     } catch {
-      state11.legacyArchivedTaskIds = [];
+      state14.legacyArchivedTaskIds = [];
     }
   }
   function clearLegacyArchivedTasks() {
@@ -35503,24 +37758,24 @@
       localStorage.removeItem(ARCHIVED_TASKS_STORAGE_KEY);
     } catch {
     }
-    state11.legacyArchivedTaskIds = [];
+    state14.legacyArchivedTaskIds = [];
   }
   function isTaskArchived2(taskId) {
     const id = String(taskId);
-    const task = state11.tasks.find((item) => String(item.task_id) === id);
-    return taskArchived2(task) || state11.legacyArchivedTaskIds.includes(id);
+    const task = state14.tasks.find((item) => String(item.task_id) === id);
+    return taskArchived2(task) || state14.legacyArchivedTaskIds.includes(id);
   }
   function firstVisibleTaskId() {
-    return state11.tasks.find((task) => !isTaskArchived2(task.task_id))?.task_id || null;
+    return state14.tasks.find((task) => !isTaskArchived2(task.task_id))?.task_id || null;
   }
   function replaceTask(updatedTask) {
     if (!updatedTask?.task_id) return;
-    state11.tasks = state11.tasks.map((task) => String(task.task_id) === String(updatedTask.task_id) ? updatedTask : task);
+    state14.tasks = state14.tasks.map((task) => String(task.task_id) === String(updatedTask.task_id) ? updatedTask : task);
   }
   function cleanupSessionSelections2() {
-    if (state11.batchSelectionIncludesUnloaded) return;
-    const taskIds = new Set(state11.tasks.map((task) => String(task.task_id)));
-    state11.batchSelectedTaskIds = state11.batchSelectedTaskIds.filter((taskId) => {
+    if (state14.batchSelectionIncludesUnloaded) return;
+    const taskIds = new Set(state14.tasks.map((task) => String(task.task_id)));
+    state14.batchSelectedTaskIds = state14.batchSelectedTaskIds.filter((taskId) => {
       return taskIds.has(String(taskId)) && !isTaskArchived2(taskId);
     });
   }
@@ -35544,8 +37799,8 @@
     return legacyArchiveMigration;
   }
   async function migrateLegacyArchivedTasksOnce() {
-    const ids = state11.legacyArchivedTaskIds.filter((taskId) => {
-      const task = state11.tasks.find((item) => String(item.task_id) === String(taskId));
+    const ids = state14.legacyArchivedTaskIds.filter((taskId) => {
+      const task = state14.tasks.find((item) => String(item.task_id) === String(taskId));
       return task && !taskArchived2(task);
     });
     if (!ids.length) {
@@ -35567,8 +37822,8 @@
     return !hasFailure;
   }
   function renderArchiveButton2() {
-    if (!els15.archiveButton) return;
-    els15.archiveButton.textContent = translate("footer.historyLibrary");
+    if (!els18.archiveButton) return;
+    els18.archiveButton.textContent = translate("footer.historyLibrary");
   }
   async function restoreArchivedTask(taskId) {
     try {
@@ -35577,37 +37832,37 @@
       renderTasks5();
       renderArchiveButton2();
       renderArchiveModal2();
-      setStatus10(translate("archive.restored"), "ok");
+      setStatus13(translate("archive.restored"), "ok");
     } catch (error) {
-      setStatus10(errorMessage2(error, translate("archive.restoreFailed")), "error");
+      setStatus13(errorMessage2(error, translate("archive.restoreFailed")), "error");
     }
   }
   function openArchiveModal() {
     closePromptPopover5();
     renderArchiveModal2();
-    els15.archiveModal?.classList.remove("hidden");
-    els15.archiveModal?.setAttribute("aria-hidden", "false");
+    els18.archiveModal?.classList.remove("hidden");
+    els18.archiveModal?.setAttribute("aria-hidden", "false");
   }
   function closeArchiveModal3() {
-    els15.archiveModal?.classList.add("hidden");
-    els15.archiveModal?.setAttribute("aria-hidden", "true");
+    els18.archiveModal?.classList.add("hidden");
+    els18.archiveModal?.setAttribute("aria-hidden", "true");
   }
   function renderArchiveModal2() {
-    if (!els15.archiveList || !els15.archiveCount) return;
-    const archivedTasks = state11.tasks.filter((task) => isTaskArchived2(task.task_id));
-    els15.archiveCount.textContent = archivedTasks.length ? formatTranslation("archive.count", { count: archivedTasks.length }) : translate("archive.empty");
+    if (!els18.archiveList || !els18.archiveCount) return;
+    const archivedTasks = state14.tasks.filter((task) => isTaskArchived2(task.task_id));
+    els18.archiveCount.textContent = archivedTasks.length ? formatTranslation("archive.count", { count: archivedTasks.length }) : translate("archive.empty");
     if (!archivedTasks.length) {
-      els15.archiveList.innerHTML = `<div class="archive-empty">${translate("archive.empty")}</div>`;
+      els18.archiveList.innerHTML = `<div class="archive-empty">${translate("archive.empty")}</div>`;
       return;
     }
-    els15.archiveList.innerHTML = archivedTasks.map((task) => {
+    els18.archiveList.innerHTML = archivedTasks.map((task) => {
       const image = taskThumbHtml2(task, "archive-thumb");
-      const title = escapeHtml8(task.prompt || task.mode || "Untitled");
-      const status = escapeHtml8(formatTaskStatus4(task));
-      const size = escapeHtml8(task.output_size || task.params?.size || "");
-      const provider = escapeHtml8(legacyMethod16("taskCardProviderLabel", task) || "");
+      const title = escapeHtml11(task.prompt || task.mode || "Untitled");
+      const status = escapeHtml11(formatTaskStatus4(task));
+      const size = escapeHtml11(task.output_size || task.params?.size || "");
+      const provider = escapeHtml11(legacyMethod19("taskCardProviderLabel", task) || "");
       const meta = [status, size, provider].filter(Boolean).join(" \xB7 ");
-      const taskId = escapeHtml8(task.task_id);
+      const taskId = escapeHtml11(task.task_id);
       return `
       <article class="archive-card" data-archive-select-task-id="${taskId}">
         ${image}
@@ -35622,19 +37877,19 @@
       </article>
     `;
     }).join("");
-    els15.archiveList.querySelectorAll("[data-archive-select-task-id]").forEach((card) => {
+    els18.archiveList.querySelectorAll("[data-archive-select-task-id]").forEach((card) => {
       card.addEventListener("click", () => {
-        legacyMethod16("selectTask", card.dataset.archiveSelectTaskId);
+        legacyMethod19("selectTask", card.dataset.archiveSelectTaskId);
         closeArchiveModal3();
       });
     });
-    els15.archiveList.querySelectorAll("[data-restore-archive-task-id]").forEach((button) => {
+    els18.archiveList.querySelectorAll("[data-restore-archive-task-id]").forEach((button) => {
       button.addEventListener("click", (event) => {
         event.stopPropagation();
         restoreArchivedTask(button.dataset.restoreArchiveTaskId);
       });
     });
-    els15.archiveList.querySelectorAll("[data-delete-archive-task-id]").forEach((button) => {
+    els18.archiveList.querySelectorAll("[data-delete-archive-task-id]").forEach((button) => {
       button.addEventListener("click", (event) => {
         event.stopPropagation();
         openTaskDeleteConfirm(button, button.dataset.deleteArchiveTaskId);
@@ -35679,13 +37934,13 @@
   }
 
   // codex_image/webui/frontend/src/task-batch-controls.ts
-  var bridge15 = getLegacyBridge();
-  var state12 = bridge15.state;
-  var els16 = bridge15.els;
+  var bridge18 = getLegacyBridge();
+  var state15 = bridge18.state;
+  var els19 = bridge18.els;
   var groupSelectionSnapshot = null;
   var groupSelectionRequestSeq = 0;
   var groupSelectionPending = false;
-  function legacyMethod17(name, ...args) {
+  function legacyMethod20(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -35696,55 +37951,55 @@
   function errorMessage3(error, fallback) {
     return error instanceof Error ? error.message || fallback : fallback;
   }
-  function setStatus11(...args) {
-    return legacyMethod17("setStatus", ...args);
+  function setStatus14(...args) {
+    return legacyMethod20("setStatus", ...args);
   }
   function isTaskArchived3(...args) {
-    return legacyMethod17("isTaskArchived", ...args);
+    return legacyMethod20("isTaskArchived", ...args);
   }
   function renderTasks6(...args) {
-    return legacyMethod17("renderTasks", ...args);
+    return legacyMethod20("renderTasks", ...args);
   }
   function setTaskArchiveState2(...args) {
-    return legacyMethod17("setTaskArchiveState", ...args);
+    return legacyMethod20("setTaskArchiveState", ...args);
   }
   function replaceTask2(...args) {
-    return legacyMethod17("replaceTask", ...args);
+    return legacyMethod20("replaceTask", ...args);
   }
   function firstVisibleTaskId2(...args) {
-    return legacyMethod17("firstVisibleTaskId", ...args);
+    return legacyMethod20("firstVisibleTaskId", ...args);
   }
   function renderArchiveButton3(...args) {
-    return legacyMethod17("renderArchiveButton", ...args);
+    return legacyMethod20("renderArchiveButton", ...args);
   }
   function renderArchiveModal3(...args) {
-    return legacyMethod17("renderArchiveModal", ...args);
+    return legacyMethod20("renderArchiveModal", ...args);
   }
   function renderPreview4(...args) {
-    return legacyMethod17("renderPreview", ...args);
+    return legacyMethod20("renderPreview", ...args);
   }
-  function openConfirmPopover4(...args) {
-    return legacyMethod17("openConfirmPopover", ...args);
+  function openConfirmPopover5(...args) {
+    return legacyMethod20("openConfirmPopover", ...args);
   }
   function runTaskCardRemovalTransition(...args) {
-    return legacyMethod17("runTaskCardRemovalTransition", ...args);
+    return legacyMethod20("runTaskCardRemovalTransition", ...args);
   }
   function refreshTasksAfterDeletion2(...args) {
-    return legacyMethod17("refreshTasksAfterDeletion", ...args);
+    return legacyMethod20("refreshTasksAfterDeletion", ...args);
   }
   function taskFilterValues2(...args) {
-    return legacyMethod17("taskFilterValues", ...args);
+    return legacyMethod20("taskFilterValues", ...args);
   }
   function activeTaskIds() {
-    return [...state12.queue.running || [], ...state12.queue.waiting || []].map((task) => String(task?.task_id || "")).filter(Boolean);
+    return [...state15.queue.running || [], ...state15.queue.waiting || []].map((task) => String(task?.task_id || "")).filter(Boolean);
   }
   function toggleBatchMode(force) {
-    setBatchMode(state12, typeof force === "boolean" ? force : !state12.batchMode);
-    if (!state12.batchMode) {
+    setBatchMode(state15, typeof force === "boolean" ? force : !state15.batchMode);
+    if (!state15.batchMode) {
       groupSelectionRequestSeq += 1;
       groupSelectionPending = false;
       groupSelectionSnapshot = null;
-      clearBatchSelection(state12);
+      clearBatchSelection(state15);
       finishBatchMarqueeSelection2();
     }
     renderTasks6({ preserveScroll: true });
@@ -35753,26 +38008,26 @@
   function toggleBatchTaskSelection(taskId) {
     const id = String(taskId || "");
     if (!id || isTaskArchived3(id)) return;
-    if (state12.batchSelectedTaskIds.includes(id)) {
+    if (state15.batchSelectedTaskIds.includes(id)) {
       removeBatchSelectedTaskId2(id);
     } else {
-      addBatchSelectedTaskId(state12, id);
+      addBatchSelectedTaskId(state15, id);
     }
     syncBatchTaskSelectionVisuals();
   }
   function removeBatchSelectedTaskId2(taskId) {
-    removeBatchSelectedTaskId(state12, String(taskId || ""));
+    removeBatchSelectedTaskId(state15, String(taskId || ""));
   }
   function visibleBatchTaskIds() {
-    const root = els16.taskHistoryShell || els16.sidebarContent || els16.taskList;
+    const root = els19.taskHistoryShell || els19.sidebarContent || els19.taskList;
     if (!root) return [];
     return Array.from(root.querySelectorAll(TASK_CARD_SELECTOR)).map((card) => String(card.dataset.taskId || "")).filter((taskId) => taskId && !isTaskArchived3(taskId));
   }
   function applyBatchTaskSelection(taskIds, anchorTaskId = null) {
-    const wasBatchMode = Boolean(state12.batchMode);
-    setBatchSelectedTaskIds(state12, Array.from(new Set(taskIds.map(String).filter(Boolean))));
-    if (anchorTaskId) setBatchSelectionAnchorTaskId(state12, String(anchorTaskId));
-    setBatchMode(state12, true);
+    const wasBatchMode = Boolean(state15.batchMode);
+    setBatchSelectedTaskIds(state15, Array.from(new Set(taskIds.map(String).filter(Boolean))));
+    if (anchorTaskId) setBatchSelectionAnchorTaskId(state15, String(anchorTaskId));
+    setBatchMode(state15, true);
     if (wasBatchMode) {
       syncBatchTaskSelectionVisuals();
     } else {
@@ -35784,16 +38039,16 @@
     const id = String(taskId || "");
     if (!id || isTaskArchived3(id)) return;
     const visibleIds = visibleBatchTaskIds();
-    const fallbackAnchor = state12.batchSelectedTaskIds[state12.batchSelectedTaskIds.length - 1] || state12.selectedTaskId || id;
+    const fallbackAnchor = state15.batchSelectedTaskIds[state15.batchSelectedTaskIds.length - 1] || state15.selectedTaskId || id;
     const anchor = String(anchorTaskId || fallbackAnchor || id);
     const anchorIndex = visibleIds.indexOf(anchor);
     const targetIndex = visibleIds.indexOf(id);
     if (anchorIndex < 0 || targetIndex < 0) {
-      applyBatchTaskSelection([...state12.batchSelectedTaskIds, id], id);
+      applyBatchTaskSelection([...state15.batchSelectedTaskIds, id], id);
       return;
     }
     const [start, end] = anchorIndex <= targetIndex ? [anchorIndex, targetIndex] : [targetIndex, anchorIndex];
-    applyBatchTaskSelection([...state12.batchSelectedTaskIds, ...visibleIds.slice(start, end + 1)], anchor);
+    applyBatchTaskSelection([...state15.batchSelectedTaskIds, ...visibleIds.slice(start, end + 1)], anchor);
   }
   function handleBatchTaskShortcutSelection(taskId, event) {
     const id = String(taskId || "");
@@ -35802,17 +38057,17 @@
     event.preventDefault();
     event.stopPropagation();
     if (event.shiftKey) {
-      selectBatchTaskRange(state12.batchSelectionAnchorTaskId || state12.selectedTaskId || id, id);
+      selectBatchTaskRange(state15.batchSelectionAnchorTaskId || state15.selectedTaskId || id, id);
       return true;
     }
-    const selected = state12.batchSelectedTaskIds.includes(id);
-    const nextIds = selected ? state12.batchSelectedTaskIds.filter((item) => String(item) !== id) : [...state12.batchSelectedTaskIds, id];
+    const selected = state15.batchSelectedTaskIds.includes(id);
+    const nextIds = selected ? state15.batchSelectedTaskIds.filter((item) => String(item) !== id) : [...state15.batchSelectedTaskIds, id];
     applyBatchTaskSelection(nextIds, id);
     return true;
   }
   function syncBatchTaskSelectionVisuals() {
-    const selectedIds = new Set(state12.batchSelectedTaskIds.map(String));
-    const root = els16.taskHistoryShell || els16.sidebarContent || els16.taskList;
+    const selectedIds = new Set(state15.batchSelectedTaskIds.map(String));
+    const root = els19.taskHistoryShell || els19.sidebarContent || els19.taskList;
     root?.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
       const selected = selectedIds.has(String(card.dataset.taskId || ""));
       card.classList.toggle("batch-selected", selected);
@@ -35822,68 +38077,68 @@
     renderBatchToolbar2();
   }
   function renderBatchToolbar2() {
-    if (!els16.batchToolbar) return;
+    if (!els19.batchToolbar) return;
     const activeIds = activeTaskIds();
     const showCancelShortcut = activeIds.length >= 2;
-    if (!showCancelShortcut && document.activeElement === els16.batchCancelTasksButton) {
-      els16.batchManageButton?.focus({ preventScroll: true });
+    if (!showCancelShortcut && document.activeElement === els19.batchCancelTasksButton) {
+      els19.batchManageButton?.focus({ preventScroll: true });
     }
-    if (els16.batchCancelTasksButton) {
-      els16.batchCancelTasksButton.hidden = !showCancelShortcut;
-      els16.batchCancelTasksButton.classList.toggle("hidden", !showCancelShortcut);
+    if (els19.batchCancelTasksButton) {
+      els19.batchCancelTasksButton.hidden = !showCancelShortcut;
+      els19.batchCancelTasksButton.classList.toggle("hidden", !showCancelShortcut);
     }
-    els16.batchToolbar.classList.toggle("hidden", !state12.batchMode);
-    els16.taskList?.classList.toggle("batch-marquee-enabled", state12.batchMode);
-    els16.batchManageButton?.classList.toggle("active", state12.batchMode);
-    els16.batchManageButton?.setAttribute("aria-pressed", state12.batchMode ? "true" : "false");
-    const count = state12.batchSelectedTaskIds.length;
+    els19.batchToolbar.classList.toggle("hidden", !state15.batchMode);
+    els19.taskList?.classList.toggle("batch-marquee-enabled", state15.batchMode);
+    els19.batchManageButton?.classList.toggle("active", state15.batchMode);
+    els19.batchManageButton?.setAttribute("aria-pressed", state15.batchMode ? "true" : "false");
+    const count = state15.batchSelectedTaskIds.length;
     const activeIdSet = new Set(activeIds);
-    const selectedActiveCount = state12.batchSelectedTaskIds.filter((taskId) => activeIdSet.has(String(taskId))).length;
-    if (els16.batchSelectedCount) {
-      els16.batchSelectedCount.textContent = formatTranslation("batch.selectedCount", { count });
+    const selectedActiveCount = state15.batchSelectedTaskIds.filter((taskId) => activeIdSet.has(String(taskId))).length;
+    if (els19.batchSelectedCount) {
+      els19.batchSelectedCount.textContent = formatTranslation("batch.selectedCount", { count });
     }
-    if (els16.batchSelectGroupButton) {
+    if (els19.batchSelectGroupButton) {
       const scope = currentBatchGroupScope();
-      const selected = isBatchScopeSelected(state12.batchSelectedTaskIds, knownGroupScopeIds(scope));
+      const selected = isBatchScopeSelected(state15.batchSelectedTaskIds, knownGroupScopeIds(scope));
       const key2 = selected ? "batch.deselectCurrentGroup" : "batch.selectCurrentGroup";
-      const label = els16.batchSelectGroupButton.querySelector("[data-batch-selection-label]") || els16.batchSelectGroupButton;
+      const label = els19.batchSelectGroupButton.querySelector("[data-batch-selection-label]") || els19.batchSelectGroupButton;
       label.textContent = formatTranslation(key2);
       label.setAttribute("data-i18n", key2);
-      els16.batchSelectGroupButton.setAttribute("aria-pressed", String(selected));
-      els16.batchSelectGroupButton.setAttribute("aria-busy", String(groupSelectionPending));
-      els16.batchSelectGroupButton.disabled = groupSelectionPending || !scope.valid;
+      els19.batchSelectGroupButton.setAttribute("aria-pressed", String(selected));
+      els19.batchSelectGroupButton.setAttribute("aria-busy", String(groupSelectionPending));
+      els19.batchSelectGroupButton.disabled = groupSelectionPending || !scope.valid;
     }
-    if (els16.batchSelectWaitingButton) {
-      const taskIds = waitingBatchTaskIds(state12.queue);
-      const selected = isBatchScopeSelected(state12.batchSelectedTaskIds, taskIds);
+    if (els19.batchSelectWaitingButton) {
+      const taskIds = waitingBatchTaskIds(state15.queue);
+      const selected = isBatchScopeSelected(state15.batchSelectedTaskIds, taskIds);
       const key2 = selected ? "batch.deselectWaiting" : "batch.selectWaiting";
-      const label = els16.batchSelectWaitingButton.querySelector("[data-batch-selection-label]") || els16.batchSelectWaitingButton;
+      const label = els19.batchSelectWaitingButton.querySelector("[data-batch-selection-label]") || els19.batchSelectWaitingButton;
       label.textContent = formatTranslation(key2);
       label.setAttribute("data-i18n", key2);
-      els16.batchSelectWaitingButton.setAttribute("aria-pressed", String(selected));
-      els16.batchSelectWaitingButton.disabled = taskIds.length === 0;
+      els19.batchSelectWaitingButton.setAttribute("aria-pressed", String(selected));
+      els19.batchSelectWaitingButton.disabled = taskIds.length === 0;
     }
-    [els16.batchArchiveButton, els16.batchDeleteButton].forEach((button) => {
+    [els19.batchArchiveButton, els19.batchDeleteButton].forEach((button) => {
       if (button) button.disabled = count === 0;
     });
-    if (els16.batchCancelSelectedButton) {
-      els16.batchCancelSelectedButton.disabled = selectedActiveCount === 0;
+    if (els19.batchCancelSelectedButton) {
+      els19.batchCancelSelectedButton.disabled = selectedActiveCount === 0;
     }
   }
   function selectWaitingTasksForBatch() {
-    const taskIds = waitingBatchTaskIds(state12.queue);
+    const taskIds = waitingBatchTaskIds(state15.queue);
     if (!taskIds.length) return;
     toggleBatchScopeSelection(taskIds);
   }
   function toggleBatchScopeSelection(taskIds) {
-    const nextIds = toggleBatchScopeIds(state12.batchSelectedTaskIds, taskIds);
-    const loadedIds = new Set((state12.tasks || []).map((task) => String(task.task_id)));
-    setBatchSelectionIncludesUnloaded(state12, nextIds.some((id) => !loadedIds.has(id)));
-    setBatchSelectionAnchorTaskId(state12, nextIds[nextIds.length - 1] || null);
-    applyBatchTaskSelection(nextIds, state12.batchSelectionAnchorTaskId);
+    const nextIds = toggleBatchScopeIds(state15.batchSelectedTaskIds, taskIds);
+    const loadedIds = new Set((state15.tasks || []).map((task) => String(task.task_id)));
+    setBatchSelectionIncludesUnloaded(state15, nextIds.some((id) => !loadedIds.has(id)));
+    setBatchSelectionAnchorTaskId(state15, nextIds[nextIds.length - 1] || null);
+    applyBatchTaskSelection(nextIds, state15.batchSelectionAnchorTaskId);
   }
   function currentBatchGroupScope() {
-    const groupKey = String(state12.expandedTaskGroupKey || "");
+    const groupKey = String(state15.expandedTaskGroupKey || "");
     const filters = taskFilterValues2();
     const params = new URLSearchParams();
     [
@@ -35895,8 +38150,8 @@
     ].forEach(([key2, value]) => {
       if (value) params.set(String(key2), String(value));
     });
-    const query = String(state12.taskSearchQuery || "").trim();
-    const count = state12.taskSidebarGroupCounts?.[groupKey];
+    const query = String(state15.taskSearchQuery || "").trim();
+    const count = state15.taskSidebarGroupCounts?.[groupKey];
     return {
       groupKey,
       params,
@@ -35908,7 +38163,7 @@
   function knownGroupScopeIds(scope) {
     if (!scope.valid) return [];
     if (groupSelectionSnapshot?.key === scope.key) return groupSelectionSnapshot.taskIds;
-    if (typeof scope.count !== "number" || Number(state12.taskSidebarGroupLoadedCounts?.[scope.groupKey] || 0) < scope.count) return [];
+    if (typeof scope.count !== "number" || Number(state15.taskSidebarGroupLoadedCounts?.[scope.groupKey] || 0) < scope.count) return [];
     const methods2 = getLegacyBridge().methods;
     const groups = methods2.taskHistoryGroups?.(methods2.filteredVisibleTasks?.() || [], "") || [];
     const group = groups.find((item) => item.key === scope.groupKey);
@@ -35916,15 +38171,15 @@
   }
   async function selectAllMatchingTasksInExpandedGroup() {
     const scope = currentBatchGroupScope();
-    if (groupSelectionPending || !scope.valid || !state12.batchMode) return;
+    if (groupSelectionPending || !scope.valid || !state15.batchMode) return;
     const knownIds = knownGroupScopeIds(scope);
-    if (isBatchScopeSelected(state12.batchSelectedTaskIds, knownIds)) {
+    if (isBatchScopeSelected(state15.batchSelectedTaskIds, knownIds)) {
       toggleBatchScopeSelection(knownIds);
       return;
     }
     const requestSeq = ++groupSelectionRequestSeq;
-    const selectedBefore = JSON.stringify(state12.batchSelectedTaskIds);
-    const current = () => requestSeq === groupSelectionRequestSeq && state12.batchMode && currentBatchGroupScope().key === scope.key && JSON.stringify(state12.batchSelectedTaskIds) === selectedBefore;
+    const selectedBefore = JSON.stringify(state15.batchSelectedTaskIds);
+    const current = () => requestSeq === groupSelectionRequestSeq && state15.batchMode && currentBatchGroupScope().key === scope.key && JSON.stringify(state15.batchSelectedTaskIds) === selectedBefore;
     groupSelectionPending = true;
     renderBatchToolbar2();
     try {
@@ -35938,7 +38193,7 @@
       groupSelectionSnapshot = { key: scope.key, taskIds };
       toggleBatchScopeSelection(taskIds);
     } catch (error) {
-      if (current()) setStatus11(errorMessage3(error, formatTranslation("batch.selectFailed")), "error");
+      if (current()) setStatus14(errorMessage3(error, formatTranslation("batch.selectFailed")), "error");
     } finally {
       if (requestSeq === groupSelectionRequestSeq) {
         groupSelectionPending = false;
@@ -35948,27 +38203,27 @@
   }
   function selectActiveTasksForBatchCancel() {
     if (activeTaskIds().length < 2) return;
-    setBatchSelectedTaskIds(state12, activeTaskIds());
-    setBatchSelectionAnchorTaskId(state12, state12.batchSelectedTaskIds[0] || null);
-    setBatchSelectionIncludesUnloaded(state12, false);
-    setBatchMode(state12, true);
+    setBatchSelectedTaskIds(state15, activeTaskIds());
+    setBatchSelectionAnchorTaskId(state15, state15.batchSelectedTaskIds[0] || null);
+    setBatchSelectionIncludesUnloaded(state15, false);
+    setBatchMode(state15, true);
     renderTasks6({ preserveScroll: true });
     renderBatchToolbar2();
-    els16.batchCancelSelectedButton?.focus({ preventScroll: true });
+    els19.batchCancelSelectedButton?.focus({ preventScroll: true });
   }
   function openBatchCancelConfirm() {
-    const runningIds = new Set((state12.queue.running || []).map((task) => String(task?.task_id || "")));
-    const waitingIds = new Set((state12.queue.waiting || []).map((task) => String(task?.task_id || "")));
-    const selectedActiveIds = state12.batchSelectedTaskIds.filter(
+    const runningIds = new Set((state15.queue.running || []).map((task) => String(task?.task_id || "")));
+    const waitingIds = new Set((state15.queue.waiting || []).map((task) => String(task?.task_id || "")));
+    const selectedActiveIds = state15.batchSelectedTaskIds.filter(
       (taskId) => runningIds.has(String(taskId)) || waitingIds.has(String(taskId))
     );
     const runningCount = selectedActiveIds.filter((taskId) => runningIds.has(String(taskId))).length;
     const waitingCount = selectedActiveIds.filter((taskId) => waitingIds.has(String(taskId))).length;
     if (!selectedActiveIds.length) {
-      setStatus11(formatTranslation("batch.noActiveSelected"), "error");
+      setStatus14(formatTranslation("batch.noActiveSelected"), "error");
       return;
     }
-    openConfirmPopover4(els16.batchCancelSelectedButton, {
+    openConfirmPopover5(els19.batchCancelSelectedButton, {
       title: formatTranslation("batch.cancelTitle", { count: selectedActiveIds.length }),
       message: formatTranslation("batch.cancelMessage"),
       detail: formatTranslation("batch.cancelDetail", { running: runningCount, waiting: waitingCount }),
@@ -35987,13 +38242,13 @@
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || formatTranslation("batch.cancelFailed"));
-      resetBatchMode(state12);
+      resetBatchMode(state15);
       await window.refreshQueue?.();
-      await legacyMethod17("refreshTasks");
+      await legacyMethod20("refreshTasks");
       renderPreview4();
       const summary = data.summary || {};
       const statusType = Number(summary.failed || 0) > 0 ? "error" : "ok";
-      setStatus11(formatTranslation("batch.cancelResult", {
+      setStatus14(formatTranslation("batch.cancelResult", {
         cancelled: Number(summary.cancelled || 0),
         requested: Number(summary.cancellation_requested || 0),
         skipped: Number(summary.skipped || 0),
@@ -36001,11 +38256,11 @@
       }), statusType);
     } catch (error) {
       renderTasks6({ preserveScroll: true });
-      setStatus11(errorMessage3(error, formatTranslation("batch.cancelFailed")), "error");
+      setStatus14(errorMessage3(error, formatTranslation("batch.cancelFailed")), "error");
     }
   }
   async function archiveSelectedTasks() {
-    const ids = state12.batchSelectedTaskIds.slice();
+    const ids = state15.batchSelectedTaskIds.slice();
     if (!ids.length) return;
     const updatedTasks = [];
     try {
@@ -36014,36 +38269,36 @@
         updatedTasks.push(updatedTask);
       }
       updatedTasks.forEach(replaceTask2);
-      if (ids.includes(String(state12.selectedTaskId))) {
-        selectTask(state12, firstVisibleTaskId2());
+      if (ids.includes(String(state15.selectedTaskId))) {
+        selectTask(state15, firstVisibleTaskId2());
       }
-      resetBatchMode(state12);
+      resetBatchMode(state15);
       renderTasks6();
       renderArchiveButton3();
       renderArchiveModal3();
       renderPreview4();
-      setStatus11(formatTranslation("batch.archivedCount", { count: ids.length }), "ok");
+      setStatus14(formatTranslation("batch.archivedCount", { count: ids.length }), "ok");
     } catch (error) {
       updatedTasks.forEach(replaceTask2);
       renderTasks6();
       renderArchiveButton3();
       renderArchiveModal3();
       renderPreview4();
-      setStatus11(errorMessage3(error, formatTranslation("batch.archiveFailed")), "error");
+      setStatus14(errorMessage3(error, formatTranslation("batch.archiveFailed")), "error");
     }
   }
   function openBatchDeleteConfirm() {
     const activeIds = new Set(activeTaskIds());
     const localPendingIds = new Set(
-      state12.tasks.filter((task) => task?.local_pending).map((task) => String(task.task_id || ""))
+      state15.tasks.filter((task) => task?.local_pending).map((task) => String(task.task_id || ""))
     );
-    const deletableTaskIds = state12.batchSelectedTaskIds.map(String).filter((taskId) => !activeIds.has(taskId) && !localPendingIds.has(taskId));
-    const skippedCount = state12.batchSelectedTaskIds.length - deletableTaskIds.length;
+    const deletableTaskIds = state15.batchSelectedTaskIds.map(String).filter((taskId) => !activeIds.has(taskId) && !localPendingIds.has(taskId));
+    const skippedCount = state15.batchSelectedTaskIds.length - deletableTaskIds.length;
     if (!deletableTaskIds.length) {
-      setStatus11(formatTranslation("batch.runningCannotDeleteSelected"), "error");
+      setStatus14(formatTranslation("batch.runningCannotDeleteSelected"), "error");
       return;
     }
-    openConfirmPopover4(els16.batchDeleteButton, {
+    openConfirmPopover5(els19.batchDeleteButton, {
       title: formatTranslation("batch.deleteTitle", { count: deletableTaskIds.length }),
       message: formatTranslation("batch.deleteMessage"),
       detail: skippedCount ? formatTranslation("batch.deleteSkippedDetail", { count: skippedCount }) : "",
@@ -36065,18 +38320,18 @@
       if (!response.ok) throw new Error(data.detail || formatTranslation("batch.deleteFailed"));
       deletedTaskIds.push(...Array.isArray(data.deleted) ? data.deleted.map(String) : []);
       skippedCount += Array.isArray(data.skipped) ? data.skipped.length : 0;
-      removeTasksByIds(state12, deletedTaskIds);
-      if (deletedTaskIds.includes(String(state12.selectedTaskId || ""))) {
-        selectTask(state12, firstVisibleTaskId2());
+      removeTasksByIds(state15, deletedTaskIds);
+      if (deletedTaskIds.includes(String(state15.selectedTaskId || ""))) {
+        selectTask(state15, firstVisibleTaskId2());
       }
-      resetBatchMode(state12);
+      resetBatchMode(state15);
       await runTaskCardRemovalTransition(deletedTaskIds, renderTasks6);
       await refreshTasksAfterDeletion2();
       renderArchiveButton3();
       renderArchiveModal3();
       renderPreview4();
       const skippedText = skippedCount ? formatTranslation("batch.deleteSkippedSuffix", { count: skippedCount }) : "";
-      setStatus11(formatTranslation("batch.deletedCount", { count: deletedTaskIds.length, skipped: skippedText }), "ok");
+      setStatus14(formatTranslation("batch.deletedCount", { count: deletedTaskIds.length, skipped: skippedText }), "ok");
     } catch (error) {
       if (deletedTaskIds.length) {
         await runTaskCardRemovalTransition(deletedTaskIds, renderTasks6);
@@ -36086,21 +38341,21 @@
       renderArchiveButton3();
       renderArchiveModal3();
       renderPreview4();
-      setStatus11(errorMessage3(error, formatTranslation("batch.deleteFailed")), "error");
+      setStatus14(errorMessage3(error, formatTranslation("batch.deleteFailed")), "error");
     }
   }
   function handleTaskListPointerDown(event) {
-    if (!state12.batchMode || !els16.taskList || event.button !== 0) return;
+    if (!state15.batchMode || !els19.taskList || event.button !== 0) return;
     if (event.target.closest("button, input, select, textarea, a")) return;
-    if (!event.target.closest(".task-card[data-task-id]") && event.target !== els16.taskList) return;
-    setBatchSelectionDrag(state12, {
+    if (!event.target.closest(".task-card[data-task-id]") && event.target !== els19.taskList) return;
+    setBatchSelectionDrag(state15, {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       currentX: event.clientX,
       currentY: event.clientY,
       active: false,
-      originSelectedTaskIds: state12.batchSelectedTaskIds.slice(),
+      originSelectedTaskIds: state15.batchSelectedTaskIds.slice(),
       marquee: null
     });
     window.addEventListener("pointermove", handleTaskListPointerMove);
@@ -36108,7 +38363,7 @@
     window.addEventListener("pointercancel", handleTaskListPointerUp);
   }
   function handleTaskListPointerMove(event) {
-    const drag = state12.batchSelectionDrag;
+    const drag = state15.batchSelectionDrag;
     if (!drag || event.pointerId !== drag.pointerId) return;
     drag.currentX = event.clientX;
     drag.currentY = event.clientY;
@@ -36116,8 +38371,8 @@
       const distance = Math.hypot(drag.currentX - drag.startX, drag.currentY - drag.startY);
       if (distance < 6) return;
       drag.active = true;
-      suppressTaskClickAfterDrag(state12, true);
-      els16.taskList?.classList.add("batch-marquee-active");
+      suppressTaskClickAfterDrag(state15, true);
+      els19.taskList?.classList.add("batch-marquee-active");
       drag.marquee = document.createElement("div");
       drag.marquee.className = "batch-selection-marquee";
       document.body.appendChild(drag.marquee);
@@ -36126,7 +38381,7 @@
     updateBatchMarqueeSelection();
   }
   function handleTaskListPointerUp(event) {
-    const drag = state12.batchSelectionDrag;
+    const drag = state15.batchSelectionDrag;
     if (!drag || event.pointerId !== drag.pointerId) return;
     if (drag.active) {
       event.preventDefault();
@@ -36135,7 +38390,7 @@
     finishBatchMarqueeSelection2();
   }
   function updateBatchMarqueeSelection() {
-    const drag = state12.batchSelectionDrag;
+    const drag = state15.batchSelectionDrag;
     if (!drag?.active) return;
     const selectionRect = normalizeSelectionRect(drag.startX, drag.startY, drag.currentX, drag.currentY);
     if (drag.marquee) {
@@ -36145,7 +38400,7 @@
       drag.marquee.style.height = `${selectionRect.height}px`;
     }
     const nextSelectedIds = new Set(drag.originSelectedTaskIds.map(String));
-    els16.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
+    els19.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
       const cardRect = card.getBoundingClientRect();
       if (rectsIntersect(selectionRect, cardRect)) {
         nextSelectedIds.add(String(card.dataset.taskId));
@@ -36156,12 +38411,12 @@
   function applyBatchSelectionPreview(taskIds) {
     const nextIds = taskIds.map(String).filter((id) => id && !isTaskArchived3(id));
     const nextSet = new Set(nextIds);
-    const previous = state12.batchSelectedTaskIds.map(String).sort().join("|");
+    const previous = state15.batchSelectedTaskIds.map(String).sort().join("|");
     const next = nextIds.slice().sort().join("|");
     if (previous === next) return;
-    setBatchSelectedTaskIds(state12, nextIds);
-    setBatchSelectionAnchorTaskId(state12, nextIds.length ? nextIds[nextIds.length - 1] : state12.batchSelectionAnchorTaskId || null);
-    els16.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
+    setBatchSelectedTaskIds(state15, nextIds);
+    setBatchSelectionAnchorTaskId(state15, nextIds.length ? nextIds[nextIds.length - 1] : state15.batchSelectionAnchorTaskId || null);
+    els19.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
       const selected = nextSet.has(String(card.dataset.taskId));
       card.classList.toggle("batch-selected", selected);
       const selectButton = card.querySelector("[data-batch-select-task-id]");
@@ -36187,12 +38442,12 @@
     return selectionRect.left <= cardRect.right && selectionRect.right >= cardRect.left && selectionRect.top <= cardRect.bottom && selectionRect.bottom >= cardRect.top;
   }
   function finishBatchMarqueeSelection2() {
-    const drag = state12.batchSelectionDrag;
+    const drag = state15.batchSelectionDrag;
     if (drag?.marquee) {
       drag.marquee.remove();
     }
-    setBatchSelectionDrag(state12, null);
-    els16.taskList?.classList.remove("batch-marquee-active");
+    setBatchSelectionDrag(state15, null);
+    els19.taskList?.classList.remove("batch-marquee-active");
     window.removeEventListener("pointermove", handleTaskListPointerMove);
     window.removeEventListener("pointerup", handleTaskListPointerUp);
     window.removeEventListener("pointercancel", handleTaskListPointerUp);
@@ -36229,15 +38484,15 @@
   }
 
   // codex_image/webui/frontend/src/task-actions.ts
-  var bridge16 = getLegacyBridge();
-  var state13 = bridge16.state;
-  var els17 = bridge16.els;
+  var bridge19 = getLegacyBridge();
+  var state16 = bridge19.state;
+  var els20 = bridge19.els;
   var TASK_CARD_REMOVING_CLASS = "task-card-removing";
   var TASK_CARD_REMOVAL_FALLBACK_MS = 320;
   var TASK_CARD_REFLOW_DURATION_MS = 180;
   var TASK_CARD_REFLOW_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
   var pendingTaskDeletions = /* @__PURE__ */ new Set();
-  function legacyMethod18(name, ...args) {
+  function legacyMethod21(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -36258,62 +38513,62 @@
   function isTaskActionConflict(error) {
     return error instanceof TaskActionHttpError && error.status === 409;
   }
-  function setStatus12(...args) {
-    return legacyMethod18("setStatus", ...args);
+  function setStatus15(...args) {
+    return legacyMethod21("setStatus", ...args);
   }
   function closePromptPopover6(...args) {
-    return legacyMethod18("closePromptPopover", ...args);
+    return legacyMethod21("closePromptPopover", ...args);
   }
   function setTaskArchiveState3(...args) {
-    return legacyMethod18("setTaskArchiveState", ...args);
+    return legacyMethod21("setTaskArchiveState", ...args);
   }
   function replaceTask3(...args) {
-    return legacyMethod18("replaceTask", ...args);
+    return legacyMethod21("replaceTask", ...args);
   }
   function removeBatchSelectedTaskId3(...args) {
-    return legacyMethod18("removeBatchSelectedTaskId", ...args);
+    return legacyMethod21("removeBatchSelectedTaskId", ...args);
   }
   function firstVisibleTaskId3(...args) {
-    return legacyMethod18("firstVisibleTaskId", ...args);
+    return legacyMethod21("firstVisibleTaskId", ...args);
   }
   function renderTasks7(...args) {
-    return legacyMethod18("renderTasks", ...args);
+    return legacyMethod21("renderTasks", ...args);
   }
   function updateTaskSelectionVisuals2(...args) {
-    return legacyMethod18("updateTaskSelectionVisuals", ...args);
+    return legacyMethod21("updateTaskSelectionVisuals", ...args);
   }
   function renderArchiveButton4(...args) {
-    return legacyMethod18("renderArchiveButton", ...args);
+    return legacyMethod21("renderArchiveButton", ...args);
   }
   function renderArchiveModal4(...args) {
-    return legacyMethod18("renderArchiveModal", ...args);
+    return legacyMethod21("renderArchiveModal", ...args);
   }
   function renderPreview5(...args) {
-    return legacyMethod18("renderPreview", ...args);
+    return legacyMethod21("renderPreview", ...args);
   }
-  function openConfirmPopover5(...args) {
-    return legacyMethod18("openConfirmPopover", ...args);
+  function openConfirmPopover6(...args) {
+    return legacyMethod21("openConfirmPopover", ...args);
   }
   function canRetryFailedTask2(...args) {
-    return legacyMethod18("canRetryFailedTask", ...args);
+    return legacyMethod21("canRetryFailedTask", ...args);
   }
   function canAcceptTaskSuccesses2(...args) {
-    return legacyMethod18("canAcceptTaskSuccesses", ...args);
+    return legacyMethod21("canAcceptTaskSuccesses", ...args);
   }
   function currentApiProviderId2(...args) {
-    return legacyMethod18("currentApiProviderId", ...args);
+    return legacyMethod21("currentApiProviderId", ...args);
   }
   function updateTaskInState3(...args) {
-    return legacyMethod18("updateTaskInState", ...args);
+    return legacyMethod21("updateTaskInState", ...args);
   }
   function captureTaskHistoryLayout3(...args) {
-    return legacyMethod18("captureTaskHistoryLayout", ...args);
+    return legacyMethod21("captureTaskHistoryLayout", ...args);
   }
   function animateTaskHistoryLayout3(...args) {
-    return legacyMethod18("animateTaskHistoryLayout", ...args);
+    return legacyMethod21("animateTaskHistoryLayout", ...args);
   }
   function refreshTasksAfterDeletion3(...args) {
-    return legacyMethod18("refreshTasksAfterDeletion", ...args);
+    return legacyMethod21("refreshTasksAfterDeletion", ...args);
   }
   function taskCardElements() {
     return Array.from(document.querySelectorAll(".task-card[data-task-id]"));
@@ -36421,12 +38676,12 @@
       if (!response.ok || !data.task) return false;
       const updatedTask = data.task;
       updateTaskInState3(updatedTask);
-      state13.selectedTaskId = updatedTask.task_id;
+      state16.selectedTaskId = updatedTask.task_id;
       renderTasks7({ preserveScroll: true });
       renderArchiveButton4();
       renderArchiveModal4();
       renderPreview5(updatedTask);
-      setStatus12(translate("taskActions.updated"), "ok");
+      setStatus15(translate("taskActions.updated"), "ok");
       return true;
     } catch (error) {
       console.warn(error);
@@ -36434,23 +38689,23 @@
     }
   }
   async function archiveTask(taskId) {
-    const task = state13.tasks.find((item) => String(item.task_id) === String(taskId));
+    const task = state16.tasks.find((item) => String(item.task_id) === String(taskId));
     if (!task) return false;
     try {
       const updatedTask = await setTaskArchiveState3(taskId, true);
       replaceTask3(updatedTask);
       removeBatchSelectedTaskId3(taskId);
-      if (String(state13.selectedTaskId) === String(taskId)) {
-        state13.selectedTaskId = firstVisibleTaskId3();
+      if (String(state16.selectedTaskId) === String(taskId)) {
+        state16.selectedTaskId = firstVisibleTaskId3();
       }
       await runTaskCardRemovalTransition2([taskId], renderTasks7, "archive");
       renderArchiveButton4();
       renderArchiveModal4();
       renderPreview5();
-      setStatus12(translate("taskActions.archived"), "ok");
+      setStatus15(translate("taskActions.archived"), "ok");
       return true;
     } catch (error) {
-      setStatus12(errorMessage4(error, translate("taskActions.archiveFailed")), "error");
+      setStatus15(errorMessage4(error, translate("taskActions.archiveFailed")), "error");
       return false;
     }
   }
@@ -36468,10 +38723,10 @@
       renderArchiveButton4();
       renderArchiveModal4();
       renderPreview5();
-      setStatus12(translate("taskActions.deleted"), "ok");
+      setStatus15(translate("taskActions.deleted"), "ok");
       return true;
     } catch (error) {
-      setStatus12(errorMessage4(error, translate("taskActions.deleteFailed")), "error");
+      setStatus15(errorMessage4(error, translate("taskActions.deleteFailed")), "error");
       return false;
     } finally {
       pendingTaskDeletions.delete(taskId);
@@ -36485,18 +38740,18 @@
     if (!response.ok) {
       throw new Error(data.detail || translate("taskActions.deleteFailed"));
     }
-    state13.tasks = state13.tasks.filter((item) => String(item.task_id) !== String(taskId));
+    state16.tasks = state16.tasks.filter((item) => String(item.task_id) !== String(taskId));
     removeBatchSelectedTaskId3(taskId);
-    if (String(state13.selectedTaskId) === String(taskId)) {
-      state13.selectedTaskId = firstVisibleTaskId3();
+    if (String(state16.selectedTaskId) === String(taskId)) {
+      state16.selectedTaskId = firstVisibleTaskId3();
     }
   }
   async function retryFailedTask(taskId) {
     closePromptPopover6();
-    const task = state13.tasks.find((item) => String(item.task_id) === String(taskId));
+    const task = state16.tasks.find((item) => String(item.task_id) === String(taskId));
     if (!task || !canRetryFailedTask2(task)) {
       if (await refreshTaskAfterActionConflict(taskId)) return;
-      setStatus12(translate("taskActions.noRetryableFailedImages"), "error");
+      setStatus15(translate("taskActions.noRetryableFailedImages"), "error");
       return;
     }
     try {
@@ -36508,23 +38763,23 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new TaskActionHttpError(data.detail || translate("taskActions.retryFailedOutputsFailed"), response.status);
       const updatedTask = data.task;
-      state13.tasks = [updatedTask, ...state13.tasks.filter((item) => String(item.task_id) !== String(taskId))];
-      state13.selectedTaskId = updatedTask.task_id;
+      state16.tasks = [updatedTask, ...state16.tasks.filter((item) => String(item.task_id) !== String(taskId))];
+      state16.selectedTaskId = updatedTask.task_id;
       renderTasks7();
       renderPreview5(updatedTask);
       await window.refreshQueue?.();
-      setStatus12(translate("taskActions.requeuedFailedImages"), "ok");
+      setStatus15(translate("taskActions.requeuedFailedImages"), "ok");
     } catch (error) {
       if (isTaskActionConflict(error) && await refreshTaskAfterActionConflict(taskId)) return;
-      setStatus12(errorMessage4(error, translate("taskActions.retryFailedOutputsFailed")), "error");
+      setStatus15(errorMessage4(error, translate("taskActions.retryFailedOutputsFailed")), "error");
     }
   }
   async function acceptTaskSuccesses(taskId) {
     closePromptPopover6();
-    const task = state13.tasks.find((item) => String(item.task_id) === String(taskId));
+    const task = state16.tasks.find((item) => String(item.task_id) === String(taskId));
     if (!task || !canAcceptTaskSuccesses2(task)) {
       if (await refreshTaskAfterActionConflict(taskId)) return;
-      setStatus12(translate("taskActions.noAcceptableSuccessImages"), "error");
+      setStatus15(translate("taskActions.noAcceptableSuccessImages"), "error");
       return;
     }
     try {
@@ -36536,23 +38791,23 @@
       if (!response.ok) throw new TaskActionHttpError(data.detail || translate("taskActions.acceptSuccessesFailed"), response.status);
       const updatedTask = data.task;
       updateTaskInState3(updatedTask);
-      state13.selectedTaskId = updatedTask.task_id;
+      state16.selectedTaskId = updatedTask.task_id;
       renderTasks7({ preserveScroll: true });
       renderArchiveButton4();
       renderArchiveModal4();
       renderPreview5(updatedTask);
-      setStatus12(translate("taskActions.acceptedSuccesses"), "ok");
+      setStatus15(translate("taskActions.acceptedSuccesses"), "ok");
     } catch (error) {
       if (isTaskActionConflict(error) && await refreshTaskAfterActionConflict(taskId)) return;
-      setStatus12(errorMessage4(error, translate("taskActions.acceptSuccessesFailed")), "error");
+      setStatus15(errorMessage4(error, translate("taskActions.acceptSuccessesFailed")), "error");
     }
   }
   async function markTaskViewed2(taskId) {
-    if (!taskId || state13.taskViewedRequestIds.has(String(taskId))) return;
-    const task = state13.tasks.find((item) => String(item.task_id) === String(taskId));
+    if (!taskId || state16.taskViewedRequestIds.has(String(taskId))) return;
+    const task = state16.tasks.find((item) => String(item.task_id) === String(taskId));
     if (!task || task.local_pending) return;
     const beforeStructureKey = taskListStructureKey(task);
-    state13.taskViewedRequestIds.add(String(taskId));
+    state16.taskViewedRequestIds.add(String(taskId));
     const viewedAt = (/* @__PURE__ */ new Date()).toISOString();
     task.viewed_at = viewedAt;
     updateTaskSelectionVisuals2(taskId);
@@ -36579,20 +38834,20 @@
     } catch (error) {
       console.warn(error);
     } finally {
-      state13.taskViewedRequestIds.delete(String(taskId));
+      state16.taskViewedRequestIds.delete(String(taskId));
     }
   }
   function openTaskDeleteConfirm2(anchor, taskId, onCancel) {
     if (isTaskDeletionPending(taskId)) return;
     closePromptPopover6();
-    const task = state13.tasks.find((item) => String(item.task_id) === String(taskId));
+    const task = state16.tasks.find((item) => String(item.task_id) === String(taskId));
     if (!task) return;
     if (task.status === "running" || task.status === "cancelling" || task.local_pending) {
-      setStatus12(translate("taskActions.runningCannotDelete"), "error");
+      setStatus15(translate("taskActions.runningCannotDelete"), "error");
       return;
     }
     const title = task.prompt || task.mode || taskId;
-    openConfirmPopover5(anchor, {
+    openConfirmPopover6(anchor, {
       title: translate("taskActions.deleteTitle"),
       focusCancel: true,
       message: translate("taskActions.deleteMessage"),
@@ -36618,79 +38873,79 @@
   }
 
   // codex_image/webui/frontend/src/task-list-controls.ts
-  var bridge17 = getLegacyBridge();
-  var state14 = bridge17.state;
-  var els18 = bridge17.els;
-  function legacyMethod19(name, ...args) {
+  var bridge20 = getLegacyBridge();
+  var state17 = bridge20.state;
+  var els21 = bridge20.els;
+  function legacyMethod22(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
     }
     return method(...args);
   }
-  var renderTasks8 = () => legacyMethod19("renderTasks");
-  var syncTaskSearchHistoryResults2 = () => legacyMethod19("syncTaskSearchHistoryResults");
-  var setExpandedTaskGroupKey2 = (...args) => legacyMethod19("setExpandedTaskGroupKey", ...args);
-  var scrollExpandedTaskGroupToTop3 = (...args) => legacyMethod19("scrollExpandedTaskGroupToTop", ...args);
-  var captureTaskHistoryLayout4 = (...args) => legacyMethod19("captureTaskHistoryLayout", ...args);
-  var animateTaskHistoryLayout4 = (...args) => legacyMethod19("animateTaskHistoryLayout", ...args);
-  var revealTaskCardAction = (...args) => legacyMethod19("revealTaskCardAction", ...args);
-  var closeOpenTaskCardDrawer = (...args) => legacyMethod19("closeOpenTaskCardDrawer", ...args);
-  var toggleBatchMode2 = (...args) => legacyMethod19("toggleBatchMode", ...args);
-  var toggleBatchTaskSelection2 = (...args) => legacyMethod19("toggleBatchTaskSelection", ...args);
-  var handleBatchTaskShortcutSelection2 = (...args) => legacyMethod19("handleBatchTaskShortcutSelection", ...args);
-  var archiveSelectedTasks2 = (...args) => legacyMethod19("archiveSelectedTasks", ...args);
-  var selectActiveTasksForBatchCancel2 = (...args) => legacyMethod19("selectActiveTasksForBatchCancel", ...args);
-  var selectWaitingTasksForBatch2 = (...args) => legacyMethod19("selectWaitingTasksForBatch", ...args);
-  var openBatchCancelConfirm2 = (...args) => legacyMethod19("openBatchCancelConfirm", ...args);
-  var openBatchDeleteConfirm2 = (...args) => legacyMethod19("openBatchDeleteConfirm", ...args);
-  var selectAllMatchingTasksInExpandedGroup2 = (...args) => legacyMethod19("selectAllMatchingTasksInExpandedGroup", ...args);
-  var handleTaskListPointerDown2 = (...args) => legacyMethod19("handleTaskListPointerDown", ...args);
-  var loadMoreSidebarTaskGroup2 = (...args) => legacyMethod19("loadMoreSidebarTaskGroup", ...args);
-  var closeArchiveModal4 = (...args) => legacyMethod19("closeArchiveModal", ...args);
+  var renderTasks8 = () => legacyMethod22("renderTasks");
+  var syncTaskSearchHistoryResults2 = () => legacyMethod22("syncTaskSearchHistoryResults");
+  var setExpandedTaskGroupKey2 = (...args) => legacyMethod22("setExpandedTaskGroupKey", ...args);
+  var scrollExpandedTaskGroupToTop3 = (...args) => legacyMethod22("scrollExpandedTaskGroupToTop", ...args);
+  var captureTaskHistoryLayout4 = (...args) => legacyMethod22("captureTaskHistoryLayout", ...args);
+  var animateTaskHistoryLayout4 = (...args) => legacyMethod22("animateTaskHistoryLayout", ...args);
+  var revealTaskCardAction = (...args) => legacyMethod22("revealTaskCardAction", ...args);
+  var closeOpenTaskCardDrawer = (...args) => legacyMethod22("closeOpenTaskCardDrawer", ...args);
+  var toggleBatchMode2 = (...args) => legacyMethod22("toggleBatchMode", ...args);
+  var toggleBatchTaskSelection2 = (...args) => legacyMethod22("toggleBatchTaskSelection", ...args);
+  var handleBatchTaskShortcutSelection2 = (...args) => legacyMethod22("handleBatchTaskShortcutSelection", ...args);
+  var archiveSelectedTasks2 = (...args) => legacyMethod22("archiveSelectedTasks", ...args);
+  var selectActiveTasksForBatchCancel2 = (...args) => legacyMethod22("selectActiveTasksForBatchCancel", ...args);
+  var selectWaitingTasksForBatch2 = (...args) => legacyMethod22("selectWaitingTasksForBatch", ...args);
+  var openBatchCancelConfirm2 = (...args) => legacyMethod22("openBatchCancelConfirm", ...args);
+  var openBatchDeleteConfirm2 = (...args) => legacyMethod22("openBatchDeleteConfirm", ...args);
+  var selectAllMatchingTasksInExpandedGroup2 = (...args) => legacyMethod22("selectAllMatchingTasksInExpandedGroup", ...args);
+  var handleTaskListPointerDown2 = (...args) => legacyMethod22("handleTaskListPointerDown", ...args);
+  var loadMoreSidebarTaskGroup2 = (...args) => legacyMethod22("loadMoreSidebarTaskGroup", ...args);
+  var closeArchiveModal4 = (...args) => legacyMethod22("closeArchiveModal", ...args);
   var TASK_SIDEBAR_AUTO_LOAD_THRESHOLD_PX = 320;
   var taskListControlsInitialized = false;
   var taskListControlEventsBound = false;
   var taskSearchAcceptManualInput = false;
   var sidebarTaskGroupAutoLoadScheduled = false;
   function taskFilterControls() {
-    return [els18.taskStatusFilter, els18.taskRatioFilter, els18.taskOrientationFilter, els18.taskPromptFidelityFilter, els18.taskResolutionFilter].filter(Boolean);
+    return [els21.taskStatusFilter, els21.taskRatioFilter, els21.taskOrientationFilter, els21.taskPromptFidelityFilter, els21.taskResolutionFilter].filter(Boolean);
   }
   function activeTaskFilterCount() {
     return taskFilterControls().filter((element2) => Boolean(element2.value)).length;
   }
   function taskSearchHasValue() {
-    return Boolean(String(state14.taskSearchQuery || "").trim());
+    return Boolean(String(state17.taskSearchQuery || "").trim());
   }
   function updateTaskSearchClearButton() {
-    if (!els18.taskSearchClearButton) return;
-    els18.taskSearchClearButton.hidden = !taskSearchHasValue();
+    if (!els21.taskSearchClearButton) return;
+    els21.taskSearchClearButton.hidden = !taskSearchHasValue();
   }
   function clearTaskSearch() {
     if (!taskSearchHasValue()) {
       syncTaskSearchInput();
       return;
     }
-    setTaskSearchQuery(state14, "");
+    setTaskSearchQuery(state17, "");
     taskSearchAcceptManualInput = false;
     setTaskSearchLocked(false);
     syncTaskSearchInput();
     renderTasks8();
     void syncTaskSearchHistoryResults2();
-    els18.taskSearch?.focus({ preventScroll: true });
+    els21.taskSearch?.focus({ preventScroll: true });
   }
   function syncTaskSearchInput() {
-    const input = els18.taskSearch;
+    const input = els21.taskSearch;
     if (!input) {
       updateTaskSearchClearButton();
       return;
     }
-    const nextValue = String(state14.taskSearchQuery || "");
+    const nextValue = String(state17.taskSearchQuery || "");
     if (input.value !== nextValue) input.value = nextValue;
     updateTaskSearchClearButton();
   }
   function setTaskSearchLocked(locked) {
-    const input = els18.taskSearch;
+    const input = els21.taskSearch;
     if (!input) return;
     input.readOnly = locked;
     if (locked) {
@@ -36705,13 +38960,13 @@
     });
   }
   function setTaskFilterPopoverOpen(open) {
-    if (!els18.taskFilterPopover || !els18.taskFilterButton) return;
-    els18.taskFilterPopover.hidden = !open;
-    els18.taskFilterButton.setAttribute("aria-expanded", open ? "true" : "false");
-    els18.taskFilterButton.classList.toggle("is-open", open);
+    if (!els21.taskFilterPopover || !els21.taskFilterButton) return;
+    els21.taskFilterPopover.hidden = !open;
+    els21.taskFilterButton.setAttribute("aria-expanded", open ? "true" : "false");
+    els21.taskFilterButton.classList.toggle("is-open", open);
   }
   function toggleTaskFilterPopover() {
-    setTaskFilterPopoverOpen(Boolean(els18.taskFilterPopover?.hidden));
+    setTaskFilterPopoverOpen(Boolean(els21.taskFilterPopover?.hidden));
   }
   function clearTaskFilters(options = {}) {
     let changed = false;
@@ -36728,46 +38983,46 @@
   }
   function updateTaskFilterSummary() {
     const activeCount = activeTaskFilterCount();
-    if (els18.taskFilterActiveCount) {
-      els18.taskFilterActiveCount.hidden = activeCount === 0;
-      els18.taskFilterActiveCount.textContent = activeCount ? String(activeCount) : "";
+    if (els21.taskFilterActiveCount) {
+      els21.taskFilterActiveCount.hidden = activeCount === 0;
+      els21.taskFilterActiveCount.textContent = activeCount ? String(activeCount) : "";
     }
-    els18.taskFilterButton?.classList.toggle("has-active-filters", activeCount > 0);
-    if (els18.taskFilterClearButton) {
-      els18.taskFilterClearButton.disabled = activeCount === 0;
+    els21.taskFilterButton?.classList.toggle("has-active-filters", activeCount > 0);
+    if (els21.taskFilterClearButton) {
+      els21.taskFilterClearButton.disabled = activeCount === 0;
     }
   }
   function handleTaskFilterKeydown(event) {
-    if (event.key !== "Escape" || els18.taskFilterPopover?.hidden) return;
+    if (event.key !== "Escape" || els21.taskFilterPopover?.hidden) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     setTaskFilterPopoverOpen(false);
-    els18.taskFilterButton?.focus?.();
+    els21.taskFilterButton?.focus?.();
   }
   function bindTaskListControlEvents() {
     if (taskListControlEventsBound) return;
     taskListControlEventsBound = true;
-    els18.archiveModalClose?.addEventListener("click", closeArchiveModal4);
-    els18.archiveModal?.addEventListener("click", (event) => {
-      if (event.target === els18.archiveModal) closeArchiveModal4();
+    els21.archiveModalClose?.addEventListener("click", closeArchiveModal4);
+    els21.archiveModal?.addEventListener("click", (event) => {
+      if (event.target === els21.archiveModal) closeArchiveModal4();
     });
-    els18.batchCancelTasksButton?.addEventListener("click", selectActiveTasksForBatchCancel2);
-    els18.batchManageButton?.addEventListener("click", () => toggleBatchMode2());
-    els18.batchSelectGroupButton?.addEventListener("click", selectAllMatchingTasksInExpandedGroup2);
-    els18.batchSelectWaitingButton?.addEventListener("click", selectWaitingTasksForBatch2);
-    els18.batchArchiveButton?.addEventListener("click", archiveSelectedTasks2);
-    els18.batchCancelSelectedButton?.addEventListener("click", openBatchCancelConfirm2);
-    els18.batchDeleteButton?.addEventListener("click", openBatchDeleteConfirm2);
-    els18.taskSearch?.addEventListener("pointerdown", (event) => {
-      const input = els18.taskSearch;
+    els21.batchCancelTasksButton?.addEventListener("click", selectActiveTasksForBatchCancel2);
+    els21.batchManageButton?.addEventListener("click", () => toggleBatchMode2());
+    els21.batchSelectGroupButton?.addEventListener("click", selectAllMatchingTasksInExpandedGroup2);
+    els21.batchSelectWaitingButton?.addEventListener("click", selectWaitingTasksForBatch2);
+    els21.batchArchiveButton?.addEventListener("click", archiveSelectedTasks2);
+    els21.batchCancelSelectedButton?.addEventListener("click", openBatchCancelConfirm2);
+    els21.batchDeleteButton?.addEventListener("click", openBatchDeleteConfirm2);
+    els21.taskSearch?.addEventListener("pointerdown", (event) => {
+      const input = els21.taskSearch;
       if (!input?.readOnly) return;
       event.preventDefault();
       setTaskSearchLocked(false);
       syncTaskSearchInput();
       input.focus({ preventScroll: true });
     });
-    els18.taskSearch?.addEventListener("keydown", (event) => {
-      const input = els18.taskSearch;
+    els21.taskSearch?.addEventListener("keydown", (event) => {
+      const input = els21.taskSearch;
       if (input?.readOnly && !event.metaKey && !event.ctrlKey && !event.altKey) {
         const key2 = event.key || "";
         const isPrintable = key2.length === 1;
@@ -36778,7 +39033,7 @@
           taskSearchAcceptManualInput = true;
           const nextValue = isClearKey ? "" : key2;
           input.value = nextValue;
-          setTaskSearchQuery(state14, nextValue);
+          setTaskSearchQuery(state17, nextValue);
           updateTaskSearchClearButton();
           renderTasks8();
           void syncTaskSearchHistoryResults2();
@@ -36787,26 +39042,26 @@
       }
       taskSearchAcceptManualInput = true;
     });
-    els18.taskSearch?.addEventListener("paste", () => {
+    els21.taskSearch?.addEventListener("paste", () => {
       taskSearchAcceptManualInput = true;
       setTaskSearchLocked(false);
     });
-    els18.taskSearch?.addEventListener("drop", () => {
+    els21.taskSearch?.addEventListener("drop", () => {
       taskSearchAcceptManualInput = true;
       setTaskSearchLocked(false);
     });
-    els18.taskSearch?.addEventListener("blur", () => {
+    els21.taskSearch?.addEventListener("blur", () => {
       taskSearchAcceptManualInput = false;
       setTaskSearchLocked(true);
     });
-    els18.taskSearch.addEventListener("input", handleTaskSearchInput);
-    els18.taskSearch?.addEventListener("focus", () => {
+    els21.taskSearch.addEventListener("input", handleTaskSearchInput);
+    els21.taskSearch?.addEventListener("focus", () => {
       taskSearchAcceptManualInput = false;
       guardTaskSearchInput();
     });
-    els18.taskSearchClearButton?.addEventListener("click", clearTaskSearch);
-    els18.taskFilterButton?.addEventListener("click", toggleTaskFilterPopover);
-    els18.taskFilterClearButton?.addEventListener("click", () => clearTaskFilters());
+    els21.taskSearchClearButton?.addEventListener("click", clearTaskSearch);
+    els21.taskFilterButton?.addEventListener("click", toggleTaskFilterPopover);
+    els21.taskFilterClearButton?.addEventListener("click", () => clearTaskFilters());
     document.addEventListener("keydown", handleTaskFilterKeydown);
     taskFilterControls().forEach((element2) => {
       element2.addEventListener("change", () => {
@@ -36814,7 +39069,7 @@
         renderTasks8();
       });
     });
-    setTaskSearchQuery(state14, "");
+    setTaskSearchQuery(state17, "");
     taskSearchAcceptManualInput = false;
     setTaskSearchLocked(true);
     syncTaskSearchInput();
@@ -36829,24 +39084,24 @@
       guardTaskSearchInput([120, 360, 900, 1800]);
       return;
     }
-    setTaskSearchQuery(state14, els18.taskSearch?.value || "");
+    setTaskSearchQuery(state17, els21.taskSearch?.value || "");
     updateTaskSearchClearButton();
     renderTasks8();
     void syncTaskSearchHistoryResults2();
   }
   function bindTaskListEvents() {
-    const interactiveRoot = els18.taskHistoryShell || els18.sidebarContent || els18.taskList;
+    const interactiveRoot = els21.taskHistoryShell || els21.sidebarContent || els21.taskList;
     interactiveRoot?.addEventListener("click", handleTaskListClick);
     interactiveRoot?.addEventListener("keydown", handleTaskListKeydown);
-    els18.taskList?.addEventListener("pointerdown", handleTaskListPointerDown2);
-    els18.sidebarContent?.addEventListener("scroll", scheduleSidebarTaskGroupAutoLoad2, { passive: true });
+    els21.taskList?.addEventListener("pointerdown", handleTaskListPointerDown2);
+    els21.sidebarContent?.addEventListener("scroll", scheduleSidebarTaskGroupAutoLoad2, { passive: true });
   }
   function maybeAutoLoadSidebarTaskGroup() {
-    const scroller = els18.sidebarContent;
-    if (!scroller || state14.taskSidebarGroupLoading) return false;
-    const loadMore = els18.taskList?.querySelector?.("[data-load-more-task-group]");
+    const scroller = els21.sidebarContent;
+    if (!scroller || state17.taskSidebarGroupLoading) return false;
+    const loadMore = els21.taskList?.querySelector?.("[data-load-more-task-group]");
     const groupKey = String(loadMore?.dataset?.loadMoreTaskGroup || "");
-    if (!groupKey || String(state14.taskSidebarGroupLoadError || "") === groupKey) return false;
+    if (!groupKey || String(state17.taskSidebarGroupLoadError || "") === groupKey) return false;
     const remaining = Number(scroller.scrollHeight || 0) - Number(scroller.scrollTop || 0) - Number(scroller.clientHeight || 0);
     if (remaining > TASK_SIDEBAR_AUTO_LOAD_THRESHOLD_PX) return false;
     void loadMoreSidebarTaskGroup2(groupKey);
@@ -36861,7 +39116,7 @@
     });
   }
   function taskHistoryInteractiveRoot() {
-    return els18.taskHistoryShell || els18.sidebarContent || els18.taskList;
+    return els21.taskHistoryShell || els21.sidebarContent || els21.taskList;
   }
   function taskNavigationCards() {
     const root = taskHistoryInteractiveRoot();
@@ -36888,8 +39143,8 @@
     const nextCard = cards[nextIndex];
     if (!nextCard) return true;
     focusTaskNavigationCard(nextCard);
-    if (!state14.batchMode) {
-      void legacyMethod19("selectTask", nextCard.dataset.taskId);
+    if (!state17.batchMode) {
+      void legacyMethod22("selectTask", nextCard.dataset.taskId);
     }
     return true;
   }
@@ -36908,8 +39163,8 @@
     commitExpandedTaskGroupKey(nextKey);
   }
   function handleTaskListClick(event) {
-    if (state14.suppressTaskClickAfterDrag) {
-      suppressTaskClickAfterDrag(state14, false);
+    if (state17.suppressTaskClickAfterDrag) {
+      suppressTaskClickAfterDrag(state17, false);
       event.preventDefault();
       event.stopPropagation();
       return;
@@ -36935,8 +39190,8 @@
     if (activeGroupToggle) {
       event.stopPropagation();
       const previousLayout = captureTaskHistoryLayout4();
-      toggleActiveTaskGroupCollapsed(state14);
-      invalidateTasksRenderKey(state14);
+      toggleActiveTaskGroupCollapsed(state17);
+      invalidateTasksRenderKey(state17);
       renderTasks8();
       animateTaskHistoryLayout4(previousLayout);
       return;
@@ -36956,11 +39211,11 @@
       return;
     }
     if (handleBatchTaskShortcutSelection2(card.dataset.taskId, event)) return;
-    if (state14.batchMode) {
+    if (state17.batchMode) {
       toggleBatchTaskSelection2(card.dataset.taskId);
       return;
     }
-    legacyMethod19("selectTask", card.dataset.taskId);
+    legacyMethod22("selectTask", card.dataset.taskId);
   }
   function handleTaskListKeydown(event) {
     if (isTaskListKeyboardInputTarget(event.target)) return;
@@ -36968,7 +39223,7 @@
     const root = taskHistoryInteractiveRoot();
     if (!card || !root?.contains(card)) return;
     if (handleTaskCardArrowNavigation(card, event)) return;
-    if (event.key === "Delete" && !state14.batchMode) {
+    if (event.key === "Delete" && !state17.batchMode) {
       const action = card.dataset.taskSwipeNegativeAction;
       if (!action) return;
       event.preventDefault();
@@ -36979,10 +39234,10 @@
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
     if (handleBatchTaskShortcutSelection2(card.dataset.taskId, event)) return;
-    if (state14.batchMode) {
+    if (state17.batchMode) {
       toggleBatchTaskSelection2(card.dataset.taskId);
     } else {
-      legacyMethod19("selectTask", card.dataset.taskId);
+      legacyMethod22("selectTask", card.dataset.taskId);
     }
   }
   function initTaskListControlsFeature() {
@@ -37005,14 +39260,14 @@
   }
 
   // codex_image/webui/frontend/src/task-card-swipe.ts
-  var bridge18 = getLegacyBridge();
-  var state15 = bridge18.state;
-  var els19 = bridge18.els;
+  var bridge21 = getLegacyBridge();
+  var state18 = bridge21.state;
+  var els22 = bridge21.els;
   var TASK_CARD_SWIPE_SETTLE_MS = 180;
   var taskCardSwipeInitialized = false;
   var activeSwipe = null;
   var openTaskCard = null;
-  function legacyMethod20(name, ...args) {
+  function legacyMethod23(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -37020,7 +39275,7 @@
     return method(...args);
   }
   function taskCardSwipeRoot() {
-    return els19.taskHistoryShell || els19.sidebarContent || els19.taskList;
+    return els22.taskHistoryShell || els22.sidebarContent || els22.taskList;
   }
   function eventTargetElement2(event) {
     return event.target instanceof Element ? event.target : null;
@@ -37132,15 +39387,15 @@
     return Array.from(root.querySelectorAll('.task-card[data-task-swipe-enabled="true"]')).find((card) => String(card.dataset.taskId || "") === normalizedTaskId) || null;
   }
   function revealTaskCardAction2(taskId, action, focusAction = false) {
-    if (state15.batchMode) return false;
+    if (state18.batchMode) return false;
     const card = taskCardById(taskId);
     if (!card || card.classList.contains("task-card-removing")) return false;
     return openTaskCardDrawer(card, action, focusAction);
   }
   function suppressClickAfterTaskCardSwipe() {
-    state15.suppressTaskClickAfterDrag = true;
+    state18.suppressTaskClickAfterDrag = true;
     window.setTimeout(() => {
-      state15.suppressTaskClickAfterDrag = false;
+      state18.suppressTaskClickAfterDrag = false;
     }, 0);
   }
   function stopTaskCardSwipeTracking(swipe, options = {}) {
@@ -37200,7 +39455,7 @@
       return;
     }
     if (action === "delete") {
-      legacyMethod20("openTaskDeleteConfirm", button, taskId);
+      legacyMethod23("openTaskDeleteConfirm", button, taskId);
       return;
     }
     card.classList.add("task-card-action-pending");
@@ -37209,7 +39464,7 @@
     setTaskCardActionAvailability(card, null);
     if (openTaskCard === card) openTaskCard = null;
     try {
-      const succeeded = action === "archive" ? await legacyMethod20("archiveTask", taskId) : action === "promote" ? await promoteQueueTask(taskId) : action === "cancel" ? await performCancelWaitingTask(taskId) : false;
+      const succeeded = action === "archive" ? await legacyMethod23("archiveTask", taskId) : action === "promote" ? await promoteQueueTask(taskId) : action === "cancel" ? await performCancelWaitingTask(taskId) : false;
       if (succeeded === false && card.isConnected) {
         card.classList.remove("task-card-action-pending");
         card.removeAttribute("data-task-action-pending");
@@ -37229,7 +39484,7 @@
     }
   }
   function handleTaskCardSwipePointerDown(event) {
-    if (state15.batchMode) return;
+    if (state18.batchMode) return;
     if (!event.isPrimary) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     const target = eventTargetElement2(event);
@@ -37399,9 +39654,9 @@
   }
 
   // codex_image/webui/frontend/src/task-list-queue-controls.ts
-  var bridge19 = getLegacyBridge();
-  var state16 = bridge19.state;
-  var els20 = bridge19.els;
+  var bridge22 = getLegacyBridge();
+  var state19 = bridge22.state;
+  var els23 = bridge22.els;
   var TASK_QUEUE_AUTOSCROLL_EDGE_PX = 32;
   var TASK_QUEUE_AUTOSCROLL_STEP_PX = 12;
   var TASK_QUEUE_TOUCH_MOVE_OPTIONS = { passive: false };
@@ -37412,7 +39667,7 @@
     return event.target instanceof Element ? event.target : null;
   }
   function taskListQueueControlRoots() {
-    return [els20.taskActiveList, els20.taskList].filter((root) => root instanceof HTMLElement);
+    return [els23.taskActiveList, els23.taskList].filter((root) => root instanceof HTMLElement);
   }
   function bindTaskListQueueControls() {
     if (taskListQueueControlsBound) return;
@@ -37479,9 +39734,9 @@
     document.querySelectorAll(".task-queue-reorder-hint").forEach((hint) => hint.remove());
   }
   function suppressTaskClickAfterQueueReorder() {
-    suppressTaskClickAfterDrag(state16, true);
+    suppressTaskClickAfterDrag(state19, true);
     window.setTimeout(() => {
-      suppressTaskClickAfterDrag(state16, false);
+      suppressTaskClickAfterDrag(state19, false);
     }, 0);
   }
   function clearQueueReorderHoldTimer(pointer) {
@@ -37522,7 +39777,7 @@
     releaseQueueReorderPointerCapture(pointer);
   }
   function queueReorderCardFromEvent(event) {
-    if (state16.batchMode || !event.isPrimary) return null;
+    if (state19.batchMode || !event.isPrimary) return null;
     if (event.pointerType === "mouse" && event.button !== 0) return null;
     const target = eventTargetElement3(event);
     if (!target || target.closest("button, input, select, textarea, a")) return null;
@@ -37551,7 +39806,7 @@
   function rollbackQueueReorderStart(pointer) {
     const { card, placeholder, section } = pointer;
     pointer.active = false;
-    setQueueDragTaskId(state16, null);
+    setQueueDragTaskId(state19, null);
     if (section && placeholder?.isConnected) {
       section.insertBefore(card, placeholder);
       placeholder.remove();
@@ -37565,8 +39820,8 @@
   }
   function beginQueueReorder(pointer) {
     const section = waitingQueueSectionItems();
-    const dragLayer = els20.taskQueueDragLayer;
-    const sidebar = els20.sidebar;
+    const dragLayer = els23.taskQueueDragLayer;
+    const sidebar = els23.sidebar;
     if (!section || pointer.card.parentElement !== section || !(dragLayer instanceof HTMLElement) || !(sidebar instanceof HTMLElement)) return false;
     getLegacyBridge().methods.cancelActiveTaskCardSwipeTracking?.({ releaseCapture: false });
     getLegacyBridge().methods.closeOpenTaskCardDrawer?.({ immediate: true });
@@ -37591,7 +39846,7 @@
       dragLayer.append(pointer.card);
       section.classList.add("task-queue-reordering");
       pointer.active = true;
-      setQueueDragTaskId(state16, String(pointer.card.dataset.queueTaskId || ""));
+      setQueueDragTaskId(state19, String(pointer.card.dataset.queueTaskId || ""));
       dismissQueueReorderHint();
       return true;
     } catch {
@@ -37648,7 +39903,7 @@
     }
     clearDraggedQueueCardStyles(card);
     section?.classList.remove("task-queue-reordering");
-    setQueueDragTaskId(state16, null);
+    setQueueDragTaskId(state19, null);
     suppressTaskClickAfterQueueReorder();
     if (!commit) {
       if (pointer.originalOrder.length && !sameQueueOrder(pointer.originalOrder, waitingQueueDomOrder())) {
@@ -37660,15 +39915,15 @@
       return;
     }
     const visibleReorderedIds = waitingQueueDomOrder();
-    const currentWaitingIds = (state16.queue.waiting || []).map((task) => String(task.task_id || "")).filter(Boolean);
+    const currentWaitingIds = (state19.queue.waiting || []).map((task) => String(task.task_id || "")).filter(Boolean);
     const reorderedIds = mergeTaskQueueReorderIds(currentWaitingIds, visibleReorderedIds);
     if (reorderedIds.length && !sameQueueOrder(currentWaitingIds, reorderedIds)) {
       const waitingById = new Map(
-        (state16.queue.waiting || []).map((task) => [String(task.task_id || ""), task])
+        (state19.queue.waiting || []).map((task) => [String(task.task_id || ""), task])
       );
-      reorderWaitingQueueTasks(state16, reorderedIds.map((taskId) => waitingById.get(taskId)).filter(Boolean));
+      reorderWaitingQueueTasks(state19, reorderedIds.map((taskId) => waitingById.get(taskId)).filter(Boolean));
       getLegacyBridge().methods.discardDeferredActiveTaskGroupRender?.();
-      invalidateTasksRenderKey(state16);
+      invalidateTasksRenderKey(state19);
       getLegacyBridge().methods.renderTasks?.({ preserveScroll: true });
       void reorderQueue(reorderedIds);
       return;
@@ -37806,35 +40061,35 @@
   }
 
   // codex_image/webui/frontend/src/task-context-menu.ts
-  var bridge20 = getLegacyBridge();
-  var state17 = bridge20.state;
-  var els21 = bridge20.els;
+  var bridge23 = getLegacyBridge();
+  var state20 = bridge23.state;
+  var els24 = bridge23.els;
   var taskContextMenuInitialized = false;
   var taskContextMenuEventsBound = false;
   var taskContextMenuEl = null;
   var taskContextMenuCard = null;
   var taskListMutationObserver = null;
-  function legacyMethod21(name, ...args) {
+  function legacyMethod24(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
     }
     return method(...args);
   }
-  function escapeHtml9(...args) {
-    return legacyMethod21("escapeHtml", ...args);
+  function escapeHtml12(...args) {
+    return legacyMethod24("escapeHtml", ...args);
   }
-  function setStatus13(...args) {
-    return legacyMethod21("setStatus", ...args);
+  function setStatus16(...args) {
+    return legacyMethod24("setStatus", ...args);
   }
   function closePromptPopover7(...args) {
-    return legacyMethod21("closePromptPopover", ...args);
+    return legacyMethod24("closePromptPopover", ...args);
   }
   function selectTask2(...args) {
-    return legacyMethod21("selectTask", ...args);
+    return legacyMethod24("selectTask", ...args);
   }
   function revealTaskCardAction3(...args) {
-    return legacyMethod21("revealTaskCardAction", ...args);
+    return legacyMethod24("revealTaskCardAction", ...args);
   }
   function bindTaskContextMenuEvents() {
     if (taskContextMenuEventsBound) return;
@@ -37862,14 +40117,14 @@
     }
   }
   function taskContextMenuRoots() {
-    return [els21.taskActiveList, els21.taskList].filter((root) => root instanceof HTMLElement);
+    return [els24.taskActiveList, els24.taskList].filter((root) => root instanceof HTMLElement);
   }
   function taskContextMenuContains(card) {
     return taskContextMenuRoots().some((root) => root.contains(card));
   }
   function restoreTaskContextFocus(taskId) {
     const focusCard = () => {
-      const card = legacyMethod21("taskCardElement", taskId);
+      const card = legacyMethod24("taskCardElement", taskId);
       if (!card?.getClientRects().length || card.closest("[inert]")) return false;
       card.focus({ preventScroll: true });
       return document.activeElement === card;
@@ -37957,8 +40212,8 @@
   function taskContextMenuHtml(task) {
     const hasOutput = taskHasOutput(task);
     const queueSection = taskContextQueueSection(task);
-    const waitingIndex = queueSection === "waiting" ? (state17.queue.waiting || []).findIndex((item) => String(item?.task_id || "") === String(task?.task_id || "")) : -1;
-    const waitingCount = (state17.queue.waiting || []).length;
+    const waitingIndex = queueSection === "waiting" ? (state20.queue.waiting || []).findIndex((item) => String(item?.task_id || "") === String(task?.task_id || "")) : -1;
+    const waitingCount = (state20.queue.waiting || []).length;
     const lifecycleActions = queueSection === "running" ? taskContextButton("stop", translate("action.stop"), task.status === "cancelling", true) : queueSection === "waiting" ? [
       taskContextButton("move-up", translate("queue.moveUpTitle"), waitingIndex <= 0),
       taskContextButton("move-down", translate("queue.moveDownTitle"), waitingIndex < 0 || waitingIndex >= waitingCount - 1),
@@ -37984,10 +40239,10 @@
   }
   function taskContextQueueSection(task) {
     const taskId = String(task?.task_id || "");
-    if ((state17.queue.running || []).some((item) => String(item?.task_id || "") === taskId)) {
+    if ((state20.queue.running || []).some((item) => String(item?.task_id || "") === taskId)) {
       return "running";
     }
-    if ((state17.queue.waiting || []).some((item) => String(item?.task_id || "") === taskId)) {
+    if ((state20.queue.waiting || []).some((item) => String(item?.task_id || "") === taskId)) {
       return "waiting";
     }
     if (["running", "cancelling"].includes(String(task?.status || ""))) return "running";
@@ -37997,7 +40252,7 @@
   function taskContextButton(action, label, disabled = false, danger = false) {
     const disabledAttr = disabled ? " disabled" : "";
     const dangerClass = danger ? " danger" : "";
-    return `<button class="task-context-menu-button${dangerClass}" type="button" role="menuitem" data-task-context-action="${action}"${disabledAttr}>${escapeHtml9(label)}</button>`;
+    return `<button class="task-context-menu-button${dangerClass}" type="button" role="menuitem" data-task-context-action="${action}"${disabledAttr}>${escapeHtml12(label)}</button>`;
   }
   function bindTaskContextMenuActionEvents(menu) {
     menu.querySelectorAll("[data-task-context-action]").forEach((button) => {
@@ -38020,9 +40275,9 @@
     if (action === "delete") {
       const card = taskContextMenuCard;
       closeTaskContextMenu();
-      if (!card?.isConnected || state17.batchMode || card.dataset.taskSwipeNegativeAction !== "delete" || card.classList.contains("task-card-removing") || card.classList.contains("task-card-action-pending")) return;
-      legacyMethod21("closeOpenTaskCardDrawer");
-      legacyMethod21("openTaskDeleteConfirm", card, taskId, () => restoreTaskContextFocus(taskId));
+      if (!card?.isConnected || state20.batchMode || card.dataset.taskSwipeNegativeAction !== "delete" || card.classList.contains("task-card-removing") || card.classList.contains("task-card-action-pending")) return;
+      legacyMethod24("closeOpenTaskCardDrawer");
+      legacyMethod24("openTaskDeleteConfirm", card, taskId, () => restoreTaskContextFocus(taskId));
       return;
     }
     if (["archive", "stop", "promote", "cancel"].includes(action)) {
@@ -38041,18 +40296,18 @@
         await selectTask2(taskId);
       } else if (action === "copy-id") {
         await copyText(taskId);
-        setStatus13(translate("taskContext.idCopied"), "ok");
+        setStatus16(translate("taskContext.idCopied"), "ok");
       } else if (action === "copy-prompt") {
         const detailedTask = await ensureTaskContextTaskDetail(taskId, task);
         const prompt = taskPromptText(detailedTask);
         if (!prompt) throw new Error(translate("taskContext.noPrompt"));
         await copyText(prompt);
-        setStatus13(translate("taskContext.promptCopied"), "ok");
+        setStatus16(translate("taskContext.promptCopied"), "ok");
       } else if (action === "reveal-output") {
         await revealTaskOutputDirectory(taskId);
       }
     } catch (error) {
-      setStatus13(errorMessage5(error, translate("taskContext.actionFailed")), "error");
+      setStatus16(errorMessage5(error, translate("taskContext.actionFailed")), "error");
     }
   }
   async function revealTaskOutputDirectory(taskId) {
@@ -38062,7 +40317,7 @@
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || translate("taskContext.revealFailed"));
-    setStatus13(translate("taskContext.revealOpened"), "ok");
+    setStatus16(translate("taskContext.revealOpened"), "ok");
   }
   async function copyText(text) {
     if (navigator.clipboard?.writeText) {
@@ -38080,7 +40335,7 @@
     input.remove();
   }
   function taskById(taskId) {
-    return state17.tasks.find((item) => String(item.task_id) === String(taskId));
+    return state20.tasks.find((item) => String(item.task_id) === String(taskId));
   }
   function taskCanCopyPrompt(task) {
     return Boolean(task?.summary_only || taskPromptText(task));
@@ -38098,11 +40353,11 @@
   }
   function replaceTaskInState(taskId, task) {
     if (!task?.task_id) return task;
-    const index = state17.tasks.findIndex((item) => String(item.task_id) === String(taskId));
+    const index = state20.tasks.findIndex((item) => String(item.task_id) === String(taskId));
     if (index >= 0) {
-      state17.tasks.splice(index, 1, task);
+      state20.tasks.splice(index, 1, task);
     } else {
-      state17.tasks.unshift(task);
+      state20.tasks.unshift(task);
     }
     return task;
   }
@@ -38119,12 +40374,12 @@
     menu.style.top = "0px";
     const width = menu.offsetWidth;
     const height = menu.offsetHeight;
-    const left = clamp(clientX, margin, Math.max(margin, window.innerWidth - width - margin));
-    const top = clamp(clientY, margin, Math.max(margin, window.innerHeight - height - margin));
+    const left = clamp2(clientX, margin, Math.max(margin, window.innerWidth - width - margin));
+    const top = clamp2(clientY, margin, Math.max(margin, window.innerHeight - height - margin));
     menu.style.left = `${left}px`;
     menu.style.top = `${top}px`;
   }
-  function clamp(value, min, max) {
+  function clamp2(value, min, max) {
     return Math.min(Math.max(value, min), max);
   }
   function eventTargetElement4(event) {
@@ -38145,86 +40400,86 @@
   }
 
   // codex_image/webui/frontend/src/task-selection.ts
-  var bridge21 = getLegacyBridge();
-  var state18 = bridge21.state;
-  var els22 = bridge21.els;
+  var bridge24 = getLegacyBridge();
+  var state21 = bridge24.state;
+  var els25 = bridge24.els;
   var taskSelectionInitialized = false;
   var HISTORY_TASK_REUSE_HANDOFF_KEY = "codex-image-history-task-reuse-handoff";
   var selectedTaskDetailRequestSeq = 0;
-  function legacyMethod22(name, ...args) {
+  function legacyMethod25(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
     }
     return method(...args);
   }
-  function setStatus14(message, type) {
-    legacyMethod22("setStatus", message, type);
+  function setStatus17(message, type) {
+    legacyMethod25("setStatus", message, type);
   }
   function closePromptPopover8() {
-    legacyMethod22("closePromptPopover");
+    legacyMethod25("closePromptPopover");
   }
   function markTaskViewed3(taskId) {
-    return legacyMethod22("markTaskViewed", taskId);
+    return legacyMethod25("markTaskViewed", taskId);
   }
   function applyTaskToForm(task, options = {}) {
-    legacyMethod22("applyTaskToForm", task, options);
+    legacyMethod25("applyTaskToForm", task, options);
   }
   function updateTaskSelectionVisuals3(taskId) {
-    legacyMethod22("updateTaskSelectionVisuals", taskId);
+    legacyMethod25("updateTaskSelectionVisuals", taskId);
   }
   function renderPreview6(task) {
-    legacyMethod22("renderPreview", task);
+    legacyMethod25("renderPreview", task);
   }
   function taskRequestPreviewPayload(task) {
-    return legacyMethod22("taskRequestPreviewPayload", task);
+    return legacyMethod25("taskRequestPreviewPayload", task);
   }
   function revokeUploadPreviewUrls2(sources) {
-    legacyMethod22("revokeUploadPreviewUrls", sources);
+    legacyMethod25("revokeUploadPreviewUrls", sources);
   }
-  function renderImageStrip3() {
-    legacyMethod22("renderImageStrip");
+  function renderImageStrip4() {
+    legacyMethod25("renderImageStrip");
   }
-  function updateRequestPreview6() {
-    legacyMethod22("updateRequestPreview");
+  function updateRequestPreview8() {
+    legacyMethod25("updateRequestPreview");
   }
   function taskInputUrls2(task) {
-    return legacyMethod22("taskInputUrls", task);
+    return legacyMethod25("taskInputUrls", task);
   }
   function taskOutputUrls4(task) {
-    return legacyMethod22("taskOutputUrls", task);
+    return legacyMethod25("taskOutputUrls", task);
   }
   function uploadSource(file) {
-    return legacyMethod22("uploadSource", file);
+    return legacyMethod25("uploadSource", file);
   }
   function gallerySource(item) {
-    return legacyMethod22("gallerySource", item);
+    return legacyMethod25("gallerySource", item);
   }
   function assetSource(item) {
-    return legacyMethod22("assetSource", item);
+    return legacyMethod25("assetSource", item);
   }
   function inspectTaskParameters(task) {
-    legacyMethod22("inspectTaskParameters", task);
+    legacyMethod25("inspectTaskParameters", task);
   }
   function clearTaskParameterInspection2() {
-    legacyMethod22("clearTaskParameterInspection");
+    legacyMethod25("clearTaskParameterInspection");
   }
   function renderTasks9(options = {}) {
-    legacyMethod22("renderTasks", options);
+    legacyMethod25("renderTasks", options);
   }
   function revealHistoryTaskInSidebar2(task) {
-    return legacyMethod22("revealHistoryTaskInSidebar", task);
+    return legacyMethod25("revealHistoryTaskInSidebar", task);
   }
   function applyTaskToFormWithOutputLock(task) {
-    const outputSettingsLocked = Boolean(legacyMethod22("isOutputSettingsLocked"));
-    const outputView = taskOutputSettingsView(task, String(state18.selectedModelId || ""), outputSettingsLocked, state18.generationCatalog);
+    const outputSettingsLocked = Boolean(legacyMethod25("isOutputSettingsLocked"));
+    const outputView = taskOutputSettingsView(task, String(state21.selectedModelId || ""), outputSettingsLocked, state21.generationCatalog);
     applyTaskToForm(task, {
       preserveOutputSettings: outputView !== "editor",
       preserveComposer: false
     });
     if (outputView === "locked-summary") {
       clearTaskParameterInspection2();
-      legacyMethod22("showTaskOutputSettings", task);
+      legacyMethod25("showTaskOutputSettings", task);
       return;
     }
     if (outputView === "parameter-inspector") {
@@ -38232,16 +40487,16 @@
       return;
     }
     clearTaskParameterInspection2();
-    legacyMethod22("showLockedOutputSettings");
+    legacyMethod25("showLockedOutputSettings");
   }
   function selectedTaskInputRestoreCurrent(taskId, restoreSeq) {
     if (restoreSeq == null) return true;
-    return state18.taskInputRestoreSeq === restoreSeq && String(state18.selectedTaskId) === String(taskId);
+    return state21.taskInputRestoreSeq === restoreSeq && String(state21.selectedTaskId) === String(taskId);
   }
   function applySelectedTaskRequestPreview(task) {
     const requestPayload = taskRequestPreviewPayload(task);
-    if (requestPayload && els22.requestJson) {
-      els22.requestJson.textContent = JSON.stringify(requestPayload, null, 2);
+    if (requestPayload && els25.requestJson) {
+      els25.requestJson.textContent = JSON.stringify(requestPayload, null, 2);
     }
   }
   function applyTaskInputRestoreSources(sources, taskId, restoreSeq) {
@@ -38249,10 +40504,10 @@
       revokeUploadPreviewUrls2(sources);
       return false;
     }
-    revokeUploadPreviewUrls2(state18.images);
-    state18.images = sources.filter(Boolean);
-    renderImageStrip3();
-    updateRequestPreview6();
+    revokeUploadPreviewUrls2(state21.images);
+    state21.images = sources.filter(Boolean);
+    renderImageStrip4();
+    updateRequestPreview8();
     return true;
   }
   function renderSelectedTask(task, taskId) {
@@ -38262,9 +40517,9 @@
     renderPreview6(task);
     if (wasBrowsingTasks) getLegacyBridge().methods.showMobilePreview?.();
     if (task.status === "failed") {
-      setStatus14(taskRecoveryMessage(task), "error");
+      setStatus17(taskRecoveryMessage(task), "error");
     } else if (!["running", "cancelling"].includes(String(task.status || ""))) {
-      setStatus14(formatTranslation("status.loadedTask", { taskId }), "ok");
+      setStatus17(formatTranslation("status.loadedTask", { taskId }), "ok");
     }
   }
   function isLegacyOutputInputUrl2(url) {
@@ -38291,22 +40546,22 @@
     if (!response.ok) throw new Error(data.detail || translate("notifications.taskMissing"));
     return data.task;
   }
-  async function ensureSelectedTaskDetail2(taskId = state18.selectedTaskId, { signal } = {}) {
+  async function ensureSelectedTaskDetail2(taskId = state21.selectedTaskId, { signal } = {}) {
     const normalizedTaskId = String(taskId || "").trim();
     if (!normalizedTaskId) return null;
-    const task = state18.tasks.find((item) => String(item.task_id) === normalizedTaskId);
+    const task = state21.tasks.find((item) => String(item.task_id) === normalizedTaskId);
     if (!task) return null;
     if (!task.summary_only) return task;
     const detailSeq = ++selectedTaskDetailRequestSeq;
     return loadCurrentTaskDetail(normalizedTaskId, {
       signal,
-      isCurrent: () => detailSeq === selectedTaskDetailRequestSeq && String(state18.selectedTaskId) === normalizedTaskId
+      isCurrent: () => detailSeq === selectedTaskDetailRequestSeq && String(state21.selectedTaskId) === normalizedTaskId
     });
   }
   async function loadCurrentTaskDetail(taskId, { signal, isCurrent }) {
     for (let attempt = 0; attempt < 2 && isCurrent(); attempt += 1) {
       signal?.throwIfAborted();
-      const expectedTask = state18.tasks.find((item) => String(item.task_id) === String(taskId));
+      const expectedTask = state21.tasks.find((item) => String(item.task_id) === String(taskId));
       if (!expectedTask || !expectedTask.summary_only) return expectedTask;
       const fullTask = await loadFullTaskDetail(taskId, { signal });
       if (!isCurrent()) return null;
@@ -38318,12 +40573,12 @@
   }
   function replaceSelectedTaskDetail(taskId, task, expectedTask) {
     if (!task?.task_id) return task;
-    const index = state18.tasks.findIndex((item) => String(item.task_id) === String(taskId));
+    const index = state21.tasks.findIndex((item) => String(item.task_id) === String(taskId));
     if (index < 0) return null;
-    const current = state18.tasks[index];
+    const current = state21.tasks[index];
     const sameSummaryVersion = current.summary_only && current.updated_at && current.updated_at === task.updated_at && current.status === task.status;
     if (current !== expectedTask && !sameSummaryVersion || taskUpdateIsOlder(current, task)) return current;
-    replaceTaskAt(state18, index, task);
+    replaceTaskAt(state21, index, task);
     return task;
   }
   async function restoreTaskReferenceFiles(task, options = {}) {
@@ -38331,13 +40586,13 @@
     const restoreSeq = options.restoreSeq;
     const referenceFiles = Array.isArray(task?.reference_files) ? task.reference_files : [];
     if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return false;
-    state18.referenceFiles = [];
-    legacyMethod22("renderReferenceFiles");
+    state21.referenceFiles = [];
+    legacyMethod25("renderReferenceFiles");
     if (!referenceFiles.length) {
-      updateRequestPreview6();
+      updateRequestPreview8();
       return true;
     }
-    state18.referenceFiles = referenceFiles.map((item) => ({
+    state21.referenceFiles = referenceFiles.map((item) => ({
       kind: "asset",
       id: String(item?.id || item?.reference_file_id || ""),
       filename: String(item?.filename || ""),
@@ -38346,8 +40601,8 @@
       family: item?.family,
       missing: Boolean(item?.missing)
     })).filter((item) => item.id && ["pdf", "spreadsheet", "document", "text"].includes(item.family));
-    legacyMethod22("renderReferenceFiles");
-    updateRequestPreview6();
+    legacyMethod25("renderReferenceFiles");
+    updateRequestPreview8();
     return true;
   }
   async function fetchHistoryInputBlob(candidateUrls, sourceUrl) {
@@ -38385,7 +40640,7 @@
       let uploadInputIndex = 0;
       const uploadSources = task.input_sources.filter((source) => source?.kind === "upload" && source.image_url);
       if (uploadSources.length && selectedTaskInputRestoreCurrent(taskId, restoreSeq)) {
-        setStatus14(translate("status.loadingHistoryInputs"), "");
+        setStatus17(translate("status.loadingHistoryInputs"), "");
       }
       try {
         for (const [index, source] of task.input_sources.entries()) {
@@ -38421,7 +40676,7 @@
       return restoreWithMarkup(gallerySources);
     }
     if (selectedTaskInputRestoreCurrent(taskId, restoreSeq)) {
-      setStatus14(translate("status.loadingHistoryInputs"), "");
+      setStatus17(translate("status.loadingHistoryInputs"), "");
     }
     const inputNames = Array.isArray(task.input_files) ? task.input_files : [];
     const files = [];
@@ -38448,20 +40703,20 @@
   async function selectTask3(taskId) {
     closePromptPopover8();
     const leavingHistoryReveal = Boolean(
-      state18.historyTaskReveal && String(state18.historyTaskReveal.taskId || "") !== String(taskId || "")
+      state21.historyTaskReveal && String(state21.historyTaskReveal.taskId || "") !== String(taskId || "")
     );
     if (leavingHistoryReveal) {
-      invalidateHistoryTaskReveal(state18);
-      invalidateTasksRenderKey(state18);
+      invalidateHistoryTaskReveal(state21);
+      invalidateTasksRenderKey(state21);
     }
-    selectTask(state18, taskId);
+    selectTask(state21, taskId);
     if (leavingHistoryReveal) renderTasks9({ preserveScroll: true });
-    let task = state18.tasks.find((item) => String(item.task_id) === String(taskId));
+    let task = state21.tasks.find((item) => String(item.task_id) === String(taskId));
     if (!task) return;
     if (task.summary_only) {
-      const detailSeq = ++state18.taskInputRestoreSeq;
+      const detailSeq = ++state21.taskInputRestoreSeq;
       updateTaskSelectionVisuals3(taskId);
-      setStatus14(translate("status.loadingHistoryInputs"), "");
+      setStatus17(translate("status.loadingHistoryInputs"), "");
       try {
         task = await loadCurrentTaskDetail(taskId, {
           isCurrent: () => selectedTaskInputRestoreCurrent(taskId, detailSeq)
@@ -38469,15 +40724,15 @@
         if (!task) return;
       } catch (error) {
         if (!selectedTaskInputRestoreCurrent(taskId, detailSeq)) return;
-        setStatus14(error.message || translate("notifications.taskMissing"), "error");
+        setStatus17(error.message || translate("notifications.taskMissing"), "error");
         return;
       }
     }
-    const restoreSeq = ++state18.taskInputRestoreSeq;
+    const restoreSeq = ++state21.taskInputRestoreSeq;
     void markTaskViewed3(taskId);
     preserveComposerDraft();
     applyTaskToFormWithOutputLock(task);
-    const restoredPrompt = legacyMethod22("getPromptText");
+    const restoredPrompt = legacyMethod25("getPromptText");
     await restoreTaskReferenceFiles(task, { taskId, restoreSeq });
     if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return;
     renderSelectedTask(task, taskId);
@@ -38485,10 +40740,10 @@
       await restoreTaskInputs(task, { taskId, restoreSeq });
     } catch (error) {
       if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return;
-      revokeUploadPreviewUrls2(state18.images);
-      state18.images = [];
-      renderImageStrip3();
-      setStatus14(error.message, "error");
+      revokeUploadPreviewUrls2(state21.images);
+      state21.images = [];
+      renderImageStrip4();
+      setStatus17(error.message, "error");
       return;
     }
     if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return;
@@ -38499,36 +40754,36 @@
   }
   async function editTaskInputs(taskId) {
     const task = await selectTask3(taskId);
-    if (!task || String(state18.selectedTaskId) !== String(taskId)) return;
-    legacyMethod22("unlockOutputSettings");
-    legacyMethod22("adoptTaskParameters", task);
-    if (taskModelFamilyId(task) === "gpt-image") legacyMethod22("applyTaskOutputParams", task);
-    updateRequestPreview6();
-    legacyMethod22("showGenerationEditor");
-    setStatus14(translate("ux.editInputsReady"), "ok");
+    if (!task || String(state21.selectedTaskId) !== String(taskId)) return;
+    legacyMethod25("unlockOutputSettings");
+    legacyMethod25("adoptTaskParameters", task);
+    if (taskModelFamilyId(task) === "gpt-image") legacyMethod25("applyTaskOutputParams", task);
+    updateRequestPreview8();
+    legacyMethod25("showGenerationEditor");
+    setStatus17(translate("ux.editInputsReady"), "ok");
   }
   function mainLightboxTaskIds() {
-    const root = els22.taskHistoryShell || els22.sidebarContent || els22.taskList;
+    const root = els25.taskHistoryShell || els25.sidebarContent || els25.taskList;
     if (!root) return [];
     const seen = /* @__PURE__ */ new Set();
     return Array.from(root.querySelectorAll(".task-card[data-task-id]")).map((card) => String(card.dataset.taskId || "")).filter((taskId) => {
       if (!taskId || seen.has(taskId)) return false;
       seen.add(taskId);
-      const task = state18.tasks.find((item) => String(item.task_id) === taskId);
+      const task = state21.tasks.find((item) => String(item.task_id) === taskId);
       if (!task) return false;
       return taskOutputUrls4(task).length > 0 || Array.isArray(task.thumbnail_urls) && task.thumbnail_urls.length > 0 || Number(task.generated_count || 0) > 0;
     });
   }
   async function openMainTaskLightboxByDirection(direction, context) {
     const taskIds = mainLightboxTaskIds();
-    const currentTaskId = String(context?.taskId || state18.selectedTaskId || "");
+    const currentTaskId = String(context?.taskId || state21.selectedTaskId || "");
     const currentIndex = taskIds.indexOf(currentTaskId);
     if (currentIndex < 0) return;
     const step = direction === "previous" ? -1 : 1;
     for (let index = currentIndex + step; index >= 0 && index < taskIds.length; index += step) {
       const taskId = taskIds[index];
       await selectTask3(taskId);
-      const task = state18.tasks.find((item) => String(item.task_id) === taskId);
+      const task = state21.tasks.find((item) => String(item.task_id) === taskId);
       const urls = taskOutputUrls4(task);
       if (!urls.length) continue;
       const imageIndex = Math.min(Math.max(0, Number(context?.imageIndex) || 0), urls.length - 1);
@@ -38553,12 +40808,12 @@
         task = await loadFullTaskDetail(taskId);
       }
       closePromptPopover8();
-      selectTask(state18, taskId);
+      selectTask(state21, taskId);
       await revealHistoryTaskInSidebar2(task);
-      const restoreSeq = ++state18.taskInputRestoreSeq;
+      const restoreSeq = ++state21.taskInputRestoreSeq;
       preserveComposerDraft();
       applyTaskToFormWithOutputLock(task);
-      const restoredPrompt = legacyMethod22("getPromptText");
+      const restoredPrompt = legacyMethod25("getPromptText");
       await restoreTaskReferenceFiles(task, { taskId, restoreSeq });
       if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return;
       renderSelectedTask(task, taskId);
@@ -38566,19 +40821,19 @@
         await restoreTaskInputs(task, { taskId, restoreSeq });
       } catch (error) {
         if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return;
-        revokeUploadPreviewUrls2(state18.images);
-        state18.images = [];
-        renderImageStrip3();
-        setStatus14(error.message || translate("referenceCollector.addFailed"), "error");
+        revokeUploadPreviewUrls2(state21.images);
+        state21.images = [];
+        renderImageStrip4();
+        setStatus17(error.message || translate("referenceCollector.addFailed"), "error");
         return;
       }
       if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return;
       applySelectedTaskRequestPreview(task);
       renderSelectedTask(task, taskId);
-      setStatus14(formatTranslation("status.reusedTask", { taskId }), "ok");
+      setStatus17(formatTranslation("status.reusedTask", { taskId }), "ok");
     } catch (error) {
       localStorage.removeItem(HISTORY_TASK_REUSE_HANDOFF_KEY);
-      setStatus14(error.message || translate("taskContext.actionFailed"), "error");
+      setStatus17(error.message || translate("taskContext.actionFailed"), "error");
     }
   }
   function initTaskSelectionFeature() {
@@ -38628,13 +40883,13 @@
     };
   }
   function inspectTaskParameters2(task) {
-    const { state: state21, methods: methods2 } = getLegacyBridge();
-    state21.inspectedGenerationSnapshot = snapshotFromTask(task);
+    const { state: state24, methods: methods2 } = getLegacyBridge();
+    state24.inspectedGenerationSnapshot = snapshotFromTask(task);
     methods2.renderTaskParameterInspector?.();
   }
   function clearTaskParameterInspection3() {
-    const { state: state21, methods: methods2 } = getLegacyBridge();
-    state21.inspectedGenerationSnapshot = null;
+    const { state: state24, methods: methods2 } = getLegacyBridge();
+    state24.inspectedGenerationSnapshot = null;
     methods2.renderTaskParameterInspector?.();
     renderCurrentModelParameters();
   }
@@ -38760,32 +41015,32 @@
     return taskOutputSettingsView(task, selectedModelId, false, catalog) === "editor" ? "clear" : "inspect";
   }
   function reconcileTaskParameterInspection() {
-    const { state: state21, methods: methods2 } = getLegacyBridge();
-    const task = state21.tasks.find((item) => String(item.task_id) === String(state21.selectedTaskId));
+    const { state: state24, methods: methods2 } = getLegacyBridge();
+    const task = state24.tasks.find((item) => String(item.task_id) === String(state24.selectedTaskId));
     const action = taskParameterInspectionAction(
       task,
-      String(state21.selectedModelId || ""),
+      String(state24.selectedModelId || ""),
       Boolean(methods2.isOutputSettingsLocked?.()),
-      state21.generationCatalog
+      state24.generationCatalog
     );
     if (action === "inspect" && task) inspectTaskParameters2(task);
-    else if (action === "clear" && state21.inspectedGenerationSnapshot) clearTaskParameterInspection3();
+    else if (action === "clear" && state24.inspectedGenerationSnapshot) clearTaskParameterInspection3();
   }
   function renderTaskParameterInspector() {
-    const { state: state21, els: els26 } = getLegacyBridge();
-    const snapshot = state21.inspectedGenerationSnapshot;
-    const inspector = els26.taskParameterInspector;
+    const { state: state24, els: els29 } = getLegacyBridge();
+    const snapshot = state24.inspectedGenerationSnapshot;
+    const inspector = els29.taskParameterInspector;
     if (!inspector) return;
     inspector.classList.toggle("hidden", !snapshot);
     inspector.setAttribute("aria-hidden", snapshot ? "false" : "true");
     if (!snapshot) {
-      els26.taskParameterInspectorHeader?.replaceChildren();
-      els26.taskParameterInspectorGrid?.replaceChildren();
-      els26.taskParameterInspectorUnknown?.replaceChildren();
+      els29.taskParameterInspectorHeader?.replaceChildren();
+      els29.taskParameterInspectorGrid?.replaceChildren();
+      els29.taskParameterInspectorUnknown?.replaceChildren();
       return;
     }
     const title = document.createElement("strong");
-    title.textContent = taskParameterInspectorTitle(snapshot, state21.generationCatalog);
+    title.textContent = taskParameterInspectorTitle(snapshot, state24.generationCatalog);
     const badge = document.createElement("span");
     badge.className = "task-parameter-history-badge";
     badge.textContent = snapshot.legacy ? translate("modelParameters.legacyTask") : translate("modelParameters.historyConfiguration");
@@ -38794,26 +41049,26 @@
     adopt.className = "ghost-button text-sm task-parameter-adopt";
     adopt.textContent = translate("output.lock.adoptTask");
     adopt.addEventListener("click", () => {
-      const task = state21.tasks.find((item) => String(item.task_id) === String(state21.selectedTaskId));
+      const task = state24.tasks.find((item) => String(item.task_id) === String(state24.selectedTaskId));
       if (task) adoptTaskParameters(task);
     });
-    els26.taskParameterInspectorHeader?.replaceChildren(title, badge, adopt);
-    const model = state21.generationCatalog?.models.find((item) => item.id === snapshot.canonical_model_id);
+    els29.taskParameterInspectorHeader?.replaceChildren(title, badge, adopt);
+    const model = state24.generationCatalog?.models.find((item) => item.id === snapshot.canonical_model_id);
     const inspectorModel = taskParameterInspectorModel(snapshot, model);
     const inspectorParameters = taskParameterInspectorParameters(snapshot);
-    if (inspectorModel && els26.taskParameterInspectorGrid) {
+    if (inspectorModel && els29.taskParameterInspectorGrid) {
       renderParameterDefinitionsInto(
-        els26.taskParameterInspectorGrid,
+        els29.taskParameterInspectorGrid,
         inspectorModel,
         inspectorParameters,
         { readOnly: true, operation: "generate" }
       );
     } else {
-      els26.taskParameterInspectorGrid?.replaceChildren();
+      els29.taskParameterInspectorGrid?.replaceChildren();
     }
     const known = new Set(inspectorModel?.parameters.map((definition) => definition.id) || []);
     const unknown = Object.entries(inspectorParameters).filter(([id]) => !known.has(id));
-    const list = els26.taskParameterInspectorUnknown;
+    const list = els29.taskParameterInspectorUnknown;
     list?.replaceChildren();
     unknown.forEach(([id, value]) => {
       const term = document.createElement("dt");
@@ -38825,11 +41080,11 @@
     list?.classList.toggle("hidden", unknown.length === 0);
   }
   function adoptTaskParameters(task) {
-    const { state: state21, methods: methods2 } = getLegacyBridge();
+    const { state: state24, methods: methods2 } = getLegacyBridge();
     const snapshot = snapshotFromTask(task);
-    const keepGptBinding = isGptImageModel(state21.generationCatalog, state21.selectedModelId) && modelsShareParameterEditor(snapshot.canonical_model_id, String(state21.selectedModelId || ""), state21.generationCatalog);
-    const targetModelId = keepGptBinding ? state21.selectedModelId : snapshot.canonical_model_id;
-    const model = state21.generationCatalog?.models.find((item) => item.id === targetModelId);
+    const keepGptBinding = isGptImageModel(state24.generationCatalog, state24.selectedModelId) && modelsShareParameterEditor(snapshot.canonical_model_id, String(state24.selectedModelId || ""), state24.generationCatalog);
+    const targetModelId = keepGptBinding ? state24.selectedModelId : snapshot.canonical_model_id;
+    const model = state24.generationCatalog?.models.find((item) => item.id === targetModelId);
     if (!model) {
       return {
         values: {},
@@ -38840,13 +41095,13 @@
     const report = migrateParameterValues(model, snapshot.requested_parameters);
     methods2.setMode?.(task.mode === "edit" && model.operations.includes("edit") ? "edit" : "generate");
     if (!keepGptBinding) selectConcreteModel(model.id);
-    const providers = eligibleProviders(state21.generationCatalog, model.id, state21.mode);
+    const providers = eligibleProviders(state24.generationCatalog, model.id, state24.mode);
     if (!keepGptBinding && providers.some((provider) => provider.id === snapshot.provider_id)) {
       selectGenerationProvider(snapshot.provider_id);
     }
-    state21.parameterDraftsByModel[model.id] = report.values;
-    state21.parameterDraftVersionsByModel[model.id] = model.version;
-    state21.inspectedGenerationSnapshot = null;
+    state24.parameterDraftsByModel[model.id] = report.values;
+    state24.parameterDraftVersionsByModel[model.id] = model.version;
+    state24.inspectedGenerationSnapshot = null;
     renderTaskParameterInspector();
     restoreCurrentModelParameterDraft();
     methods2.updateRequestPreview?.();
@@ -39637,7 +41892,7 @@
 
   // codex_image/webui/frontend/src/lightbox.ts
   var lightboxFeatureInitialized = false;
-  function legacyMethod23(name, ...args) {
+  function legacyMethod26(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -39669,13 +41924,13 @@
     }
     if (feedback2) feedback2.textContent = translate("ux.addingReference");
     try {
-      legacyMethod23("setStatus", translate("ux.addingReference"), "");
-      const file = await legacyMethod23("imageFileFromUrl", url, "preview-" + Date.now());
-      await legacyMethod23("addImageFiles", [file]);
-      legacyMethod23("setStatus", translate("ux.referenceAdded"), "ok");
+      legacyMethod26("setStatus", translate("ux.addingReference"), "");
+      const file = await legacyMethod26("imageFileFromUrl", url, "preview-" + Date.now());
+      await legacyMethod26("addImageFiles", [file]);
+      legacyMethod26("setStatus", translate("ux.referenceAdded"), "ok");
       if (feedback2) feedback2.textContent = translate("ux.referenceAdded");
     } catch (error) {
-      legacyMethod23("setStatus", `${translate("ux.referenceFailed")} ${error instanceof Error ? error.message : ""}`, "error");
+      legacyMethod26("setStatus", `${translate("ux.referenceFailed")} ${error instanceof Error ? error.message : ""}`, "error");
       if (feedback2) feedback2.textContent = translate("ux.referenceFailed");
     } finally {
       if (anchor) {
@@ -39756,12 +42011,12 @@
   // codex_image/webui/frontend/src/reference-file-inputs.ts
   var requirementActionVisible = false;
   var requirementFeedback = null;
-  function legacyMethod24(name, ...args) {
+  function legacyMethod27(name, ...args) {
     return getLegacyBridge().methods[name]?.(...args);
   }
   function responsesEnabled() {
-    const authSource = legacyMethod24("currentAuthSource") || "codex";
-    return authSource === "api" ? legacyMethod24("currentApiMode") === "responses" : legacyMethod24("currentCodexMode") === "responses";
+    const authSource = legacyMethod27("currentAuthSource") || "codex";
+    return authSource === "api" ? legacyMethod27("currentApiMode") === "responses" : legacyMethod27("currentCodexMode") === "responses";
   }
   function renderFormatIcon(target, filename) {
     target.className = "reference-file-icon";
@@ -39769,26 +42024,26 @@
     target.innerHTML = referenceFileIconSvgMarkup(filename);
   }
   function activateResponsesRequirementAction() {
-    if ((legacyMethod24("currentAuthSource") || "codex") === "api") {
-      legacyMethod24("openApiSettingsModal");
+    if ((legacyMethod27("currentAuthSource") || "codex") === "api") {
+      legacyMethod27("openApiSettingsModal");
       return;
     }
-    legacyMethod24("selectCodexMode", "responses");
+    legacyMethod27("selectCodexMode", "responses");
     requirementActionVisible = false;
     renderReferenceFiles();
     syncReferenceFileAvailability();
-    legacyMethod24("setStatus", translate("referenceFiles.responsesEnabled"), "ok");
+    legacyMethod27("setStatus", translate("referenceFiles.responsesEnabled"), "ok");
   }
   function removeReferenceFile(index) {
-    const state21 = getState();
-    if (!Number.isInteger(index) || index < 0 || index >= state21.referenceFiles.length) return;
-    state21.referenceFiles.splice(index, 1);
+    const state24 = getState();
+    if (!Number.isInteger(index) || index < 0 || index >= state24.referenceFiles.length) return;
+    state24.referenceFiles.splice(index, 1);
     renderReferenceFiles();
-    legacyMethod24("updateRequestPreview");
+    legacyMethod27("updateRequestPreview");
   }
   function renderReferenceFiles() {
-    const els26 = getEls();
-    const container = els26.referenceFileSelection;
+    const els29 = getEls();
+    const container = els29.referenceFileSelection;
     if (!container) return;
     requirementFeedback?.remove();
     requirementFeedback = null;
@@ -39797,7 +42052,7 @@
     requirementActionVisible = sources.length > 0 && !responsesEnabled();
     if (!sources.length && !requirementActionVisible) {
       container.classList.add("hidden");
-      legacyMethod24("updateImageStripDensity");
+      legacyMethod27("updateImageStripDensity");
       return;
     }
     container.classList.toggle("hidden", !sources.length);
@@ -39809,11 +42064,11 @@
       const action = document.createElement("button");
       action.type = "button";
       action.className = "ghost-button text-sm";
-      action.textContent = (legacyMethod24("currentAuthSource") || "codex") === "api" ? translate("referenceFiles.openApiSettings") : translate("referenceFiles.switchToResponses");
+      action.textContent = (legacyMethod27("currentAuthSource") || "codex") === "api" ? translate("referenceFiles.openApiSettings") : translate("referenceFiles.switchToResponses");
       action.addEventListener("click", activateResponsesRequirementAction);
       feedback2.append(message);
-      const state21 = getState();
-      const compatible = state21.generationCatalog ? (legacyMethod24("eligibleProviderBindings", state21.generationCatalog, state21.selectedModelId, state21.mode) || []).filter((entry) => entry.binding.protocol_profile.endsWith("_responses")) : [];
+      const state24 = getState();
+      const compatible = state24.generationCatalog ? (legacyMethod27("eligibleProviderBindings", state24.generationCatalog, state24.selectedModelId, state24.mode) || []).filter((entry) => entry.binding.protocol_profile.endsWith("_responses")) : [];
       if (compatible.length) {
         const select = document.createElement("select");
         select.className = "control reference-file-provider";
@@ -39830,12 +42085,12 @@
         });
         select.addEventListener("change", () => {
           if (!select.value) return;
-          legacyMethod24("selectGenerationProvider", select.value);
+          legacyMethod27("selectGenerationProvider", select.value);
           syncReferenceFileAvailability();
         });
         feedback2.append(select);
       } else feedback2.append(action);
-      els26.imageUploaderGrid?.after(feedback2);
+      els29.imageUploaderGrid?.after(feedback2);
       requirementFeedback = feedback2;
     }
     sources.forEach((source, index) => {
@@ -39859,14 +42114,14 @@
       tile.append(icon, name, remove);
       container.append(tile);
     });
-    legacyMethod24("updateImageStripDensity");
+    legacyMethod27("updateImageStripDensity");
     if (requirementActionVisible) {
-      els26.imageUploaderGrid?.classList.add("has-inputs");
+      els29.imageUploaderGrid?.classList.add("has-inputs");
     }
   }
   function syncReferenceFileAvailability() {
     const supported = responsesEnabled();
-    const binding = legacyMethod24("selectedProviderBinding");
+    const binding = legacyMethod27("selectedProviderBinding");
     const showFileHint = Boolean(binding?.protocol_profile?.endsWith("_responses"));
     const upload = getEls().imageUploadSource;
     const title = upload?.querySelector(".upload-title-full");
@@ -39884,7 +42139,7 @@
       renderReferenceFiles();
       const status = getEls().statusText;
       if (status?.textContent === translate("referenceFiles.requiresResponses")) {
-        legacyMethod24("setStatus", translate("status.waiting"), "");
+        legacyMethod27("setStatus", translate("status.waiting"), "");
       }
     } else if (!supported && getState().referenceFiles.length) {
       renderReferenceFiles();
@@ -39895,7 +42150,7 @@
   var GPT_IMAGE_2_MIN_PIXELS = 655360;
   var GPT_IMAGE_2_MAX_PIXELS = 8294400;
   var GPT_IMAGE_2_MAX_LONG_SHORT_RATIO = 3;
-  var { els: els23 } = getLegacyBridge();
+  var { els: els26 } = getLegacyBridge();
   function normalizeCustomDimension(value) {
     const rawValue = String(value ?? "").trim();
     if (!rawValue) return null;
@@ -39906,11 +42161,11 @@
   function customDimensionValue(input) {
     return normalizeCustomDimension(input?.value);
   }
-  function customSizeValidationMessage(width = customDimensionValue(els23.customWidth), height = customDimensionValue(els23.customHeight)) {
+  function customSizeValidationMessage(width = customDimensionValue(els26.customWidth), height = customDimensionValue(els26.customHeight)) {
     if (width === null || height === null) return translate("output.customSizeRequired");
     if (width < 16 || width > 3840 || height < 16 || height > 3840) return translate("output.customSizeBounds");
     if (width % 16 !== 0 || height % 16 !== 0) return translate("output.customSizeMultiple");
-    if (gptModelAtLeast26(getLegacyBridge().state.generationCatalog, getLegacyBridge().state.selectedModelId) && els23.outputFormat?.value === "gif") return "";
+    if (gptModelAtLeast26(getLegacyBridge().state.generationCatalog, getLegacyBridge().state.selectedModelId) && els26.outputFormat?.value === "gif") return "";
     if (Math.max(width, height) / Math.min(width, height) > GPT_IMAGE_2_MAX_LONG_SHORT_RATIO) return translate("output.customSizeRatio");
     const totalPixels = width * height;
     if (totalPixels < GPT_IMAGE_2_MIN_PIXELS || totalPixels > GPT_IMAGE_2_MAX_PIXELS) return translate("output.customSizePixels");
@@ -39936,89 +42191,89 @@
   }
 
   // codex_image/webui/frontend/src/custom-size-controls.ts
-  var bridge22 = getLegacyBridge();
-  var state19 = bridge22.state;
-  var els24 = bridge22.els;
+  var bridge25 = getLegacyBridge();
+  var state22 = bridge25.state;
+  var els27 = bridge25.els;
   function saveCurrentModelParameterDraft2() {
-    bridge22.methods.saveCurrentModelParameterDraft?.();
+    bridge25.methods.saveCurrentModelParameterDraft?.();
   }
   function updateCustomRatioFieldState() {
-    const locked = Boolean(state19.customAspectRatioLocked);
-    els24.customRatioField?.classList.toggle("active", locked);
+    const locked = Boolean(state22.customAspectRatioLocked);
+    els27.customRatioField?.classList.toggle("active", locked);
   }
   document.addEventListener(LOCALE_CHANGE_EVENT, updateCustomSize);
   function updateCustomSize() {
-    const isCustom = els24.size?.value === "custom";
+    const isCustom = els27.size?.value === "custom";
     setCustomSizeModeLayout(isCustom);
-    if (els24.customSizeToggle) els24.customSizeToggle.checked = isCustom;
-    els24.sizeModeGroup?.querySelectorAll("[data-custom-size-mode]").forEach((button) => {
+    if (els27.customSizeToggle) els27.customSizeToggle.checked = isCustom;
+    els27.sizeModeGroup?.querySelectorAll("[data-custom-size-mode]").forEach((button) => {
       const active = button.dataset.customSizeMode === (isCustom ? "custom" : "preset");
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
     const message = isCustom ? customSizeValidationMessage() : "";
-    const previousError = els24.customSizeHint?.textContent;
-    [els24.customWidth, els24.customHeight].forEach((input) => {
+    const previousError = els27.customSizeHint?.textContent;
+    [els27.customWidth, els27.customHeight].forEach((input) => {
       input?.setAttribute("aria-invalid", String(Boolean(message)));
       input?.setAttribute("aria-describedby", "customSizeHint");
     });
-    if (!message && els24.statusText?.textContent === previousError) {
-      els24.statusText.textContent = "";
-      els24.statusText.classList.remove("error");
+    if (!message && els27.statusText?.textContent === previousError) {
+      els27.statusText.textContent = "";
+      els27.statusText.classList.remove("error");
     }
     let suggestion = document.getElementById("customSizeSuggestion");
-    if (!suggestion && els24.customSizeHint) {
+    if (!suggestion && els27.customSizeHint) {
       suggestion = document.createElement("button");
       suggestion.id = "customSizeSuggestion";
       suggestion.type = "button";
       suggestion.className = "ghost-button text-sm";
-      els24.customSizeHint.after(suggestion);
+      els27.customSizeHint.after(suggestion);
     }
     if (suggestion) {
       suggestion.hidden = !message;
       if (message) {
-        const next = suggestLegalSize(Number(els24.customWidth?.value), Number(els24.customHeight?.value));
+        const next = suggestLegalSize(Number(els27.customWidth?.value), Number(els27.customHeight?.value));
         suggestion.textContent = formatTranslation("ux.useSize", next);
         suggestion.onclick = () => {
-          els24.customWidth.value = String(next.width);
-          els24.customHeight.value = String(next.height);
+          els27.customWidth.value = String(next.width);
+          els27.customHeight.value = String(next.height);
           updateCustomSize();
           updateRequestPreview2();
           saveCurrentModelParameterDraft2();
         };
       }
     }
-    els24.customSize?.classList.toggle("has-error", Boolean(message));
-    if (els24.customSizeHint) {
-      els24.customSizeHint.textContent = message || formatTranslation("output.customSizeHint");
+    els27.customSize?.classList.toggle("has-error", Boolean(message));
+    if (els27.customSizeHint) {
+      els27.customSizeHint.textContent = message || formatTranslation("output.customSizeHint");
     }
     updateCustomRatioFieldState();
   }
 
   // codex_image/webui/frontend/src/form-controls.ts
-  var bridge23 = getLegacyBridge();
-  var state20 = bridge23.state;
-  var els25 = bridge23.els;
+  var bridge26 = getLegacyBridge();
+  var state23 = bridge26.state;
+  var els28 = bridge26.els;
   function syncRunButtonLabel2() {
-    if (!els25.runButton || state20.runTimerId) return;
-    const mode = state20.mode === "edit" ? "edit" : "generate";
-    els25.runButton.textContent = translate(mode === "edit" ? "prompt.runEdit" : "prompt.run");
-    els25.runButton.title = translate(mode === "edit" ? "prompt.runEditTitle" : "prompt.runTitle");
+    if (!els28.runButton || state23.runTimerId) return;
+    const mode = state23.mode === "edit" ? "edit" : "generate";
+    els28.runButton.textContent = translate(mode === "edit" ? "prompt.runEdit" : "prompt.run");
+    els28.runButton.title = translate(mode === "edit" ? "prompt.runEditTitle" : "prompt.runTitle");
   }
-  function setMode2(mode) {
+  function setMode3(mode) {
     saveCurrentModelParameterDraft();
-    state20.mode = mode;
+    state23.mode = mode;
     document.querySelectorAll("[data-mode]").forEach((button) => {
       button.classList.toggle("active", button.dataset.mode === mode);
     });
-    if (!state20.runTimerId) {
+    if (!state23.runTimerId) {
       syncRunButtonLabel2();
     }
-    syncRadioButtons(els25.quality, els25.outputFormat, els25.moderation);
-    bridge23.methods.renderProviderSelection?.();
+    syncRadioButtons(els28.quality, els28.outputFormat, els28.moderation);
+    bridge26.methods.renderProviderSelection?.();
     restoreCurrentModelParameterDraft();
-    bridge23.methods.updateModeSpecificSettings?.();
-    bridge23.methods.updateRequestPreview?.();
+    bridge26.methods.updateModeSpecificSettings?.();
+    bridge26.methods.updateRequestPreview?.();
   }
   function registerRunButtonLabelMethod() {
     Object.assign(getLegacyBridge().methods, { syncRunButtonLabel: syncRunButtonLabel2 });
@@ -40038,12 +42293,12 @@
     });
   }
   function uploadPreviewUrlInUse(previewUrl, options = {}) {
-    const state21 = getState();
+    const state24 = getState();
     if (!previewUrl) return false;
     const ignoredCurrentSources = options.ignoredCurrentSources || /* @__PURE__ */ new Set();
     const ignoredTasks = options.ignoredTasks || /* @__PURE__ */ new Set();
-    if (sourceListUsesPreviewUrl(state21.images, previewUrl, ignoredCurrentSources)) return true;
-    return state21.tasks.some((task) => {
+    if (sourceListUsesPreviewUrl(state24.images, previewUrl, ignoredCurrentSources)) return true;
+    return state24.tasks.some((task) => {
       if (!task || ignoredTasks.has(task)) return false;
       return task.preview_url === previewUrl || sourceListUsesPreviewUrl(task.local_input_files, previewUrl) || sourceListUsesPreviewUrl(task.input_sources, previewUrl);
     });
@@ -40111,8 +42366,8 @@
 
   // codex_image/webui/frontend/src/batch-cartesian.ts
   initializeLegacyBridge();
-  var bridge24 = getLegacyBridge();
-  var methods = bridge24.methods;
+  var bridge27 = getLegacyBridge();
+  var methods = bridge27.methods;
   Object.assign(methods, {
     // ── Real implementations, shared semantics with the main page ──────────
     //
@@ -40144,12 +42399,18 @@
     syncRunButtonLabel: syncRunButtonLabel2,
     // Mode reader/writer: batch submits in generate mode from persisted drafts;
     // the real setter only touches [data-mode] buttons (none here) and state.
-    setMode: setMode2,
+    setMode: setMode3,
     // Task-viewed semantics identical everywhere; view tracking drives the
     // unread badges of the unified history page as well.
     taskHasViewableUpdate: (task) => {
       const status = String(task?.status || "");
       return ["completed", "failed", "partial_failed"].includes(status) || Boolean(task?.output_url) || Boolean(task?.output_urls?.length) || Boolean(task?.outputs?.length);
+    },
+    // Recent-asset dock on /batch: same cards/data as the main page dock, but a
+    // click adds the asset to the STYLE-side uploader (dedupe by asset id)
+    // instead of the composer image strip this page does not mount.
+    addReferenceAssetInput: (item) => {
+      addBatchRecentAsset(item);
     },
     markTaskViewed: () => {
     },
@@ -40221,10 +42482,17 @@
     },
     clearReferenceFiles: () => {
     },
-    // Composer prompt text belongs to the single-task composer; batch reads its
-    // own #batchPromptInput at submit time.
-    getPromptText: () => "",
-    setPromptText: () => {
+    // Composer prompt text belongs to the single-task composer; batch bridges
+    // the real prompt-template/snippet modules onto #batchPromptInput so the
+    // template drawer inserts into the batch prompt textarea.
+    getPromptText: () => document.querySelector("#batchPromptInput")?.value || "",
+    setPromptText: (text) => {
+      const input = document.querySelector("#batchPromptInput");
+      if (input) input.value = String(text ?? "");
+    },
+    appendPromptText: (text) => {
+      const input = document.querySelector("#batchPromptInput");
+      if (input) input.value = `${input.value || ""}${String(text ?? "")}`;
     },
     updatePromptCount: () => {
     },
@@ -40275,6 +42543,19 @@
     // grid needs state.tasks populated by the realtime stream. Only the
     // composer-coupled render surfaces stay stubbed.
     notifyTaskUpdate: () => {
+    },
+    // Prompt template/snippet insertion targets #batchPromptInput on this page;
+    // getPromptText/setPromptText below bridge the real prompt-templates module.
+    syncPromptFromEditor: () => {
+    },
+    promptTextFromRange: () => "",
+    rangeIntersectsNode: () => false,
+    mentionRangeRect: () => null,
+    removePromptGalleryChip: () => {
+    },
+    syncPromptAfterChipMutation: () => {
+    },
+    setCaretAfterNode: () => {
     }
   });
   registerRunButtonLabelMethod();
@@ -40333,8 +42614,11 @@
   initializeQueueFeature();
   initSegmentedIndicatorFeature();
   initMobileShell();
+  initRecentAssetsFeature();
+  initPromptTemplatesFeature();
+  initPromptSnippetsFeature();
   methods.bindShellUiEvents?.();
-  bindSharedTopNavSettingsEvents(bridge24.els, methods);
+  bindSharedTopNavSettingsEvents(bridge27.els, methods);
   methods.restoreThemePreference?.();
   methods.restoreApiSettings?.();
   methods.restoreModelSelection?.();
@@ -40352,6 +42636,12 @@
     void window.refreshQueue?.();
   }
   void methods.refreshTasks?.({ migrateLegacyArchives: true })?.catch?.((error) => {
+    console.error(error);
+  });
+  void methods.refreshRecentAssets?.()?.catch?.((error) => {
+    console.error(error);
+  });
+  void methods.refreshPromptTemplates?.()?.catch?.((error) => {
     console.error(error);
   });
   initBatchOrchestratorPage();

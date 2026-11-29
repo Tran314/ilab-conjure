@@ -7598,6 +7598,42 @@ select.themed-select-native {
   }
 }
 
+/* Pickers under the batch prompt: the recent-asset dock and the prompt
+   template row render inside the controls column rather than the composer's
+   image-input footer / prompt panel, so scope their layout here. */
+.batch-prompt-pickers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.batch-prompt-pickers .recent-asset-dock {
+  width: 100%;
+}
+
+.batch-prompt-pickers .prompt-template-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.image-uploader-drawer-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 0 0;
+}
+
+.image-uploader-drawer-footer[hidden] {
+  display: none;
+}
+
+.image-uploader-drawer-group-button {
+  width: 100%;
+}
+
 /* source: styles/70-output-settings.css */
 /* Output Settings Lock */
 .output-panel {

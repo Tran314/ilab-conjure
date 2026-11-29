@@ -246,6 +246,40 @@
         <textarea id="batchPromptInput" class="control" rows="4" data-i18n-attr="placeholder:batch.promptPlaceholder" placeholder="所有组合共用的提示词"></textarea>
       </section>
 
+      <div class="batch-prompt-pickers">
+        <div id="recentAssetDock" class="recent-asset-dock hidden" aria-label="最近上传图片" data-i18n-attr="aria-label:imageInput.recent">
+          <div class="recent-asset-heading">
+            <span data-i18n="imageInput.recent">最近上传</span>
+            <button
+              id="recentAssetVisibilityToggle"
+              class="recent-asset-visibility-toggle"
+              type="button"
+              aria-expanded="true"
+              aria-controls="recentAssetList"
+              aria-label="隐藏最近上传图片"
+              title="隐藏最近上传图片"
+              data-i18n-attr="aria-label:recentAssets.hidePreviews;title:recentAssets.hidePreviews"
+            >
+              <svg class="recent-asset-visibility-icon recent-asset-visibility-icon-hide" data-ui-icon="eye-off" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#eye-off"/></svg>
+              <svg class="recent-asset-visibility-icon recent-asset-visibility-icon-show" data-ui-icon="eye" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#eye"/></svg>
+            </button>
+          </div>
+          <div id="recentAssetStatus" class="recent-asset-status" role="status" aria-live="polite" hidden></div>
+          <div id="recentAssetList" class="recent-asset-list"></div>
+        </div>
+        <div class="prompt-template-row">
+          <div class="prompt-template-recent-cell">
+            <div id="promptTemplateRecentDock" class="prompt-template-recent-dock hidden" aria-label="最近使用模板" data-i18n-attr="aria-label:prompt.recentTemplates"></div>
+          </div>
+          <div class="prompt-template-entry">
+            <button id="promptTemplateButton" class="ghost-button text-sm icon-text-button resource-manage-button prompt-template-button" type="button" aria-controls="promptTemplateDrawer" aria-expanded="false" title="管理模板库" data-i18n-attr="title:prompt.manageTemplates">
+              <svg class="button-icon" data-ui-icon="template" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#template"/></svg>
+              <span data-i18n="prompt.manageTemplates">管理模板库</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div class="batch-footer">
         <span id="batchRatioPreview" class="batch-ratio-preview" aria-live="polite"></span>
         <div class="batch-footer-actions">
@@ -259,6 +293,46 @@
       </div>
     </div>
   </main>
+
+  <div id="promptTemplateDrawer" class="resource-sheet prompt-template-drawer" aria-hidden="true">
+    <div class="resource-sheet-header prompt-template-drawer-header">
+      <div>
+        <h2 data-i18n="templates.title">提示词模板</h2>
+        <p id="promptTemplateSummary" class="prompt-template-summary" data-i18n="templates.summary">本地模板库</p>
+      </div>
+      <button id="promptTemplateDrawerClose" class="ghost-button drawer-close-button" type="button" aria-label="关闭提示词模板面板" title="关闭" data-i18n-attr="aria-label:close.promptTemplates;title:action.close">
+        <svg class="drawer-close-icon" data-ui-icon="close" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#close"/></svg>
+      </button>
+    </div>
+    <div class="prompt-template-toolbar">
+      <div class="prompt-template-search-wrap">
+        <input id="promptTemplateSearch" class="control" type="text" name="prompt-template-search" inputmode="search" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="搜索模板、标签、内容" aria-label="搜索提示词模板" readonly data-i18n-attr="placeholder:templates.search;aria-label:templates.search" />
+        <button id="promptTemplateSearchClearButton" class="prompt-template-search-clear-button" type="button" aria-label="清空" title="清空" data-i18n-attr="aria-label:action.clear;title:action.clear" hidden>
+          <svg data-ui-icon="close" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#close"/></svg>
+        </button>
+      </div>
+      <button id="promptTemplateCreateButton" class="ghost-button text-sm" type="button" data-i18n="action.new">新建</button>
+      <button id="promptTemplateImportButton" class="ghost-button text-sm" type="button" data-i18n="action.import">导入</button>
+      <button id="promptTemplateExportButton" class="ghost-button text-sm" type="button" data-i18n="action.export">导出</button>
+      <input id="promptTemplateImportInput" class="hidden" type="file" accept=".json,.md,.markdown,application/json,text/markdown,text/plain" />
+    </div>
+    <div class="prompt-template-filter-row" role="group" aria-label="模板筛选" data-i18n-attr="aria-label:templates.filter">
+      <button class="prompt-template-filter active" data-prompt-template-filter="all" type="button" data-i18n="templates.all">全部</button>
+      <button class="prompt-template-filter" data-prompt-template-filter="favorite" type="button" data-i18n="templates.favorite">收藏</button>
+      <button class="prompt-template-filter" data-prompt-template-filter="recent" type="button" data-i18n="templates.recent">最近</button>
+    </div>
+    <div class="prompt-template-category-toolbar">
+      <div id="promptTemplateCategoryList" class="prompt-template-category-row" role="group" aria-label="模板分类" data-i18n-attr="aria-label:templates.category"></div>
+      <button id="promptTemplateCategoryManageButton" class="ghost-button text-sm" type="button" aria-expanded="false" data-i18n="templates.category">分类</button>
+    </div>
+    <div id="promptTemplateCategoryPanel" class="prompt-template-category-manage-panel hidden"></div>
+    <div class="resource-sheet-body prompt-template-body">
+      <div id="promptTemplateList" class="prompt-template-grid" aria-live="polite"></div>
+      <div id="promptTemplateDetail" class="prompt-template-detail hidden"></div>
+      <div id="promptTemplateForm" class="prompt-template-form-wrap hidden"></div>
+    </div>
+  </div>
+  <div id="promptTemplateDrawerBackdrop" class="resource-sheet-backdrop prompt-template-drawer-backdrop hidden"></div>
   <div id="systemSettingsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-label="系统设置" data-i18n-attr="aria-label:systemSettings.title">
     <div class="modal-panel system-settings-modal-panel">
       <div class="modal-heading">

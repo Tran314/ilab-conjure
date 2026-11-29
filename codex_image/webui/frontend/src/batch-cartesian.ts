@@ -27,11 +27,14 @@ import { initModelParametersFeature } from "./model-parameters";
 import { initGalleryCategoriesFeature } from "./gallery-categories";
 import { initGalleryFeature } from "./gallery";
 import { initializeQueueFeature } from "./queue";
-import { initBatchOrchestratorPage, refreshBatchUploaderGalleries, renderBatchOrchestrator, syncBatchResults } from "./batch-orchestrator";
+import { initBatchOrchestratorPage, refreshBatchUploaderGalleries, renderBatchOrchestrator, syncBatchResults, addBatchRecentAsset } from "./batch-orchestrator";
 import { initTaskFeature } from "./tasks";
 import { initTaskDerivedFeature } from "./task-derived";
 // Main-page history sidebar (left column): the full task-list surface — render,
 // search/filters, batch-manage toolbar, card actions/context menu, swipe,
+import { initRecentAssetsFeature } from "./recent-assets";
+import { initPromptTemplatesFeature } from "./prompt-templates";
+import { initPromptSnippetsFeature } from "./prompt-snippets";
 // queue-reorder, anchors and selection — is initialized exactly as on the
 // generator page so /batch shows the same component backed by the same
 // /api/tasks/sidebar stream. Selecting a card navigates to /history instead of
@@ -118,6 +121,12 @@ Object.assign(methods, {
       || Boolean(task?.output_urls?.length)
       || Boolean(task?.outputs?.length);
   },
+  // Recent-asset dock on /batch: same cards/data as the main page dock, but a
+  // click adds the asset to the STYLE-side uploader (dedupe by asset id)
+  // instead of the composer image strip this page does not mount.
+  addReferenceAssetInput: (item: Record<string, unknown>) => {
+    addBatchRecentAsset(item);
+  },
   markTaskViewed: () => {},
   //
   // ── Deliberate no-ops: composer-only surfaces ──────────────────────────
@@ -159,10 +168,18 @@ Object.assign(methods, {
   closeImageEditor: () => {},
   clearTaskParameterInspection: () => {},
   clearReferenceFiles: () => {},
-  // Composer prompt text belongs to the single-task composer; batch reads its
-  // own #batchPromptInput at submit time.
-  getPromptText: () => "",
-  setPromptText: () => {},
+  // Composer prompt text belongs to the single-task composer; batch bridges
+  // the real prompt-template/snippet modules onto #batchPromptInput so the
+  // template drawer inserts into the batch prompt textarea.
+  getPromptText: () => (document.querySelector<HTMLTextAreaElement>("#batchPromptInput")?.value || ""),
+  setPromptText: (text: string) => {
+    const input = document.querySelector<HTMLTextAreaElement>("#batchPromptInput");
+    if (input) input.value = String(text ?? "");
+  },
+  appendPromptText: (text: string) => {
+    const input = document.querySelector<HTMLTextAreaElement>("#batchPromptInput");
+    if (input) input.value = `${input.value || ""}${String(text ?? "")}`;
+  },
   updatePromptCount: () => {},
   // The GPT legacy control readers belong to the single-task composer; the
   // batch page submits from persisted parameter drafts only.
@@ -197,6 +214,15 @@ Object.assign(methods, {
   // grid needs state.tasks populated by the realtime stream. Only the
   // composer-coupled render surfaces stay stubbed.
   notifyTaskUpdate: () => {},
+  // Prompt template/snippet insertion targets #batchPromptInput on this page;
+  // getPromptText/setPromptText below bridge the real prompt-templates module.
+  syncPromptFromEditor: () => {},
+  promptTextFromRange: () => "",
+  rangeIntersectsNode: () => false,
+  mentionRangeRect: () => null,
+  removePromptGalleryChip: () => {},
+  syncPromptAfterChipMutation: () => {},
+  setCaretAfterNode: () => {},
 });
 // syncRunButtonLabel is the element-guarded real implementation imported
 // above; it was already assigned in the method table. This call documents the
@@ -272,6 +298,14 @@ initializeQueueFeature();
 initSegmentedIndicatorFeature();
 initMobileShell();
 
+// Pickers below the batch prompt: the real recent-asset dock + prompt-template
+// drawer/snippet features — element-guarded against composer-only surfaces,
+// same data endpoints as the generator page. addReferenceAssetInput and the
+// prompt text accessors were bridged above.
+initRecentAssetsFeature();
+initPromptTemplatesFeature();
+initPromptSnippetsFeature();
+
 methods.bindShellUiEvents?.();
 bindSharedTopNavSettingsEvents(bridge.els, methods);
 methods.restoreThemePreference?.();
@@ -295,6 +329,12 @@ if (!realtimeStarted) {
 // /batch the realtime snapshot alone leaves state.tasks empty until the first
 // push, so request the sidebar task list explicitly.
 void methods.refreshTasks?.({ migrateLegacyArchives: true })?.catch?.((error: unknown) => {
+  console.error(error);
+});
+void methods.refreshRecentAssets?.()?.catch?.((error: unknown) => {
+  console.error(error);
+});
+void methods.refreshPromptTemplates?.()?.catch?.((error: unknown) => {
   console.error(error);
 });
 
