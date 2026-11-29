@@ -64,26 +64,60 @@ export function createHistoryBatchProgressController(options: {
         total: status.total,
       })
       : translate("batch.loading");
+    const supersededBy = String(status?.superseded_by || "");
     const retryable = Boolean(
       status
+      && !supersededBy
       && batchGroupTerminal(status)
       && status.retryable_failed_tasks.length,
     );
+    const batchRetryable = Boolean(
+      status
+      && !supersededBy
+      && batchGroupTerminal(status)
+      && status.failed,
+    );
     const terminal = status && batchGroupTerminal(status);
-    const terminalText = !terminal ? ""
-      : status?.failed
-        ? formatTranslation("batch.finishedWithFailures", { failed: status.failed, total: status.total })
-        : formatTranslation("batch.finished", { total: status?.total ?? 0 });
+    const terminalText = supersededBy
+      ? formatTranslation("batch.superseded", { batch_id: supersededBy })
+      : !terminal ? ""
+        : status?.failed
+          ? formatTranslation("batch.finishedWithFailures", { failed: status.failed, total: status.total })
+          : formatTranslation("batch.finished", { total: status?.total ?? 0 });
     host.innerHTML = `
       <span class="history-batch-progress-label">${escapeHtml(translate("history.batchBadge"))}</span>
       <code class="history-batch-progress-id">${escapeHtml(batchId)}</code>
       <span class="history-batch-progress-value">${escapeHtml(progressText)}</span>
       ${terminalText ? `<span class="history-batch-progress-done">${escapeHtml(terminalText)}</span>` : ""}
+      ${supersededBy ? `<a class="ghost-button text-sm" href="/history?batch_id=${encodeURIComponent(supersededBy)}">${escapeHtml(translate("batch.viewReplacement"))}</a>` : ""}
       ${retryable ? `<button class="ghost-button text-sm" type="button" data-history-batch-retry>${escapeHtml(translate("batch.retryFailed"))}</button>` : ""}
+      ${batchRetryable ? `<button class="ghost-button text-sm" type="button" data-history-batch-retry-group>${escapeHtml(translate("batch.retryGroup"))}</button>` : ""}
     `;
     host.querySelector<HTMLElement>("[data-history-batch-retry]")?.addEventListener("click", () => {
       void retryFailed(batchId);
     });
+    host.querySelector<HTMLElement>("[data-history-batch-retry-group]")?.addEventListener("click", () => {
+      void retryBatchGroup(batchId);
+    });
+  }
+
+  async function retryBatchGroup(batchId: string): Promise<void> {
+    try {
+      const response = await fetch(`/api/batch/${encodeURIComponent(batchId)}/retry-batch`, { method: "POST" });
+      if (!response.ok) throw new Error(`retry-batch ${response.status}`);
+      const data = await response.json();
+      const nextId = String(data?.batch_id || "");
+      if (nextId) {
+        window.location.href = `/history?batch_id=${encodeURIComponent(nextId)}`;
+        return;
+      }
+      stopPolling();
+      status = null;
+      render();
+      void poll();
+    } catch {
+      // The next poll re-renders the retry affordance; nothing else to do here.
+    }
   }
 
   async function poll(): Promise<void> {

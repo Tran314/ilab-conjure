@@ -24,7 +24,11 @@ import { initModelCatalogFeature } from "./model-catalog";
 import { initModelSelectionFeature } from "./model-selection";
 import { initModelParameterDraftFeature } from "./model-parameter-drafts";
 import { initModelParametersFeature } from "./model-parameters";
+import { initFormControlsFeature } from "./form-controls";
 import { initGalleryCategoriesFeature } from "./gallery-categories";
+import { initAspectRatioControlsFeature } from "./aspect-ratio-controls";
+import { initPromptModelFeature } from "./prompt-model";
+import { initPromptFidelityHelpFeature } from "./prompt-fidelity-help";
 import { initGalleryFeature } from "./gallery";
 import { initializeQueueFeature } from "./queue";
 import { initBatchOrchestratorPage, refreshBatchUploaderGalleries, renderBatchOrchestrator, syncBatchResults, addBatchRecentAsset } from "./batch-orchestrator";
@@ -135,8 +139,6 @@ Object.assign(methods, {
   // modal do not exist in batch.html. Rendering them is meaningless, so these
   // stay noop — safe because their only effect is DOM writes into missing
   // containers; state mutations happen in the real pipeline above.
-  updateRequestPreview: () => {},
-  updateModeSpecificSettings: () => {},
   renderImageStrip: () => {},
   // renderTasks is deliberately NOT stubbed: initTaskListRenderFeature below
   // installs the real sidebar task-list renderer used by the left history
@@ -148,11 +150,6 @@ Object.assign(methods, {
   refreshOutputSettingsLock: () => {},
   isOutputSettingsLocked: () => false,
   reconcileTaskParameterInspection: () => {},
-  syncRadioButtons: () => {},
-  updateQuantity: () => {},
-  updateCompression: () => {},
-  updateSizeFromPreset: () => {},
-  syncSizeControlsFromSize: () => {},
   closeGallery: () => {},
   renderQuickGalleryDock: () => {},
   closeGalleryEditPopover: () => {},
@@ -181,9 +178,9 @@ Object.assign(methods, {
     if (input) input.value = `${input.value || ""}${String(text ?? "")}`;
   },
   updatePromptCount: () => {},
-  // The GPT legacy control readers belong to the single-task composer; the
-  // batch page submits from persisted parameter drafts only.
-  currentTaskParams: () => ({}),
+  // currentTaskParams + the output-control writers are registered by
+  // initFormControlsFeature below — the real implementations read the output
+  // settings block this page mounts (#settingsGrid in batch.html).
   // Card-view internals are closures inside the task-list-render feature,
   // which never initializes here. The elapsed-tick helpers that call them
   // iterate composer card DOM that does not exist, so a noop is unreachable
@@ -194,7 +191,6 @@ Object.assign(methods, {
   finishBatchMarqueeSelection: () => {},
   handlePromptDocumentClick: () => {},
   handleGalleryDocumentClick: () => {},
-  closeCompressionPopover: () => {},
   handleImageEditorHistoryShortcut: () => false,
   hideMentionSuggest: () => {},
   hideColorSuggest: () => {},
@@ -292,6 +288,16 @@ initModelCatalogFeature();
 initModelSelectionFeature();
 initModelParameterDraftFeature();
 initModelParametersFeature();
+// Output settings block (#settingsGrid in batch.html): the same feature that
+// owns the generator page's size/quality/format/quantity controls registers
+// the real readers/writers (currentTaskParams, updateSizeFromPreset, …) so
+// parameter drafts + parameters_json submissions stay identical to the main
+// page. initAspectRatioControlsFeature decorates the ratio buttons;
+// initPromptFidelityHelpFeature mounts the shared help popover lazily.
+initFormControlsFeature();
+initPromptModelFeature();
+initAspectRatioControlsFeature();
+initPromptFidelityHelpFeature();
 initGalleryCategoriesFeature();
 initGalleryFeature();
 initializeQueueFeature();
@@ -307,6 +313,7 @@ initPromptTemplatesFeature();
 initPromptSnippetsFeature();
 
 methods.bindShellUiEvents?.();
+methods.bindFormControlEvents?.();
 bindSharedTopNavSettingsEvents(bridge.els, methods);
 methods.restoreThemePreference?.();
 methods.restoreApiSettings?.();

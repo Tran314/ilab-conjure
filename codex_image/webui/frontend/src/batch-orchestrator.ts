@@ -18,7 +18,7 @@ import {
 import { createImageUploader, uploaderAssetSource, type ImageUploaderHandle, type ImageUploaderSource, type UploaderDrawerElements, type UploaderDrawerContext } from "./image-uploader";
 import { createResultsGrid, type ResultsGridHandle, type ResultsGridTask } from "./results-grid";
 import { currentGenerationSelection } from "./generation-request";
-import { renderInteractiveParameterDefinitionsInto } from "./model-parameters";
+import { renderCurrentModelParameters } from "./model-parameters";
 import { isGptImageModel } from "./gpt-image-family";
 import { currentLocaleCode, formatTranslation, translate, LOCALE_CHANGE_EVENT } from "./i18n";
 import { getLegacyBridge } from "./state";
@@ -55,9 +55,6 @@ function promptInput(): HTMLTextAreaElement | null {
   return document.querySelector<HTMLTextAreaElement>("#batchPromptInput");
 }
 
-function parameterGridRoot(): HTMLElement | null {
-  return document.querySelector<HTMLElement>("#batchParameterGrid");
-}
 
 let styleUploader: ImageUploaderHandle | null = null;
 let templateUploader: ImageUploaderHandle | null = null;
@@ -283,20 +280,10 @@ function renderModelSelector(): void {
 }
 
 function renderParameterGrid(): void {
-  const state = bridge().state;
-  const root = parameterGridRoot();
-  if (!root) return;
-  const model = state.generationCatalog?.models.find((item) => item.id === state.selectedModelId);
-  if (!model) {
-    root.replaceChildren();
-    return;
-  }
-  renderInteractiveParameterDefinitionsInto(
-    root,
-    model,
-    state.parameterDraftsByModel[model.id] || {},
-    state.mode,
-  );
+  // Same render entry as the main page: renderCurrentModelParameters targets
+  // #modelParameterGrid and switches catalog-parameter grids vs the legacy
+  // output blocks (size/quality/format) mounted in the batch output panel.
+  renderCurrentModelParameters();
 }
 
 export function renderBatchOrchestrator(): void {
@@ -415,7 +402,8 @@ async function submitBatch(): Promise<void> {
     };
     if (isGptImageModel(state.generationCatalog, state.selectedModelId)) {
       payload.main_model = "";
-      payload.prompt_fidelity = "strict";
+      payload.prompt_fidelity =
+        document.querySelector<HTMLSelectElement>("#promptFidelity")?.value || "strict";
     }
     const response = await fetch("/api/batch-generate", {
       method: "POST",

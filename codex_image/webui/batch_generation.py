@@ -134,6 +134,17 @@ def summarize_batch(tasks: list[dict[str, Any]], *, batch_id: str) -> dict[str, 
         batch_status = "running"
     else:
         batch_status = "unknown"
+    superseded_ids = {
+        str(metadata.get("batch_superseded_by") or "")
+        for metadata in tasks
+        if str(metadata.get("batch_superseded_by") or "")
+    }
+    superseded_by = (
+        next(iter(superseded_ids))
+        if len(superseded_ids) == 1
+        and all(str(metadata.get("batch_superseded_by") or "") in superseded_ids for metadata in tasks)
+        else ""
+    )
     return {
         "batch_id": batch_id,
         "total": total,
@@ -145,4 +156,5 @@ def summarize_batch(tasks: list[dict[str, Any]], *, batch_id: str) -> dict[str, 
         "status_counts": status_counts,
         "tasks": entries,
         "retryable_failed_tasks": retryable_failed,
+        "superseded_by": superseded_by,
     }

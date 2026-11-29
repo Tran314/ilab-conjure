@@ -5,11 +5,11 @@
 
   // codex_image/webui/frontend/src/state.ts
   function getLegacyBridge() {
-    const bridge28 = window.__codexImageWebUI;
-    if (!bridge28) {
+    const bridge29 = window.__codexImageWebUI;
+    if (!bridge29) {
       throw new Error("WebUI legacy bridge is not initialized");
     }
-    return bridge28;
+    return bridge29;
   }
   function getState() {
     return getLegacyBridge().state;
@@ -40,6 +40,9 @@
     "batch.retryFailed": "Retry failed",
     "batch.finished": "Batch finished: {total} tasks",
     "batch.finishedWithFailures": "Batch finished with {failed}/{total} failures",
+    "batch.retryGroup": "Retry whole batch",
+    "batch.superseded": "Superseded by new batch {batch_id}",
+    "batch.viewReplacement": "View new batch",
     "batch.viewInHistory": "View in history",
     "batch.selectCategoryGroup": "Select all {category} ({count})",
     "batch.selectCategoryGroupEmpty": "Select a category to add its images",
@@ -1500,6 +1503,9 @@
     "batch.retryFailed": "Fehlgeschlagene wiederholen",
     "batch.finished": "Stapel abgeschlossen: {total} Aufgaben",
     "batch.finishedWithFailures": "Stapel abgeschlossen, {failed}/{total} fehlgeschlagen",
+    "batch.retryGroup": "Gesamten Stapel wiederholen",
+    "batch.superseded": "Durch neuen Stapel {batch_id} ersetzt",
+    "batch.viewReplacement": "Neuen Stapel ansehen",
     "batch.viewInHistory": "Im Verlauf anzeigen",
     "batch.selectCategoryGroup": "Alle {category} ausw\xE4hlen ({count})",
     "batch.selectCategoryGroupEmpty": "Kategorie w\xE4hlen, um deren Bilder hinzuzuf\xFCgen",
@@ -2960,6 +2966,9 @@
     "batch.retryFailed": "Reintentar fallidas",
     "batch.finished": "Lote completado: {total} tareas",
     "batch.finishedWithFailures": "Lote completado con {failed}/{total} fallidas",
+    "batch.retryGroup": "Reintentar todo el lote",
+    "batch.superseded": "Reemplazado por el nuevo lote {batch_id}",
+    "batch.viewReplacement": "Ver nuevo lote",
     "batch.viewInHistory": "Ver en el historial",
     "batch.selectCategoryGroup": "Seleccionar todo {category} ({count})",
     "batch.selectCategoryGroupEmpty": "Elige una categor\xEDa para a\xF1adir sus im\xE1genes",
@@ -4420,6 +4429,9 @@
     "batch.retryFailed": "R\xE9essayer les \xE9checs",
     "batch.finished": "Lot termin\xE9 : {total} t\xE2ches",
     "batch.finishedWithFailures": "Lot termin\xE9 avec {failed}/{total} \xE9checs",
+    "batch.retryGroup": "R\xE9essayer tout le lot",
+    "batch.superseded": "Remplac\xE9 par le nouveau lot {batch_id}",
+    "batch.viewReplacement": "Voir le nouveau lot",
     "batch.viewInHistory": "Voir dans l'historique",
     "batch.selectCategoryGroup": "Tout s\xE9lectionner {category} ({count})",
     "batch.selectCategoryGroupEmpty": "Choisissez une cat\xE9gorie pour ajouter ses images",
@@ -5880,6 +5892,9 @@
     "batch.retryFailed": "\u5931\u6557\u3092\u518D\u8A66\u884C",
     "batch.finished": "\u30D0\u30C3\u30C1\u5B8C\u4E86: {total} \u4EF6\u306E\u30BF\u30B9\u30AF",
     "batch.finishedWithFailures": "\u30D0\u30C3\u30C1\u5B8C\u4E86\u3001{failed}/{total} \u4EF6\u5931\u6557",
+    "batch.retryGroup": "\u30D0\u30C3\u30C1\u5168\u4F53\u3092\u518D\u8A66\u884C",
+    "batch.superseded": "\u65B0\u3057\u3044\u30D0\u30C3\u30C1 {batch_id} \u306B\u7F6E\u304D\u63DB\u3048\u6E08\u307F",
+    "batch.viewReplacement": "\u65B0\u3057\u3044\u30D0\u30C3\u30C1\u3092\u8868\u793A",
     "batch.viewInHistory": "\u5C65\u6B74\u3067\u8868\u793A",
     "batch.selectCategoryGroup": "{category} \u3092\u3059\u3079\u3066\u9078\u629E\uFF08{count} \u4EF6\uFF09",
     "batch.selectCategoryGroupEmpty": "\u30AB\u30C6\u30B4\u30EA\u3092\u9078\u3093\u3067\u753B\u50CF\u3092\u8FFD\u52A0",
@@ -7340,6 +7355,9 @@
     "batch.retryFailed": "\uC2E4\uD328 \uC7AC\uC2DC\uB3C4",
     "batch.finished": "\uBC30\uCE58 \uC644\uB8CC: {total}\uAC1C \uC791\uC5C5",
     "batch.finishedWithFailures": "\uBC30\uCE58 \uC644\uB8CC, {failed}/{total}\uAC1C \uC2E4\uD328",
+    "batch.retryGroup": "\uC804\uCCB4 \uBC30\uCE58 \uC7AC\uC2DC\uB3C4",
+    "batch.superseded": "\uC0C8 \uBC30\uCE58 {batch_id}(\uC73C)\uB85C \uB300\uCCB4\uB428",
+    "batch.viewReplacement": "\uC0C8 \uBC30\uCE58 \uBCF4\uAE30",
     "batch.viewInHistory": "\uAE30\uB85D\uC5D0\uC11C \uBCF4\uAE30",
     "batch.selectCategoryGroup": "{category} \uC804\uCCB4 \uC120\uD0DD({count}\uAC1C)",
     "batch.selectCategoryGroupEmpty": "\uCE74\uD14C\uACE0\uB9AC\uB97C \uC120\uD0DD\uD574 \uC774\uBBF8\uC9C0 \uCD94\uAC00",
@@ -8800,6 +8818,9 @@
     "batch.retryFailed": "Tentar novamente as falhas",
     "batch.finished": "Lote conclu\xEDdo: {total} tarefas",
     "batch.finishedWithFailures": "Lote conclu\xEDdo com {failed}/{total} falhas",
+    "batch.retryGroup": "Repetir todo o lote",
+    "batch.superseded": "Substitu\xEDdo pelo novo lote {batch_id}",
+    "batch.viewReplacement": "Ver novo lote",
     "batch.viewInHistory": "Ver no hist\xF3rico",
     "batch.selectCategoryGroup": "Selecionar todas {category} ({count})",
     "batch.selectCategoryGroupEmpty": "Escolha uma categoria para adicionar suas imagens",
@@ -10260,6 +10281,9 @@
     "batch.retryFailed": "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u043E\u0448\u0438\u0431\u043E\u0447\u043D\u044B\u0435",
     "batch.finished": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D: {total} \u0437\u0430\u0434\u0430\u0447",
     "batch.finishedWithFailures": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D, \u043E\u0448\u0438\u0431\u043E\u043A: {failed}/{total}",
+    "batch.retryGroup": "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0432\u0435\u0441\u044C \u043F\u0430\u043A\u0435\u0442",
+    "batch.superseded": "\u0417\u0430\u043C\u0435\u043D\u0451\u043D \u043D\u043E\u0432\u044B\u043C \u043F\u0430\u043A\u0435\u0442\u043E\u043C {batch_id}",
+    "batch.viewReplacement": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u043F\u0430\u043A\u0435\u0442",
     "batch.viewInHistory": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0432 \u0438\u0441\u0442\u043E\u0440\u0438\u0438",
     "batch.selectCategoryGroup": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0435 {category} ({count})",
     "batch.selectCategoryGroupEmpty": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u0430\u0442\u0435\u0433\u043E\u0440\u0438\u044E, \u0447\u0442\u043E\u0431\u044B \u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0435\u0451 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F",
@@ -11720,6 +11744,9 @@
     "batch.retryFailed": "Riprova non riuscite",
     "batch.finished": "Batch completato: {total} attivit\xE0",
     "batch.finishedWithFailures": "Batch completato con {failed}/{total} errori",
+    "batch.retryGroup": "Riprova intero batch",
+    "batch.superseded": "Sostituito dal nuovo batch {batch_id}",
+    "batch.viewReplacement": "Vedi nuovo batch",
     "batch.viewInHistory": "Vedi nella cronologia",
     "batch.selectCategoryGroup": "Seleziona tutto {category} ({count})",
     "batch.selectCategoryGroupEmpty": "Scegli una categoria per aggiungere le sue immagini",
@@ -13180,6 +13207,9 @@
     "batch.retryFailed": "\u0935\u093F\u092B\u0932 \u0915\u093E\u0930\u094D\u092F \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938",
     "batch.finished": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923: {total} \u0915\u093E\u0930\u094D\u092F",
     "batch.finishedWithFailures": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923, {failed}/{total} \u0935\u093F\u092B\u0932",
+    "batch.retryGroup": "\u092A\u0942\u0930\u093E \u092C\u0948\u091A \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902",
+    "batch.superseded": "\u0928\u090F \u092C\u0948\u091A {batch_id} \u0926\u094D\u0935\u093E\u0930\u093E \u092A\u094D\u0930\u0924\u093F\u0938\u094D\u0925\u093E\u092A\u093F\u0924",
+    "batch.viewReplacement": "\u0928\u092F\u093E \u092C\u0948\u091A \u0926\u0947\u0916\u0947\u0902",
     "batch.viewInHistory": "\u0907\u0924\u093F\u0939\u093E\u0938 \u092E\u0947\u0902 \u0926\u0947\u0916\u0947\u0902",
     "batch.selectCategoryGroup": "\u0938\u092D\u0940 {category} \u091A\u0941\u0928\u0947\u0902 ({count})",
     "batch.selectCategoryGroupEmpty": "\u0907\u0938\u0915\u0940 \u091B\u0935\u093F\u092F\u093E\u0901 \u091C\u094B\u0921\u093C\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u090F\u0915 \u0936\u094D\u0930\u0947\u0923\u0940 \u091A\u0941\u0928\u0947\u0902",
@@ -14640,6 +14670,9 @@
     "batch.retryFailed": "Th\u1EED l\u1EA1i m\u1EE5c th\u1EA5t b\u1EA1i",
     "batch.finished": "Ho\xE0n t\u1EA5t l\xF4: {total} t\xE1c v\u1EE5",
     "batch.finishedWithFailures": "Ho\xE0n t\u1EA5t l\xF4, {failed}/{total} th\u1EA5t b\u1EA1i",
+    "batch.retryGroup": "Th\u1EED l\u1EA1i to\xE0n b\u1ED9 l\xF4",
+    "batch.superseded": "\u0110\xE3 \u0111\u01B0\u1EE3c thay b\u1EB1ng l\xF4 m\u1EDBi {batch_id}",
+    "batch.viewReplacement": "Xem l\xF4 m\u1EDBi",
     "batch.viewInHistory": "Xem trong l\u1ECBch s\u1EED",
     "batch.selectCategoryGroup": "Ch\u1ECDn t\u1EA5t c\u1EA3 {category} ({count})",
     "batch.selectCategoryGroupEmpty": "Ch\u1ECDn m\u1ED9t danh m\u1EE5c \u0111\u1EC3 th\xEAm \u1EA3nh c\u1EE7a n\xF3",
@@ -16100,6 +16133,9 @@
     "batch.retryFailed": "\u91CD\u8BD5\u5931\u8D25",
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u4E2A\u4EFB\u52A1",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u4E2A\u4EFB\u52A1\u5931\u8D25",
+    "batch.retryGroup": "\u6574\u7EC4\u91CD\u8BD5",
+    "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
+    "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u5386\u53F2\u5E93\u4E2D\u67E5\u770B",
     "batch.selectCategoryGroup": "\u6574\u7EC4\u9009\u62E9 {category}\uFF08{count} \u5F20\uFF09",
     "batch.selectCategoryGroupEmpty": "\u9009\u62E9\u4E00\u4E2A\u5206\u7C7B\u4EE5\u6DFB\u52A0\u5176\u56FE\u7247",
@@ -17560,6 +17596,9 @@
     "batch.retryFailed": "\u91CD\u8A66\u5931\u6557",
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
+    "batch.retryGroup": "\u6574\u7D44\u91CD\u8A66",
+    "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
+    "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
     "batch.selectCategoryGroup": "\u6574\u7D44\u9078\u64C7 {category}\uFF08{count} \u5F35\uFF09",
     "batch.selectCategoryGroupEmpty": "\u9078\u64C7\u4E00\u500B\u5206\u985E\u4EE5\u52A0\u5165\u5176\u5716\u7247",
@@ -19020,6 +19059,9 @@
     "batch.retryFailed": "\u91CD\u8A66\u5931\u6557",
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
+    "batch.retryGroup": "\u6574\u7D44\u91CD\u8A66",
+    "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
+    "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
     "batch.selectCategoryGroup": "\u6574\u7D44\u9078\u64C7 {category}\uFF08{count} \u5F35\uFF09",
     "batch.selectCategoryGroupEmpty": "\u9078\u64C7\u4E00\u500B\u5206\u985E\u4EE5\u52A0\u5165\u5176\u5716\u7247",
@@ -20988,13 +21030,17 @@
   function sourcePointer(source) {
     return source.kind === "upload" ? { kind: "local", id: imageReferenceKey(source) } : { kind: source.kind, id: source.id };
   }
+  function findSource(pointer, sources) {
+    if (pointer.missing) return null;
+    return sources.find((source) => pointer.kind === "local" ? imageReferenceKey(source) === pointer.id : source.kind === pointer.kind && source.id === pointer.id);
+  }
   function captureImageMentions() {
-    const { els: els29, state: state24, methods: methods2 } = getLegacyBridge();
-    if (!els29.promptEditor) return null;
+    const { els: els30, state: state24, methods: methods2 } = getLegacyBridge();
+    if (!els30.promptEditor) return null;
     const mentions = [];
     let marker = "\0image-mention:";
     while (methods2.getPromptText().includes(marker)) marker += ":";
-    const marked = methods2.promptTextFromNode(els29.promptEditor, (chip) => {
+    const marked = methods2.promptTextFromNode(els30.promptEditor, (chip) => {
       const key2 = chip.dataset.imageRefKey;
       const stored = chip.dataset.imageRefSource ? JSON.parse(chip.dataset.imageRefSource) : null;
       const source = !stored?.missing && state24.images.find((item) => key2 ? imageReferenceKey(item) === key2 : item.kind === "gallery" && item.id === chip.dataset.galleryId);
@@ -21015,6 +21061,23 @@
     }
     if (cursor < marked.length) parts.push(marked.slice(cursor));
     return { version: 1, parts };
+  }
+  function imageMentionPayload() {
+    const context = captureImageMentions();
+    if (!context) return null;
+    const { state: state24, methods: methods2 } = getLegacyBridge();
+    const uploads = state24.images.filter((source) => source.kind === "upload");
+    const parts = context.parts.map((part) => {
+      if (typeof part === "string") return part;
+      const source = findSource(part.source, state24.images);
+      return { ...part, source: source?.kind === "upload" ? { kind: "upload", index: uploads.indexOf(source) } : source ? { kind: source.kind, id: source.id } : { ...part.source, missing: true } };
+    });
+    return {
+      version: 1,
+      template: formatTranslation("promptMention.reference", { number: "{number}" }),
+      parts,
+      model_parts: parts.map((part) => typeof part === "string" ? methods2.expandPromptSnippets(part) : part)
+    };
   }
   function imageMentionTemplateText() {
     const context = captureImageMentions();
@@ -21075,76 +21138,76 @@
       "#promptTemplateDrawer.open, #galleryDrawer.open, .modal-overlay:not(.hidden), .prompt-popover:not(.hidden), .confirm-popover:not(.hidden), .compression-popover:not(.hidden), .task-notification-center:not(.hidden)"
     ));
   }
-  function handleRunTaskShortcut(event, els29, methods2) {
+  function handleRunTaskShortcut(event, els30, methods2) {
     if (!isRunTaskShortcut(event)) return;
-    if (hasOpenShortcutBlockingLayer() || els29.runButton.disabled) return;
+    if (hasOpenShortcutBlockingLayer() || els30.runButton.disabled) return;
     event.preventDefault();
     void call(methods2, "runTask");
   }
   var systemSettingsBackdropPointerDown = false;
-  function bindSharedTopNavSettingsEvents(els29, methods2) {
-    els29.systemSettingsModalClose?.addEventListener("click", () => call(methods2, "closeSystemSettingsModal"));
-    els29.systemSettingsModal?.addEventListener("pointerdown", (event) => {
-      systemSettingsBackdropPointerDown = event.target === els29.systemSettingsModal;
+  function bindSharedTopNavSettingsEvents(els30, methods2) {
+    els30.systemSettingsModalClose?.addEventListener("click", () => call(methods2, "closeSystemSettingsModal"));
+    els30.systemSettingsModal?.addEventListener("pointerdown", (event) => {
+      systemSettingsBackdropPointerDown = event.target === els30.systemSettingsModal;
     });
-    els29.systemSettingsModal?.addEventListener("click", (event) => {
-      if (event.target === els29.systemSettingsModal && systemSettingsBackdropPointerDown) {
+    els30.systemSettingsModal?.addEventListener("click", (event) => {
+      if (event.target === els30.systemSettingsModal && systemSettingsBackdropPointerDown) {
         call(methods2, "closeSystemSettingsModal");
       }
       systemSettingsBackdropPointerDown = false;
     });
-    els29.saveSettingsButton?.addEventListener("click", () => call(methods2, "saveSettings"));
-    els29.authSourceGroup?.addEventListener("click", (event) => call(methods2, "handleAuthSourceClick", event));
-    els29.modelFamilyOptions?.addEventListener("click", (event) => {
+    els30.saveSettingsButton?.addEventListener("click", () => call(methods2, "saveSettings"));
+    els30.authSourceGroup?.addEventListener("click", (event) => call(methods2, "handleAuthSourceClick", event));
+    els30.modelFamilyOptions?.addEventListener("click", (event) => {
       const item = event.target?.closest?.("[data-family-id]");
       if (item?.dataset.familyId) call(methods2, "selectModelFamily", item.dataset.familyId);
     });
-    els29.modelFamilyOptions?.addEventListener("keydown", (event) => call(methods2, "handleModelFamilyOptionsKeydown", event));
-    els29.concreteModelSelect?.addEventListener("change", () => call(methods2, "selectConcreteModel", els29.concreteModelSelect.value));
-    els29.generationProviderSelect?.addEventListener("change", () => call(methods2, "selectGenerationProvider", els29.generationProviderSelect.value));
-    els29.generationProviderSettingsButton?.addEventListener("click", () => call(methods2, "openGenerationProviderSettings"));
-    els29.apiProviderQuick?.addEventListener("change", () => {
-      call(methods2, "selectApiProvider", els29.apiProviderQuick?.value || call(methods2, "currentApiProviderId"));
+    els30.modelFamilyOptions?.addEventListener("keydown", (event) => call(methods2, "handleModelFamilyOptionsKeydown", event));
+    els30.concreteModelSelect?.addEventListener("change", () => call(methods2, "selectConcreteModel", els30.concreteModelSelect.value));
+    els30.generationProviderSelect?.addEventListener("change", () => call(methods2, "selectGenerationProvider", els30.generationProviderSelect.value));
+    els30.generationProviderSettingsButton?.addEventListener("click", () => call(methods2, "openGenerationProviderSettings"));
+    els30.apiProviderQuick?.addEventListener("change", () => {
+      call(methods2, "selectApiProvider", els30.apiProviderQuick?.value || call(methods2, "currentApiProviderId"));
     });
-    els29.apiProvider?.addEventListener("change", () => {
-      call(methods2, "selectApiProvider", els29.apiProvider?.value || call(methods2, "currentApiProviderId"));
+    els30.apiProvider?.addEventListener("change", () => {
+      call(methods2, "selectApiProvider", els30.apiProvider?.value || call(methods2, "currentApiProviderId"));
     });
-    els29.apiProviderSearch?.addEventListener("input", () => call(methods2, "renderApiProviderList"));
-    els29.apiProviderList?.addEventListener("click", (event) => {
+    els30.apiProviderSearch?.addEventListener("input", () => call(methods2, "renderApiProviderList"));
+    els30.apiProviderList?.addEventListener("click", (event) => {
       if (event.target?.closest?.("[data-api-provider-sort-handle]")) return;
       const button = event.target?.closest?.("[data-api-provider-id]");
       if (!button) return;
       call(methods2, "selectApiProvider", button.dataset.apiProviderId);
     });
-    els29.editApiProviderButton?.addEventListener("click", () => call(methods2, "editApiProvider"));
-    els29.copyApiProviderButton?.addEventListener("click", () => call(methods2, "copyApiProvider"));
-    els29.addApiProviderButton?.addEventListener("click", () => call(methods2, "addApiProvider"));
-    els29.sortApiProvidersButton?.addEventListener("click", () => call(methods2, "toggleApiProviderSortMode"));
-    els29.deleteApiProviderButton?.addEventListener("click", () => call(methods2, "confirmDeleteApiProvider", els29.deleteApiProviderButton));
-    els29.cancelApiProviderEditButton?.addEventListener("click", () => call(methods2, "cancelApiProviderEdit"));
-    els29.saveApiProviderEditButton?.addEventListener("click", () => call(methods2, "saveApiProviderEdit"));
-    els29.addProviderBindingButton?.addEventListener("click", () => call(methods2, "addProviderBinding"));
-    els29.apiProviderBindings?.addEventListener("click", (event) => {
+    els30.editApiProviderButton?.addEventListener("click", () => call(methods2, "editApiProvider"));
+    els30.copyApiProviderButton?.addEventListener("click", () => call(methods2, "copyApiProvider"));
+    els30.addApiProviderButton?.addEventListener("click", () => call(methods2, "addApiProvider"));
+    els30.sortApiProvidersButton?.addEventListener("click", () => call(methods2, "toggleApiProviderSortMode"));
+    els30.deleteApiProviderButton?.addEventListener("click", () => call(methods2, "confirmDeleteApiProvider", els30.deleteApiProviderButton));
+    els30.cancelApiProviderEditButton?.addEventListener("click", () => call(methods2, "cancelApiProviderEdit"));
+    els30.saveApiProviderEditButton?.addEventListener("click", () => call(methods2, "saveApiProviderEdit"));
+    els30.addProviderBindingButton?.addEventListener("click", () => call(methods2, "addProviderBinding"));
+    els30.apiProviderBindings?.addEventListener("click", (event) => {
       const button = event.target?.closest?.("[data-remove-provider-binding]");
       if (button?.dataset.removeProviderBinding) call(methods2, "removeProviderBinding", button.dataset.removeProviderBinding);
     });
-    els29.apiProviderBindings?.addEventListener("change", (event) => call(methods2, "handleProviderBindingEditorChange", event));
-    els29.apiKeyRevealButton?.addEventListener("pointerdown", (event) => call(methods2, "revealApiKeyWhilePressed", event));
-    els29.apiKeyRevealButton?.addEventListener("pointerup", () => call(methods2, "hideApiKeyReveal"));
-    els29.apiKeyRevealButton?.addEventListener("pointercancel", () => call(methods2, "hideApiKeyReveal"));
-    els29.apiKeyRevealButton?.addEventListener("pointerleave", () => call(methods2, "hideApiKeyReveal"));
-    els29.apiKeyRevealButton?.addEventListener("blur", () => call(methods2, "hideApiKeyReveal"));
-    els29.apiKeyRevealButton?.addEventListener("keydown", (event) => {
+    els30.apiProviderBindings?.addEventListener("change", (event) => call(methods2, "handleProviderBindingEditorChange", event));
+    els30.apiKeyRevealButton?.addEventListener("pointerdown", (event) => call(methods2, "revealApiKeyWhilePressed", event));
+    els30.apiKeyRevealButton?.addEventListener("pointerup", () => call(methods2, "hideApiKeyReveal"));
+    els30.apiKeyRevealButton?.addEventListener("pointercancel", () => call(methods2, "hideApiKeyReveal"));
+    els30.apiKeyRevealButton?.addEventListener("pointerleave", () => call(methods2, "hideApiKeyReveal"));
+    els30.apiKeyRevealButton?.addEventListener("blur", () => call(methods2, "hideApiKeyReveal"));
+    els30.apiKeyRevealButton?.addEventListener("keydown", (event) => {
       if (event.key === " " || event.key === "Enter") call(methods2, "revealApiKeyWhilePressed", event);
     });
-    els29.apiKeyRevealButton?.addEventListener("keyup", () => call(methods2, "hideApiKeyReveal"));
-    els29.apiKey?.addEventListener("input", () => call(methods2, "updateApiKeyRevealButton"));
+    els30.apiKeyRevealButton?.addEventListener("keyup", () => call(methods2, "hideApiKeyReveal"));
+    els30.apiKey?.addEventListener("input", () => call(methods2, "updateApiKeyRevealButton"));
     call(methods2, "bindOverlayPopoverEvents");
   }
-  function bindWebUIEvents(state24, els29, methods2) {
+  function bindWebUIEvents(state24, els30, methods2) {
     call(methods2, "bindShellUiEvents");
     call(methods2, "bindFormControlEvents");
-    els29.clearPromptButton.addEventListener("click", () => {
+    els30.clearPromptButton.addEventListener("click", () => {
       preserveComposerDraft();
       call(methods2, "setPromptText", "");
       markComposerBaseline();
@@ -21152,33 +21215,33 @@
       call(methods2, "updatePromptCount");
       call(methods2, "updateRequestPreview");
     });
-    els29.quickGalleryRail?.addEventListener("mouseover", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
-    els29.quickGalleryRail?.addEventListener("focusin", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
-    els29.quickGalleryRail?.addEventListener("click", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
-    els29.quickGalleryList?.addEventListener("scroll", () => call(methods2, "scheduleQuickGalleryFocusUpdate"));
-    els29.quickGalleryList?.addEventListener("wheel", (event) => call(methods2, "handleQuickGalleryBoundaryWheel", event), { passive: false });
-    els29.addGalleryCategoryButton?.addEventListener("click", () => call(methods2, "createGalleryCategory"));
-    els29.addToGalleryClose?.addEventListener("click", () => call(methods2, "closeAddToGallery"));
-    els29.addToGalleryModal?.addEventListener("click", (event) => {
-      if (event.target === els29.addToGalleryModal) call(methods2, "closeAddToGallery");
+    els30.quickGalleryRail?.addEventListener("mouseover", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
+    els30.quickGalleryRail?.addEventListener("focusin", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
+    els30.quickGalleryRail?.addEventListener("click", (event) => call(methods2, "handleQuickGalleryCategoryEvent", event));
+    els30.quickGalleryList?.addEventListener("scroll", () => call(methods2, "scheduleQuickGalleryFocusUpdate"));
+    els30.quickGalleryList?.addEventListener("wheel", (event) => call(methods2, "handleQuickGalleryBoundaryWheel", event), { passive: false });
+    els30.addGalleryCategoryButton?.addEventListener("click", () => call(methods2, "createGalleryCategory"));
+    els30.addToGalleryClose?.addEventListener("click", () => call(methods2, "closeAddToGallery"));
+    els30.addToGalleryModal?.addEventListener("click", (event) => {
+      if (event.target === els30.addToGalleryModal) call(methods2, "closeAddToGallery");
     });
-    els29.saveToGalleryButton?.addEventListener("click", () => call(methods2, "saveUploadToGallery"));
-    bindSharedTopNavSettingsEvents(els29, methods2);
-    els29.generationAvailabilityAction?.addEventListener("click", async () => {
+    els30.saveToGalleryButton?.addEventListener("click", () => call(methods2, "saveUploadToGallery"));
+    bindSharedTopNavSettingsEvents(els30, methods2);
+    els30.generationAvailabilityAction?.addEventListener("click", async () => {
       if (state24.generationCatalog) {
         call(methods2, "openGenerationProviderSettings");
         return;
       }
-      els29.generationAvailabilityAction.disabled = true;
+      els30.generationAvailabilityAction.disabled = true;
       try {
         await call(methods2, "refreshGenerationCatalog");
       } finally {
-        els29.generationAvailabilityAction.disabled = false;
+        els30.generationAvailabilityAction.disabled = false;
       }
     });
-    els29.runButton.addEventListener("click", () => call(methods2, "runTask"));
-    document.addEventListener("keydown", (event) => handleRunTaskShortcut(event, els29, methods2));
-    els29.refreshButton.addEventListener("click", () => {
+    els30.runButton.addEventListener("click", () => call(methods2, "runTask"));
+    document.addEventListener("keydown", (event) => handleRunTaskShortcut(event, els30, methods2));
+    els30.refreshButton.addEventListener("click", () => {
       void handleRefreshButtonClick(methods2);
     });
     call(methods2, "bindTaskListControlEvents");
@@ -21188,8 +21251,8 @@
   function call2(methods2, name, ...args) {
     return methods2[name]?.(...args);
   }
-  function bootWebUI(state24, els29, methods2) {
-    bindWebUIEvents(state24, els29, methods2);
+  function bootWebUI(state24, els30, methods2) {
+    bindWebUIEvents(state24, els30, methods2);
     call2(methods2, "restoreThemePreference");
     call2(methods2, "restoreSidebarWidth");
     call2(methods2, "restoreMainModel");
@@ -21592,9 +21655,9 @@
   }
 
   // codex_image/webui/frontend/src/legacy-bridge.ts
-  function installLegacyBridge(bridge28) {
-    window.__codexImageWebUI = bridge28;
-    return bridge28;
+  function installLegacyBridge(bridge29) {
+    window.__codexImageWebUI = bridge29;
+    return bridge29;
   }
   function bindBridgeMethod(name, options = {}) {
     const proxy2 = (...args) => {
@@ -21997,12 +22060,12 @@
     });
   }
   function updateTaskElapsedDisplays() {
-    const { state: state24, els: els29 } = getLegacyBridge();
+    const { state: state24, els: els30 } = getLegacyBridge();
     const activeTasks = state24.tasks.filter((task) => taskNeedsElapsedTick(task));
     if (!activeTasks.length) return;
     const tasksById = new Map(activeTasks.map((task) => [String(task.task_id || ""), task]));
     const visited = /* @__PURE__ */ new Set();
-    for (const root of /* @__PURE__ */ new Set([els29.taskActiveList, els29.taskList])) {
+    for (const root of /* @__PURE__ */ new Set([els30.taskActiveList, els30.taskList])) {
       if (!(root instanceof HTMLElement)) continue;
       root.querySelectorAll(".task-card[data-task-id]").forEach((card) => {
         if (visited.has(card)) return;
@@ -22013,9 +22076,9 @@
     }
   }
   function updatePreviewElapsedDisplay() {
-    const { els: els29 } = getLegacyBridge();
-    if (!els29.previewGrid) return;
-    els29.previewGrid.querySelectorAll("[data-preview-elapsed]").forEach((element2) => {
+    const { els: els30 } = getLegacyBridge();
+    if (!els30.previewGrid) return;
+    els30.previewGrid.querySelectorAll("[data-preview-elapsed]").forEach((element2) => {
       updateElapsedTimerElement(element2, elapsedMillisecondsSince(element2.dataset.previewStart));
     });
   }
@@ -22051,16 +22114,16 @@
     }
   }
   function updatePromptCount() {
-    const { els: els29 } = getLegacyBridge();
-    if (!els29.charCount) return;
-    els29.charCount.textContent = `${getPromptText().length}`;
+    const { els: els30 } = getLegacyBridge();
+    if (!els30.charCount) return;
+    els30.charCount.textContent = `${getPromptText().length}`;
     if (getPromptText().trim()) {
-      els29.promptEditor?.removeAttribute("aria-invalid");
+      els30.promptEditor?.removeAttribute("aria-invalid");
       const fieldError = document.getElementById("promptValidationError");
       if (fieldError) fieldError.hidden = true;
-      if (els29.statusText?.textContent === translate("status.emptyPrompt")) {
-        els29.statusText.textContent = "";
-        els29.statusText.classList.remove("error");
+      if (els30.statusText?.textContent === translate("status.emptyPrompt")) {
+        els30.statusText.textContent = "";
+        els30.statusText.classList.remove("error");
       }
     }
   }
@@ -23347,26 +23410,26 @@
   // codex_image/webui/frontend/src/background-controls.ts
   var transparentPreference = false;
   function setBackgroundControl(value) {
-    const { els: els29 } = getLegacyBridge();
+    const { els: els30 } = getLegacyBridge();
     const background = value === "transparent" || value === "opaque" ? value : "auto";
     transparentPreference = background === "transparent";
-    if (els29.background) els29.background.value = background;
-    if (els29.transparentBackground) els29.transparentBackground.checked = background === "transparent";
+    if (els30.background) els30.background.value = background;
+    if (els30.transparentBackground) els30.transparentBackground.checked = background === "transparent";
   }
   function updateTransparencyControls() {
-    const { els: els29, state: state24 } = getLegacyBridge();
-    if (!els29.transparentBackground) return;
+    const { els: els30, state: state24 } = getLegacyBridge();
+    if (!els30.transparentBackground) return;
     const supported = isGptImageModel(state24.generationCatalog, state24.selectedModelId);
-    const formatSupported = ["png", "webp", "svg"].includes(els29.outputFormat?.value || "png");
-    if (els29.background?.value === "transparent") transparentPreference = true;
+    const formatSupported = ["png", "webp", "svg"].includes(els30.outputFormat?.value || "png");
+    if (els30.background?.value === "transparent") transparentPreference = true;
     const enabled = supported && formatSupported && transparentPreference;
-    if (supported && els29.background) {
-      if (enabled) els29.background.value = "transparent";
-      else if (els29.background.value === "transparent") els29.background.value = "auto";
+    if (supported && els30.background) {
+      if (enabled) els30.background.value = "transparent";
+      else if (els30.background.value === "transparent") els30.background.value = "auto";
     }
-    els29.transparentBackground.checked = enabled;
-    els29.transparentBackground.disabled = !supported || !formatSupported;
-    els29.transparentBackgroundField?.classList.toggle("hidden", !supported || gptModelAtLeast26(state24.generationCatalog, state24.selectedModelId) && !formatSupported);
+    els30.transparentBackground.checked = enabled;
+    els30.transparentBackground.disabled = !supported || !formatSupported;
+    els30.transparentBackgroundField?.classList.toggle("hidden", !supported || gptModelAtLeast26(state24.generationCatalog, state24.selectedModelId) && !formatSupported);
     const label = document.getElementById("transparentBackgroundLabel");
     const labelKey = formatSupported ? "output.transparentBackground" : "output.transparencyUnavailable";
     if (label) {
@@ -23374,9 +23437,18 @@
       label.textContent = translate(labelKey);
       label.title = label.textContent;
     }
-    if (els29.transparentBackgroundField) {
-      els29.transparentBackgroundField.title = formatSupported ? "" : translate("output.transparencyFormat");
+    if (els30.transparentBackgroundField) {
+      els30.transparentBackgroundField.title = formatSupported ? "" : translate("output.transparencyFormat");
     }
+  }
+  function handleTransparentBackgroundChange() {
+    const { els: els30, methods: methods2 } = getLegacyBridge();
+    setBackgroundControl(els30.transparentBackground?.checked ? "transparent" : "auto");
+    updateTransparencyControls();
+    methods2.updateCompression?.();
+    methods2.saveCurrentModelParameterDraft?.();
+    methods2.updateRequestPreview?.();
+    methods2.refreshOutputSettingsLock?.();
   }
 
   // codex_image/webui/frontend/src/web-app-title.ts
@@ -23960,8 +24032,8 @@
     }
   }
   function renderProviderSelection() {
-    const { state: state24, els: els29 } = getLegacyBridge();
-    const select = els29.generationProviderSelect;
+    const { state: state24, els: els30 } = getLegacyBridge();
+    const select = els30.generationProviderSelect;
     const catalog = state24.generationCatalog;
     const entries = catalog ? providerMenuBindings(catalog, state24.selectedModelId, state24.mode) : [];
     const resolved = catalog ? resolveProviderSelection(
@@ -23998,14 +24070,14 @@
       select.setAttribute("aria-invalid", resolved ? "false" : "true");
       syncThemedSelect(select);
     }
-    if ((catalog || state24.generationCatalogError) && els29.statusText?.dataset.statusSource === "codex-health") {
+    if ((catalog || state24.generationCatalogError) && els30.statusText?.dataset.statusSource === "codex-health") {
       getLegacyBridge().methods.setStatus?.("", "");
     }
-    if (els29.runButton) els29.runButton.disabled = !resolved;
-    if (els29.generationAvailabilityNotice) {
-      els29.generationAvailabilityNotice.hidden = Boolean(resolved) || !catalog && !state24.generationCatalogError;
-      els29.generationAvailabilityMessage.textContent = translate(catalog ? "modelSelection.setupRequired" : "modelSelection.catalogLoadFailed");
-      els29.generationAvailabilityAction.textContent = translate(catalog ? "modelSelection.openSettings" : "action.refresh");
+    if (els30.runButton) els30.runButton.disabled = !resolved;
+    if (els30.generationAvailabilityNotice) {
+      els30.generationAvailabilityNotice.hidden = Boolean(resolved) || !catalog && !state24.generationCatalogError;
+      els30.generationAvailabilityMessage.textContent = translate(catalog ? "modelSelection.setupRequired" : "modelSelection.catalogLoadFailed");
+      els30.generationAvailabilityAction.textContent = translate(catalog ? "modelSelection.openSettings" : "action.refresh");
     }
   }
   function selectGenerationProvider(selectionOrProviderId) {
@@ -24048,7 +24120,7 @@
 
   // codex_image/webui/frontend/src/gpt-model-controls.ts
   function syncGptModelControls(model) {
-    const { els: els29, state: state24 } = getLegacyBridge();
+    const { els: els30, state: state24 } = getLegacyBridge();
     const quality = model.parameters.find((parameter) => parameter.id === "gpt.quality");
     const format = model.parameters.find((parameter) => parameter.id === "output.format");
     const extended = !!quality?.allowed_values.includes("max");
@@ -24058,17 +24130,17 @@
     root?.classList.toggle("extended-quality", extended);
     root?.classList.toggle("image26-controls", complexity);
     document.getElementById("complexityField")?.classList.toggle("hidden", !complexity);
-    if (els29.complexity) els29.complexity.disabled = !complexity;
+    if (els30.complexity) els30.complexity.disabled = !complexity;
     document.querySelectorAll("#qualityGroup [data-val]").forEach((button) => {
       const supported = quality?.allowed_values.includes(button.dataset.val) ?? true;
       button.hidden = !supported;
       button.classList.toggle("hidden", !supported);
       button.disabled = !supported;
     });
-    for (const option2 of Array.from(els29.quality?.options || [])) {
+    for (const option2 of Array.from(els30.quality?.options || [])) {
       option2.disabled = !(quality?.allowed_values.includes(option2.value) ?? true);
     }
-    const select = els29.outputFormat;
+    const select = els30.outputFormat;
     if (!select) return;
     for (const option2 of Array.from(select.options)) {
       const supported = format?.allowed_values.includes(option2.value) ?? ["png", "jpeg", "webp"].includes(option2.value);
@@ -24078,23 +24150,23 @@
     if (select.selectedOptions[0]?.disabled) select.value = "png";
     if (complexity) mountThemedSelect(select);
     select.closest(".themed-select")?.classList.toggle("hidden", !complexity);
-    els29.outputFormatGroup?.classList.toggle("hidden", complexity);
+    els30.outputFormatGroup?.classList.toggle("hidden", complexity);
     syncThemedSelect(select);
   }
 
   // codex_image/webui/frontend/src/output-size-layout.ts
   function setCustomSizeModeLayout(isCustom) {
-    const { els: els29, state: state24 } = getLegacyBridge();
+    const { els: els30, state: state24 } = getLegacyBridge();
     const preset = document.getElementById("presetSizeFields");
     if (preset) {
       preset.inert = isCustom;
       preset.setAttribute("aria-hidden", String(isCustom));
     }
-    if (els29.customSize) {
-      els29.customSize.inert = !isCustom;
-      els29.customSize.setAttribute("aria-hidden", String(!isCustom));
+    if (els30.customSize) {
+      els30.customSize.inert = !isCustom;
+      els30.customSize.setAttribute("aria-hidden", String(!isCustom));
     }
-    els29.settingsGrid?.classList.toggle("custom-size-mode", isCustom);
+    els30.settingsGrid?.classList.toggle("custom-size-mode", isCustom);
     state24.customSizeMode = isCustom;
   }
 
@@ -24182,6 +24254,21 @@
     rect.setAttribute("stroke", "none");
     svg.append(rect);
     return svg;
+  }
+  function decorateLegacyAspectRatioButtons(root = document) {
+    root.querySelectorAll("#ratioGroup .radio-btn[data-val]").forEach((button) => {
+      if (button.querySelector(".aspect-ratio-icon")) return;
+      const value = button.dataset.val || button.textContent?.trim() || "";
+      const icon = createAspectRatioIcon(value);
+      if (!icon) return;
+      const label = document.createElement("span");
+      label.className = "aspect-ratio-label";
+      label.textContent = value;
+      button.replaceChildren(icon, label);
+    });
+  }
+  function initAspectRatioControlsFeature() {
+    decorateLegacyAspectRatioButtons();
   }
 
   // codex_image/webui/frontend/src/segmented-indicator.ts
@@ -24614,12 +24701,12 @@
     return renderNumeric(definition, value, context, false);
   }
   function setValidationError(modelId, parameterId, message) {
-    const { state: state24, els: els29 } = getLegacyBridge();
+    const { state: state24, els: els30 } = getLegacyBridge();
     const errors = state24.parameterValidationErrorsByModel[modelId] || {};
     if (message) errors[parameterId] = message;
     else delete errors[parameterId];
     state24.parameterValidationErrorsByModel[modelId] = errors;
-    if (els29.runButton) els29.runButton.disabled = !state24.authAvailable || Object.keys(errors).length > 0;
+    if (els30.runButton) els30.runButton.disabled = !state24.authAvailable || Object.keys(errors).length > 0;
   }
   function renderText(definition, value, context) {
     const field = fieldShell(definition);
@@ -24900,8 +24987,8 @@
     return report;
   }
   function renderModelParameters(model, options = { readOnly: false }) {
-    const { state: state24, els: els29 } = getLegacyBridge();
-    const root = options.root || els29.modelParameterGrid;
+    const { state: state24, els: els30 } = getLegacyBridge();
+    const root = options.root || els30.modelParameterGrid;
     if (!root) return;
     if (options.readOnly) {
       renderParameterDefinitionsInto(root, model, options.values || {}, { readOnly: true, operation: state24.mode });
@@ -24909,27 +24996,27 @@
     }
     ensureModelDraft(model);
     syncGptModelControls(model);
-    const visibility = legacyParameterVisibility(state24.generationCatalog, model.id, els29.size?.value);
+    const visibility = legacyParameterVisibility(state24.generationCatalog, model.id, els30.size?.value);
     const legacyGpt = visibility.legacyGpt;
     state24.customSizeTransitionSeq += 1;
     state24.customSizeMode = visibility.customSize;
     const legacyElements = [
       document.getElementById("outputSizeSettings"),
       document.getElementById("outputFileSettings"),
-      els29.sizeModeGroup?.closest(".custom-size-control"),
-      els29.orientation?.closest(".orientation-field"),
-      els29.resolution?.closest(".resolution-field"),
-      els29.ratio?.closest(".ratio-field"),
-      els29.quality?.closest(".quantity-quality-row"),
-      els29.outputFormatField,
-      els29.moderation?.closest(".moderation-field")
+      els30.sizeModeGroup?.closest(".custom-size-control"),
+      els30.orientation?.closest(".orientation-field"),
+      els30.resolution?.closest(".resolution-field"),
+      els30.ratio?.closest(".ratio-field"),
+      els30.quality?.closest(".quantity-quality-row"),
+      els30.outputFormatField,
+      els30.moderation?.closest(".moderation-field")
     ].filter(Boolean);
     legacyElements.forEach((element2) => {
       element2.classList.toggle("hidden", !legacyGpt);
     });
     setCustomSizeModeLayout(visibility.customSize);
-    els29.webSearchField?.classList.toggle("hidden", !legacyGpt);
-    els29.transparentBackgroundField?.classList.toggle("hidden", !legacyGpt);
+    els30.webSearchField?.classList.toggle("hidden", !legacyGpt);
+    els30.transparentBackgroundField?.classList.toggle("hidden", !legacyGpt);
     root.classList.toggle("hidden", legacyGpt);
     if (legacyGpt) root.replaceChildren();
     else renderInteractiveParameterDefinitionsInto(
@@ -25054,7 +25141,7 @@
     methods2.persistModelSelection?.();
   }
   function restoreCurrentModelParameterDraft() {
-    const { state: state24, els: els29, methods: methods2 } = getLegacyBridge();
+    const { state: state24, els: els30, methods: methods2 } = getLegacyBridge();
     const modelId = state24.selectedModelId || "";
     const model = state24.generationCatalog?.models.find((item) => item.id === modelId);
     if (!model) return;
@@ -25067,26 +25154,26 @@
       ...Object.fromEntries(model.parameters.map((parameter) => [parameter.id, parameter.default])),
       ...state24.parameterDraftsByModel[modelId] || {}
     };
-    if (typeof draft["canvas.resolution"] === "string" && els29.resolution) els29.resolution.value = draft["canvas.resolution"];
-    if (typeof draft["canvas.aspect_ratio"] === "string" && els29.ratio) els29.ratio.value = draft["canvas.aspect_ratio"];
+    if (typeof draft["canvas.resolution"] === "string" && els30.resolution) els30.resolution.value = draft["canvas.resolution"];
+    if (typeof draft["canvas.aspect_ratio"] === "string" && els30.ratio) els30.ratio.value = draft["canvas.aspect_ratio"];
     if ((draft["canvas.resolution"] || draft["canvas.aspect_ratio"]) && typeof methods2.updateSizeFromPreset === "function") {
       methods2.updateSizeFromPreset();
     }
     if (typeof draft["canvas.size"] === "string") methods2.syncSizeControlsFromSize?.(draft["canvas.size"]);
-    if (typeof draft["gpt.quality"] === "string" && els29.quality) els29.quality.value = draft["gpt.quality"];
-    if (typeof draft["output.format"] === "string" && els29.outputFormat) els29.outputFormat.value = draft["output.format"];
-    if (els29.outputFormat?.selectedOptions?.[0]?.disabled) els29.outputFormat.value = "png";
-    if (els29.complexity) els29.complexity.value = String(draft["gpt.complexity"] || "high");
-    if (els29.frameCount) els29.frameCount.value = String(draft["gpt.frame_count"] ?? 9);
-    if (els29.frameDuration) els29.frameDuration.value = String(draft["gpt.frame_duration_ms"] ?? 200);
+    if (typeof draft["gpt.quality"] === "string" && els30.quality) els30.quality.value = draft["gpt.quality"];
+    if (typeof draft["output.format"] === "string" && els30.outputFormat) els30.outputFormat.value = draft["output.format"];
+    if (els30.outputFormat?.selectedOptions?.[0]?.disabled) els30.outputFormat.value = "png";
+    if (els30.complexity) els30.complexity.value = String(draft["gpt.complexity"] || "high");
+    if (els30.frameCount) els30.frameCount.value = String(draft["gpt.frame_count"] ?? 9);
+    if (els30.frameDuration) els30.frameDuration.value = String(draft["gpt.frame_duration_ms"] ?? 200);
     setBackgroundControl(draft["gpt.background"]);
-    if (typeof draft["gpt.moderation"] === "string" && els29.moderation) els29.moderation.value = draft["gpt.moderation"];
-    if (typeof draft["gpt.output_compression"] === "number" && els29.compression) els29.compression.value = String(draft["gpt.output_compression"]);
-    if (typeof draft["gpt.web_search"] === "boolean" && els29.webSearch) {
-      els29.webSearch.checked = draft["gpt.web_search"] && (methods2.selectedProviderBinding?.()?.protocol_profile || "").endsWith("_responses");
+    if (typeof draft["gpt.moderation"] === "string" && els30.moderation) els30.moderation.value = draft["gpt.moderation"];
+    if (typeof draft["gpt.output_compression"] === "number" && els30.compression) els30.compression.value = String(draft["gpt.output_compression"]);
+    if (typeof draft["gpt.web_search"] === "boolean" && els30.webSearch) {
+      els30.webSearch.checked = draft["gpt.web_search"] && (methods2.selectedProviderBinding?.()?.protocol_profile || "").endsWith("_responses");
     }
-    if (typeof draft["output.count"] === "number" && els29.nInput) els29.nInput.value = String(draft["output.count"]);
-    methods2.syncRadioButtons?.(els29.complexity, els29.quality, els29.outputFormat, els29.moderation, els29.nInput);
+    if (typeof draft["output.count"] === "number" && els30.nInput) els30.nInput.value = String(draft["output.count"]);
+    methods2.syncRadioButtons?.(els30.complexity, els30.quality, els30.outputFormat, els30.moderation, els30.nInput);
     methods2.updateQuantity?.();
     methods2.updateCompression?.();
     renderCurrentModelParameters();
@@ -25142,6 +25229,49 @@
 
   // codex_image/webui/frontend/src/output-controls.ts
   var { els: els4 } = getLegacyBridge();
+  var compressionPositionFrame = 0;
+  var extraOptionsCompact = false;
+  function positionCompressionPopover() {
+    const popover = els4.compressionPopover;
+    const anchor = document.getElementById("outputCompressionButton");
+    if (!popover || !anchor || popover.classList.contains("hidden")) return;
+    const rect = anchor.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    let leftEdge = (viewport?.offsetLeft || 0) + 12;
+    const topEdge = (viewport?.offsetTop || 0) + 12;
+    let rightEdge = leftEdge + (viewport?.width || window.innerWidth) - 24;
+    const bottomEdge = topEdge + (viewport?.height || window.innerHeight) - 24;
+    const panel = anchor.closest(".output-panel");
+    if (panel) {
+      const bounds = panel.getBoundingClientRect();
+      const style = getComputedStyle(panel);
+      leftEdge = Math.max(leftEdge, bounds.left + parseFloat(style.paddingLeft));
+      rightEdge = Math.min(rightEdge, bounds.right - parseFloat(style.paddingRight));
+    }
+    if (!rect.width || !rect.height || anchor.closest("[inert]") || rect.bottom <= topEdge || rect.top >= bottomEdge) {
+      closeCompressionPopover2();
+      return;
+    }
+    for (let parent = anchor.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+      if (!/(auto|scroll|hidden|clip)/.test(getComputedStyle(parent).overflowY)) continue;
+      const bounds = parent.getBoundingClientRect();
+      if (rect.bottom <= bounds.top || rect.top >= bounds.bottom) {
+        closeCompressionPopover2();
+        return;
+      }
+    }
+    popover.style.maxWidth = `${Math.max(0, rightEdge - leftEdge)}px`;
+    popover.style.maxHeight = `${Math.max(0, bottomEdge - topEdge)}px`;
+    const { width, height } = popover.getBoundingClientRect();
+    const below = rect.bottom + 8;
+    const top = below + height <= bottomEdge ? below : rect.top - height - 8;
+    popover.style.left = `${Math.max(leftEdge, Math.min(rect.right - width, rightEdge - width))}px`;
+    popover.style.top = `${Math.max(topEdge, Math.min(top, bottomEdge - height))}px`;
+  }
+  function scheduleCompressionPosition() {
+    cancelAnimationFrame(compressionPositionFrame);
+    compressionPositionFrame = requestAnimationFrame(positionCompressionPopover);
+  }
   function legacyMethod4(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
@@ -25151,6 +25281,131 @@
   }
   function buildPreviewRequest() {
     return legacyMethod4("buildPreviewRequest");
+  }
+  function updateRangeProgress(input) {
+    if (!input) return;
+    const min = Number(input.min || 0);
+    const max = Number(input.max || 100);
+    const value = Number(input.value || min);
+    const progress = max > min ? (value - min) / (max - min) * 100 : 0;
+    input.style.setProperty("--range-progress", `${Math.max(0, Math.min(100, progress))}%`);
+  }
+  function currentQuantity() {
+    const value = Number.parseInt(els4.nInput?.value || "1", 10);
+    if (Number.isNaN(value)) return 1;
+    return Math.min(4, Math.max(1, value));
+  }
+  function updateQuantity2() {
+    if (!els4.nInput) return;
+    els4.nInput.value = String(currentQuantity());
+    if (els4.nValue) {
+      els4.nValue.textContent = els4.nInput.value;
+    }
+    if (els4.nInput.matches?.('input[type="range"]')) {
+      updateRangeProgress(els4.nInput);
+    }
+  }
+  function updateCompression2() {
+    const controls = document.querySelector(".controls-col");
+    const bridgeState = getLegacyBridge().state;
+    const image26 = gptModelAtLeast26(bridgeState.generationCatalog, bridgeState.selectedModelId);
+    const compact = image26 || !!controls && getComputedStyle(controls).getPropertyValue("--compact-composer").trim() === "1";
+    const button = document.getElementById("outputCompressionButton");
+    const options = document.querySelector("#outputFormatField .output-format-options");
+    let layoutFocus = null;
+    if (compact !== extraOptionsCompact && els4.compressionPopover && options) {
+      if (compact && document.activeElement === els4.transparentBackground) layoutFocus = button;
+      if (!compact && els4.outputFormat.value === "png" && els4.compressionPopover.contains(document.activeElement)) layoutFocus = els4.transparentBackground;
+      closeCompressionPopover2();
+      extraOptionsCompact = compact;
+      if (compact) els4.compressionPopover.prepend(els4.transparentBackgroundField);
+      else options.append(els4.transparentBackgroundField);
+    }
+    els4.compressionPopover?.classList.toggle("output-extra-options", extraOptionsCompact);
+    button?.classList.toggle("is-extra-options", extraOptionsCompact);
+    const labelKey = extraOptionsCompact ? "output.extraOptions" : "output.compression";
+    const label = button?.querySelector("span");
+    if (label) {
+      label.dataset.i18n = labelKey;
+      label.textContent = translate(labelKey);
+    }
+    button?.setAttribute("data-i18n-attr", `aria-label:${labelKey};title:${labelKey}`);
+    button?.setAttribute("aria-label", translate(labelKey));
+    button?.setAttribute("title", translate(labelKey));
+    els4.compressionPopover?.setAttribute("data-i18n-attr", `aria-label:${labelKey}`);
+    els4.compressionPopover?.setAttribute("aria-label", translate(labelKey));
+    updateTransparencyControls();
+    const format = els4.outputFormat.value;
+    const compressionEnabled = ["jpeg", "webp"].includes(format);
+    const gif = image26 && format === "gif";
+    document.getElementById("gifOptions")?.classList.toggle("hidden", !gif);
+    if (els4.frameCount) {
+      els4.frameCount.disabled = !gif;
+      const size = els4.size?.value === "custom" ? `${els4.customWidth?.value}x${els4.customHeight?.value}` : els4.size?.value;
+      const dimensions2 = String(size || "").match(/^(\d+)x(\d+)$/);
+      const frameLimit = dimensions2 ? Math.floor(128 * 1024 * 1024 / (Number(dimensions2[1]) * Number(dimensions2[2]))) : 64;
+      els4.frameCount.max = String(Math.max(2, Math.min(64, frameLimit)));
+    }
+    if (els4.frameDuration) els4.frameDuration.disabled = !gif;
+    const duration = document.getElementById("gifDuration");
+    if (duration) {
+      const seconds = Number(els4.frameCount?.value) * Number(els4.frameDuration?.value) / 1e3;
+      duration.textContent = Number.isFinite(seconds) ? `${Number(seconds.toFixed(2))} s` : "\u2014";
+    }
+    const optionsAvailable = gif || compressionEnabled || extraOptionsCompact && !els4.transparentBackgroundField?.classList.contains("hidden");
+    button?.classList.toggle("hidden", !optionsAvailable);
+    els4.compressionField?.classList.toggle("hidden", !compressionEnabled);
+    els4.compression.disabled = !compressionEnabled;
+    if (!optionsAvailable) {
+      closeCompressionPopover2();
+    }
+    els4.compressionValue.textContent = `${els4.compression.value}%`;
+    updateRangeProgress(els4.compression);
+    if (layoutFocus && layoutFocus.getClientRects().length && !layoutFocus.disabled) layoutFocus.focus({ preventScroll: true });
+    if (!els4.compressionPopover?.classList.contains("hidden")) {
+      if (els4.compressionPopover.contains(document.activeElement) && document.activeElement?.disabled) {
+        focusFirstOutputOption();
+      }
+      scheduleCompressionPosition();
+    }
+  }
+  function focusFirstOutputOption() {
+    const first = Array.from(els4.compressionPopover?.querySelectorAll("input:not(:disabled)") || []).find((field) => field.getClientRects().length);
+    (first || els4.compressionPopover)?.focus({ preventScroll: true });
+  }
+  function openCompressionPopover() {
+    updateCompression2();
+    if (!els4.compressionPopover || document.getElementById("outputCompressionButton")?.classList.contains("hidden")) return;
+    document.body.append(els4.compressionPopover);
+    els4.compressionPopover.classList.remove("hidden");
+    els4.compressionPopover.setAttribute("aria-hidden", "false");
+    document.getElementById("outputCompressionButton")?.setAttribute("aria-expanded", "true");
+    positionCompressionPopover();
+    if (els4.compressionPopover.classList.contains("hidden")) return;
+    window.addEventListener("resize", scheduleCompressionPosition);
+    document.addEventListener("scroll", scheduleCompressionPosition, true);
+    window.visualViewport?.addEventListener("resize", scheduleCompressionPosition);
+    window.visualViewport?.addEventListener("scroll", scheduleCompressionPosition);
+    if (!els4.compressionPopover.classList.contains("hidden")) focusFirstOutputOption();
+  }
+  function closeCompressionPopover2() {
+    if (!els4.compressionPopover) return;
+    const restoreFocus = els4.compressionPopover.contains(document.activeElement);
+    els4.compressionPopover.classList.add("hidden");
+    els4.compressionPopover.setAttribute("aria-hidden", "true");
+    document.getElementById("outputCompressionButton")?.setAttribute("aria-expanded", "false");
+    cancelAnimationFrame(compressionPositionFrame);
+    window.removeEventListener("resize", scheduleCompressionPosition);
+    document.removeEventListener("scroll", scheduleCompressionPosition, true);
+    window.visualViewport?.removeEventListener("resize", scheduleCompressionPosition);
+    window.visualViewport?.removeEventListener("scroll", scheduleCompressionPosition);
+    els4.outputFormatField?.append(els4.compressionPopover);
+    if (restoreFocus) document.getElementById("outputCompressionButton")?.focus({ preventScroll: true });
+  }
+  function handleOutputFormatDoubleClick(event) {
+    const button = event.target.closest("[data-val]");
+    if (!button || !["jpeg", "webp"].includes(button.dataset.val)) return;
+    openCompressionPopover();
   }
   function syncRadioButtons(...selects) {
     selects.filter(Boolean).forEach((select) => {
@@ -25164,9 +25419,50 @@
   }
 
   // codex_image/webui/frontend/src/main-model-combobox.ts
+  var DEFAULT_MAIN_MODEL = "gpt-6-luna";
+  var MAIN_MODEL_OPTIONS = [
+    "gpt-6.1-sol",
+    "gpt-6.1-terra",
+    "gpt-6-astra",
+    "gpt-6-sol",
+    "gpt-6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-5.6-luna"
+  ];
+  var RETIRED_MAIN_MODEL_OPTIONS = /* @__PURE__ */ new Set(["gpt-5.3-codex-spark"]);
+  var MAIN_MODEL_STORAGE_KEY = "codex-image-main-model";
   var bridge3 = getLegacyBridge();
   var state3 = bridge3.state;
   var els5 = bridge3.els;
+  function legacyMethod5(name, ...args) {
+    const method = getLegacyBridge().methods[name];
+    if (typeof method !== "function") {
+      throw new Error("Legacy method " + name + " is not initialized");
+    }
+    return method(...args);
+  }
+  function escapeHtml3(value) {
+    return legacyMethod5("escapeHtml", value);
+  }
+  function mainModelOptionsForQuery(query) {
+    const normalized = String(query || "").trim().toLowerCase();
+    if (!normalized) return MAIN_MODEL_OPTIONS.slice();
+    return MAIN_MODEL_OPTIONS.filter((model) => model.toLowerCase().includes(normalized));
+  }
+  function openMainModelCombobox({ showAll = false } = {}) {
+    if (!els5.mainModel || !els5.mainModelOptions || !els5.mainModelCombobox) return;
+    if (showAll) {
+      state3.mainModelShowAllOptions = true;
+      const selectedIndex = MAIN_MODEL_OPTIONS.indexOf(currentMainModel());
+      state3.mainModelOptionIndex = selectedIndex >= 0 ? selectedIndex : 0;
+    }
+    state3.mainModelComboboxOpen = true;
+    renderMainModelOptions();
+    els5.mainModelOptions.classList.remove("hidden");
+    els5.mainModelCombobox.setAttribute("aria-expanded", "true");
+    els5.mainModel.setAttribute("aria-expanded", "true");
+  }
   function closeMainModelCombobox() {
     state3.mainModelComboboxOpen = false;
     state3.mainModelOptionIndex = 0;
@@ -25175,6 +25471,99 @@
     els5.mainModelCombobox?.setAttribute("aria-expanded", "false");
     els5.mainModel?.setAttribute("aria-expanded", "false");
     els5.mainModel?.removeAttribute("aria-activedescendant");
+  }
+  function renderMainModelOptions() {
+    if (!els5.mainModel || !els5.mainModelOptions) return;
+    const query = state3.mainModelShowAllOptions ? "" : els5.mainModel.value;
+    const options = mainModelOptionsForQuery(query);
+    state3.mainModelOptionIndex = Math.min(Math.max(0, state3.mainModelOptionIndex), Math.max(0, options.length - 1));
+    if (!options.length) {
+      els5.mainModelOptions.innerHTML = `<div class="model-combobox-empty" role="option" aria-disabled="true">${escapeHtml3(translate("output.mainModelCustomForInput"))}</div>`;
+      els5.mainModel.removeAttribute("aria-activedescendant");
+      return;
+    }
+    els5.mainModelOptions.innerHTML = options.map((model, index) => {
+      const active = index === state3.mainModelOptionIndex;
+      const selected = model === currentMainModel();
+      return `
+      <button
+        id="mainModelOption-${index}"
+        class="model-combobox-option${active ? " active" : ""}${selected ? " selected" : ""}"
+        type="button"
+        role="option"
+        aria-selected="${selected ? "true" : "false"}"
+        data-main-model-option="${escapeHtml3(model)}"
+      >${escapeHtml3(model)}</button>
+    `;
+    }).join("");
+    els5.mainModel.setAttribute("aria-activedescendant", `mainModelOption-${state3.mainModelOptionIndex}`);
+    els5.mainModelOptions.querySelectorAll("[data-main-model-option]").forEach((button) => {
+      button.addEventListener("mousedown", (event) => event.preventDefault());
+      button.addEventListener("click", () => selectMainModelOption(button.dataset.mainModelOption));
+    });
+  }
+  function selectMainModelOption(model) {
+    if (!els5.mainModel || !model) return;
+    els5.mainModel.value = model;
+    persistMainModel();
+    updateRequestPreview2();
+    closeMainModelCombobox();
+    els5.mainModel.focus();
+  }
+  function handleMainModelKeydown(event) {
+    if (!els5.mainModelOptions) return;
+    const options = mainModelOptionsForQuery(els5.mainModel?.value || "");
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (!state3.mainModelComboboxOpen) {
+        state3.mainModelShowAllOptions = true;
+        state3.mainModelOptionIndex = 0;
+        openMainModelCombobox();
+        return;
+      }
+      if (options.length) state3.mainModelOptionIndex = (state3.mainModelOptionIndex + 1) % options.length;
+      renderMainModelOptions();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!state3.mainModelComboboxOpen) {
+        state3.mainModelShowAllOptions = true;
+        state3.mainModelOptionIndex = Math.max(0, MAIN_MODEL_OPTIONS.length - 1);
+        openMainModelCombobox();
+        return;
+      }
+      if (options.length) state3.mainModelOptionIndex = (state3.mainModelOptionIndex - 1 + options.length) % options.length;
+      renderMainModelOptions();
+    } else if (event.key === "Enter" && state3.mainModelComboboxOpen && options.length) {
+      event.preventDefault();
+      selectMainModelOption(options[state3.mainModelOptionIndex]);
+    } else if (event.key === "Escape") {
+      closeMainModelCombobox();
+    }
+  }
+  function currentMainModel() {
+    return (els5.mainModel?.value || DEFAULT_MAIN_MODEL).trim() || DEFAULT_MAIN_MODEL;
+  }
+  function restoreMainModel() {
+    if (!els5.mainModel) return;
+    try {
+      const saved = localStorage.getItem(MAIN_MODEL_STORAGE_KEY);
+      let model = (saved || DEFAULT_MAIN_MODEL).trim() || DEFAULT_MAIN_MODEL;
+      if (RETIRED_MAIN_MODEL_OPTIONS.has(model)) {
+        model = DEFAULT_MAIN_MODEL;
+        localStorage.setItem(MAIN_MODEL_STORAGE_KEY, model);
+      }
+      els5.mainModel.value = model;
+    } catch {
+      els5.mainModel.value = DEFAULT_MAIN_MODEL;
+    }
+    renderMainModelOptions();
+  }
+  function persistMainModel() {
+    if (!els5.mainModel) return;
+    try {
+      localStorage.setItem(MAIN_MODEL_STORAGE_KEY, currentMainModel());
+    } catch {
+    }
   }
 
   // codex_image/webui/frontend/src/mode-settings-visibility.ts
@@ -25212,7 +25601,7 @@
   // codex_image/webui/frontend/src/api-mode-settings.ts
   var bridge4 = getLegacyBridge();
   var els6 = bridge4.els;
-  function legacyMethod5(name, ...args) {
+  function legacyMethod6(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -25220,13 +25609,13 @@
     return method(...args);
   }
   function currentAuthSource() {
-    return legacyMethod5("currentAuthSource");
+    return legacyMethod6("currentAuthSource");
   }
   function currentApiMode() {
-    return legacyMethod5("currentApiMode");
+    return legacyMethod6("currentApiMode");
   }
   function currentCodexMode() {
-    return legacyMethod5("currentCodexMode");
+    return legacyMethod6("currentCodexMode");
   }
   function setModeSpecificElementVisibility(element2, visible) {
     if (!element2) return;
@@ -25288,7 +25677,7 @@
     }));
     updateWebSearchAvailability(authSource);
     updateTransparencyControls();
-    legacyMethod5("syncReferenceFileAvailability");
+    legacyMethod6("syncReferenceFileAvailability");
     const refreshOutputSettingsLock = getLegacyBridge().methods.refreshOutputSettingsLock;
     if (typeof refreshOutputSettingsLock === "function") refreshOutputSettingsLock();
   }
@@ -25297,7 +25686,7 @@
   var bridge5 = getLegacyBridge();
   var state4 = bridge5.state;
   var els7 = bridge5.els;
-  function legacyMethod6(name, ...args) {
+  function legacyMethod7(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -25305,25 +25694,25 @@
     return method(...args);
   }
   function setStatus3(message, type) {
-    legacyMethod6("setStatus", message, type);
+    legacyMethod7("setStatus", message, type);
   }
   function updateRequestPreview3() {
-    legacyMethod6("updateRequestPreview");
+    legacyMethod7("updateRequestPreview");
   }
   function currentApiMode2() {
-    return legacyMethod6("currentApiMode");
+    return legacyMethod7("currentApiMode");
   }
   function currentCodexMode2() {
-    return legacyMethod6("currentCodexMode");
+    return legacyMethod7("currentCodexMode");
   }
   function currentApiProviderLabel() {
-    return legacyMethod6("currentApiProviderLabel");
+    return legacyMethod7("currentApiProviderLabel");
   }
   function apiModeLabel(mode) {
-    return legacyMethod6("apiModeLabel", mode);
+    return legacyMethod7("apiModeLabel", mode);
   }
   function codexModeLabel(mode) {
-    return legacyMethod6("codexModeLabel", mode);
+    return legacyMethod7("codexModeLabel", mode);
   }
   async function refreshHealth() {
     try {
@@ -26127,7 +26516,7 @@
 
   // codex_image/webui/frontend/src/api-provider-binding-editor.ts
   function handleProviderBindingEditorChange(event, context) {
-    const { state: state24, els: els29, updateProviderBindingCount: updateProviderBindingCount2 } = context;
+    const { state: state24, els: els30, updateProviderBindingCount: updateProviderBindingCount2 } = context;
     const target = event.target;
     const card = target?.closest("[data-binding-id]");
     if (!target || !card) return;
@@ -26161,8 +26550,8 @@
       card.dataset.bindingCompatibilityChanged = "true";
       if (state24.apiProviderDraftIsNew && defaultProtocol) {
         const suggestion = bindingTemplateSuggestion(bindingTemplateForProtocol(modelId, defaultProtocol));
-        const currentBase = String(els29.apiBaseUrl?.value || "").trim();
-        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els29.apiBaseUrl.value = suggestion.base_url;
+        const currentBase = String(els30.apiBaseUrl?.value || "").trim();
+        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els30.apiBaseUrl.value = suggestion.base_url;
       }
       const remoteInput = card.querySelector("[data-binding-remote-model]");
       const model = state24.generationCatalog?.models.find((item) => item.id === modelId);
@@ -26180,7 +26569,7 @@
     if (target.matches("[data-binding-default]")) {
       const modelId = card.querySelector("[data-binding-model]")?.value;
       if (modelId) {
-        els29.apiProviderBindings?.querySelectorAll("[data-binding-id]").forEach((item) => {
+        els30.apiProviderBindings?.querySelectorAll("[data-binding-id]").forEach((item) => {
           if (item === card) return;
           if (item.querySelector("[data-binding-model]")?.value !== modelId) return;
           const checkbox = item.querySelector("[data-binding-default]");
@@ -26207,8 +26596,8 @@
       if (state24.apiProviderDraftIsNew) {
         const templateId = bindingTemplateForProtocol(modelId, protocol);
         const suggestion = bindingTemplateSuggestion(templateId);
-        const currentBase = String(els29.apiBaseUrl?.value || "").trim();
-        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els29.apiBaseUrl.value = suggestion.base_url;
+        const currentBase = String(els30.apiBaseUrl?.value || "").trim();
+        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els30.apiBaseUrl.value = suggestion.base_url;
       }
     }
     if (target.matches("[data-binding-compatibility]")) {
@@ -26222,8 +26611,8 @@
           target.value
         );
         const suggestion = bindingTemplateSuggestion(templateId);
-        const currentBase = String(els29.apiBaseUrl?.value || "").trim();
-        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els29.apiBaseUrl.value = suggestion.base_url;
+        const currentBase = String(els30.apiBaseUrl?.value || "").trim();
+        if (!currentBase || isBindingTemplateBaseUrl(currentBase)) els30.apiBaseUrl.value = suggestion.base_url;
       }
     }
     updateProviderBindingCount2();
@@ -26511,8 +26900,8 @@
     return Array.from(list.querySelectorAll(".api-provider-sort-row[data-api-provider-id]")).map((row) => row.dataset.apiProviderId || "").filter(Boolean);
   }
   function sortModeEnabled() {
-    const bridge28 = getLegacyBridge();
-    return Boolean(bridge28.state.apiProviderSortMode && providerList?.classList.contains("is-sorting"));
+    const bridge29 = getLegacyBridge();
+    return Boolean(bridge29.state.apiProviderSortMode && providerList?.classList.contains("is-sorting"));
   }
   function sameOrder(left, right) {
     return left.length === right.length && left.every((id, index) => id === right[index]);
@@ -26829,9 +27218,9 @@
     getLegacyBridge().methods.updateRequestPreview?.();
   }
   function updateConcreteModelSelection(modelId) {
-    const { state: state24, els: els29 } = getLegacyBridge();
-    const modelSelect = els29.concreteModelSelect;
-    const modelOptions = els29.concreteModelOptions;
+    const { state: state24, els: els30 } = getLegacyBridge();
+    const modelSelect = els30.concreteModelSelect;
+    const modelOptions = els30.concreteModelOptions;
     if (modelSelect) modelSelect.value = modelId;
     modelOptions?.querySelectorAll("[data-model-id]").forEach((button) => {
       const active = button.dataset.modelId === modelId;
@@ -26843,11 +27232,11 @@
     refreshSegmentedIndicators();
   }
   function renderModelSelectors() {
-    const { state: state24, els: els29 } = getLegacyBridge();
+    const { state: state24, els: els30 } = getLegacyBridge();
     const catalog = state24.generationCatalog;
-    const familyOptions = els29.modelFamilyOptions;
-    const modelSelect = els29.concreteModelSelect;
-    const modelOptions = els29.concreteModelOptions;
+    const familyOptions = els30.modelFamilyOptions;
+    const modelSelect = els30.concreteModelSelect;
+    const modelOptions = els30.concreteModelOptions;
     const modelField = modelSelect?.closest(".concrete-model-field");
     if (!catalog) {
       if (familyOptions) {
@@ -27191,12 +27580,12 @@
     return void 0;
   }
   function systemSettingsPanel() {
-    const { els: els29 } = getLegacyBridge();
-    return els29.systemSettingsModal?.querySelector(".system-settings-modal-panel") || null;
+    const { els: els30 } = getLegacyBridge();
+    return els30.systemSettingsModal?.querySelector(".system-settings-modal-panel") || null;
   }
   function shouldAnimateSystemSettingsHeight() {
-    const { els: els29 } = getLegacyBridge();
-    if (els29.systemSettingsModal?.classList.contains("hidden")) return false;
+    const { els: els30 } = getLegacyBridge();
+    if (els30.systemSettingsModal?.classList.contains("hidden")) return false;
     return !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   }
   function clearSystemSettingsHeightAnimation(panel) {
@@ -27210,8 +27599,8 @@
     panel.style.height = "";
   }
   function positionSystemSettingsModal() {
-    const { els: els29 } = getLegacyBridge();
-    const modal = els29.systemSettingsModal;
+    const { els: els30 } = getLegacyBridge();
+    const modal = els30.systemSettingsModal;
     const panel = systemSettingsPanel();
     if (!modal || !panel || modal.classList.contains("hidden")) return;
     const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
@@ -27262,13 +27651,13 @@
   }
   function setSystemSettingsTab(tab, options = {}) {
     const selected = normalizedTab(tab);
-    const { els: els29 } = getLegacyBridge();
-    if (userConfigBackupViewIsOpen()) userConfigBackupScrollTop = els29.userConfigBackupView.scrollTop;
+    const { els: els30 } = getLegacyBridge();
+    if (userConfigBackupViewIsOpen()) userConfigBackupScrollTop = els30.userConfigBackupView.scrollTop;
     const panel = systemSettingsPanel();
     const animateHeight = Boolean(panel && shouldAnimateSystemSettingsHeight());
     const beforeHeight = animateHeight && panel ? panel.getBoundingClientRect().height : 0;
     if (animateHeight && panel) clearSystemSettingsHeightAnimation(panel);
-    const buttons = Array.from(els29.systemSettingsTabs?.querySelectorAll("[data-system-settings-tab]") || []);
+    const buttons = Array.from(els30.systemSettingsTabs?.querySelectorAll("[data-system-settings-tab]") || []);
     buttons.forEach((button) => {
       const active = button.dataset.systemSettingsTab === selected;
       button.classList.toggle("active", active);
@@ -27276,17 +27665,17 @@
       button.tabIndex = active ? 0 : -1;
     });
     [
-      ["api", els29.systemSettingsApiPanel],
-      ["network", els29.systemSettingsNetworkPanel],
-      ["language", els29.systemSettingsLanguagePanel],
-      ["storage", els29.systemSettingsStoragePanel]
+      ["api", els30.systemSettingsApiPanel],
+      ["network", els30.systemSettingsNetworkPanel],
+      ["language", els30.systemSettingsLanguagePanel],
+      ["storage", els30.systemSettingsStoragePanel]
     ].forEach(([name, panel2]) => {
       if (!panel2) return;
       const active = name === selected;
       panel2.hidden = !active;
       panel2.setAttribute("aria-hidden", active ? "false" : "true");
     });
-    if (selected === "storage" && userConfigBackupOpen) els29.userConfigBackupView.scrollTop = userConfigBackupScrollTop;
+    if (selected === "storage" && userConfigBackupOpen) els30.userConfigBackupView.scrollTop = userConfigBackupScrollTop;
     if (options.refresh === false) return;
     if (selected === "storage" && !userConfigBackupOpen) maybeCall("refreshSettings");
     if (selected === "network") {
@@ -27304,25 +27693,25 @@
     if (animateHeight && panel) animateSystemSettingsPanelHeight(panel, beforeHeight);
   }
   function userConfigBackupViewIsOpen() {
-    const { els: els29 } = getLegacyBridge();
-    return userConfigBackupOpen && !els29.systemSettingsStoragePanel?.hidden && !els29.systemSettingsModal?.classList.contains("hidden");
+    const { els: els30 } = getLegacyBridge();
+    return userConfigBackupOpen && !els30.systemSettingsStoragePanel?.hidden && !els30.systemSettingsModal?.classList.contains("hidden");
   }
   function showStorageChild(backup) {
-    const { els: els29 } = getLegacyBridge();
-    for (const child of Array.from(els29.systemSettingsStoragePanel?.children || [])) {
+    const { els: els30 } = getLegacyBridge();
+    for (const child of Array.from(els30.systemSettingsStoragePanel?.children || [])) {
       if (!(child instanceof HTMLElement)) continue;
-      const visible = child === els29.userConfigBackupView === backup;
+      const visible = child === els30.userConfigBackupView === backup;
       child.hidden = !visible;
       child.inert = !visible;
       child.setAttribute("aria-hidden", String(!visible));
     }
   }
   function openUserConfigBackupView(trigger) {
-    const { els: els29 } = getLegacyBridge();
+    const { els: els30 } = getLegacyBridge();
     setSystemSettingsTab("storage", { refresh: false });
     if (userConfigBackupOpen) return;
     userConfigBackupTrigger = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    const scroll = els29.systemSettingsStoragePanel?.querySelector(".system-settings-scroll");
+    const scroll = els30.systemSettingsStoragePanel?.querySelector(".system-settings-scroll");
     storagePanelScrollTop = Number(scroll?.scrollTop || 0);
     const panel = systemSettingsPanel();
     const animateHeight = Boolean(panel && shouldAnimateSystemSettingsHeight());
@@ -27330,27 +27719,27 @@
     if (animateHeight && panel) clearSystemSettingsHeightAnimation(panel);
     userConfigBackupOpen = true;
     showStorageChild(true);
-    els29.userConfigBackupView.scrollTop = userConfigBackupScrollTop;
+    els30.userConfigBackupView.scrollTop = userConfigBackupScrollTop;
     if (!userConfigBackupControllerActive) {
       userConfigBackupControllerActive = true;
       maybeCall("openUserConfigBackupController");
     }
     refreshSegmentedIndicators();
     if (animateHeight && panel) animateSystemSettingsPanelHeight(panel, beforeHeight);
-    els29.userConfigBackupBackButton?.focus({ preventScroll: true });
+    els30.userConfigBackupBackButton?.focus({ preventScroll: true });
   }
   function closeUserConfigBackupView(options = {}) {
     if (!userConfigBackupOpen) return true;
-    const { els: els29 } = getLegacyBridge();
+    const { els: els30 } = getLegacyBridge();
     const panel = systemSettingsPanel();
     const animateHeight = Boolean(panel && shouldAnimateSystemSettingsHeight());
     const beforeHeight = animateHeight && panel ? panel.getBoundingClientRect().height : 0;
     if (animateHeight && panel) clearSystemSettingsHeightAnimation(panel);
-    if (userConfigBackupViewIsOpen()) userConfigBackupScrollTop = els29.userConfigBackupView.scrollTop;
+    if (userConfigBackupViewIsOpen()) userConfigBackupScrollTop = els30.userConfigBackupView.scrollTop;
     userConfigBackupOpen = false;
     showStorageChild(false);
     setSystemSettingsTab("storage", { refresh: false });
-    const scroll = els29.systemSettingsStoragePanel?.querySelector(".system-settings-scroll");
+    const scroll = els30.systemSettingsStoragePanel?.querySelector(".system-settings-scroll");
     if (scroll) scroll.scrollTop = storagePanelScrollTop;
     refreshSegmentedIndicators();
     if (animateHeight && panel) animateSystemSettingsPanelHeight(panel, beforeHeight);
@@ -27361,8 +27750,8 @@
     return true;
   }
   function openSystemSettingsModal(tab = "api") {
-    const { els: els29 } = getLegacyBridge();
-    const modal = els29.systemSettingsModal;
+    const { els: els30 } = getLegacyBridge();
+    const modal = els30.systemSettingsModal;
     const wasHidden = modal?.classList.contains("hidden") ?? true;
     if (wasHidden) {
       const activeElement = document.activeElement;
@@ -27379,8 +27768,8 @@
     closeUserConfigBackupView({ restoreFocus: false });
     if (userConfigBackupControllerActive) maybeCall("closeUserConfigBackupController");
     userConfigBackupControllerActive = false;
-    const { els: els29 } = getLegacyBridge();
-    const modal = els29.systemSettingsModal;
+    const { els: els30 } = getLegacyBridge();
+    const modal = els30.systemSettingsModal;
     const activeElement = document.activeElement;
     if (modal && activeElement instanceof HTMLElement && modal.contains(activeElement)) {
       const returnFocus = systemSettingsReturnFocus;
@@ -27439,11 +27828,11 @@
   function initSystemSettingsFeature() {
     if (systemSettingsFeatureInitialized) return;
     systemSettingsFeatureInitialized = true;
-    const { els: els29 } = getLegacyBridge();
-    els29.systemSettingsTabs?.addEventListener("click", handleSystemSettingsTabClick);
-    els29.systemSettingsTabs?.addEventListener("keydown", handleSystemSettingsTabKeydown);
-    els29.openUserConfigBackupButton?.addEventListener("click", handleUserConfigBackupEntry);
-    els29.userConfigBackupBackButton?.addEventListener("click", () => closeUserConfigBackupView());
+    const { els: els30 } = getLegacyBridge();
+    els30.systemSettingsTabs?.addEventListener("click", handleSystemSettingsTabClick);
+    els30.systemSettingsTabs?.addEventListener("keydown", handleSystemSettingsTabKeydown);
+    els30.openUserConfigBackupButton?.addEventListener("click", handleUserConfigBackupEntry);
+    els30.userConfigBackupBackButton?.addEventListener("click", () => closeUserConfigBackupView());
     window.addEventListener("resize", handleSystemSettingsResize);
     document.addEventListener("keydown", handleSystemSettingsKeydown, true);
     Object.assign(getLegacyBridge().methods, {
@@ -27463,7 +27852,7 @@
   var els8 = bridge6.els;
   var apiSettingsAutosaveTimerId = null;
   var apiSettingsSaving = false;
-  function legacyMethod7(name, ...args) {
+  function legacyMethod8(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -27471,16 +27860,16 @@
     return method(...args);
   }
   function setStatus4(message, type) {
-    legacyMethod7("setStatus", message, type);
+    legacyMethod8("setStatus", message, type);
   }
   function updateRequestPreview4() {
-    legacyMethod7("updateRequestPreview");
+    legacyMethod8("updateRequestPreview");
   }
   function closePromptPopover3() {
-    legacyMethod7("closePromptPopover");
+    legacyMethod8("closePromptPopover");
   }
   function openConfirmPopover2(...args) {
-    legacyMethod7("openConfirmPopover", ...args);
+    legacyMethod8("openConfirmPopover", ...args);
   }
   function appendProviderIdentity(target, provider, className) {
     const icon = String(provider?.icon_emoji || "").trim();
@@ -27987,7 +28376,7 @@
       populateApiSettingsForm();
       scrollActiveApiProviderCardIntoView(provider.id, "nearest");
       persistApiSettings();
-      legacyMethod7("selectGenerationProvider", provider.id);
+      legacyMethod8("selectGenerationProvider", provider.id);
       renderAuthSourceAfterProviderChange();
       if (providerChanged) queueApiSettingsAutosave({ silent: true });
     };
@@ -28132,8 +28521,8 @@
     updateProviderBindingCount();
   }
   function renderAuthSourceAfterProviderChange() {
-    legacyMethod7("renderAuthSource", state5.authStatus);
-    legacyMethod7("renderProviderSelection");
+    legacyMethod8("renderAuthSource", state5.authStatus);
+    legacyMethod8("renderProviderSelection");
     updateModeSpecificSettings();
     updateRequestPreview4();
   }
@@ -28184,9 +28573,9 @@
     const normalized = normalizeCodexMode(mode);
     void anchor;
     state5.apiSettings = normalizeApiSettings({ ...state5.apiSettings, codex_mode: normalized });
-    legacyMethod7("syncCodexCatalogMode", normalized);
-    legacyMethod7("selectGenerationProvider", providerBindingSelectionKey("codex", `codex-gpt-image-2-${normalized}`));
-    legacyMethod7("renderProviderSelection");
+    legacyMethod8("syncCodexCatalogMode", normalized);
+    legacyMethod8("selectGenerationProvider", providerBindingSelectionKey("codex", `codex-gpt-image-2-${normalized}`));
+    legacyMethod8("renderProviderSelection");
     updateModeSpecificSettings();
     updateRequestPreview4();
     persistApiSettings();
@@ -28428,21 +28817,21 @@
   function initApiSettingsFeature() {
     if (apiSettingsFeatureInitialized) return;
     apiSettingsFeatureInitialized = true;
-    const { els: els29, state: state24 } = getLegacyBridge();
+    const { els: els30, state: state24 } = getLegacyBridge();
     initProviderModelDiscovery({
-      container: els29.apiProviderBindings,
-      connectionInputs: [els29.apiBaseUrl, els29.apiKey],
+      container: els30.apiProviderBindings,
+      connectionInputs: [els30.apiBaseUrl, els30.apiKey],
       getConnection: () => ({
         provider_id: String(state24.apiProviderDraft?.id || ""),
         api_key_source_provider_id: String(state24.apiProviderDraft?.api_key_source_provider_id || ""),
-        base_url: String(els29.apiBaseUrl?.value || "").trim(),
-        api_key: String(els29.apiKey?.value || "").trim()
+        base_url: String(els30.apiBaseUrl?.value || "").trim(),
+        api_key: String(els30.apiKey?.value || "").trim()
       })
     });
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
-      const bridge28 = getLegacyBridge();
-      renderAuthSource(bridge28.state.authStatus);
-      if (!bridge28.els.systemSettingsModal?.classList.contains("hidden") && !bridge28.els.systemSettingsApiPanel?.hidden) {
+      const bridge29 = getLegacyBridge();
+      renderAuthSource(bridge29.state.authStatus);
+      if (!bridge29.els.systemSettingsModal?.classList.contains("hidden") && !bridge29.els.systemSettingsApiPanel?.hidden) {
         setApiSettingsFeedback("", "");
       }
     });
@@ -28650,36 +29039,36 @@
     openTaskNotificationCenter();
   }
   function renderTaskNotifications() {
-    const bridge28 = getLegacyBridge();
-    const state24 = bridge28.state;
-    const els29 = bridge28.els;
+    const bridge29 = getLegacyBridge();
+    const state24 = bridge29.state;
+    const els30 = bridge29.els;
     const unreadCount = syncUnreadTaskNotificationCount(state24);
     const unreadLabel = unreadCount > 0 ? formatTranslation("notifications.unread", { count: unreadCount }) : translate("notifications.title");
-    if (els29.taskNotificationBadge) {
-      els29.taskNotificationBadge.textContent = "";
-      els29.taskNotificationBadge.setAttribute("aria-hidden", "true");
-      els29.taskNotificationBadge.classList.toggle("hidden", unreadCount === 0);
+    if (els30.taskNotificationBadge) {
+      els30.taskNotificationBadge.textContent = "";
+      els30.taskNotificationBadge.setAttribute("aria-hidden", "true");
+      els30.taskNotificationBadge.classList.toggle("hidden", unreadCount === 0);
     }
-    if (els29.taskNotificationButton) {
-      els29.taskNotificationButton.classList.toggle("has-unread", unreadCount > 0);
-      els29.taskNotificationButton.setAttribute("aria-label", unreadLabel);
-      els29.taskNotificationButton.title = unreadLabel;
-      els29.taskNotificationButton.setAttribute("aria-expanded", state24.taskNotificationCenterOpen ? "true" : "false");
+    if (els30.taskNotificationButton) {
+      els30.taskNotificationButton.classList.toggle("has-unread", unreadCount > 0);
+      els30.taskNotificationButton.setAttribute("aria-label", unreadLabel);
+      els30.taskNotificationButton.title = unreadLabel;
+      els30.taskNotificationButton.setAttribute("aria-expanded", state24.taskNotificationCenterOpen ? "true" : "false");
     }
-    if (els29.taskNotificationUnreadSummary) {
-      els29.taskNotificationUnreadSummary.textContent = formatTranslation("notifications.unreadSummary", { count: unreadCount });
-      els29.taskNotificationUnreadSummary.classList.toggle("hidden", unreadCount === 0);
+    if (els30.taskNotificationUnreadSummary) {
+      els30.taskNotificationUnreadSummary.textContent = formatTranslation("notifications.unreadSummary", { count: unreadCount });
+      els30.taskNotificationUnreadSummary.classList.toggle("hidden", unreadCount === 0);
     }
-    if (els29.taskNotificationCenter) {
-      els29.taskNotificationCenter.classList.toggle("hidden", !state24.taskNotificationCenterOpen);
-      els29.taskNotificationCenter.setAttribute("aria-hidden", state24.taskNotificationCenterOpen ? "false" : "true");
+    if (els30.taskNotificationCenter) {
+      els30.taskNotificationCenter.classList.toggle("hidden", !state24.taskNotificationCenterOpen);
+      els30.taskNotificationCenter.setAttribute("aria-hidden", state24.taskNotificationCenterOpen ? "false" : "true");
     }
-    if (!els29.taskNotificationList) return;
+    if (!els30.taskNotificationList) return;
     if (!state24.taskNotifications.length) {
-      els29.taskNotificationList.innerHTML = `<div class="task-notification-empty">${translate("notifications.empty")}</div>`;
+      els30.taskNotificationList.innerHTML = `<div class="task-notification-empty">${translate("notifications.empty")}</div>`;
       return;
     }
-    els29.taskNotificationList.innerHTML = state24.taskNotifications.map((notification) => taskNotificationItemHtml(notification)).join("");
+    els30.taskNotificationList.innerHTML = state24.taskNotifications.map((notification) => taskNotificationItemHtml(notification)).join("");
   }
   async function requestSystemNotificationPermission() {
     if (typeof Notification === "undefined") {
@@ -28700,23 +29089,23 @@
     return true;
   }
   function bindTaskNotificationEvents() {
-    const els29 = getLegacyBridge().els;
-    els29.taskNotificationButton?.addEventListener("click", (event) => {
+    const els30 = getLegacyBridge().els;
+    els30.taskNotificationButton?.addEventListener("click", (event) => {
       event.stopPropagation();
       toggleTaskNotificationCenter();
     });
-    els29.taskNotificationClearButton?.addEventListener("click", (event) => {
+    els30.taskNotificationClearButton?.addEventListener("click", (event) => {
       event.stopPropagation();
       clearTaskNotifications();
     });
-    els29.taskNotificationList?.addEventListener("click", (event) => {
+    els30.taskNotificationList?.addEventListener("click", (event) => {
       const item = eventTargetElement(event)?.closest("[data-task-notification-id]");
       if (!(item instanceof HTMLElement)) return;
       const notification = notificationById(item.dataset.taskNotificationId);
       if (notification) void openNotificationTask(notification);
     });
-    els29.taskNotificationInApp?.addEventListener("change", handleTaskNotificationInAppChange);
-    els29.taskNotificationSystem?.addEventListener("change", (event) => {
+    els30.taskNotificationInApp?.addEventListener("change", handleTaskNotificationInAppChange);
+    els30.taskNotificationSystem?.addEventListener("change", (event) => {
       void handleTaskNotificationSystemChange(event);
     });
     document.addEventListener("click", handleTaskNotificationDocumentClick);
@@ -28744,9 +29133,9 @@
   }
   function handleTaskNotificationDocumentClick(event) {
     const target = event.target;
-    const els29 = getLegacyBridge().els;
+    const els30 = getLegacyBridge().els;
     if (!(target instanceof Node)) return;
-    if (els29.taskNotificationCenter?.contains(target) || els29.taskNotificationButton?.contains(target)) return;
+    if (els30.taskNotificationCenter?.contains(target) || els30.taskNotificationButton?.contains(target)) return;
     closeTaskNotificationCenter();
   }
   function handleTaskNotificationKeydown(event) {
@@ -28761,8 +29150,8 @@
     renderTaskNotifications();
   }
   function showTaskNotificationToast(notification) {
-    const bridge28 = getLegacyBridge();
-    const region = bridge28.els.taskNotificationToastRegion;
+    const bridge29 = getLegacyBridge();
+    const region = bridge29.els.taskNotificationToastRegion;
     if (!region) return;
     const toast = document.createElement("button");
     toast.type = "button";
@@ -28776,9 +29165,9 @@
     region.prepend(toast);
     const timerId = window.setTimeout(() => {
       toast.remove();
-      unregisterTaskNotificationToastTimer(bridge28.state, timerId);
+      unregisterTaskNotificationToastTimer(bridge29.state, timerId);
     }, TASK_NOTIFICATION_TOAST_MS);
-    registerTaskNotificationToastTimer(bridge28.state, timerId);
+    registerTaskNotificationToastTimer(bridge29.state, timerId);
   }
   function sendSystemTaskNotification(notification) {
     const settings = getLegacyBridge().state.taskNotificationSettings;
@@ -28793,8 +29182,8 @@
     };
   }
   async function openNotificationTask(notification) {
-    const bridge28 = getLegacyBridge();
-    const task = bridge28.state.tasks.find((item) => String(item.task_id) === String(notification.task_id));
+    const bridge29 = getLegacyBridge();
+    const task = bridge29.state.tasks.find((item) => String(item.task_id) === String(notification.task_id));
     markTaskNotificationRead(notification.id);
     closeTaskNotificationCenter();
     if (!task) {
@@ -28803,7 +29192,7 @@
     }
     window.focus();
     try {
-      const selectTask4 = bridge28.methods.selectTask;
+      const selectTask4 = bridge29.methods.selectTask;
       if (typeof selectTask4 !== "function") throw new Error("selectTask is unavailable");
       await selectTask4(task.task_id);
     } catch {
@@ -28870,8 +29259,8 @@
     return notification.message;
   }
   function firstTaskThumbnailUrl(task) {
-    const bridge28 = getLegacyBridge();
-    const urls = bridge28.methods.taskThumbnailUrls?.(task);
+    const bridge29 = getLegacyBridge();
+    const urls = bridge29.methods.taskThumbnailUrls?.(task);
     if (Array.isArray(urls) && urls[0]) return String(urls[0]);
     if (Array.isArray(task.thumbnail_urls) && task.thumbnail_urls[0]) return String(task.thumbnail_urls[0]);
     const output = Array.isArray(task.outputs) ? task.outputs.find((record4) => record4?.status === "completed") : null;
@@ -28888,17 +29277,17 @@
   }
   function taskNotificationItemHtml(notification) {
     const unreadClass = notification.unread ? " unread" : "";
-    return `<button class="task-notification-item${unreadClass}" type="button" data-task-notification-id="${escapeHtml3(notification.id)}">
+    return `<button class="task-notification-item${unreadClass}" type="button" data-task-notification-id="${escapeHtml4(notification.id)}">
     ${taskNotificationInnerHtml(notification)}
   </button>`;
   }
   function taskNotificationInnerHtml(notification) {
-    const thumbnail = notification.thumbnail_url ? `<img class="task-notification-thumb" src="${escapeHtml3(notification.thumbnail_url)}" alt="">` : `<span class="task-notification-thumb task-notification-thumb-placeholder" aria-hidden="true">${escapeHtml3(statusGlyph(notification.status))}</span>`;
+    const thumbnail = notification.thumbnail_url ? `<img class="task-notification-thumb" src="${escapeHtml4(notification.thumbnail_url)}" alt="">` : `<span class="task-notification-thumb task-notification-thumb-placeholder" aria-hidden="true">${escapeHtml4(statusGlyph(notification.status))}</span>`;
     return `${thumbnail}
     <span class="task-notification-body">
-      <span class="task-notification-title">${escapeHtml3(taskNotificationDisplayTitle(notification))}</span>
-      <span class="task-notification-message">${escapeHtml3(taskNotificationDisplayMessage(notification))}</span>
-      <span class="task-notification-time">${escapeHtml3(formatNotificationTime(notification.created_at))}</span>
+      <span class="task-notification-title">${escapeHtml4(taskNotificationDisplayTitle(notification))}</span>
+      <span class="task-notification-message">${escapeHtml4(taskNotificationDisplayMessage(notification))}</span>
+      <span class="task-notification-time">${escapeHtml4(formatNotificationTime(notification.created_at))}</span>
     </span>`;
   }
   function statusGlyph(status) {
@@ -28946,13 +29335,13 @@
     syncTaskNotificationSettingsInputs();
   }
   function syncTaskNotificationSettingsInputs() {
-    const bridge28 = getLegacyBridge();
-    const settings = bridge28.state.taskNotificationSettings;
-    if (bridge28.els.taskNotificationInApp instanceof HTMLInputElement) {
-      bridge28.els.taskNotificationInApp.checked = settings.inApp;
+    const bridge29 = getLegacyBridge();
+    const settings = bridge29.state.taskNotificationSettings;
+    if (bridge29.els.taskNotificationInApp instanceof HTMLInputElement) {
+      bridge29.els.taskNotificationInApp.checked = settings.inApp;
     }
-    if (bridge28.els.taskNotificationSystem instanceof HTMLInputElement) {
-      bridge28.els.taskNotificationSystem.checked = settings.system;
+    if (bridge29.els.taskNotificationSystem instanceof HTMLInputElement) {
+      bridge29.els.taskNotificationSystem.checked = settings.system;
     }
   }
   function restoreTaskNotificationSeenKeys() {
@@ -28991,7 +29380,7 @@
     if (!text) return "";
     return text.length > 48 ? `${text.slice(0, 48)}...` : text;
   }
-  function escapeHtml3(value) {
+  function escapeHtml4(value) {
     return getLegacyBridge().methods.escapeHtml(value);
   }
   function setStatus5(message, type) {
@@ -29040,7 +29429,7 @@
     details.hidden = !list.childElementCount;
     if (details.hidden) details.open = false;
   }
-  function legacyMethod8(name, ...args) {
+  function legacyMethod9(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -29048,10 +29437,10 @@
     return method(...args);
   }
   function setStatus6(message, type) {
-    legacyMethod8("setStatus", message, type);
+    legacyMethod9("setStatus", message, type);
   }
   function closePromptPopover4() {
-    legacyMethod8("closePromptPopover");
+    legacyMethod9("closePromptPopover");
   }
   async function refreshSettings(options = {}) {
     if (!els9.settingsInputRoot) return;
@@ -29189,13 +29578,13 @@
   var lastRenderedNetworkForm = null;
   var restoredNetworkDraft = false;
   function networkFormSnapshot() {
-    const { els: els29 } = getLegacyBridge();
+    const { els: els30 } = getLegacyBridge();
     return JSON.stringify([
-      els29.networkEgressMode?.value,
-      els29.networkEgressCustomProxy?.value,
-      els29.networkEgressTimeoutMinutes?.value,
-      els29.networkEgressRetryCount?.value,
-      els29.networkEgressFakeIpDnsFallback?.checked
+      els30.networkEgressMode?.value,
+      els30.networkEgressCustomProxy?.value,
+      els30.networkEgressTimeoutMinutes?.value,
+      els30.networkEgressRetryCount?.value,
+      els30.networkEgressFakeIpDnsFallback?.checked
     ]);
   }
   function normalizedMode(value) {
@@ -29205,32 +29594,32 @@
     return `networkEgress.${mode}`;
   }
   function setNetworkEgressFeedback(message, type = "") {
-    const { els: els29 } = getLegacyBridge();
-    if (!els29.networkEgressStatus) return;
-    els29.networkEgressStatus.textContent = message;
-    els29.networkEgressStatus.classList.toggle("ok", type === "ok");
-    els29.networkEgressStatus.classList.toggle("error", type === "error");
-    els29.networkEgressStatus.classList.toggle("running", type === "running");
+    const { els: els30 } = getLegacyBridge();
+    if (!els30.networkEgressStatus) return;
+    els30.networkEgressStatus.textContent = message;
+    els30.networkEgressStatus.classList.toggle("ok", type === "ok");
+    els30.networkEgressStatus.classList.toggle("error", type === "error");
+    els30.networkEgressStatus.classList.toggle("running", type === "running");
   }
   function selectedNetworkEgressMode() {
-    const { els: els29 } = getLegacyBridge();
-    return normalizedMode(els29.networkEgressMode?.value);
+    const { els: els30 } = getLegacyBridge();
+    return normalizedMode(els30.networkEgressMode?.value);
   }
   function clearNetworkRequestPolicyError(field) {
-    const { els: els29 } = getLegacyBridge();
+    const { els: els30 } = getLegacyBridge();
     const fields = field ? [field] : ["timeout", "retry"];
     fields.forEach((name) => {
-      const input = name === "timeout" ? els29.networkEgressTimeoutMinutes : els29.networkEgressRetryCount;
-      const error = name === "timeout" ? els29.networkEgressTimeoutError : els29.networkEgressRetryError;
+      const input = name === "timeout" ? els30.networkEgressTimeoutMinutes : els30.networkEgressRetryCount;
+      const error = name === "timeout" ? els30.networkEgressTimeoutError : els30.networkEgressRetryError;
       input?.removeAttribute("aria-invalid");
       if (error) error.hidden = true;
     });
   }
   function showNetworkRequestPolicyError(result) {
-    const { els: els29 } = getLegacyBridge();
+    const { els: els30 } = getLegacyBridge();
     clearNetworkRequestPolicyError();
-    const input = result.field === "timeout" ? els29.networkEgressTimeoutMinutes : els29.networkEgressRetryCount;
-    const error = result.field === "timeout" ? els29.networkEgressTimeoutError : els29.networkEgressRetryError;
+    const input = result.field === "timeout" ? els30.networkEgressTimeoutMinutes : els30.networkEgressRetryCount;
+    const error = result.field === "timeout" ? els30.networkEgressTimeoutError : els30.networkEgressRetryError;
     input?.setAttribute("aria-invalid", "true");
     if (error) {
       error.textContent = translate(result.errorKey);
@@ -29239,58 +29628,58 @@
     input?.focus();
   }
   function renderNetworkEgressMode(mode) {
-    const { els: els29 } = getLegacyBridge();
-    if (els29.networkEgressMode) els29.networkEgressMode.value = mode;
+    const { els: els30 } = getLegacyBridge();
+    if (els30.networkEgressMode) els30.networkEgressMode.value = mode;
     const buttons = Array.from(
-      els29.systemSettingsNetworkPanel?.querySelectorAll("[data-network-egress-mode]") || []
+      els30.systemSettingsNetworkPanel?.querySelectorAll("[data-network-egress-mode]") || []
     );
     buttons.forEach((button) => {
       const active = button.dataset.networkEgressMode === mode;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
-    if (els29.networkEgressCustomProxyField) {
-      els29.networkEgressCustomProxyField.hidden = mode !== "custom";
+    if (els30.networkEgressCustomProxyField) {
+      els30.networkEgressCustomProxyField.hidden = mode !== "custom";
     }
   }
   function renderNetworkEgress(payload, preserveDraft = false) {
-    const { els: els29 } = getLegacyBridge();
+    const { els: els30 } = getLegacyBridge();
     const keepDraft = preserveDraft && lastRenderedNetworkForm !== null && networkFormSnapshot() !== lastRenderedNetworkForm;
     currentNetworkEgress = payload;
     if (!keepDraft) {
       const mode = normalizedMode(payload.settings?.mode);
       renderNetworkEgressMode(mode);
-      if (els29.networkEgressCustomProxy) {
-        els29.networkEgressCustomProxy.value = payload.settings?.custom_proxy_url || "";
+      if (els30.networkEgressCustomProxy) {
+        els30.networkEgressCustomProxy.value = payload.settings?.custom_proxy_url || "";
       }
-      if (els29.networkEgressTimeoutMinutes) {
-        els29.networkEgressTimeoutMinutes.value = String(
+      if (els30.networkEgressTimeoutMinutes) {
+        els30.networkEgressTimeoutMinutes.value = String(
           editableTimeoutMinutes(payload.settings?.image_request_timeout_seconds)
         );
       }
-      if (els29.networkEgressRetryCount) {
-        els29.networkEgressRetryCount.value = String(
+      if (els30.networkEgressRetryCount) {
+        els30.networkEgressRetryCount.value = String(
           payload.settings?.image_request_retry_count ?? 2
         );
       }
-      if (els29.networkEgressFakeIpDnsFallback) {
-        els29.networkEgressFakeIpDnsFallback.checked = payload.settings?.asset_fake_ip_dns_fallback === true;
-        els29.networkEgressFakeIpDnsFallback.disabled = false;
+      if (els30.networkEgressFakeIpDnsFallback) {
+        els30.networkEgressFakeIpDnsFallback.checked = payload.settings?.asset_fake_ip_dns_fallback === true;
+        els30.networkEgressFakeIpDnsFallback.disabled = false;
       }
       clearNetworkRequestPolicyError();
       lastRenderedNetworkForm = networkFormSnapshot();
       restoredNetworkDraft = false;
     }
-    if (els29.networkEgressCompatibilityNotice) {
+    if (els30.networkEgressCompatibilityNotice) {
       const environmentFallback = payload.resolved?.image_request_timeout_source === "environment";
-      els29.networkEgressCompatibilityNotice.hidden = !environmentFallback;
-      els29.networkEgressCompatibilityNotice.textContent = environmentFallback ? formatTranslation("networkEgress.environmentTimeoutActive", {
+      els30.networkEgressCompatibilityNotice.hidden = !environmentFallback;
+      els30.networkEgressCompatibilityNotice.textContent = environmentFallback ? formatTranslation("networkEgress.environmentTimeoutActive", {
         seconds: payload.resolved.image_request_timeout_seconds
       }) : "";
     }
-    if (els29.networkEgressCurrentRoute) {
+    if (els30.networkEgressCurrentRoute) {
       const resolvedMode = normalizedMode(payload.resolved?.mode);
-      els29.networkEgressCurrentRoute.textContent = formatTranslation(
+      els30.networkEgressCurrentRoute.textContent = formatTranslation(
         "networkEgress.currentRoute",
         { route: translate(modeTranslationKey(resolvedMode)) }
       );
@@ -29298,25 +29687,25 @@
     return keepDraft;
   }
   function networkEgressRouteFormPayload() {
-    const { els: els29 } = getLegacyBridge();
+    const { els: els30 } = getLegacyBridge();
     return {
       mode: selectedNetworkEgressMode(),
-      custom_proxy_url: String(els29.networkEgressCustomProxy?.value || "").trim()
+      custom_proxy_url: String(els30.networkEgressCustomProxy?.value || "").trim()
     };
   }
   function networkEgressFormPayload() {
-    const { els: els29 } = getLegacyBridge();
+    const { els: els30 } = getLegacyBridge();
     const routePayload = networkEgressRouteFormPayload();
     const commonPayload = {
       ...routePayload,
-      asset_fake_ip_dns_fallback: els29.networkEgressFakeIpDnsFallback?.checked === true
+      asset_fake_ip_dns_fallback: els30.networkEgressFakeIpDnsFallback?.checked === true
     };
-    if (!els29.networkEgressTimeoutMinutes && !els29.networkEgressRetryCount) {
+    if (!els30.networkEgressTimeoutMinutes && !els30.networkEgressRetryCount) {
       return { ok: true, payload: commonPayload };
     }
     const policy = parseNetworkRequestPolicy(
-      String(els29.networkEgressTimeoutMinutes?.value || ""),
-      String(els29.networkEgressRetryCount?.value || "")
+      String(els30.networkEgressTimeoutMinutes?.value || ""),
+      String(els30.networkEgressRetryCount?.value || "")
     );
     if (!policy.ok) return policy;
     return {
@@ -29352,8 +29741,8 @@
     }
   }
   async function saveNetworkEgress() {
-    const { els: els29 } = getLegacyBridge();
-    if (!els29.saveNetworkEgressButton) return;
+    const { els: els30 } = getLegacyBridge();
+    if (!els30.saveNetworkEgressButton) return;
     const routePayload = networkEgressRouteFormPayload();
     if (!networkEgressPayloadIsValid(routePayload)) {
       setNetworkEgressFeedback(translate("networkEgress.saveFailed"), "error");
@@ -29366,8 +29755,8 @@
       return;
     }
     clearNetworkRequestPolicyError();
-    els29.saveNetworkEgressButton.disabled = true;
-    if (els29.networkEgressFakeIpDnsFallback) els29.networkEgressFakeIpDnsFallback.disabled = true;
+    els30.saveNetworkEgressButton.disabled = true;
+    if (els30.networkEgressFakeIpDnsFallback) els30.networkEgressFakeIpDnsFallback.disabled = true;
     try {
       const response = await fetch("/api/network-egress", {
         method: "PATCH",
@@ -29384,19 +29773,19 @@
         "error"
       );
     } finally {
-      els29.saveNetworkEgressButton.disabled = false;
-      if (els29.networkEgressFakeIpDnsFallback) els29.networkEgressFakeIpDnsFallback.disabled = false;
+      els30.saveNetworkEgressButton.disabled = false;
+      if (els30.networkEgressFakeIpDnsFallback) els30.networkEgressFakeIpDnsFallback.disabled = false;
     }
   }
   async function testNetworkEgress() {
-    const { els: els29, state: state24 } = getLegacyBridge();
-    if (!els29.testNetworkEgressButton) return;
+    const { els: els30, state: state24 } = getLegacyBridge();
+    if (!els30.testNetworkEgressButton) return;
     const routePayload = networkEgressRouteFormPayload();
     if (!networkEgressPayloadIsValid(routePayload)) {
       setNetworkEgressFeedback(translate("networkEgress.testFailed"), "error");
       return;
     }
-    els29.testNetworkEgressButton.disabled = true;
+    els30.testNetworkEgressButton.disabled = true;
     setNetworkEgressFeedback(translate("networkEgress.test"), "running");
     try {
       const selectedProviderId = String(state24.selectedProviderId || "").trim();
@@ -29427,7 +29816,7 @@
         "error"
       );
     } finally {
-      els29.testNetworkEgressButton.disabled = false;
+      els30.testNetworkEgressButton.disabled = false;
     }
   }
   function handleNetworkEgressModeClick(event) {
@@ -29440,17 +29829,17 @@
   function initNetworkEgressSettingsFeature() {
     if (networkEgressFeatureInitialized) return;
     networkEgressFeatureInitialized = true;
-    const { els: els29 } = getLegacyBridge();
-    els29.systemSettingsNetworkPanel?.addEventListener(
+    const { els: els30 } = getLegacyBridge();
+    els30.systemSettingsNetworkPanel?.addEventListener(
       "click",
       handleNetworkEgressModeClick
     );
-    els29.testNetworkEgressButton?.addEventListener("click", testNetworkEgress);
-    els29.saveNetworkEgressButton?.addEventListener("click", saveNetworkEgress);
-    els29.networkEgressTimeoutMinutes?.addEventListener("input", () => {
+    els30.testNetworkEgressButton?.addEventListener("click", testNetworkEgress);
+    els30.saveNetworkEgressButton?.addEventListener("click", saveNetworkEgress);
+    els30.networkEgressTimeoutMinutes?.addEventListener("input", () => {
       clearNetworkRequestPolicyError("timeout");
     });
-    els29.networkEgressRetryCount?.addEventListener("input", () => {
+    els30.networkEgressRetryCount?.addEventListener("input", () => {
       clearNetworkRequestPolicyError("retry");
     });
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
@@ -29470,10 +29859,10 @@
   var saving = false;
   var initialized2 = false;
   function feedback(message, error = false) {
-    const { els: els29 } = getLegacyBridge();
-    if (!els29.lanAccessStatus) return;
-    els29.lanAccessStatus.textContent = message;
-    els29.lanAccessStatus.classList.toggle("error", error);
+    const { els: els30 } = getLegacyBridge();
+    if (!els30.lanAccessStatus) return;
+    els30.lanAccessStatus.textContent = message;
+    els30.lanAccessStatus.classList.toggle("error", error);
   }
   async function copyAddress(input, button) {
     try {
@@ -29492,15 +29881,15 @@
     }
   }
   function render(settings) {
-    const { els: els29 } = getLegacyBridge();
+    const { els: els30 } = getLegacyBridge();
     currentSettings = settings;
-    if (els29.lanAccessEnabled) els29.lanAccessEnabled.checked = settings.enabled;
+    if (els30.lanAccessEnabled) els30.lanAccessEnabled.checked = settings.enabled;
     const key2 = settings.host_override ? "hostOverride" : settings.restart_required ? settings.enabled ? "pendingEnable" : "pendingDisable" : settings.active ? "active" : "localOnly";
     feedback(translate(`lanAccess.${key2}`));
-    if (!els29.lanAccessAddresses) return;
-    els29.lanAccessAddresses.replaceChildren();
-    els29.lanAccessAddresses.hidden = !settings.enabled && !settings.active;
-    if (els29.lanAccessAddresses.hidden) return;
+    if (!els30.lanAccessAddresses) return;
+    els30.lanAccessAddresses.replaceChildren();
+    els30.lanAccessAddresses.hidden = !settings.enabled && !settings.active;
+    if (els30.lanAccessAddresses.hidden) return;
     const addresses = settings.addresses.filter((address) => {
       try {
         return !/^198\.(18|19)\./.test(new URL(address).hostname);
@@ -29512,7 +29901,7 @@
       const note = document.createElement("p");
       note.className = "lan-access-help";
       note.textContent = translate("lanAccess.noAddress");
-      els29.lanAccessAddresses.append(note);
+      els30.lanAccessAddresses.append(note);
     }
     for (const address of addresses) {
       const row = document.createElement("div");
@@ -29529,14 +29918,14 @@
       button.setAttribute("aria-label", formatTranslation("lanAccess.copyAddress", { address }));
       button.addEventListener("click", () => void copyAddress(input, button));
       row.append(input, button);
-      els29.lanAccessAddresses.append(row);
+      els30.lanAccessAddresses.append(row);
     }
   }
   async function refreshLanAccess() {
     if (saving) return;
     const sequence = ++requestSequence;
-    const { els: els29 } = getLegacyBridge();
-    if (els29.lanAccessEnabled) els29.lanAccessEnabled.disabled = true;
+    const { els: els30 } = getLegacyBridge();
+    if (els30.lanAccessEnabled) els30.lanAccessEnabled.disabled = true;
     try {
       const response = await fetch("/api/lan-access");
       if (!response.ok) throw new Error("read failed");
@@ -29545,19 +29934,19 @@
     } catch {
       if (sequence === requestSequence) feedback(translate("lanAccess.failed"), true);
     } finally {
-      if (sequence === requestSequence && els29.lanAccessEnabled) {
-        els29.lanAccessEnabled.disabled = currentSettings === null;
+      if (sequence === requestSequence && els30.lanAccessEnabled) {
+        els30.lanAccessEnabled.disabled = currentSettings === null;
       }
     }
   }
   async function saveLanAccess() {
-    const { els: els29 } = getLegacyBridge();
-    if (saving || !els29.lanAccessEnabled || !currentSettings) return;
+    const { els: els30 } = getLegacyBridge();
+    if (saving || !els30.lanAccessEnabled || !currentSettings) return;
     saving = true;
-    const restoreFocus = document.activeElement === els29.lanAccessEnabled;
+    const restoreFocus = document.activeElement === els30.lanAccessEnabled;
     ++requestSequence;
-    els29.lanAccessEnabled.disabled = true;
-    const enabled = els29.lanAccessEnabled.checked;
+    els30.lanAccessEnabled.disabled = true;
+    const enabled = els30.lanAccessEnabled.checked;
     feedback(translate("lanAccess.saving"));
     try {
       const response = await fetch("/api/lan-access", {
@@ -29568,23 +29957,828 @@
       if (!response.ok) throw new Error("save failed");
       render(await response.json());
     } catch {
-      els29.lanAccessEnabled.checked = currentSettings.enabled;
+      els30.lanAccessEnabled.checked = currentSettings.enabled;
       feedback(translate("lanAccess.failed"), true);
     } finally {
       saving = false;
-      els29.lanAccessEnabled.disabled = false;
-      if (restoreFocus && document.activeElement === document.body) els29.lanAccessEnabled.focus();
+      els30.lanAccessEnabled.disabled = false;
+      if (restoreFocus && document.activeElement === document.body) els30.lanAccessEnabled.focus();
     }
   }
   function initLanAccessSettingsFeature() {
     if (initialized2) return;
     initialized2 = true;
-    const { els: els29, methods: methods2 } = getLegacyBridge();
-    els29.lanAccessEnabled?.addEventListener("change", () => void saveLanAccess());
+    const { els: els30, methods: methods2 } = getLegacyBridge();
+    els30.lanAccessEnabled?.addEventListener("change", () => void saveLanAccess());
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
       if (currentSettings && !saving) render(currentSettings);
     });
     Object.assign(methods2, { refreshLanAccess });
+  }
+
+  // codex_image/webui/frontend/src/output-parameter-keyboard.ts
+  function syncOutputRadioGroup(group) {
+    const buttons = Array.from(group.querySelectorAll(".radio-btn"));
+    const enabled = buttons.filter((button) => !button.disabled);
+    const selected = enabled.find((button) => button.classList.contains("active")) || enabled[0];
+    group.setAttribute("role", "radiogroup");
+    buttons.forEach((button) => {
+      button.setAttribute("role", "radio");
+      button.setAttribute("aria-checked", String(button.classList.contains("active")));
+      button.removeAttribute("aria-pressed");
+      button.tabIndex = button === selected ? 0 : -1;
+    });
+    return enabled;
+  }
+  function initOutputParameterKeyboard() {
+    const root = document.getElementById("settingsGrid");
+    if (!root) return;
+    const sync = () => root.querySelectorAll(".radio-group").forEach(syncOutputRadioGroup);
+    root.addEventListener("keydown", (event) => {
+      const button = event.target.closest(".radio-btn");
+      const group = button?.closest(".radio-group");
+      if (!button || !group || !root.contains(group)) return;
+      const direction = ["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : ["ArrowLeft", "ArrowUp"].includes(event.key) ? -1 : 0;
+      if (!direction) return;
+      const buttons = syncOutputRadioGroup(group);
+      if (!buttons.length) return;
+      event.preventDefault();
+      const next = buttons[(buttons.indexOf(button) + direction + buttons.length) % buttons.length];
+      next.focus();
+      next.click();
+      syncOutputRadioGroup(group);
+    });
+    new MutationObserver(sync).observe(root, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["class", "disabled"]
+    });
+    sync();
+  }
+
+  // codex_image/webui/frontend/src/size-presets.ts
+  var DEFAULT_RESOLUTION = "standard";
+  var DEFAULT_RATIO = "1:1";
+  var DEFAULT_ORIENTATION = "square";
+  var RATIO_ORIENTATION = {
+    "1:1": "square",
+    "4:5": "portrait",
+    "5:4": "landscape",
+    "3:4": "portrait",
+    "4:3": "landscape",
+    "2:3": "portrait",
+    "3:2": "landscape",
+    "9:16": "portrait",
+    "16:9": "landscape",
+    "9:21": "portrait",
+    "21:9": "landscape"
+  };
+  var RATIO_COUNTERPARTS = {
+    "1:1": "1:1",
+    "4:5": "5:4",
+    "5:4": "4:5",
+    "3:4": "4:3",
+    "4:3": "3:4",
+    "2:3": "3:2",
+    "3:2": "2:3",
+    "9:16": "16:9",
+    "16:9": "9:16",
+    "9:21": "21:9",
+    "21:9": "9:21"
+  };
+  var ORIENTATION_DEFAULT_RATIOS = {
+    square: "1:1",
+    portrait: "2:3",
+    landscape: "3:2"
+  };
+  var GPT_IMAGE_2_SIZE_PRESETS = {
+    standard: {
+      "1:1": [1024, 1024],
+      "4:5": [1024, 1280],
+      "5:4": [1280, 1024],
+      "3:4": [1152, 1536],
+      "4:3": [1536, 1152],
+      "2:3": [1024, 1536],
+      "3:2": [1536, 1024],
+      "9:16": [864, 1536],
+      "16:9": [1536, 864],
+      "9:21": [672, 1568],
+      "21:9": [1568, 672]
+    },
+    "2k": {
+      "1:1": [2048, 2048],
+      "4:5": [1600, 2e3],
+      "5:4": [2e3, 1600],
+      "3:4": [1536, 2048],
+      "4:3": [2048, 1536],
+      "2:3": [1344, 2016],
+      "3:2": [2016, 1344],
+      "9:16": [1152, 2048],
+      "16:9": [2048, 1152],
+      "9:21": [1152, 2688],
+      "21:9": [2688, 1152]
+    },
+    "4k": {
+      "1:1": [2880, 2880],
+      "4:5": [2560, 3200],
+      "5:4": [3200, 2560],
+      "3:4": [2448, 3264],
+      "4:3": [3264, 2448],
+      "2:3": [2336, 3504],
+      "3:2": [3504, 2336],
+      "9:16": [2160, 3840],
+      "16:9": [3840, 2160],
+      "9:21": [1632, 3808],
+      "21:9": [3808, 1632]
+    }
+  };
+  var GPT_IMAGE_2_MIN_PIXELS = 655360;
+  var GPT_IMAGE_2_MAX_PIXELS = 8294400;
+  var GPT_IMAGE_2_MAX_LONG_SHORT_RATIO = 3;
+  var { els: els10 } = getLegacyBridge();
+  function legacyMethod10(name, ...args) {
+    const method = getLegacyBridge().methods[name];
+    if (typeof method !== "function") {
+      throw new Error("Legacy method " + name + " is not initialized");
+    }
+    return method(...args);
+  }
+  function currentPromptFidelity() {
+    return legacyMethod10("currentPromptFidelity");
+  }
+  function currentCustomRatio() {
+    const width = String(els10.customRatioWidth?.value || "").trim();
+    const height = String(els10.customRatioHeight?.value || "").trim();
+    if (!/^[1-9]$/.test(width) || !/^[1-9]$/.test(height)) {
+      return "";
+    }
+    return `${width}:${height}`;
+  }
+  function presetDimensions(resolution, ratio) {
+    const defaultPreset = GPT_IMAGE_2_SIZE_PRESETS[DEFAULT_RESOLUTION];
+    const preset = GPT_IMAGE_2_SIZE_PRESETS[resolution] || defaultPreset;
+    const dimensions2 = preset[ratio] || preset[DEFAULT_RATIO] || defaultPreset[DEFAULT_RATIO] || [1024, 1024];
+    return dimensions2;
+  }
+  function sizeForPreset(resolution, ratio) {
+    const [width, height] = presetDimensions(resolution, ratio);
+    return `${width}x${height}`;
+  }
+  function orientationForDimensions(width, height) {
+    const numericWidth = Number(width);
+    const numericHeight = Number(height);
+    if (numericWidth === numericHeight) return "square";
+    return numericWidth > numericHeight ? "landscape" : "portrait";
+  }
+  function normalizeCustomDimension(value) {
+    const rawValue = String(value ?? "").trim();
+    if (!rawValue) return null;
+    const numericValue = Number(rawValue);
+    if (!Number.isInteger(numericValue)) return null;
+    return numericValue;
+  }
+  function customDimensionValue(input) {
+    return normalizeCustomDimension(input?.value);
+  }
+  function customSizeValidationMessage(width = customDimensionValue(els10.customWidth), height = customDimensionValue(els10.customHeight)) {
+    if (width === null || height === null) return translate("output.customSizeRequired");
+    if (width < 16 || width > 3840 || height < 16 || height > 3840) return translate("output.customSizeBounds");
+    if (width % 16 !== 0 || height % 16 !== 0) return translate("output.customSizeMultiple");
+    if (gptModelAtLeast26(getLegacyBridge().state.generationCatalog, getLegacyBridge().state.selectedModelId) && els10.outputFormat?.value === "gif") return "";
+    if (Math.max(width, height) / Math.min(width, height) > GPT_IMAGE_2_MAX_LONG_SHORT_RATIO) return translate("output.customSizeRatio");
+    const totalPixels = width * height;
+    if (totalPixels < GPT_IMAGE_2_MIN_PIXELS || totalPixels > GPT_IMAGE_2_MAX_PIXELS) return translate("output.customSizePixels");
+    return "";
+  }
+  function findPresetForSize(size) {
+    for (const [resolution, ratios] of Object.entries(GPT_IMAGE_2_SIZE_PRESETS)) {
+      for (const [ratio, dimensions2] of Object.entries(ratios)) {
+        if (`${dimensions2[0]}x${dimensions2[1]}` === size) {
+          return { resolution, ratio, orientation: RATIO_ORIENTATION[ratio] || orientationForDimensions(dimensions2[0], dimensions2[1]) };
+        }
+      }
+    }
+    return null;
+  }
+  function currentSize() {
+    if (els10.size.value !== "custom") return els10.size.value;
+    return `${els10.customWidth.value}x${els10.customHeight.value}`;
+  }
+  function currentImageToolModel() {
+    return currentAuthSource2() === "api" ? currentApiImageModel() : els10.model.value;
+  }
+  function webSearchSupportedForCurrentBackend() {
+    const authSource = currentAuthSource2();
+    if (authSource === "api") return currentApiMode3() === "responses";
+    if (authSource === "codex") return currentCodexMode3() === "responses";
+    return true;
+  }
+  function currentWebSearchEnabled() {
+    return Boolean(els10.webSearch?.checked && webSearchSupportedForCurrentBackend());
+  }
+  function currentTaskParams() {
+    const params = {
+      model: currentImageToolModel(),
+      size: currentSize(),
+      n: currentQuantity(),
+      quality: els10.quality.value,
+      background: els10.background?.value || "auto",
+      output_format: els10.outputFormat.value,
+      moderation: els10.moderation.value,
+      output_compression: ["jpeg", "webp"].includes(els10.outputFormat.value) ? Number(els10.compression.value) : null
+    };
+    const { state: state24 } = getLegacyBridge();
+    if (gptModelAtLeast26(state24.generationCatalog, state24.selectedModelId)) {
+      params.complexity = els10.complexity?.value || "high";
+      if (params.output_format === "gif") {
+        params.frame_count = Number(els10.frameCount?.value || 9);
+        params.frame_duration_ms = Number(els10.frameDuration?.value || 200);
+      }
+    }
+    if (isGptImageModel(state24.generationCatalog, state24.selectedModelId)) {
+      params.main_model = currentMainModel();
+      params.prompt_fidelity = currentPromptFidelity();
+    }
+    if (currentWebSearchEnabled()) {
+      params.web_search = true;
+    }
+    const presetMatch = findPresetForSize(params.size);
+    if (presetMatch) {
+      params.resolution = presetMatch.resolution;
+      params.ratio = presetMatch.ratio;
+      params.orientation = presetMatch.orientation;
+    } else {
+      const customRatio = currentCustomRatio();
+      if (customRatio) {
+        params.ratio = customRatio;
+      }
+      const dimensions2 = String(params.size || "").split("x").map((value) => Number(value));
+      if (dimensions2.length === 2 && dimensions2.every((value) => Number.isFinite(value) && value > 0)) {
+        params.orientation = orientationForDimensions(dimensions2[0], dimensions2[1]);
+      }
+    }
+    if (currentAuthSource2() === "api") {
+      params.api_provider_id = currentApiProviderId();
+      params.api_mode = currentApiMode3();
+      params.api_images_concurrency = currentApiImagesConcurrency();
+    } else if (currentAuthSource2() === "codex") {
+      params.codex_mode = currentCodexMode3();
+    }
+    return params;
+  }
+
+  // codex_image/webui/frontend/src/size-suggestion.ts
+  function suggestLegalSize(width, height) {
+    const w = Number.isFinite(width) && width > 0 ? width : 1024;
+    const h = Number.isFinite(height) && height > 0 ? height : 1024;
+    const ratio = Math.min(3, Math.max(1 / 3, w / h));
+    const pixels = Math.min(8294400, Math.max(655360, w * h));
+    let best = { width: 1024, height: 1024, score: Infinity };
+    for (let x = 16; x <= 3840; x += 16) {
+      const min = Math.ceil(Math.max(16, x / 3, 655360 / x) / 16) * 16;
+      const max = Math.floor(Math.min(3840, x * 3, 8294400 / x) / 16) * 16;
+      for (let y = min; y <= max; y += 16) {
+        const score = 8 * Math.abs(Math.log(x / y / ratio)) + Math.abs(Math.log(x * y / pixels));
+        if (score < best.score) best = { width: x, height: y, score };
+      }
+    }
+    return { width: best.width, height: best.height };
+  }
+
+  // codex_image/webui/frontend/src/custom-size-controls.ts
+  var bridge8 = getLegacyBridge();
+  var state6 = bridge8.state;
+  var els11 = bridge8.els;
+  function saveCurrentModelParameterDraft2() {
+    bridge8.methods.saveCurrentModelParameterDraft?.();
+  }
+  function handleSizeModeEvent(event) {
+    const button = event.target.closest?.("[data-custom-size-mode]");
+    if (!button || !els11.sizeModeGroup?.contains(button)) return;
+    setCustomSizeMode(button.dataset.customSizeMode === "custom");
+  }
+  function setCustomSizeMode(isCustom) {
+    if (els11.customSizeToggle) els11.customSizeToggle.checked = Boolean(isCustom);
+    updateSizeFromPreset2();
+    saveCurrentModelParameterDraft2();
+  }
+  function swapCustomSizeDimensions(event) {
+    event?.preventDefault?.();
+    if (!els11.customWidth || !els11.customHeight) return;
+    const width = els11.customWidth.value;
+    els11.customWidth.value = els11.customHeight.value;
+    els11.customHeight.value = width;
+    if (typeof swapCustomRatioDigits === "function") swapCustomRatioDigits();
+    updateCustomSize();
+    updateRequestPreview2();
+    saveCurrentModelParameterDraft2();
+  }
+  function sanitizeCustomRatioInput(input) {
+    const value = String(input?.value ?? "");
+    const digit = value.match(/[1-9]/)?.[0] || "";
+    if (input && input.value !== digit) input.value = digit;
+    return digit;
+  }
+  function customRatioDigitValue(input) {
+    const digit = sanitizeCustomRatioInput(input);
+    return digit ? Number(digit) : null;
+  }
+  function customAspectRatioFromManualInputs() {
+    const widthRatio = customRatioDigitValue(els11.customRatioWidth);
+    const heightRatio = customRatioDigitValue(els11.customRatioHeight);
+    if (!widthRatio || !heightRatio) return null;
+    return widthRatio / heightRatio;
+  }
+  function normalizeAspectDimension(value) {
+    const steppedValue = Math.round(value / 16) * 16;
+    const boundedValue = Math.min(3840, Math.max(16, steppedValue));
+    return String(boundedValue);
+  }
+  function updateCustomRatioFieldState() {
+    const locked = Boolean(state6.customAspectRatioLocked);
+    els11.customRatioField?.classList.toggle("active", locked);
+  }
+  function setCustomAspectRatioFromManualInputs() {
+    const ratio = customAspectRatioFromManualInputs();
+    state6.customAspectRatioLocked = Boolean(ratio);
+    state6.customAspectRatioValue = ratio;
+    state6.customAspectRatioSource = "manual";
+    updateCustomRatioFieldState();
+  }
+  function applyCustomAspectRatioFromWidth() {
+    if (!state6.customAspectRatioLocked || !state6.customAspectRatioValue) return;
+    if (!els11.customWidth || !els11.customHeight) return;
+    const width = customDimensionValue(els11.customWidth);
+    if (!width) return;
+    els11.customHeight.value = normalizeAspectDimension(width / state6.customAspectRatioValue);
+  }
+  function handleCustomRatioInput(input) {
+    sanitizeCustomRatioInput(input);
+    setCustomAspectRatioFromManualInputs();
+    applyCustomAspectRatioFromWidth();
+  }
+  function singleDigitAspectRatioForDimensions(width, height) {
+    const numericWidth = Number(width);
+    const numericHeight = Number(height);
+    if (!Number.isFinite(numericWidth) || !Number.isFinite(numericHeight) || numericWidth <= 0 || numericHeight <= 0) return null;
+    function gcd(left, right) {
+      let a = Math.round(Math.abs(left));
+      let b = Math.round(Math.abs(right));
+      while (b) {
+        const remainder = a % b;
+        a = b;
+        b = remainder;
+      }
+      return a || 1;
+    }
+    const divisor = gcd(numericWidth, numericHeight);
+    const reducedWidth = Math.round(numericWidth / divisor);
+    const reducedHeight = Math.round(numericHeight / divisor);
+    if (reducedWidth >= 1 && reducedWidth <= 9 && reducedHeight >= 1 && reducedHeight <= 9) {
+      return { width: reducedWidth, height: reducedHeight };
+    }
+    const targetRatio = numericWidth / numericHeight;
+    let best = { width: 1, height: 1, error: Number.POSITIVE_INFINITY };
+    for (let widthRatio = 1; widthRatio <= 9; widthRatio += 1) {
+      for (let heightRatio = 1; heightRatio <= 9; heightRatio += 1) {
+        const candidateRatio = widthRatio / heightRatio;
+        const error = Math.abs(Math.log(candidateRatio / targetRatio));
+        if (error < best.error) {
+          best = { width: widthRatio, height: heightRatio, error };
+        }
+      }
+    }
+    return { width: best.width, height: best.height };
+  }
+  function firstReferenceImageSource() {
+    return (Array.isArray(state6.images) ? state6.images : []).find((source) => source && !source.missing && Boolean(sourceUrlForAspectRatio(source)));
+  }
+  function updateCustomRatioReferenceButtonState() {
+    if (!els11.customRatioFromImageButton) return;
+    const enabled = Boolean(firstReferenceImageSource());
+    els11.customRatioFromImageButton.disabled = !enabled;
+    els11.customRatioFromImageButton.setAttribute("aria-disabled", enabled ? "false" : "true");
+  }
+  function sourceUrlForAspectRatio(source) {
+    if (!source || source.missing) return "";
+    if (source.kind === "upload") return source.previewUrl || "";
+    return source.image_url || source.previewUrl || "";
+  }
+  function loadImageDimensions(url) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => {
+        const width = image.naturalWidth || image.width;
+        const height = image.naturalHeight || image.height;
+        if (width > 0 && height > 0) {
+          resolve({ width, height });
+        } else {
+          reject(new Error(formatTranslation("output.imageSizeUnavailable")));
+        }
+      };
+      image.onerror = () => reject(new Error(formatTranslation("output.imageLoadFailed")));
+      image.src = String(url || "");
+    });
+  }
+  function applyCustomAspectRatioDigits(widthRatio, heightRatio) {
+    if (!els11.customRatioWidth || !els11.customRatioHeight) return;
+    els11.customRatioWidth.value = String(widthRatio || "");
+    els11.customRatioHeight.value = String(heightRatio || "");
+    setCustomAspectRatioFromManualInputs();
+    applyCustomAspectRatioFromWidth();
+    const numericWidthRatio = Number(widthRatio);
+    const numericHeightRatio = Number(heightRatio);
+    if (Number.isFinite(numericWidthRatio) && Number.isFinite(numericHeightRatio) && numericWidthRatio > 0 && numericHeightRatio > 0 && Math.max(numericWidthRatio, numericHeightRatio) / Math.min(numericWidthRatio, numericHeightRatio) <= GPT_IMAGE_2_MAX_LONG_SHORT_RATIO && els11.customWidth && els11.customHeight) {
+      const baseWidth = numericWidthRatio * 16;
+      const baseHeight = numericHeightRatio * 16;
+      const basePixels = baseWidth * baseHeight;
+      const minUnitByPixels = Math.max(1, Math.ceil(Math.sqrt(GPT_IMAGE_2_MIN_PIXELS / basePixels)));
+      const maxUnitByPixels = Math.floor(Math.sqrt(GPT_IMAGE_2_MAX_PIXELS / basePixels));
+      const maxUnitByBounds = Math.floor(Math.min(3840 / baseWidth, 3840 / baseHeight));
+      const maxUnit = Math.min(maxUnitByPixels, maxUnitByBounds);
+      if (maxUnit >= minUnitByPixels) {
+        const currentWidth = customDimensionValue(els11.customWidth);
+        const preferredUnit = Math.max(1, Math.round((currentWidth || baseWidth * minUnitByPixels) / baseWidth));
+        const unit = Math.min(maxUnit, Math.max(minUnitByPixels, preferredUnit));
+        els11.customWidth.value = String(baseWidth * unit);
+        els11.customHeight.value = String(baseHeight * unit);
+      }
+    }
+    updateCustomSize();
+    updateRequestPreview2();
+  }
+  async function applyFirstReferenceImageAspectRatio(event) {
+    event?.preventDefault?.();
+    const source = firstReferenceImageSource();
+    updateCustomRatioReferenceButtonState();
+    if (!source) return;
+    const url = sourceUrlForAspectRatio(source);
+    if (!url) return;
+    return loadImageDimensions(url).catch(() => null).then((dimensions2) => {
+      if (!dimensions2) return;
+      const ratio = singleDigitAspectRatioForDimensions(dimensions2.width, dimensions2.height);
+      if (!ratio) return;
+      applyCustomAspectRatioDigits(ratio.width, ratio.height);
+      saveCurrentModelParameterDraft2();
+    });
+  }
+  function handleCustomDimensionInput(input) {
+    if (!state6.customAspectRatioLocked || !state6.customAspectRatioValue) return;
+    if (!els11.customWidth || !els11.customHeight) return;
+    const value = customDimensionValue(input);
+    if (!value) return;
+    if (input === els11.customWidth) {
+      els11.customHeight.value = normalizeAspectDimension(value / state6.customAspectRatioValue);
+      return;
+    }
+    if (input === els11.customHeight) {
+      els11.customWidth.value = normalizeAspectDimension(value * state6.customAspectRatioValue);
+    }
+  }
+  function swapCustomRatioDigits() {
+    if (!els11.customRatioWidth || !els11.customRatioHeight) return;
+    const widthRatio = els11.customRatioWidth.value;
+    els11.customRatioWidth.value = els11.customRatioHeight.value;
+    els11.customRatioHeight.value = widthRatio;
+    setCustomAspectRatioFromManualInputs();
+  }
+  function updateSizeFromPreset2(event = null) {
+    const changedControl = sizeControlName(event?.target);
+    syncRatioAndOrientation(changedControl);
+    if (els11.customSizeToggle?.checked) {
+      if (els11.size?.value !== "custom") {
+        populateCustomSizeFromCurrentPreset();
+      }
+      els11.size.value = "custom";
+      if (typeof setCustomAspectRatioFromManualInputs === "function") setCustomAspectRatioFromManualInputs();
+      if (typeof applyCustomAspectRatioFromWidth === "function") applyCustomAspectRatioFromWidth();
+      updateCustomSize();
+      updateRequestPreview2();
+      return;
+    }
+    const size = sizeForPreset(els11.resolution?.value, els11.ratio?.value);
+    els11.size.value = size;
+    updateCustomSize();
+    updateRequestPreview2();
+  }
+  function populateCustomSizeFromCurrentPreset() {
+    if (!els11.customWidth || !els11.customHeight) return;
+    const [width, height] = sizeForPreset(els11.resolution?.value, els11.ratio?.value).split("x");
+    if (!width || !height) return;
+    els11.customWidth.value = width;
+    els11.customHeight.value = height;
+  }
+  function sizeControlName(target) {
+    if (target === els11.resolution) return "resolution";
+    if (target === els11.ratio) return "ratio";
+    if (target === els11.orientation) return "orientation";
+    return null;
+  }
+  function syncRatioAndOrientation(changedControl) {
+    if (!els11.resolution || !els11.ratio || !els11.orientation) return;
+    if (!GPT_IMAGE_2_SIZE_PRESETS[els11.resolution.value]) {
+      setSizeControlValue(els11.resolution, DEFAULT_RESOLUTION);
+    }
+    if (!RATIO_ORIENTATION[els11.ratio.value]) {
+      setSizeControlValue(els11.ratio, DEFAULT_RATIO);
+    }
+    if (!ORIENTATION_DEFAULT_RATIOS[els11.orientation.value]) {
+      setSizeControlValue(els11.orientation, RATIO_ORIENTATION[els11.ratio.value] || DEFAULT_ORIENTATION);
+    }
+    if (changedControl === "orientation") {
+      syncRatioFromOrientation();
+      return;
+    }
+    syncOrientationFromRatio();
+  }
+  function syncOrientationFromRatio() {
+    const nextOrientation = RATIO_ORIENTATION[els11.ratio.value] || DEFAULT_ORIENTATION;
+    setSizeControlValue(els11.orientation, nextOrientation);
+  }
+  function syncRatioFromOrientation() {
+    const orientation = els11.orientation.value;
+    if (orientation === "square") {
+      setSizeControlValue(els11.ratio, DEFAULT_RATIO);
+      return;
+    }
+    if (RATIO_ORIENTATION[els11.ratio.value] === orientation) return;
+    const counterpart = RATIO_COUNTERPARTS[els11.ratio.value];
+    if (counterpart && RATIO_ORIENTATION[counterpart] === orientation) {
+      setSizeControlValue(els11.ratio, counterpart);
+      return;
+    }
+    setSizeControlValue(els11.ratio, ORIENTATION_DEFAULT_RATIOS[orientation] || DEFAULT_RATIO);
+  }
+  function setSizeControlValue(select, value) {
+    if (!select || select.value === value) return false;
+    select.value = value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  }
+  document.addEventListener(LOCALE_CHANGE_EVENT, updateCustomSize);
+  function syncSizeControlsFromSize(size) {
+    if (!size || size === "auto") {
+      if (els11.customSizeToggle) els11.customSizeToggle.checked = false;
+      if (els11.resolution) els11.resolution.value = DEFAULT_RESOLUTION;
+      if (els11.ratio) els11.ratio.value = DEFAULT_RATIO;
+      if (els11.orientation) els11.orientation.value = DEFAULT_ORIENTATION;
+      updateSizeFromPreset2();
+      syncRadioButtons(els11.resolution, els11.ratio, els11.orientation);
+      return;
+    }
+    const presetMatch = findPresetForSize(size);
+    if (presetMatch) {
+      if (els11.customSizeToggle) els11.customSizeToggle.checked = false;
+      els11.resolution.value = presetMatch.resolution;
+      els11.ratio.value = presetMatch.ratio;
+      els11.orientation.value = presetMatch.orientation;
+      updateSizeFromPreset2();
+      syncRadioButtons(els11.resolution, els11.ratio, els11.orientation);
+      return;
+    }
+    const [width, height] = String(size).split("x");
+    if (width && height) {
+      if (els11.customSizeToggle) els11.customSizeToggle.checked = true;
+      els11.size.value = "custom";
+      els11.customWidth.value = width;
+      els11.customHeight.value = height;
+      updateCustomSize();
+      updateRequestPreview2();
+    }
+  }
+  function initCustomSizeLayout() {
+    setCustomSizeModeLayout(els11.size?.value === "custom");
+  }
+  function updateCustomSize() {
+    const isCustom = els11.size?.value === "custom";
+    setCustomSizeModeLayout(isCustom);
+    if (els11.customSizeToggle) els11.customSizeToggle.checked = isCustom;
+    els11.sizeModeGroup?.querySelectorAll("[data-custom-size-mode]").forEach((button) => {
+      const active = button.dataset.customSizeMode === (isCustom ? "custom" : "preset");
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    const message = isCustom ? customSizeValidationMessage() : "";
+    const previousError = els11.customSizeHint?.textContent;
+    [els11.customWidth, els11.customHeight].forEach((input) => {
+      input?.setAttribute("aria-invalid", String(Boolean(message)));
+      input?.setAttribute("aria-describedby", "customSizeHint");
+    });
+    if (!message && els11.statusText?.textContent === previousError) {
+      els11.statusText.textContent = "";
+      els11.statusText.classList.remove("error");
+    }
+    let suggestion = document.getElementById("customSizeSuggestion");
+    if (!suggestion && els11.customSizeHint) {
+      suggestion = document.createElement("button");
+      suggestion.id = "customSizeSuggestion";
+      suggestion.type = "button";
+      suggestion.className = "ghost-button text-sm";
+      els11.customSizeHint.after(suggestion);
+    }
+    if (suggestion) {
+      suggestion.hidden = !message;
+      if (message) {
+        const next = suggestLegalSize(Number(els11.customWidth?.value), Number(els11.customHeight?.value));
+        suggestion.textContent = formatTranslation("ux.useSize", next);
+        suggestion.onclick = () => {
+          els11.customWidth.value = String(next.width);
+          els11.customHeight.value = String(next.height);
+          updateCustomSize();
+          updateRequestPreview2();
+          saveCurrentModelParameterDraft2();
+        };
+      }
+    }
+    els11.customSize?.classList.toggle("has-error", Boolean(message));
+    if (els11.customSizeHint) {
+      els11.customSizeHint.textContent = message || formatTranslation("output.customSizeHint");
+    }
+    updateCustomRatioFieldState();
+  }
+
+  // codex_image/webui/frontend/src/form-controls.ts
+  var bridge9 = getLegacyBridge();
+  var state7 = bridge9.state;
+  var els12 = bridge9.els;
+  var formControlsInitialized = false;
+  var formControlEventsBound = false;
+  function syncRunButtonLabel2() {
+    if (!els12.runButton || state7.runTimerId) return;
+    const mode = state7.mode === "edit" ? "edit" : "generate";
+    els12.runButton.textContent = translate(mode === "edit" ? "prompt.runEdit" : "prompt.run");
+    els12.runButton.title = translate(mode === "edit" ? "prompt.runEditTitle" : "prompt.runTitle");
+  }
+  function bindFormControlEvents() {
+    if (formControlEventsBound) return;
+    formControlEventsBound = true;
+    initOutputParameterKeyboard();
+    els12.transparentBackground?.addEventListener("change", handleTransparentBackgroundChange);
+    document.addEventListener(LOCALE_CHANGE_EVENT, updateTransparencyControls);
+    document.querySelectorAll("[data-mode]").forEach((button) => {
+      button.addEventListener("click", () => setMode2(button.dataset.mode));
+    });
+    [
+      els12.mainModel,
+      els12.webSearch,
+      els12.model,
+      els12.size,
+      els12.customWidth,
+      els12.customHeight,
+      els12.quality,
+      els12.complexity,
+      els12.frameCount,
+      els12.frameDuration,
+      els12.outputFormat,
+      els12.moderation,
+      els12.compression,
+      els12.nInput,
+      els12.promptFidelity
+    ].filter(Boolean).forEach((element2) => {
+      const handleParameterChange = () => {
+        persistMainModel();
+        updateQuantity2();
+        if (element2 === els12.customWidth || element2 === els12.customHeight) handleCustomDimensionInput(element2);
+        updateCustomSize();
+        updateCompression2();
+        updateRequestPreview2();
+        saveCurrentModelParameterDraft();
+      };
+      element2.addEventListener("input", handleParameterChange);
+      element2.addEventListener("change", handleParameterChange);
+    });
+    els12.mainModel?.addEventListener("focus", () => openMainModelCombobox({ showAll: true }));
+    els12.mainModel?.addEventListener("click", () => {
+      if (!state7.mainModelComboboxOpen) openMainModelCombobox({ showAll: true });
+    });
+    els12.mainModel?.addEventListener("input", () => {
+      state7.mainModelShowAllOptions = false;
+      openMainModelCombobox();
+      renderMainModelOptions();
+    });
+    els12.mainModel?.addEventListener("keydown", handleMainModelKeydown);
+    els12.mainModelToggle?.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (state7.mainModelComboboxOpen) {
+        closeMainModelCombobox();
+      } else {
+        openMainModelCombobox({ showAll: true });
+        els12.mainModel?.focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (!els12.mainModelCombobox || els12.mainModelCombobox.contains(event.target)) return;
+      closeMainModelCombobox();
+    });
+    [els12.resolution, els12.ratio, els12.orientation].filter(Boolean).forEach((element2) => {
+      element2.addEventListener("input", (event) => {
+        updateSizeFromPreset2(event);
+        saveCurrentModelParameterDraft();
+      });
+      element2.addEventListener("change", (event) => {
+        updateSizeFromPreset2(event);
+        saveCurrentModelParameterDraft();
+      });
+    });
+    [els12.customRatioWidth, els12.customRatioHeight].filter(Boolean).forEach((element2) => {
+      element2.addEventListener("input", () => {
+        handleCustomRatioInput(element2);
+        updateCustomSize();
+        updateRequestPreview2();
+        saveCurrentModelParameterDraft();
+      });
+    });
+    els12.sizeModeGroup?.addEventListener("click", handleSizeModeEvent);
+    els12.swapCustomSizeButton?.addEventListener("click", swapCustomSizeDimensions);
+    els12.customRatioFromImageButton?.addEventListener("click", (event) => {
+      void applyFirstReferenceImageAspectRatio(event);
+    });
+    if (els12.customSizeToggle) {
+      els12.customSizeToggle.addEventListener("change", updateSizeFromPreset2);
+    }
+    els12.outputFormatGroup?.addEventListener("dblclick", handleOutputFormatDoubleClick);
+    const compressionButton = document.getElementById("outputCompressionButton");
+    compressionButton?.addEventListener("click", () => {
+      if (els12.compressionPopover?.classList.contains("hidden")) openCompressionPopover();
+      else closeCompressionPopover2();
+    });
+    const handleCompressionKeydown = (event) => {
+      if (event.key === "Tab" && els12.compressionPopover?.contains(document.activeElement)) {
+        const fields = [...els12.compressionPopover.querySelectorAll("input:not(:disabled)")].filter((field) => field.getClientRects().length);
+        const boundary = event.shiftKey ? fields[0] : fields[fields.length - 1];
+        if (document.activeElement === boundary) closeCompressionPopover2();
+        return;
+      }
+      if (event.key !== "Escape" || els12.compressionPopover?.classList.contains("hidden")) return;
+      event.stopPropagation();
+      closeCompressionPopover2();
+      compressionButton?.focus();
+    };
+    els12.outputFormatField?.addEventListener("keydown", handleCompressionKeydown);
+    els12.compressionPopover?.addEventListener("keydown", handleCompressionKeydown);
+  }
+  function setMode2(mode) {
+    saveCurrentModelParameterDraft();
+    state7.mode = mode;
+    document.querySelectorAll("[data-mode]").forEach((button) => {
+      button.classList.toggle("active", button.dataset.mode === mode);
+    });
+    if (!state7.runTimerId) {
+      syncRunButtonLabel2();
+    }
+    syncRadioButtons(els12.quality, els12.outputFormat, els12.moderation);
+    bridge9.methods.renderProviderSelection?.();
+    restoreCurrentModelParameterDraft();
+    bridge9.methods.updateModeSpecificSettings?.();
+    bridge9.methods.updateRequestPreview?.();
+  }
+  function registerRunButtonLabelMethod() {
+    Object.assign(getLegacyBridge().methods, { syncRunButtonLabel: syncRunButtonLabel2 });
+  }
+  function initFormControlsFeature() {
+    if (formControlsInitialized) return;
+    formControlsInitialized = true;
+    initCustomSizeLayout();
+    document.addEventListener(LOCALE_CHANGE_EVENT, syncRunButtonLabel2);
+    Object.assign(getLegacyBridge().methods, {
+      bindFormControlEvents,
+      setMode: setMode2,
+      syncRunButtonLabel: syncRunButtonLabel2,
+      updateQuantity: updateQuantity2,
+      updateCompression: updateCompression2,
+      openCompressionPopover,
+      closeCompressionPopover: closeCompressionPopover2,
+      currentSize,
+      currentTaskParams,
+      currentMainModel,
+      currentQuantity,
+      currentImageToolModel,
+      currentWebSearchEnabled,
+      webSearchSupportedForCurrentBackend,
+      restoreMainModel,
+      persistMainModel,
+      syncSizeControlsFromSize,
+      updateSizeFromPreset: updateSizeFromPreset2,
+      updateCustomSize,
+      updateCustomRatioFieldState,
+      updateCustomRatioReferenceButtonState,
+      customSizeValidationMessage,
+      syncRadioButtons,
+      updateRequestPreview: updateRequestPreview2,
+      mainModelOptionsForQuery,
+      openMainModelCombobox,
+      closeMainModelCombobox,
+      renderMainModelOptions,
+      selectMainModelOption,
+      handleMainModelKeydown,
+      handleSizeModeEvent,
+      handleCustomDimensionInput,
+      handleCustomRatioInput,
+      applyFirstReferenceImageAspectRatio,
+      swapCustomSizeDimensions,
+      handleOutputFormatDoubleClick
+    });
   }
 
   // codex_image/webui/frontend/src/gallery-drag-preview.ts
@@ -29681,9 +30875,9 @@
     character: "gallery.categoryCharacterRole",
     product: "gallery.categoryProductRole"
   };
-  var bridge8 = getLegacyBridge();
-  var state6 = bridge8.state;
-  var els10 = bridge8.els;
+  var bridge10 = getLegacyBridge();
+  var state8 = bridge10.state;
+  var els13 = bridge10.els;
   var galleryCategoriesFeatureInitialized = false;
   var galleryCategoriesEventsBound = false;
   var galleryCategoryManagerExpanded = false;
@@ -29691,42 +30885,42 @@
   var galleryCategoryDropTargetId = null;
   var galleryCategoryDropPlacement = "after";
   var galleryCategoryOriginalOrder = [];
-  function legacyMethod9(name, ...args) {
+  function legacyMethod11(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
     }
     return method(...args);
   }
-  function escapeHtml4(value) {
-    return legacyMethod9("escapeHtml", value);
+  function escapeHtml5(value) {
+    return legacyMethod11("escapeHtml", value);
   }
   function setStatus7(message, type) {
-    legacyMethod9("setStatus", message, type);
+    legacyMethod11("setStatus", message, type);
   }
   function openConfirmPopover3(anchor, options) {
-    legacyMethod9("openConfirmPopover", anchor, options);
+    legacyMethod11("openConfirmPopover", anchor, options);
   }
   function closeConfirmPopover2() {
-    legacyMethod9("closeConfirmPopover");
+    legacyMethod11("closeConfirmPopover");
   }
   function closeGalleryEditPopover2() {
-    legacyMethod9("closeGalleryEditPopover");
+    legacyMethod11("closeGalleryEditPopover");
   }
   function renderQuickGalleryDock() {
-    legacyMethod9("renderQuickGalleryDock");
+    legacyMethod11("renderQuickGalleryDock");
   }
   function renderGalleryGrid(options) {
-    legacyMethod9("renderGalleryGrid", options);
+    legacyMethod11("renderGalleryGrid", options);
   }
   function renderImageStrip2() {
-    legacyMethod9("renderImageStrip");
+    legacyMethod11("renderImageStrip");
   }
   function updateRequestPreview5() {
-    legacyMethod9("updateRequestPreview");
+    legacyMethod11("updateRequestPreview");
   }
   function refreshGallery() {
-    return legacyMethod9("refreshGallery");
+    return legacyMethod11("refreshGallery");
   }
   function cssEscape2(value) {
     const text = String(value || "");
@@ -29791,62 +30985,62 @@
   }
   function handleQuickGalleryCategoryEvent(event) {
     const button = event.target.closest?.("[data-quick-gallery-category]");
-    if (!button || !els10.quickGalleryRail?.contains(button)) return;
+    if (!button || !els13.quickGalleryRail?.contains(button)) return;
     setQuickGalleryCategory(button.dataset.quickGalleryCategory);
   }
   function ensureActiveGalleryCategory() {
-    if (findGalleryCategory(state6.activeGalleryCategory)) return;
-    state6.activeGalleryCategory = state6.galleryCategories[0]?.id || "portrait";
+    if (findGalleryCategory(state8.activeGalleryCategory)) return;
+    state8.activeGalleryCategory = state8.galleryCategories[0]?.id || "portrait";
   }
   function renderGalleryCategoryControls() {
     ensureActiveGalleryCategory();
-    const categories = normalizeGalleryCategories(state6.galleryCategories);
-    if (els10.quickGalleryRail) {
-      els10.quickGalleryRail.innerHTML = categories.map((category) => `
-      <button class="quick-gallery-category${category.id === state6.activeGalleryCategory ? " active" : ""}" data-quick-gallery-category="${escapeHtml4(category.id)}" type="button">${escapeHtml4(categoryLabel(category.id))}</button>
+    const categories = normalizeGalleryCategories(state8.galleryCategories);
+    if (els13.quickGalleryRail) {
+      els13.quickGalleryRail.innerHTML = categories.map((category) => `
+      <button class="quick-gallery-category${category.id === state8.activeGalleryCategory ? " active" : ""}" data-quick-gallery-category="${escapeHtml5(category.id)}" type="button">${escapeHtml5(categoryLabel(category.id))}</button>
     `).join("");
     }
-    if (els10.galleryCategoryInput) {
-      const currentValue = els10.galleryCategoryInput.value || state6.activeGalleryCategory;
-      els10.galleryCategoryInput.innerHTML = categories.map((category) => `
-      <option value="${escapeHtml4(category.id)}">${escapeHtml4(categoryLabel(category.id))}</option>
+    if (els13.galleryCategoryInput) {
+      const currentValue = els13.galleryCategoryInput.value || state8.activeGalleryCategory;
+      els13.galleryCategoryInput.innerHTML = categories.map((category) => `
+      <option value="${escapeHtml5(category.id)}">${escapeHtml5(categoryLabel(category.id))}</option>
     `).join("");
-      els10.galleryCategoryInput.value = findGalleryCategory(currentValue) ? currentValue : state6.activeGalleryCategory;
+      els13.galleryCategoryInput.value = findGalleryCategory(currentValue) ? currentValue : state8.activeGalleryCategory;
     }
     renderGalleryDrawerCategoryTabs();
     renderGalleryCategoryManager();
     syncGalleryCategoryManagerVisibility();
   }
   function renderGalleryDrawerCategoryTabs() {
-    if (!els10.galleryDrawerCategoryTabs) return;
-    const categories = normalizeGalleryCategories(state6.galleryCategories);
-    els10.galleryDrawerCategoryTabs.innerHTML = categories.map((category) => `
+    if (!els13.galleryDrawerCategoryTabs) return;
+    const categories = normalizeGalleryCategories(state8.galleryCategories);
+    els13.galleryDrawerCategoryTabs.innerHTML = categories.map((category) => `
     <button
-      class="quick-gallery-category${category.id === state6.activeGalleryCategory ? " active" : ""}"
-      data-gallery-drawer-category="${escapeHtml4(category.id)}"
+      class="quick-gallery-category${category.id === state8.activeGalleryCategory ? " active" : ""}"
+      data-gallery-drawer-category="${escapeHtml5(category.id)}"
       type="button"
     >
-      ${escapeHtml4(categoryLabel(category.id))}
+      ${escapeHtml5(categoryLabel(category.id))}
     </button>
   `).join("");
   }
   function renderGalleryCategoryManager() {
-    if (!els10.galleryCategoryList) return;
-    const categories = normalizeGalleryCategories(state6.galleryCategories);
-    els10.galleryCategoryList.innerHTML = categories.map((category) => `
+    if (!els13.galleryCategoryList) return;
+    const categories = normalizeGalleryCategories(state8.galleryCategories);
+    els13.galleryCategoryList.innerHTML = categories.map((category) => `
     <div
-      class="gallery-category-row${category.id === state6.activeGalleryCategory ? " is-current" : ""}"
-      data-gallery-category-row="${escapeHtml4(category.id)}"
-      ${category.id === state6.activeGalleryCategory ? 'aria-current="true"' : ""}
+      class="gallery-category-row${category.id === state8.activeGalleryCategory ? " is-current" : ""}"
+      data-gallery-category-row="${escapeHtml5(category.id)}"
+      ${category.id === state8.activeGalleryCategory ? 'aria-current="true"' : ""}
     >
       <div class="gallery-category-row-toolbar">
         <button
           class="ghost-button gallery-drag-handle gallery-category-drag-handle"
           type="button"
           draggable="true"
-          data-gallery-category-id="${escapeHtml4(category.id)}"
+          data-gallery-category-id="${escapeHtml5(category.id)}"
           data-gallery-category-drag-handle
-          aria-label="${escapeHtml4(formatTranslation("gallery.dragSortCategory", { name: categoryLabel(category.id) }))}"
+          aria-label="${escapeHtml5(formatTranslation("gallery.dragSortCategory", { name: categoryLabel(category.id) }))}"
           title="${translate("gallery.dragSort")}"
         >
           <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -29859,23 +31053,23 @@
           </svg>
         </button>
       </div>
-      <input class="control" type="text" maxlength="32" value="${escapeHtml4(categoryLabel(category.id))}" data-gallery-category-name="${escapeHtml4(category.id)}" aria-label="${escapeHtml4(translate("gallery.categoryName"))}">
-      <input class="control" type="text" maxlength="48" value="${escapeHtml4(categoryPromptRole(category.id))}" data-gallery-category-prompt-role="${escapeHtml4(category.id)}" aria-label="${escapeHtml4(translate("gallery.categoryPromptRole"))}">
+      <input class="control" type="text" maxlength="32" value="${escapeHtml5(categoryLabel(category.id))}" data-gallery-category-name="${escapeHtml5(category.id)}" aria-label="${escapeHtml5(translate("gallery.categoryName"))}">
+      <input class="control" type="text" maxlength="48" value="${escapeHtml5(categoryPromptRole(category.id))}" data-gallery-category-prompt-role="${escapeHtml5(category.id)}" aria-label="${escapeHtml5(translate("gallery.categoryPromptRole"))}">
       <div class="gallery-category-row-actions">
-        <button class="ghost-button text-sm" type="button" data-gallery-category-save="${escapeHtml4(category.id)}">${escapeHtml4(translate("gallery.categorySave"))}</button>
-        <button class="ghost-button text-sm danger-button" type="button" data-gallery-category-delete="${escapeHtml4(category.id)}" ${categories.length <= 1 ? "disabled" : ""}>${escapeHtml4(translate("gallery.categoryDelete"))}</button>
+        <button class="ghost-button text-sm" type="button" data-gallery-category-save="${escapeHtml5(category.id)}">${escapeHtml5(translate("gallery.categorySave"))}</button>
+        <button class="ghost-button text-sm danger-button" type="button" data-gallery-category-delete="${escapeHtml5(category.id)}" ${categories.length <= 1 ? "disabled" : ""}>${escapeHtml5(translate("gallery.categoryDelete"))}</button>
       </div>
     </div>
   `).join("");
   }
   function handleGalleryDrawerCategoryTabClick(event) {
     const button = event.target.closest?.("[data-gallery-drawer-category]");
-    if (!button || !els10.galleryDrawerCategoryTabs?.contains(button)) return;
+    if (!button || !els13.galleryDrawerCategoryTabs?.contains(button)) return;
     setGalleryDrawerCategory(button.dataset.galleryDrawerCategory);
   }
   function handleGalleryCategoryListClick(event) {
     const button = event.target.closest?.("[data-gallery-category-save],[data-gallery-category-delete]");
-    if (!button || !els10.galleryCategoryList?.contains(button) || button.disabled) return;
+    if (!button || !els13.galleryCategoryList?.contains(button) || button.disabled) return;
     if (button.dataset.galleryCategorySave) {
       updateGalleryCategory(button.dataset.galleryCategorySave);
       return;
@@ -29889,16 +31083,16 @@
     syncGalleryCategoryManagerVisibility();
   }
   function syncGalleryCategoryManagerVisibility() {
-    els10.galleryCategoryManagePanel?.classList.toggle("hidden", !galleryCategoryManagerExpanded);
-    els10.galleryCategoryManageToggle?.setAttribute("aria-expanded", galleryCategoryManagerExpanded ? "true" : "false");
-    els10.galleryCategoryManageToggle?.classList.toggle("active", galleryCategoryManagerExpanded);
+    els13.galleryCategoryManagePanel?.classList.toggle("hidden", !galleryCategoryManagerExpanded);
+    els13.galleryCategoryManageToggle?.setAttribute("aria-expanded", galleryCategoryManagerExpanded ? "true" : "false");
+    els13.galleryCategoryManageToggle?.classList.toggle("active", galleryCategoryManagerExpanded);
   }
   async function refreshGalleryCategories() {
     try {
       const response = await fetch("/api/gallery/categories");
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || translate("gallery.categoryLoadFailed"));
-      state6.galleryCategories = normalizeGalleryCategories(data.categories);
+      state8.galleryCategories = normalizeGalleryCategories(data.categories);
       ensureActiveGalleryCategory();
       renderGalleryCategoryControls();
       renderQuickGalleryDock();
@@ -29910,8 +31104,8 @@
     }
   }
   async function createGalleryCategory() {
-    const name = els10.newGalleryCategoryName?.value.trim() || "";
-    const promptRole = els10.newGalleryCategoryPromptRole?.value.trim() || name;
+    const name = els13.newGalleryCategoryName?.value.trim() || "";
+    const promptRole = els13.newGalleryCategoryPromptRole?.value.trim() || name;
     if (!name) {
       setStatus7(translate("gallery.categoryNameRequired"), "error");
       return;
@@ -29924,9 +31118,9 @@
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || translate("gallery.categoryCreateFailed"));
-      if (els10.newGalleryCategoryName) els10.newGalleryCategoryName.value = "";
-      if (els10.newGalleryCategoryPromptRole) els10.newGalleryCategoryPromptRole.value = "";
-      state6.activeGalleryCategory = data.category?.id || state6.activeGalleryCategory;
+      if (els13.newGalleryCategoryName) els13.newGalleryCategoryName.value = "";
+      if (els13.newGalleryCategoryPromptRole) els13.newGalleryCategoryPromptRole.value = "";
+      state8.activeGalleryCategory = data.category?.id || state8.activeGalleryCategory;
       await refreshGalleryCategories();
       setStatus7(translate("gallery.categoryCreated"), "ok");
     } catch (error) {
@@ -29934,7 +31128,7 @@
     }
   }
   async function updateGalleryCategory(categoryId) {
-    const row = els10.galleryCategoryList?.querySelector(`[data-gallery-category-row="${cssEscape2(categoryId)}"]`);
+    const row = els13.galleryCategoryList?.querySelector(`[data-gallery-category-row="${cssEscape2(categoryId)}"]`);
     if (!row) return;
     const name = row.querySelector("[data-gallery-category-name]")?.value.trim();
     const promptRole = row.querySelector("[data-gallery-category-prompt-role]")?.value.trim() || name;
@@ -29959,8 +31153,8 @@
   }
   function deleteGalleryCategory(button, categoryId) {
     const category = findGalleryCategory(categoryId);
-    if (!category || state6.galleryCategories.length <= 1) return;
-    const moveTo = state6.galleryCategories.find((candidate) => candidate.id !== categoryId)?.id;
+    if (!category || state8.galleryCategories.length <= 1) return;
+    const moveTo = state8.galleryCategories.find((candidate) => candidate.id !== categoryId)?.id;
     const target = findGalleryCategory(moveTo);
     openConfirmPopover3(button, {
       title: translate("gallery.categoryDeleteTitle"),
@@ -29979,7 +31173,7 @@
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || translate("gallery.categoryDeleteFailed"));
-      if (state6.activeGalleryCategory === categoryId) state6.activeGalleryCategory = moveTo;
+      if (state8.activeGalleryCategory === categoryId) state8.activeGalleryCategory = moveTo;
       await refreshGallery();
       setStatus7(formatTranslation("gallery.categoryDeletedMigrated", { name: categoryName }), "ok");
     } catch (error) {
@@ -29988,18 +31182,18 @@
   }
   function setQuickGalleryCategory(category) {
     if (!findGalleryCategory(category)) return;
-    state6.activeGalleryCategory = category;
-    state6.hoveredGalleryItemId = null;
-    state6.quickGalleryFocusItemId = null;
+    state8.activeGalleryCategory = category;
+    state8.hoveredGalleryItemId = null;
+    state8.quickGalleryFocusItemId = null;
     renderGalleryCategoryControls();
     renderQuickGalleryDock();
-    if (els10.galleryDrawer?.classList.contains("open")) renderGalleryGrid({ animateHeight: true });
+    if (els13.galleryDrawer?.classList.contains("open")) renderGalleryGrid({ animateHeight: true });
   }
   function setGalleryDrawerCategory(category) {
     if (!findGalleryCategory(category)) return;
-    state6.activeGalleryCategory = category;
-    state6.hoveredGalleryItemId = null;
-    state6.quickGalleryFocusItemId = null;
+    state8.activeGalleryCategory = category;
+    state8.hoveredGalleryItemId = null;
+    state8.quickGalleryFocusItemId = null;
     closeGalleryEditPopover2();
     closeConfirmPopover2();
     renderGalleryCategoryControls();
@@ -30007,10 +31201,10 @@
     renderGalleryGrid({ animateHeight: true });
   }
   function findGalleryCategory(categoryId) {
-    return state6.galleryCategories.find((category) => category.id === categoryId);
+    return state8.galleryCategories.find((category) => category.id === categoryId);
   }
   function categoryRow(categoryId) {
-    return els10.galleryCategoryList?.querySelector?.(`[data-gallery-category-row="${cssEscape2(categoryId)}"]`) || null;
+    return els13.galleryCategoryList?.querySelector?.(`[data-gallery-category-row="${cssEscape2(categoryId)}"]`) || null;
   }
   function clearGalleryCategoryDragState() {
     const originalOrder = galleryCategoryOriginalOrder.slice();
@@ -30020,8 +31214,8 @@
     galleryCategoryDropTargetId = null;
     galleryCategoryDropPlacement = "after";
     galleryCategoryOriginalOrder = [];
-    els10.galleryCategoryList?.classList.remove("is-drag-sorting");
-    els10.galleryCategoryList?.querySelectorAll?.(".gallery-category-row").forEach((row) => {
+    els13.galleryCategoryList?.classList.remove("is-drag-sorting");
+    els13.galleryCategoryList?.querySelectorAll?.(".gallery-category-row").forEach((row) => {
       row.classList.remove("is-dragging", "drop-target", "drop-before", "drop-after");
     });
   }
@@ -30030,45 +31224,45 @@
     galleryCategoryDropTargetId = null;
     galleryCategoryDropPlacement = "after";
     galleryCategoryOriginalOrder = [];
-    els10.galleryCategoryList?.classList.remove("is-drag-sorting");
-    els10.galleryCategoryList?.querySelectorAll?.(".gallery-category-row").forEach((row) => {
+    els13.galleryCategoryList?.classList.remove("is-drag-sorting");
+    els13.galleryCategoryList?.querySelectorAll?.(".gallery-category-row").forEach((row) => {
       row.classList.remove("is-dragging", "drop-target", "drop-before", "drop-after");
     });
   }
   function applyGalleryCategoryOrder(categoryIds) {
     const orderMap = new Map(categoryIds.map((categoryId, index) => [categoryId, (index + 1) * 10]));
-    state6.galleryCategories = normalizeGalleryCategories(
-      state6.galleryCategories.map((category) => orderMap.has(category.id) ? { ...category, order: orderMap.get(category.id) } : category)
+    state8.galleryCategories = normalizeGalleryCategories(
+      state8.galleryCategories.map((category) => orderMap.has(category.id) ? { ...category, order: orderMap.get(category.id) } : category)
     );
     renderGalleryCategoryControls();
     renderQuickGalleryDock();
     renderGalleryGrid();
   }
   function categoryDomOrder() {
-    return Array.from(els10.galleryCategoryList?.querySelectorAll("[data-gallery-category-row]") || []).map((row) => String(row.dataset.galleryCategoryRow || "")).filter(Boolean);
+    return Array.from(els13.galleryCategoryList?.querySelectorAll("[data-gallery-category-row]") || []).map((row) => String(row.dataset.galleryCategoryRow || "")).filter(Boolean);
   }
   function sameGalleryCategoryOrder(left, right) {
     return left.length === right.length && left.every((id, index) => id === right[index]);
   }
   function restoreGalleryCategoryDomOrder(categoryIds) {
-    if (!els10.galleryCategoryList) return;
+    if (!els13.galleryCategoryList) return;
     const rows = new Map(
-      Array.from(els10.galleryCategoryList.querySelectorAll("[data-gallery-category-row]")).map((row) => [String(row.dataset.galleryCategoryRow || ""), row])
+      Array.from(els13.galleryCategoryList.querySelectorAll("[data-gallery-category-row]")).map((row) => [String(row.dataset.galleryCategoryRow || ""), row])
     );
     categoryIds.forEach((categoryId) => {
       const row = rows.get(categoryId);
-      if (row) els10.galleryCategoryList?.append(row);
+      if (row) els13.galleryCategoryList?.append(row);
     });
   }
   function moveGalleryCategoryDragPlaceholder(targetRow, placement) {
-    if (!draggedGalleryCategoryId || !els10.galleryCategoryList) return;
+    if (!draggedGalleryCategoryId || !els13.galleryCategoryList) return;
     const draggedRow = categoryRow(draggedGalleryCategoryId);
     if (!draggedRow || draggedRow === targetRow) return;
     if (placement === "before") {
-      els10.galleryCategoryList.insertBefore(draggedRow, targetRow);
+      els13.galleryCategoryList.insertBefore(draggedRow, targetRow);
       return;
     }
-    els10.galleryCategoryList.insertBefore(draggedRow, targetRow.nextSibling);
+    els13.galleryCategoryList.insertBefore(draggedRow, targetRow.nextSibling);
   }
   async function persistGalleryCategoryOrder(categoryIds) {
     try {
@@ -30079,7 +31273,7 @@
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || translate("gallery.categoryOrderUpdateFailed"));
-      state6.galleryCategories = normalizeGalleryCategories(data.categories);
+      state8.galleryCategories = normalizeGalleryCategories(data.categories);
       renderGalleryCategoryControls();
       renderQuickGalleryDock();
       renderGalleryGrid();
@@ -30092,12 +31286,12 @@
   function handleGalleryCategoryDragStart(event) {
     const handle = event.target?.closest?.("[data-gallery-category-drag-handle]");
     const categoryId = String(handle?.dataset.galleryCategoryId || "");
-    if (!handle || !categoryId || !els10.galleryCategoryList?.contains(handle)) return;
+    if (!handle || !categoryId || !els13.galleryCategoryList?.contains(handle)) return;
     const category = findGalleryCategory(categoryId);
     draggedGalleryCategoryId = categoryId;
     galleryCategoryDropTargetId = null;
     galleryCategoryDropPlacement = "after";
-    galleryCategoryOriginalOrder = normalizeGalleryCategories(state6.galleryCategories).map((galleryCategory) => galleryCategory.id);
+    galleryCategoryOriginalOrder = normalizeGalleryCategories(state8.galleryCategories).map((galleryCategory) => galleryCategory.id);
     event.dataTransfer?.setData("text/plain", categoryId);
     if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
     setGalleryDragPreview(event, {
@@ -30108,15 +31302,15 @@
     });
     window.requestAnimationFrame(() => {
       categoryRow(categoryId)?.classList.add("is-dragging");
-      els10.galleryCategoryList?.classList.add("is-drag-sorting");
+      els13.galleryCategoryList?.classList.add("is-drag-sorting");
     });
   }
   function handleGalleryCategoryDragOver(event) {
-    if (!draggedGalleryCategoryId || !els10.galleryCategoryList) return;
+    if (!draggedGalleryCategoryId || !els13.galleryCategoryList) return;
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
     const targetRow = event.target?.closest?.("[data-gallery-category-row]");
-    if (!targetRow || !els10.galleryCategoryList.contains(targetRow)) return;
+    if (!targetRow || !els13.galleryCategoryList.contains(targetRow)) return;
     const targetId = String(targetRow.dataset.galleryCategoryRow || "");
     if (!targetId || targetId === draggedGalleryCategoryId) return;
     const rect = targetRow.getBoundingClientRect();
@@ -30125,7 +31319,7 @@
     galleryCategoryDropTargetId = targetId;
     galleryCategoryDropPlacement = placement;
     moveGalleryCategoryDragPlaceholder(targetRow, placement);
-    els10.galleryCategoryList.querySelectorAll(".gallery-category-row").forEach((row) => {
+    els13.galleryCategoryList.querySelectorAll(".gallery-category-row").forEach((row) => {
       row.classList.toggle("drop-target", row === targetRow);
       row.classList.toggle("drop-before", row === targetRow && placement === "before");
       row.classList.toggle("drop-after", row === targetRow && placement === "after");
@@ -30138,7 +31332,7 @@
     }
     const draggedId = draggedGalleryCategoryId;
     event.preventDefault();
-    const originalOrder = galleryCategoryOriginalOrder.length ? galleryCategoryOriginalOrder.slice() : normalizeGalleryCategories(state6.galleryCategories).map((category) => category.id);
+    const originalOrder = galleryCategoryOriginalOrder.length ? galleryCategoryOriginalOrder.slice() : normalizeGalleryCategories(state8.galleryCategories).map((category) => category.id);
     const reorderedIds = categoryDomOrder();
     finishGalleryCategoryDrag();
     if (!reorderedIds.includes(draggedId) || sameGalleryCategoryOrder(originalOrder, reorderedIds)) return;
@@ -30160,18 +31354,18 @@
   function bindGalleryCategoryEvents() {
     if (galleryCategoriesEventsBound) return;
     galleryCategoriesEventsBound = true;
-    els10.galleryDrawerCategoryTabs?.addEventListener("click", handleGalleryDrawerCategoryTabClick);
-    els10.galleryCategoryManageToggle?.addEventListener("click", toggleGalleryCategoryManager);
-    els10.galleryCategoryList?.addEventListener("click", handleGalleryCategoryListClick);
-    els10.galleryCategoryList?.addEventListener("dragstart", handleGalleryCategoryDragStart);
-    els10.galleryCategoryList?.addEventListener("dragover", handleGalleryCategoryDragOver);
-    els10.galleryCategoryList?.addEventListener("drop", handleGalleryCategoryDrop);
-    els10.galleryCategoryList?.addEventListener("dragend", handleGalleryCategoryDragEnd);
-    els10.galleryCategoryList?.addEventListener("dragleave", (event) => {
+    els13.galleryDrawerCategoryTabs?.addEventListener("click", handleGalleryDrawerCategoryTabClick);
+    els13.galleryCategoryManageToggle?.addEventListener("click", toggleGalleryCategoryManager);
+    els13.galleryCategoryList?.addEventListener("click", handleGalleryCategoryListClick);
+    els13.galleryCategoryList?.addEventListener("dragstart", handleGalleryCategoryDragStart);
+    els13.galleryCategoryList?.addEventListener("dragover", handleGalleryCategoryDragOver);
+    els13.galleryCategoryList?.addEventListener("drop", handleGalleryCategoryDrop);
+    els13.galleryCategoryList?.addEventListener("dragend", handleGalleryCategoryDragEnd);
+    els13.galleryCategoryList?.addEventListener("dragleave", (event) => {
       if (!draggedGalleryCategoryId) return;
       const related = event.relatedTarget;
-      if (related && els10.galleryCategoryList?.contains(related)) return;
-      els10.galleryCategoryList?.querySelectorAll(".gallery-category-row").forEach((row) => {
+      if (related && els13.galleryCategoryList?.contains(related)) return;
+      els13.galleryCategoryList?.querySelectorAll(".gallery-category-row").forEach((row) => {
         row.classList.remove("drop-target", "drop-before", "drop-after");
       });
       galleryCategoryDropTargetId = null;
@@ -30183,7 +31377,7 @@
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
       renderGalleryCategoryControls();
       renderQuickGalleryDock();
-      if (els10.galleryDrawer?.classList.contains("open")) renderGalleryGrid();
+      if (els13.galleryDrawer?.classList.contains("open")) renderGalleryGrid();
       renderImageStrip2();
       updateRequestPreview5();
     });
@@ -30220,14 +31414,236 @@
     });
   }
 
+  // codex_image/webui/frontend/src/prompt-model.ts
+  var bridge11 = getLegacyBridge();
+  var els14 = bridge11.els;
+  function legacyMethod12(name, ...args) {
+    const method = getLegacyBridge().methods[name];
+    if (typeof method !== "function") {
+      throw new Error("Legacy method " + name + " is not initialized");
+    }
+    return method(...args);
+  }
+  function getPromptText2() {
+    return legacyMethod12("getPromptText");
+  }
+  function expandPromptSnippets(prompt) {
+    return legacyMethod12("expandPromptSnippets", prompt);
+  }
+  function galleryInputs() {
+    return legacyMethod12("galleryInputs");
+  }
+  function categoryPromptRole2(category) {
+    return legacyMethod12("categoryPromptRole", category);
+  }
+  function promptTokenReplacement(prompt) {
+    return expandPromptSnippets(prompt);
+  }
+  function galleryPrompt() {
+    const galleries = galleryInputs();
+    if (!galleries.length || currentPromptFidelity2() === "original") return null;
+    return {
+      header: translate("promptModel.galleryHeader"),
+      template: translate("promptModel.galleryInstruction"),
+      references: galleries.map((source) => {
+        const promptNote = String(source.prompt_note || "").trim();
+        return {
+          id: source.id,
+          name: source.name,
+          role: source.category_prompt_role || categoryPromptRole2(source.category),
+          note: promptNote ? ` ${promptNote}` : ""
+        };
+      })
+    };
+  }
+  function buildPromptForModel() {
+    const mentions = imageMentionPayload();
+    return mentions ? mentions.model_parts.map((part) => typeof part === "string" ? part : part.text).join("") : expandPromptSnippets(getPromptText2());
+  }
+  function currentPromptForModel() {
+    return buildPromptForModel();
+  }
+  function currentPromptFidelity2() {
+    if (!supportsGptPromptProcessing()) return "off";
+    const value = els14.promptFidelity?.value || "off";
+    return ["strict", "original", "off"].includes(value) ? value : "off";
+  }
+  function supportsGptPromptProcessing() {
+    const { state: state24 } = getLegacyBridge();
+    return isGptImageModel(state24.generationCatalog, state24.selectedModelId);
+  }
+  function initPromptModelFeature() {
+    Object.assign(getLegacyBridge().methods, {
+      promptTokenReplacement,
+      galleryPrompt,
+      buildPromptForModel,
+      currentPromptForModel,
+      currentPromptFidelity: currentPromptFidelity2,
+      supportsGptPromptProcessing
+    });
+  }
+
+  // codex_image/webui/frontend/src/prompt-fidelity-help.ts
+  var HELP_MARGIN = 12;
+  var HELP_GAP = 8;
+  var promptFidelityHelpInitialized = false;
+  var promptFidelityHelpPopover = null;
+  var promptFidelityHelpPinned = false;
+  var promptFidelityHelpCloseTimer = null;
+  function promptTransport() {
+    const authSource = currentAuthSource2();
+    if (authSource === "api") return currentApiMode3() === "responses" ? "responses" : "images";
+    if (authSource === "codex") return currentCodexMode3() === "responses" ? "responses" : "images";
+    return "images";
+  }
+  function currentPromptFidelity3() {
+    const value = document.querySelector("#promptFidelity")?.value;
+    return value === "original" || value === "strict" ? value : "off";
+  }
+  function ensurePromptFidelityHelpPopover() {
+    if (promptFidelityHelpPopover?.isConnected) return promptFidelityHelpPopover;
+    promptFidelityHelpPopover = document.createElement("div");
+    promptFidelityHelpPopover.id = "promptFidelityHelpPopover";
+    promptFidelityHelpPopover.className = "prompt-fidelity-help-popover hidden";
+    promptFidelityHelpPopover.setAttribute("role", "tooltip");
+    promptFidelityHelpPopover.setAttribute("aria-hidden", "true");
+    document.body.appendChild(promptFidelityHelpPopover);
+    return promptFidelityHelpPopover;
+  }
+  function promptFidelityDescriptionKey(transport, mode) {
+    const modeKey = mode === "off" ? "automatic" : mode;
+    return `output.promptHelp.${transport}.${modeKey}`;
+  }
+  function renderPromptFidelityHelp() {
+    const popover = ensurePromptFidelityHelpPopover();
+    const transport = promptTransport();
+    const activeMode = currentPromptFidelity3();
+    const modes = [
+      { value: "original", label: translate("output.modeOriginal") },
+      { value: "strict", label: translate("output.modeStrict") },
+      { value: "off", label: translate("output.modeCreative") }
+    ];
+    const rows = modes.map(({ value, label }) => {
+      const activeClass = value === activeMode ? " is-active" : "";
+      return `
+      <div class="prompt-fidelity-help-row${activeClass}" data-prompt-fidelity-help-mode="${value}">
+        <dt>${escapeHtml(label)}</dt>
+        <dd>${escapeHtml(translate(promptFidelityDescriptionKey(transport, value)))}</dd>
+      </div>
+    `;
+    }).join("");
+    const transparencyRequirement = document.querySelector("#transparentBackground")?.checked && selectedProviderBinding()?.transparency_mode === "prompt";
+    popover.innerHTML = `
+    <div class="prompt-fidelity-help-header">
+      <strong>${escapeHtml(translate("output.promptHelpTitle"))}</strong>
+      <span>${escapeHtml(translate(`output.promptHelp.${transport}Channel`))}</span>
+    </div>
+    <dl class="prompt-fidelity-help-list">${rows}</dl>
+    ${transparencyRequirement ? `<p class="transparency-hint">${escapeHtml(translate("output.transparencyFidelityHint"))}</p>` : ""}
+  `;
+  }
+  function positionPromptFidelityHelp(trigger, popover) {
+    const triggerRect = trigger.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const width = Math.min(440, Math.max(280, viewportWidth - HELP_MARGIN * 2));
+    popover.style.width = `${width}px`;
+    popover.style.left = "0px";
+    popover.style.top = "0px";
+    const height = popover.offsetHeight;
+    const left = Math.min(
+      viewportWidth - width - HELP_MARGIN,
+      Math.max(HELP_MARGIN, triggerRect.left)
+    );
+    const below = triggerRect.bottom + HELP_GAP;
+    const above = triggerRect.top - height - HELP_GAP;
+    const top = below + height <= viewportHeight - HELP_MARGIN ? below : Math.max(HELP_MARGIN, above);
+    popover.style.left = `${left}px`;
+    popover.style.top = `${top}px`;
+  }
+  function cancelPromptFidelityHelpClose() {
+    if (promptFidelityHelpCloseTimer === null) return;
+    window.clearTimeout(promptFidelityHelpCloseTimer);
+    promptFidelityHelpCloseTimer = null;
+  }
+  function openPromptFidelityHelp(trigger, pinned = promptFidelityHelpPinned) {
+    cancelPromptFidelityHelpClose();
+    promptFidelityHelpPinned = pinned;
+    const popover = ensurePromptFidelityHelpPopover();
+    renderPromptFidelityHelp();
+    popover.classList.remove("hidden");
+    popover.setAttribute("aria-hidden", "false");
+    trigger.setAttribute("aria-expanded", String(promptFidelityHelpPinned));
+    positionPromptFidelityHelp(trigger, popover);
+  }
+  function closePromptFidelityHelp(trigger) {
+    cancelPromptFidelityHelpClose();
+    promptFidelityHelpPinned = false;
+    const popover = ensurePromptFidelityHelpPopover();
+    popover.classList.add("hidden");
+    popover.setAttribute("aria-hidden", "true");
+    trigger.setAttribute("aria-expanded", "false");
+  }
+  function schedulePromptFidelityHelpClose(trigger) {
+    cancelPromptFidelityHelpClose();
+    promptFidelityHelpCloseTimer = window.setTimeout(() => {
+      promptFidelityHelpCloseTimer = null;
+      if (promptFidelityHelpPinned || trigger.matches(":hover, :focus-visible") || promptFidelityHelpPopover?.matches(":hover")) return;
+      closePromptFidelityHelp(trigger);
+    }, 90);
+  }
+  function initPromptFidelityHelpFeature() {
+    if (promptFidelityHelpInitialized) return;
+    const trigger = document.querySelector("#promptFidelityHelpButton");
+    if (!trigger) return;
+    promptFidelityHelpInitialized = true;
+    const popover = ensurePromptFidelityHelpPopover();
+    trigger.addEventListener("pointerenter", () => openPromptFidelityHelp(trigger));
+    trigger.addEventListener("pointerleave", () => schedulePromptFidelityHelpClose(trigger));
+    trigger.addEventListener("focus", () => openPromptFidelityHelp(trigger));
+    trigger.addEventListener("blur", () => schedulePromptFidelityHelpClose(trigger));
+    trigger.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (promptFidelityHelpPinned) {
+        closePromptFidelityHelp(trigger);
+        return;
+      }
+      openPromptFidelityHelp(trigger, true);
+    });
+    popover.addEventListener("pointerenter", cancelPromptFidelityHelpClose);
+    popover.addEventListener("pointerleave", () => schedulePromptFidelityHelpClose(trigger));
+    document.querySelector("#promptFidelity")?.addEventListener("change", () => {
+      if (!popover.classList.contains("hidden")) openPromptFidelityHelp(trigger);
+    });
+    document.addEventListener(LOCALE_CHANGE_EVENT, () => {
+      if (!popover.classList.contains("hidden")) openPromptFidelityHelp(trigger);
+    });
+    document.addEventListener("pointerdown", (event) => {
+      const target = event.target;
+      if (!promptFidelityHelpPinned || !target || trigger.contains(target) || popover.contains(target)) return;
+      closePromptFidelityHelp(trigger);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || popover.classList.contains("hidden")) return;
+      closePromptFidelityHelp(trigger);
+      trigger.focus({ preventScroll: true });
+    });
+    window.addEventListener("resize", () => {
+      if (!popover.classList.contains("hidden")) positionPromptFidelityHelp(trigger, popover);
+    });
+    document.addEventListener("scroll", () => {
+      if (!popover.classList.contains("hidden")) positionPromptFidelityHelp(trigger, popover);
+    }, true);
+  }
+
   // codex_image/webui/frontend/src/gallery.ts
-  var bridge9 = getLegacyBridge();
-  var state7 = bridge9.state;
-  var els11 = bridge9.els;
+  var bridge12 = getLegacyBridge();
+  var state9 = bridge12.state;
+  var els15 = bridge12.els;
   var galleryFeatureInitialized = false;
   var galleryFeatureEventsBound = false;
   var lastGalleryTrigger = null;
-  function legacyMethod10(name, ...args) {
+  function legacyMethod13(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -30235,34 +31651,34 @@
     return method(...args);
   }
   function setStatus8(message, type) {
-    legacyMethod10("setStatus", message, type);
+    legacyMethod13("setStatus", message, type);
   }
   function closeConfirmPopover3() {
-    legacyMethod10("closeConfirmPopover");
+    legacyMethod13("closeConfirmPopover");
   }
-  var defaultGalleryCategories3 = () => legacyMethod10("defaultGalleryCategories");
-  var normalizeGalleryCategories2 = (categories) => legacyMethod10("normalizeGalleryCategories", categories);
+  var defaultGalleryCategories3 = () => legacyMethod13("defaultGalleryCategories");
+  var normalizeGalleryCategories2 = (categories) => legacyMethod13("normalizeGalleryCategories", categories);
   var ensureActiveGalleryCategory2 = () => {
-    legacyMethod10("ensureActiveGalleryCategory");
+    legacyMethod13("ensureActiveGalleryCategory");
   };
   var renderGalleryCategoryControls2 = () => {
-    legacyMethod10("renderGalleryCategoryControls");
+    legacyMethod13("renderGalleryCategoryControls");
   };
-  var findGalleryCategory2 = (categoryId) => legacyMethod10("findGalleryCategory", categoryId);
+  var findGalleryCategory2 = (categoryId) => legacyMethod13("findGalleryCategory", categoryId);
   var renderQuickGalleryDock2 = () => {
-    legacyMethod10("renderQuickGalleryDock");
+    legacyMethod13("renderQuickGalleryDock");
   };
   var renderGalleryGrid2 = (options) => {
-    legacyMethod10("renderGalleryGrid", options);
+    legacyMethod13("renderGalleryGrid", options);
   };
   var resetGalleryGridTransition = (invalidate) => {
-    legacyMethod10("resetGalleryGridTransition", invalidate);
+    legacyMethod13("resetGalleryGridTransition", invalidate);
   };
   var closeGalleryEditPopover3 = () => {
-    legacyMethod10("closeGalleryEditPopover");
+    legacyMethod13("closeGalleryEditPopover");
   };
   function sortGalleryItems(items) {
-    const categories = normalizeGalleryCategories2(state7.galleryCategories);
+    const categories = normalizeGalleryCategories2(state9.galleryCategories);
     const categoryOrder = new Map(categories.map((category) => [String(category.id), Number(category.order) || 0]));
     return [...items].sort((left, right) => {
       const leftCategoryOrder = Number(categoryOrder.get(String(left.category || "")) ?? Number.MAX_SAFE_INTEGER);
@@ -30285,8 +31701,8 @@
       return leftName.localeCompare(rightName, "zh-CN", { numeric: true, sensitivity: "base" });
     });
   }
-  function filterGalleryItems(category = state7.activeGalleryCategory) {
-    return sortGalleryItems(state7.galleryItems.filter((item) => item.category === category));
+  function filterGalleryItems(category = state9.activeGalleryCategory) {
+    return sortGalleryItems(state9.galleryItems.filter((item) => item.category === category));
   }
   async function refreshGallery2() {
     try {
@@ -30295,33 +31711,33 @@
       if (!response.ok) {
         throw new Error(data.detail || translate("gallery.loadFailed"));
       }
-      state7.galleryItems = sortGalleryItems(data.items || []);
-      state7.galleryCategories = normalizeGalleryCategories2(data.categories);
+      state9.galleryItems = sortGalleryItems(data.items || []);
+      state9.galleryCategories = normalizeGalleryCategories2(data.categories);
       ensureActiveGalleryCategory2();
       renderGalleryCategoryControls2();
       renderQuickGalleryDock2();
-      if (els11.galleryDrawer?.classList.contains("open")) renderGalleryGrid2();
+      if (els15.galleryDrawer?.classList.contains("open")) renderGalleryGrid2();
     } catch (error) {
-      state7.galleryItems = [];
-      state7.galleryCategories = defaultGalleryCategories3();
+      state9.galleryItems = [];
+      state9.galleryCategories = defaultGalleryCategories3();
       renderGalleryCategoryControls2();
       renderQuickGalleryDock2();
       setStatus8(error.message || translate("gallery.loadFailed"), "error");
     }
   }
   async function openGallery(category) {
-    legacyMethod10("closePromptTemplateDrawer", { restoreFocus: false });
-    lastGalleryTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : els11.galleryManageButton;
-    state7.activeGalleryCategory = findGalleryCategory2(category) ? category : state7.galleryCategories[0]?.id || "portrait";
+    legacyMethod13("closePromptTemplateDrawer", { restoreFocus: false });
+    lastGalleryTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : els15.galleryManageButton;
+    state9.activeGalleryCategory = findGalleryCategory2(category) ? category : state9.galleryCategories[0]?.id || "portrait";
     await refreshGallery2();
     renderGalleryCategoryControls2();
     renderGalleryGrid2();
-    els11.galleryDrawer?.classList.add("open");
-    els11.galleryDrawer?.setAttribute("aria-hidden", "false");
-    els11.galleryDrawerBackdrop?.classList.remove("hidden");
-    els11.galleryManageButton?.setAttribute("aria-expanded", "true");
+    els15.galleryDrawer?.classList.add("open");
+    els15.galleryDrawer?.setAttribute("aria-hidden", "false");
+    els15.galleryDrawerBackdrop?.classList.remove("hidden");
+    els15.galleryManageButton?.setAttribute("aria-expanded", "true");
     window.setTimeout(() => {
-      els11.galleryDrawerClose?.focus?.({ preventScroll: true });
+      els15.galleryDrawerClose?.focus?.({ preventScroll: true });
     }, 0);
   }
   function closeGallery3(options = {}) {
@@ -30329,22 +31745,22 @@
     closeGalleryEditPopover3();
     closeConfirmPopover3();
     resetGalleryGridTransition();
-    els11.galleryDrawer?.classList.remove("open");
-    els11.galleryDrawer?.setAttribute("aria-hidden", "true");
-    els11.galleryDrawerBackdrop?.classList.add("hidden");
-    els11.galleryManageButton?.setAttribute("aria-expanded", "false");
+    els15.galleryDrawer?.classList.remove("open");
+    els15.galleryDrawer?.setAttribute("aria-hidden", "true");
+    els15.galleryDrawerBackdrop?.classList.add("hidden");
+    els15.galleryManageButton?.setAttribute("aria-expanded", "false");
     if (restoreFocus) {
-      const focusTarget = lastGalleryTrigger || els11.galleryManageButton;
+      const focusTarget = lastGalleryTrigger || els15.galleryManageButton;
       focusTarget?.focus?.({ preventScroll: true });
     }
   }
   function findGalleryItem(itemId) {
-    return state7.galleryItems.find((item) => item.id === itemId);
+    return state9.galleryItems.find((item) => item.id === itemId);
   }
   function applyGalleryItemOrder(category, itemIds) {
     const orderMap = new Map(itemIds.map((itemId, index) => [itemId, (index + 1) * 10]));
-    state7.galleryItems = sortGalleryItems(
-      state7.galleryItems.map((item) => item.category === category && orderMap.has(item.id) ? { ...item, order: orderMap.get(item.id) } : item)
+    state9.galleryItems = sortGalleryItems(
+      state9.galleryItems.map((item) => item.category === category && orderMap.has(item.id) ? { ...item, order: orderMap.get(item.id) } : item)
     );
     renderQuickGalleryDock2();
     renderGalleryGrid2();
@@ -30360,8 +31776,8 @@
       if (!response.ok) throw new Error(data.detail || translate("gallery.imageOrderUpdateFailed"));
       const reorderedIds = new Set(itemIds);
       const reorderedItems = Array.isArray(data.items) ? data.items : [];
-      state7.galleryItems = sortGalleryItems([
-        ...state7.galleryItems.filter((item) => !(item.category === category && reorderedIds.has(item.id))),
+      state9.galleryItems = sortGalleryItems([
+        ...state9.galleryItems.filter((item) => !(item.category === category && reorderedIds.has(item.id))),
         ...reorderedItems
       ]);
       renderQuickGalleryDock2();
@@ -30373,14 +31789,14 @@
     }
   }
   function handleGalleryManageButtonClick() {
-    void openGallery(state7.activeGalleryCategory);
+    void openGallery(state9.activeGalleryCategory);
   }
   function bindGalleryFeatureEvents() {
     if (galleryFeatureEventsBound) return;
     galleryFeatureEventsBound = true;
-    els11.galleryManageButton?.addEventListener("click", handleGalleryManageButtonClick);
-    els11.galleryDrawerClose?.addEventListener("click", () => closeGallery3());
-    els11.galleryDrawerBackdrop?.addEventListener("click", () => closeGallery3());
+    els15.galleryManageButton?.addEventListener("click", handleGalleryManageButtonClick);
+    els15.galleryDrawerClose?.addEventListener("click", () => closeGallery3());
+    els15.galleryDrawerBackdrop?.addEventListener("click", () => closeGallery3());
   }
   function initGalleryFeature() {
     if (galleryFeatureInitialized) return;
@@ -30435,8 +31851,8 @@
     window.updateQueueElapsedDisplays = updateQueueElapsedDisplays;
   }
   function bindQueueControls() {
-    const els29 = getEls();
-    els29.queueButton?.addEventListener("click", jumpToActiveTaskGroup);
+    const els30 = getEls();
+    els30.queueButton?.addEventListener("click", jumpToActiveTaskGroup);
   }
   function startRealtimeUpdates({ migrateLegacyArchives = false } = {}) {
     const state24 = getState();
@@ -30533,12 +31949,12 @@
     setRealtimeSource(state24, null);
   }
   async function resyncRealtimeState(signal) {
-    const bridge28 = getLegacyBridge();
-    const state24 = bridge28.state;
+    const bridge29 = getLegacyBridge();
+    const state24 = bridge29.state;
     const shouldMigrateArchives = state24.realtimeSnapshotNeedsArchiveMigration;
     await refreshQueue({ signal, throwOnError: true });
     signal.throwIfAborted();
-    await bridge28.methods.refreshTasks({ migrateLegacyArchives: shouldMigrateArchives, signal });
+    await bridge29.methods.refreshTasks({ migrateLegacyArchives: shouldMigrateArchives, signal });
   }
   function requestRealtimeResync() {
     realtimeResyncRequested = true;
@@ -30566,23 +31982,23 @@
         if (generation !== realtimeGeneration) return;
         if (realtimeConnectionNeedsResync) {
           realtimePollingHealthy = true;
-          const bridge28 = getLegacyBridge();
-          if (["", translate("status.waiting"), translate("queue.realtimeDisconnected")].includes(bridge28.els.statusText?.textContent || "")) {
-            bridge28.methods.setStatus(translate("queue.realtimePolling"), "");
+          const bridge29 = getLegacyBridge();
+          if (["", translate("status.waiting"), translate("queue.realtimeDisconnected")].includes(bridge29.els.statusText?.textContent || "")) {
+            bridge29.methods.setStatus(translate("queue.realtimePolling"), "");
           }
         }
       }
     })().catch((error) => {
       if (generation !== realtimeGeneration) return;
-      const bridge28 = getLegacyBridge();
+      const bridge29 = getLegacyBridge();
       if (realtimeConnectionNeedsResync) {
         realtimePollingHealthy = false;
-        bridge28.methods.setStatus(translate("queue.realtimeDisconnected"), "error");
+        bridge29.methods.setStatus(translate("queue.realtimeDisconnected"), "error");
         return;
       }
       if (error instanceof DOMException && error.name === "AbortError") return;
       console.error(error);
-      bridge28.methods.setStatus(errorMessage(error, translate("queue.realtimeUpdateFailed")), "error");
+      bridge29.methods.setStatus(errorMessage(error, translate("queue.realtimeUpdateFailed")), "error");
     }).finally(() => {
       if (generation !== realtimeGeneration) return;
       realtimeResyncPromise = null;
@@ -30592,9 +32008,9 @@
     return resyncPromise;
   }
   function clearRealtimeReconnectStatus() {
-    const bridge28 = getLegacyBridge();
-    if (![translate("queue.realtimeDisconnected"), translate("queue.realtimePolling")].includes(bridge28.els.statusText?.textContent || "")) return;
-    bridge28.methods.setStatus("", "");
+    const bridge29 = getLegacyBridge();
+    if (![translate("queue.realtimeDisconnected"), translate("queue.realtimePolling")].includes(bridge29.els.statusText?.textContent || "")) return;
+    bridge29.methods.setStatus("", "");
   }
   async function handleRealtimeMessage(event) {
     if (!event.data) return;
@@ -30603,11 +32019,11 @@
   }
   async function handleRealtimePayload(payload, { signal } = {}) {
     signal?.throwIfAborted();
-    const bridge28 = getLegacyBridge();
-    const state24 = bridge28.state;
+    const bridge29 = getLegacyBridge();
+    const state24 = bridge29.state;
     if (payload?.type === "snapshot") {
       applyQueueState(payload.queue, { sync: payload.sync });
-      await bridge28.methods.applyTasksSnapshot(payload.tasks || [], {
+      await bridge29.methods.applyTasksSnapshot(payload.tasks || [], {
         migrateLegacyArchives: state24.realtimeSnapshotNeedsArchiveMigration,
         ...payload.task_groups ? { taskGroups: payload.task_groups } : {},
         sync: payload.sync,
@@ -30624,12 +32040,12 @@
       await applyRealtimeTaskPayloads(updatedTasks, payload.sync);
       if (!acceptQueueSnapshot(state24, payload.sync)) return;
       if (queueMutated && !updatedTasks.length && !queueTaskCount(payload.queue)) {
-        await bridge28.methods.refreshTasks({ signal });
+        await bridge29.methods.refreshTasks({ signal });
         return;
       }
       applyQueueTasks(state24.queue);
       if (!updatedTasks.length && !queueTaskCount(payload.queue)) {
-        bridge28.methods.renderTasks?.({ preserveScroll: true });
+        bridge29.methods.renderTasks?.({ preserveScroll: true });
       }
       return;
     }
@@ -30638,18 +32054,18 @@
     }
   }
   async function applyRealtimeTaskPayloads(tasks, sync) {
-    const bridge28 = getLegacyBridge();
-    const state24 = bridge28.state;
+    const bridge29 = getLegacyBridge();
+    const state24 = bridge29.state;
     for (const task of tasks) {
       if (!acceptTaskUpdate(state24, task, sync)) continue;
       const previousTask = state24.tasks.find((item) => String(item.task_id) === String(task?.task_id));
-      bridge28.methods.notifyTaskUpdate?.(previousTask, task);
-      await bridge28.methods.applyTaskUpdate(task);
+      bridge29.methods.notifyTaskUpdate?.(previousTask, task);
+      await bridge29.methods.applyTaskUpdate(task);
     }
   }
   async function refreshQueue({ signal, throwOnError = false } = {}) {
-    const bridge28 = getLegacyBridge();
-    const state24 = bridge28.state;
+    const bridge29 = getLegacyBridge();
+    const state24 = bridge29.state;
     let requestSeq = bumpQueueRequestSeq(state24);
     const generation = realtimeGeneration;
     let expectedQueue = state24.queue;
@@ -30670,7 +32086,7 @@
       if (signal?.aborted) throw error;
       if (requestSeq !== state24.queueRequestSeq || generation !== realtimeGeneration || state24.queue !== expectedQueue) return;
       if (throwOnError) throw error;
-      bridge28.methods.setStatus(errorMessage(error, translate("queue.readFailed")), "error");
+      bridge29.methods.setStatus(errorMessage(error, translate("queue.readFailed")), "error");
     }
   }
   function defaultQueueState() {
@@ -30696,8 +32112,8 @@
     renderQueue({ deferTaskListRender });
   }
   function renderQueue({ deferTaskListRender = false } = {}) {
-    const bridge28 = getLegacyBridge();
-    const state24 = bridge28.state;
+    const bridge29 = getLegacyBridge();
+    const state24 = bridge29.state;
     const summary = state24.queue.summary || {};
     const waitingCount = Number(summary.waiting_count ?? state24.queue.waiting.length ?? 0);
     const runningCount = Number(summary.running_count ?? state24.queue.running.length ?? 0);
@@ -30711,7 +32127,7 @@
       usableChannelCount,
       dispatchPending
     });
-    bridge28.methods.updateDocumentTitle();
+    bridge29.methods.updateDocumentTitle();
     if (dispatchPending) {
       scheduleQueueDispatchSync();
     } else {
@@ -30731,8 +32147,8 @@
     return (Array.isArray(queue?.waiting) ? queue.waiting.length : 0) + (Array.isArray(queue?.running) ? queue.running.length : 0);
   }
   function renderActiveTaskGroupForQueueChange() {
-    const bridge28 = getLegacyBridge();
-    bridge28.methods.renderTasks?.({ preserveScroll: true });
+    const bridge29 = getLegacyBridge();
+    bridge29.methods.renderTasks?.({ preserveScroll: true });
   }
   function renderQueueStatusChip({
     waitingCount,
@@ -30741,25 +32157,25 @@
     usableChannelCount,
     dispatchPending
   }) {
-    const els29 = getEls();
+    const els30 = getEls();
     const total = waitingCount + runningCount;
     const channelText = usableChannelCount === channelCount ? formatTranslation("queue.channel", { count: channelCount }) : formatTranslation("queue.availableChannels", { usable: usableChannelCount, total: channelCount });
     const text = dispatchPending ? formatTranslation("queue.dispatching", { waiting: waitingCount }) : total ? formatTranslation("queue.runningWaiting", { running: runningCount, waiting: waitingCount }) : translate("queue.empty");
     const label = total ? formatTranslation("queue.statusLabel", { text, channelText }) : translate("queue.emptyAria");
-    if (els29.queueStatusText) els29.queueStatusText.textContent = text;
-    if (els29.queueButton) {
-      els29.queueButton.setAttribute("aria-label", label);
-      els29.queueButton.title = total ? translate("queue.jumpTitle") : translate("queue.emptyTitle");
-      els29.queueButton.classList.toggle("has-queue", total > 0 || dispatchPending);
+    if (els30.queueStatusText) els30.queueStatusText.textContent = text;
+    if (els30.queueButton) {
+      els30.queueButton.setAttribute("aria-label", label);
+      els30.queueButton.title = total ? translate("queue.jumpTitle") : translate("queue.emptyTitle");
+      els30.queueButton.classList.toggle("has-queue", total > 0 || dispatchPending);
     }
   }
   function jumpToActiveTaskGroup() {
-    const bridge28 = getLegacyBridge();
-    const state24 = bridge28.state;
+    const bridge29 = getLegacyBridge();
+    const state24 = bridge29.state;
     const hasActiveTasks = Boolean((state24.queue.running || []).length || (state24.queue.waiting || []).length);
-    bridge28.methods.openCompactTasks?.();
+    bridge29.methods.openCompactTasks?.();
     if (!hasActiveTasks) return;
-    bridge28.methods.revealActiveTaskGroup?.();
+    bridge29.methods.revealActiveTaskGroup?.();
   }
   function isQueueDispatchPending() {
     const state24 = getState();
@@ -30810,11 +32226,11 @@
     });
   }
   function queueItemTitleText(task, position = null) {
-    const bridge28 = getLegacyBridge();
+    const bridge29 = getLegacyBridge();
     const queueTask = task;
-    const prefix = position ? `#${position}` : bridge28.methods.formatTaskStatus(task) || translate("taskStatus.task");
+    const prefix = position ? `#${position}` : bridge29.methods.formatTaskStatus(task) || translate("taskStatus.task");
     const mode = taskModeLabel(task);
-    const count = formatTranslation("taskCard.count", { count: bridge28.methods.taskTotalCount(task) });
+    const count = formatTranslation("taskCard.count", { count: bridge29.methods.taskTotalCount(task) });
     const size = queueTask.output_size || task.params?.size || "";
     return [prefix, mode, count, size].filter(Boolean).join(" \xB7 ");
   }
@@ -30824,7 +32240,7 @@
     return "";
   }
   async function promoteQueueTask(taskId) {
-    const bridge28 = getLegacyBridge();
+    const bridge29 = getLegacyBridge();
     if (!taskId) return false;
     invalidateQueueRequests();
     try {
@@ -30832,10 +32248,10 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || translate("queue.promoteFailed"));
       applyQueueState(data);
-      await bridge28.methods.refreshTasks();
+      await bridge29.methods.refreshTasks();
       return true;
     } catch (error) {
-      bridge28.methods.setStatus(errorMessage(error, translate("queue.promoteFailed")), "error");
+      bridge29.methods.setStatus(errorMessage(error, translate("queue.promoteFailed")), "error");
       return false;
     }
   }
@@ -30854,7 +32270,7 @@
     void reorderQueue(nextIds);
   }
   async function performCancelWaitingTask(taskId) {
-    const bridge28 = getLegacyBridge();
+    const bridge29 = getLegacyBridge();
     invalidateQueueRequests();
     try {
       const response = await fetch("/api/queue/cancel-batch", {
@@ -30865,11 +32281,11 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || formatTranslation("batch.cancelFailed"));
       await refreshQueue();
-      await bridge28.methods.refreshTasks();
-      bridge28.methods.renderPreview();
+      await bridge29.methods.refreshTasks();
+      bridge29.methods.renderPreview();
       const summary = data.summary || {};
       const failed = Number(summary.failed || 0);
-      bridge28.methods.setStatus(formatTranslation("batch.cancelResult", {
+      bridge29.methods.setStatus(formatTranslation("batch.cancelResult", {
         cancelled: Number(summary.cancelled || 0),
         requested: Number(summary.cancellation_requested || 0),
         skipped: Number(summary.skipped || 0),
@@ -30877,16 +32293,16 @@
       }), failed > 0 ? "error" : "ok");
       return failed === 0;
     } catch (error) {
-      bridge28.methods.setStatus(errorMessage(error, formatTranslation("batch.cancelFailed")), "error");
+      bridge29.methods.setStatus(errorMessage(error, formatTranslation("batch.cancelFailed")), "error");
       return false;
     }
   }
   function cancelRunningTask(button, taskId) {
-    const bridge28 = getLegacyBridge();
+    const bridge29 = getLegacyBridge();
     if (!taskId) return;
-    const task = bridge28.state.queue.running.find((item) => item.task_id === taskId);
+    const task = bridge29.state.queue.running.find((item) => item.task_id === taskId);
     const title = task ? queueItemTitleText(task) : taskId;
-    bridge28.methods.openConfirmPopover(button, {
+    bridge29.methods.openConfirmPopover(button, {
       title: translate("queue.cancelRunningTitleConfirm"),
       message: translate("queue.cancelRunningMessage"),
       detail: title,
@@ -30897,25 +32313,25 @@
     });
   }
   async function performCancelRunningTask(taskId) {
-    const bridge28 = getLegacyBridge();
+    const bridge29 = getLegacyBridge();
     invalidateQueueRequests();
     try {
       const response = await fetch(`/api/queue/${encodeURIComponent(taskId)}`, { method: "DELETE" });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || translate("queue.cancelRunningFailed"));
       await refreshQueue();
-      await bridge28.methods.refreshTasks();
-      bridge28.methods.renderPreview();
-      bridge28.methods.setStatus(
+      await bridge29.methods.refreshTasks();
+      bridge29.methods.renderPreview();
+      bridge29.methods.setStatus(
         data.cancellation_pending ? translate("queue.cancellationPending") : translate("queue.runningCancelled"),
         data.cancellation_pending ? "running" : "ok"
       );
     } catch (error) {
-      bridge28.methods.setStatus(errorMessage(error, translate("queue.cancelRunningFailed")), "error");
+      bridge29.methods.setStatus(errorMessage(error, translate("queue.cancelRunningFailed")), "error");
     }
   }
   async function reorderQueue(taskIds) {
-    const bridge28 = getLegacyBridge();
+    const bridge29 = getLegacyBridge();
     invalidateQueueRequests();
     try {
       const response = await fetch(`/api/queue/reorder`, {
@@ -30926,14 +32342,14 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || translate("queue.reorderFailed"));
       applyQueueState(data);
-      await bridge28.methods.refreshTasks();
+      await bridge29.methods.refreshTasks();
     } catch (error) {
-      bridge28.methods.setStatus(errorMessage(error, translate("queue.reorderFailed")), "error");
+      bridge29.methods.setStatus(errorMessage(error, translate("queue.reorderFailed")), "error");
       await refreshQueue();
     }
   }
   function applyQueueTasks(queue) {
-    const bridge28 = getLegacyBridge();
+    const bridge29 = getLegacyBridge();
     const tasks = [
       ...Array.isArray(queue?.waiting) ? queue.waiting : [],
       ...Array.isArray(queue?.running) ? queue.running : []
@@ -30942,37 +32358,37 @@
     const needsTaskReconcile = activeTasksNeedQueueReconcile(queueTaskIds);
     if (!tasks.length) {
       if (needsTaskReconcile) {
-        void bridge28.methods.refreshTasks();
+        void bridge29.methods.refreshTasks();
       }
       return;
     }
     let changed = false;
     tasks.forEach((task) => {
-      const previousTask = bridge28.state.tasks.find((item) => String(item.task_id) === String(task.task_id));
-      bridge28.methods.notifyTaskUpdate?.(previousTask, task);
-      changed = bridge28.methods.updateTaskInState(task) || changed;
-      if (String(task.task_id) === String(bridge28.state.selectedTaskId) && bridge28.methods.taskHasViewableUpdate(task)) {
-        void bridge28.methods.markTaskViewed(task.task_id);
+      const previousTask = bridge29.state.tasks.find((item) => String(item.task_id) === String(task.task_id));
+      bridge29.methods.notifyTaskUpdate?.(previousTask, task);
+      changed = bridge29.methods.updateTaskInState(task) || changed;
+      if (String(task.task_id) === String(bridge29.state.selectedTaskId) && bridge29.methods.taskHasViewableUpdate(task)) {
+        void bridge29.methods.markTaskViewed(task.task_id);
       }
     });
     if (!changed) {
       if (needsTaskReconcile) {
-        void bridge28.methods.refreshTasks();
+        void bridge29.methods.refreshTasks();
       }
       return;
     }
-    bridge28.methods.cleanupSessionSelections();
-    bridge28.methods.renderTasks({ preserveScroll: true });
-    bridge28.methods.renderArchiveButton();
-    bridge28.methods.renderArchiveModal();
-    bridge28.methods.renderPreview();
+    bridge29.methods.cleanupSessionSelections();
+    bridge29.methods.renderTasks({ preserveScroll: true });
+    bridge29.methods.renderArchiveButton();
+    bridge29.methods.renderArchiveModal();
+    bridge29.methods.renderPreview();
     if (needsTaskReconcile) {
-      void bridge28.methods.refreshTasks();
+      void bridge29.methods.refreshTasks();
     }
   }
   function activeTasksNeedQueueReconcile(queueTaskIds) {
-    const bridge28 = getLegacyBridge();
-    return bridge28.state.tasks.some((task) => {
+    const bridge29 = getLegacyBridge();
+    return bridge29.state.tasks.some((task) => {
       const taskId = String(task?.task_id || "");
       if (!taskId || queueTaskIds.has(taskId) || task?.local_pending) return false;
       const status = String(task?.status || "");
@@ -31801,17 +33217,17 @@
 
   // codex_image/webui/frontend/src/batch-orchestrator.ts
   var BATCH_CONFIRM_THRESHOLD = 20;
-  function bridge10() {
+  function bridge13() {
     return getLegacyBridge();
   }
   function slice() {
-    return bridge10().state;
+    return bridge13().state;
   }
-  function legacyMethod11(name, ...args) {
-    return bridge10().methods[name]?.(...args);
+  function legacyMethod14(name, ...args) {
+    return bridge13().methods[name]?.(...args);
   }
   function setStatus9(message, type) {
-    legacyMethod11("setStatus", message, type);
+    legacyMethod14("setStatus", message, type);
   }
   function batchCombinationPreviewText(styleCount, templateCount) {
     return formatTranslation("batch.ratioPreview", {
@@ -31821,17 +33237,14 @@
     });
   }
   function galleryItems() {
-    const items = bridge10().state.galleryItems;
+    const items = bridge13().state.galleryItems;
     return Array.isArray(items) ? items : [];
   }
   function categoryLabel2(categoryId) {
-    return String(legacyMethod11("categoryLabel", categoryId) || categoryId);
+    return String(legacyMethod14("categoryLabel", categoryId) || categoryId);
   }
   function promptInput() {
     return document.querySelector("#batchPromptInput");
-  }
-  function parameterGridRoot() {
-    return document.querySelector("#batchParameterGrid");
   }
   var styleUploader = null;
   var templateUploader = null;
@@ -31945,7 +33358,7 @@
   function effectiveBatchId() {
     const current = slice().batchLastBatchId;
     if (current) return current;
-    const tasks = bridge10().state.tasks;
+    const tasks = bridge13().state.tasks;
     if (!Array.isArray(tasks)) return null;
     const batched = tasks.find((task) => String(task?.batch_id || ""));
     const fallback = batched ? String(batched.batch_id) : null;
@@ -31955,7 +33368,7 @@
   function batchTasksForResults() {
     const batchId = effectiveBatchId();
     if (!batchId) return [];
-    const tasks = bridge10().state.tasks;
+    const tasks = bridge13().state.tasks;
     if (!Array.isArray(tasks)) return [];
     return tasks.filter((task) => String(task?.batch_id || "") === batchId);
   }
@@ -32005,26 +33418,13 @@
     }
   }
   function renderModelSelector() {
-    legacyMethod11("renderModelSelectors");
+    legacyMethod14("renderModelSelectors");
   }
   function renderParameterGrid() {
-    const state24 = bridge10().state;
-    const root = parameterGridRoot();
-    if (!root) return;
-    const model = state24.generationCatalog?.models.find((item) => item.id === state24.selectedModelId);
-    if (!model) {
-      root.replaceChildren();
-      return;
-    }
-    renderInteractiveParameterDefinitionsInto(
-      root,
-      model,
-      state24.parameterDraftsByModel[model.id] || {},
-      state24.mode
-    );
+    renderCurrentModelParameters();
   }
   function renderBatchOrchestrator() {
-    const state24 = bridge10().state;
+    const state24 = bridge13().state;
     const styleRoot = document.querySelector("#batchStyleUploader");
     const templateRoot = document.querySelector("#batchTemplateUploader");
     if (!styleRoot || !templateRoot) return;
@@ -32093,7 +33493,7 @@
     return entries;
   }
   async function submitBatch() {
-    const state24 = bridge10().state;
+    const state24 = bridge13().state;
     if (state24.batchSubmitting) return;
     const prompt = (promptInput()?.value || "").trim();
     if (!prompt) {
@@ -32128,7 +33528,7 @@
       };
       if (isGptImageModel(state24.generationCatalog, state24.selectedModelId)) {
         payload.main_model = "";
-        payload.prompt_fidelity = "strict";
+        payload.prompt_fidelity = document.querySelector("#promptFidelity")?.value || "strict";
       }
       const response = await fetch("/api/batch-generate", {
         method: "POST",
@@ -32166,7 +33566,7 @@
     const total = batchCombinationCount(slice());
     const submitButton = document.querySelector("#batchSubmitButton");
     if (total > BATCH_CONFIRM_THRESHOLD && submitButton) {
-      legacyMethod11("openConfirmPopover", submitButton, {
+      legacyMethod14("openConfirmPopover", submitButton, {
         title: translate("batch.confirmTitle"),
         message: formatTranslation("batch.confirmMessage", { total }),
         confirmText: translate("batch.submit"),
@@ -32251,27 +33651,27 @@
   }
 
   // codex_image/webui/frontend/src/tasks.ts
-  var bridge11 = getLegacyBridge();
-  var state8 = bridge11.state;
-  var els12 = bridge11.els;
-  function legacyMethod12(name, ...args) {
+  var bridge14 = getLegacyBridge();
+  var state10 = bridge14.state;
+  var els16 = bridge14.els;
+  function legacyMethod15(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
     }
     return method(...args);
   }
-  var updateTaskInState2 = (...args) => legacyMethod12("updateTaskInState", ...args);
-  var cleanupSessionSelections = (...args) => legacyMethod12("cleanupSessionSelections", ...args);
-  var renderTasks3 = (...args) => legacyMethod12("renderTasks", ...args);
-  var renderArchiveButton = (...args) => legacyMethod12("renderArchiveButton", ...args);
-  var renderArchiveModal = (...args) => legacyMethod12("renderArchiveModal", ...args);
-  var renderPreview3 = (...args) => legacyMethod12("renderPreview", ...args);
-  var migrateLegacyArchivedTasks = (...args) => legacyMethod12("migrateLegacyArchivedTasks", ...args);
-  var revokeTaskUploadPreviewUrls2 = (...args) => legacyMethod12("revokeTaskUploadPreviewUrls", ...args);
-  var taskHasViewableUpdate = (...args) => legacyMethod12("taskHasViewableUpdate", ...args);
-  var markTaskViewed = (...args) => legacyMethod12("markTaskViewed", ...args);
-  var ensureSelectedTaskDetail = (...args) => legacyMethod12("ensureSelectedTaskDetail", ...args);
+  var updateTaskInState2 = (...args) => legacyMethod15("updateTaskInState", ...args);
+  var cleanupSessionSelections = (...args) => legacyMethod15("cleanupSessionSelections", ...args);
+  var renderTasks3 = (...args) => legacyMethod15("renderTasks", ...args);
+  var renderArchiveButton = (...args) => legacyMethod15("renderArchiveButton", ...args);
+  var renderArchiveModal = (...args) => legacyMethod15("renderArchiveModal", ...args);
+  var renderPreview3 = (...args) => legacyMethod15("renderPreview", ...args);
+  var migrateLegacyArchivedTasks = (...args) => legacyMethod15("migrateLegacyArchivedTasks", ...args);
+  var revokeTaskUploadPreviewUrls2 = (...args) => legacyMethod15("revokeTaskUploadPreviewUrls", ...args);
+  var taskHasViewableUpdate = (...args) => legacyMethod15("taskHasViewableUpdate", ...args);
+  var markTaskViewed = (...args) => legacyMethod15("markTaskViewed", ...args);
+  var ensureSelectedTaskDetail = (...args) => legacyMethod15("ensureSelectedTaskDetail", ...args);
   var TASK_SEARCH_HISTORY_LIMIT = 100;
   var TASK_SEARCH_HISTORY_DEBOUNCE_MS = 180;
   var TASK_SIDEBAR_GROUP_PAGE_SIZE = 50;
@@ -32280,9 +33680,9 @@
   var taskSearchHistoryTimerId = 0;
   var tasksStateRevision = 0;
   function activeHistoryTaskReveal() {
-    const reveal = state8.historyTaskReveal;
+    const reveal = state10.historyTaskReveal;
     if (!reveal?.ready) return null;
-    if (String(reveal.taskId || "") !== String(state8.selectedTaskId || "")) return null;
+    if (String(reveal.taskId || "") !== String(state10.selectedTaskId || "")) return null;
     return reveal;
   }
   function mergeSidebarTasks(baseTasks, incomingTasks) {
@@ -32309,10 +33709,10 @@
     const reveal = activeHistoryTaskReveal();
     if (!reveal) return;
     const retained = reveal.kind === "group" && reveal.groupTasks.length ? reveal.groupTasks : [reveal.task];
-    setTasks(state8, mergeSidebarTasks(state8.tasks, retained));
+    setTasks(state10, mergeSidebarTasks(state10.tasks, retained));
     if (reveal.kind === "group") {
-      setSidebarGroupLoadedCount(state8, reveal.groupKey, Math.max(
-        Number(state8.taskSidebarGroupLoadedCounts?.[reveal.groupKey] || 0),
+      setSidebarGroupLoadedCount(state10, reveal.groupKey, Math.max(
+        Number(state10.taskSidebarGroupLoadedCounts?.[reveal.groupKey] || 0),
         Number(reveal.loadedCount || 0)
       ));
     }
@@ -32321,15 +33721,15 @@
     return String(query || "").trim().toLowerCase();
   }
   async function refreshTasks({ migrateLegacyArchives = false, preserveExpandedGroup = true, signal } = {}) {
-    const groupKey = preserveExpandedGroup ? String(state8.expandedTaskGroupKey || "") : "";
-    const loadedCount = Number(state8.taskSidebarGroupLoadedCounts?.[groupKey] || 0);
-    const requestSeq = bumpTasksRequestSeq(state8);
+    const groupKey = preserveExpandedGroup ? String(state10.expandedTaskGroupKey || "") : "";
+    const loadedCount = Number(state10.taskSidebarGroupLoadedCounts?.[groupKey] || 0);
+    const requestSeq = bumpTasksRequestSeq(state10);
     let expectedRevision = tasksStateRevision;
     try {
       const response = await fetch("/api/tasks/sidebar?limit=50", { signal });
       const data = await response.json();
       signal?.throwIfAborted();
-      if (requestSeq !== state8.tasksRequestSeq) return false;
+      if (requestSeq !== state10.tasksRequestSeq) return false;
       if (!response.ok) throw new Error(data.detail || "Task history loading failed");
       const group = Array.isArray(data.task_groups) ? data.task_groups.find((item) => String(item?.key || "") === groupKey) : null;
       if (group && Array.isArray(group.tasks)) {
@@ -32342,7 +33742,7 @@
           );
           const page = await pageResponse.json();
           signal?.throwIfAborted();
-          if (requestSeq !== state8.tasksRequestSeq) return false;
+          if (requestSeq !== state10.tasksRequestSeq) return false;
           if (!pageResponse.ok) throw new Error(page.detail || "Task group loading failed");
           const incoming = Array.isArray(page.tasks) ? page.tasks : [];
           group.count = Number(page.count ?? group.count);
@@ -32363,13 +33763,13 @@
       return await applying;
     } catch (error) {
       if (signal?.aborted) throw error;
-      if (requestSeq !== state8.tasksRequestSeq || expectedRevision !== tasksStateRevision) return false;
+      if (requestSeq !== state10.tasksRequestSeq || expectedRevision !== tasksStateRevision) return false;
       throw error;
     }
   }
   async function applyTasksSnapshot(tasks, {
     migrateLegacyArchives = false,
-    requestSeq = state8.tasksRequestSeq,
+    requestSeq = state10.tasksRequestSeq,
     taskGroups,
     sync,
     signal
@@ -32377,31 +33777,31 @@
     signal?.throwIfAborted();
     const incoming = Array.isArray(tasks) ? tasks : [];
     const snapshot = reconcileTaskSnapshot(
-      state8,
-      queueSnapshotIsNewer(state8, sync) ? mergeActiveQueueTaskDetails(incoming) : incoming,
+      state10,
+      queueSnapshotIsNewer(state10, sync) ? mergeActiveQueueTaskDetails(incoming) : incoming,
       sync
     );
     if (snapshot === null) return false;
-    const previousLocalPendingTasks = state8.tasks.filter((task) => task?.local_pending);
-    const pendingTask = state8.pendingTaskId ? state8.tasks.find((task) => task.task_id === state8.pendingTaskId) : null;
-    setTasks(state8, snapshot);
+    const previousLocalPendingTasks = state10.tasks.filter((task) => task?.local_pending);
+    const pendingTask = state10.pendingTaskId ? state10.tasks.find((task) => task.task_id === state10.pendingTaskId) : null;
+    setTasks(state10, snapshot);
     tasksStateRevision += 1;
     if (Array.isArray(taskGroups)) {
-      applySidebarGroupSnapshot(state8, taskGroups);
+      applySidebarGroupSnapshot(state10, taskGroups);
     }
     retainHistoryTaskRevealAfterSnapshot();
-    if (pendingTask?.local_pending && !state8.tasks.some((task) => task.task_id === pendingTask.task_id)) {
-      unshiftTask(state8, pendingTask);
+    if (pendingTask?.local_pending && !state10.tasks.some((task) => task.task_id === pendingTask.task_id)) {
+      unshiftTask(state10, pendingTask);
     }
-    const retainedTasks = new Set(state8.tasks);
+    const retainedTasks = new Set(state10.tasks);
     previousLocalPendingTasks.forEach((task) => {
       if (!retainedTasks.has(task)) revokeTaskUploadPreviewUrls2(task);
     });
     if (migrateLegacyArchives) {
       const migrated = await migrateLegacyArchivedTasks();
       signal?.throwIfAborted();
-      if (migrated !== false) setRealtimeSnapshotNeedsArchiveMigration(state8, false);
-      if (requestSeq !== state8.tasksRequestSeq) return;
+      if (migrated !== false) setRealtimeSnapshotNeedsArchiveMigration(state10, false);
+      if (requestSeq !== state10.tasksRequestSeq) return;
     }
     cleanupSessionSelections();
     renderTasks3({ preserveScroll: true });
@@ -32412,8 +33812,8 @@
   }
   function mergeActiveQueueTaskDetails(tasks) {
     const activeTasks = [
-      ...Array.isArray(state8.queue?.waiting) ? state8.queue.waiting : [],
-      ...Array.isArray(state8.queue?.running) ? state8.queue.running : []
+      ...Array.isArray(state10.queue?.waiting) ? state10.queue.waiting : [],
+      ...Array.isArray(state10.queue?.running) ? state10.queue.running : []
     ];
     const activeById = new Map(
       activeTasks.filter((task) => task?.task_id).map((task) => [String(task.task_id), task])
@@ -32432,11 +33832,11 @@
   }
   async function loadMoreSidebarTaskGroup(groupKey, { manual = false } = {}) {
     const key2 = String(groupKey || "");
-    if (!key2 || state8.taskSidebarGroupLoading) return false;
-    if (!manual && String(state8.taskSidebarGroupLoadError || "") === key2) return false;
-    const offset = Math.max(0, Number(state8.taskSidebarGroupLoadedCounts?.[key2] || 0));
-    setSidebarGroupLoading(state8, key2);
-    setSidebarGroupLoadError(state8, null);
+    if (!key2 || state10.taskSidebarGroupLoading) return false;
+    if (!manual && String(state10.taskSidebarGroupLoadError || "") === key2) return false;
+    const offset = Math.max(0, Number(state10.taskSidebarGroupLoadedCounts?.[key2] || 0));
+    setSidebarGroupLoading(state10, key2);
+    setSidebarGroupLoadError(state10, null);
     try {
       const response = await fetch(
         `/api/tasks/sidebar/groups/${encodeURIComponent(key2)}?offset=${offset}&limit=${TASK_SIDEBAR_GROUP_PAGE_SIZE}`
@@ -32445,22 +33845,22 @@
       if (!response.ok) throw new Error(data.detail || "Task group loading failed");
       const incoming = Array.isArray(data.tasks) ? data.tasks : [];
       const incomingById = new Map(incoming.map((task) => [String(task?.task_id || ""), task]));
-      mapTasks(state8, (task) => incomingById.get(String(task?.task_id || "")) || task);
-      const existingIds = new Set(state8.tasks.map((task) => String(task?.task_id || "")));
+      mapTasks(state10, (task) => incomingById.get(String(task?.task_id || "")) || task);
+      const existingIds = new Set(state10.tasks.map((task) => String(task?.task_id || "")));
       incoming.forEach((task) => {
         const taskId = String(task?.task_id || "");
         if (!taskId || existingIds.has(taskId)) return;
-        pushTask(state8, task);
+        pushTask(state10, task);
         existingIds.add(taskId);
       });
-      setSidebarGroupCount(state8, key2, Math.max(0, Number(data.count || 0)));
-      setSidebarGroupLoadedCount(state8, key2, Math.max(offset, Number(data.next_offset || offset + incoming.length)));
+      setSidebarGroupCount(state10, key2, Math.max(0, Number(data.count || 0)));
+      setSidebarGroupLoadedCount(state10, key2, Math.max(offset, Number(data.next_offset || offset + incoming.length)));
       return true;
     } catch (_error) {
-      setSidebarGroupLoadError(state8, key2);
+      setSidebarGroupLoadError(state10, key2);
       return false;
     } finally {
-      setSidebarGroupLoading(state8, null);
+      setSidebarGroupLoading(state10, null);
       renderTasks3({ preserveScroll: true, appendGroupKey: key2 });
     }
   }
@@ -32482,8 +33882,8 @@
       const positionData = await positionResponse.json().catch(() => ({}));
       if (!positionResponse.ok) throw new Error(positionData.detail || "Task position loading failed");
       if (!positionData.found) return false;
-      const targetLoaded = state8.tasks.some((task) => String(task?.task_id || "") === taskId);
-      const loadedCount = Math.max(0, Number(state8.taskSidebarGroupLoadedCounts?.[groupKey] || 0));
+      const targetLoaded = state10.tasks.some((task) => String(task?.task_id || "") === taskId);
+      const loadedCount = Math.max(0, Number(state10.taskSidebarGroupLoadedCounts?.[groupKey] || 0));
       const plan = sidebarTaskRevealPagePlan({
         targetIndex: Number(positionData.position),
         targetLoaded,
@@ -32496,7 +33896,7 @@
       if (!targetLoaded && !fetchedTasks.some((task) => String(task?.task_id || "") === taskId)) {
         continue;
       }
-      const existingGroupTasks = state8.tasks.filter((task) => sidebarTaskDateBucket(task) === groupKey && !task?.archived_at);
+      const existingGroupTasks = state10.tasks.filter((task) => sidebarTaskDateBucket(task) === groupKey && !task?.archived_at);
       const groupTasks = mergeSidebarTasks(
         mergeSidebarTasks(existingGroupTasks, fetchedTasks),
         [reveal.task]
@@ -32508,13 +33908,13 @@
       reveal.ready = true;
       reveal.groupTasks = groupTasks;
       reveal.loadedCount = loadedThrough;
-      setTasks(state8, mergeSidebarTasks(state8.tasks, groupTasks));
-      setSidebarGroupCount(state8, groupKey, Math.max(
-        Number(state8.taskSidebarGroupCounts?.[groupKey] || 0),
+      setTasks(state10, mergeSidebarTasks(state10.tasks, groupTasks));
+      setSidebarGroupCount(state10, groupKey, Math.max(
+        Number(state10.taskSidebarGroupCounts?.[groupKey] || 0),
         Number(positionData.count || 0),
         ...pages.map((page) => Number(page.count || 0))
       ));
-      setSidebarGroupLoadedCount(state8, groupKey, loadedThrough);
+      setSidebarGroupLoadedCount(state10, groupKey, loadedThrough);
       return true;
     }
     return false;
@@ -32525,13 +33925,13 @@
     reveal.ready = true;
     reveal.groupTasks = [reveal.task];
     reveal.loadedCount = 1;
-    setTasks(state8, mergeSidebarTasks(state8.tasks, [reveal.task]));
+    setTasks(state10, mergeSidebarTasks(state10.tasks, [reveal.task]));
   }
   async function scrollHistoryTaskCardIntoView(taskId) {
     const selector = `.task-card[data-task-id="${cssEscape(taskId)}"]`;
     const deadline = Date.now() + HISTORY_TASK_REVEAL_LAYOUT_TIMEOUT_MS;
     while (Date.now() <= deadline) {
-      const card = (els12.taskHistoryShell || els12.taskList)?.querySelector?.(selector);
+      const card = (els16.taskHistoryShell || els16.taskList)?.querySelector?.(selector);
       const groupItems = card instanceof HTMLElement ? card.closest("[data-task-group]")?.querySelector(".task-group-items-expanded") : null;
       if (historyTaskRevealLayoutReady({
         cardFound: card instanceof HTMLElement,
@@ -32553,7 +33953,7 @@
   async function revealHistoryTaskInSidebar(task) {
     const taskId = String(task?.task_id || "");
     if (!taskId) return false;
-    const sequence = ++state8.historyTaskRevealSeq;
+    const sequence = ++state10.historyTaskRevealSeq;
     const destination = historyTaskRevealDestination(task);
     const reveal = {
       taskId,
@@ -32564,13 +33964,13 @@
       groupTasks: [],
       loadedCount: 0
     };
-    activateHistoryTaskReveal(state8, reveal);
+    activateHistoryTaskReveal(state10, reveal);
     try {
       await refreshTasks();
     } catch (error) {
       console.warn(error);
     }
-    if (sequence !== state8.historyTaskRevealSeq || state8.historyTaskReveal !== reveal) return false;
+    if (sequence !== state10.historyTaskRevealSeq || state10.historyTaskReveal !== reveal) return false;
     if (reveal.kind === "group") {
       try {
         const located = await loadSidebarTaskGroupThroughTarget(reveal);
@@ -32582,10 +33982,10 @@
     } else {
       activateTransientHistoryTaskReveal(reveal);
     }
-    if (sequence !== state8.historyTaskRevealSeq || state8.historyTaskReveal !== reveal) return false;
-    legacyMethod12("setExpandedTaskGroupKey", reveal.groupKey, { immediate: true });
-    clearExpandedTaskGroupAnimationPending(state8);
-    invalidateTasksRenderKey(state8);
+    if (sequence !== state10.historyTaskRevealSeq || state10.historyTaskReveal !== reveal) return false;
+    legacyMethod15("setExpandedTaskGroupKey", reveal.groupKey, { immediate: true });
+    clearExpandedTaskGroupAnimationPending(state10);
+    invalidateTasksRenderKey(state10);
     renderTasks3();
     return scrollHistoryTaskCardIntoView(taskId);
   }
@@ -32593,13 +33993,13 @@
     await refreshTasks({ preserveExpandedGroup: true });
   }
   async function applyTaskUpdate(task) {
-    const previousTask = state8.tasks.find((item) => String(item?.task_id || "") === String(task?.task_id || ""));
+    const previousTask = state10.tasks.find((item) => String(item?.task_id || "") === String(task?.task_id || ""));
     const movedFromActiveToHistory = Boolean(
       previousTask && ["submitting", "queued", "running"].includes(String(previousTask.status || "")) && !["submitting", "queued", "running"].includes(String(task?.status || ""))
     );
     if (!updateTaskInState2(task)) return;
     tasksStateRevision += 1;
-    if (String(task.task_id) === String(state8.selectedTaskId) && taskHasViewableUpdate(task)) {
+    if (String(task.task_id) === String(state10.selectedTaskId) && taskHasViewableUpdate(task)) {
       void markTaskViewed(task.task_id);
     }
     cleanupSessionSelections();
@@ -32612,12 +34012,12 @@
     }
   }
   function currentTaskSearchQuery() {
-    return String(state8.taskSearchQuery || "").trim();
+    return String(state10.taskSearchQuery || "").trim();
   }
   function activeOrSelectedTask(task) {
     const taskId = String(task?.task_id || "");
     const status = String(task?.status || "");
-    return Boolean(taskId && (String(state8.selectedTaskId || "") === taskId || task?.local_pending || ["submitting", "queued", "running"].includes(status)));
+    return Boolean(taskId && (String(state10.selectedTaskId || "") === taskId || task?.local_pending || ["submitting", "queued", "running"].includes(status)));
   }
   function historyTaskSummaryToSidebarTask(task) {
     const size = String(task.size || "");
@@ -32650,13 +34050,13 @@
     };
   }
   function mergeTaskSearchHistoryResults(tasks, query) {
-    const previousResultIds = new Set((state8.taskSearchHistoryResultIds || []).map(String));
+    const previousResultIds = new Set((state10.taskSearchHistoryResultIds || []).map(String));
     const nextTasks = tasks.map(historyTaskSummaryToSidebarTask).filter((task) => task.task_id);
     const nextById = new Map(nextTasks.map((task) => [String(task.task_id), task]));
     const nextIds = new Set(nextById.keys());
     const merged = [];
     const seen = /* @__PURE__ */ new Set();
-    state8.tasks.forEach((task) => {
+    state10.tasks.forEach((task) => {
       const taskId = String(task?.task_id || "");
       if (!taskId) return;
       if (previousResultIds.has(taskId) && !nextIds.has(taskId) && !activeOrSelectedTask(task)) {
@@ -32674,10 +34074,10 @@
       if (seen.has(String(task.task_id))) return;
       merged.push(task);
     });
-    applyTaskSearchHistoryResults(state8, merged, Array.from(nextIds), normalizedTaskSearchResultQuery(query));
+    applyTaskSearchHistoryResults(state10, merged, Array.from(nextIds), normalizedTaskSearchResultQuery(query));
   }
   function clearTaskSearchHistoryResults() {
-    clearTaskSearchHistoryResultsInState(state8, activeOrSelectedTask);
+    clearTaskSearchHistoryResultsInState(state10, activeOrSelectedTask);
   }
   async function fetchTaskSearchHistoryResults(query, requestSeq) {
     const params = new URLSearchParams();
@@ -32687,14 +34087,14 @@
     const response = await fetch(`/api/task-history/tasks?${params.toString()}`);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Task history search failed");
-    if (requestSeq !== state8.taskSearchHistoryRequestSeq || currentTaskSearchQuery() !== query) return;
+    if (requestSeq !== state10.taskSearchHistoryRequestSeq || currentTaskSearchQuery() !== query) return;
     mergeTaskSearchHistoryResults(Array.isArray(data.tasks) ? data.tasks : [], query);
     renderTasks3({ preserveScroll: true });
   }
   async function syncTaskSearchHistoryResults() {
     window.clearTimeout(taskSearchHistoryTimerId);
     const query = currentTaskSearchQuery();
-    const requestSeq = ++state8.taskSearchHistoryRequestSeq;
+    const requestSeq = ++state10.taskSearchHistoryRequestSeq;
     if (!query) {
       clearTaskSearchHistoryResults();
       renderTasks3({ preserveScroll: true });
@@ -32702,17 +34102,17 @@
     }
     taskSearchHistoryTimerId = window.setTimeout(() => {
       void fetchTaskSearchHistoryResults(query, requestSeq).catch((error) => {
-        if (requestSeq !== state8.taskSearchHistoryRequestSeq) return;
+        if (requestSeq !== state10.taskSearchHistoryRequestSeq) return;
         console.warn(error);
       });
     }, TASK_SEARCH_HISTORY_DEBOUNCE_MS);
   }
   async function renderSelectedTaskPreview(requestSeq = null, signal) {
-    const selectedTask = state8.tasks.find((item) => String(item.task_id) === String(state8.selectedTaskId));
+    const selectedTask = state10.tasks.find((item) => String(item.task_id) === String(state10.selectedTaskId));
     if (selectedTask?.summary_only) {
       try {
         const detailedTask = await ensureSelectedTaskDetail(selectedTask.task_id, { signal });
-        if (requestSeq !== null && requestSeq !== state8.tasksRequestSeq) return;
+        if (requestSeq !== null && requestSeq !== state10.tasksRequestSeq) return;
         if (detailedTask) {
           renderPreview3(detailedTask);
           return;
@@ -32720,7 +34120,7 @@
       } catch (error) {
         if (signal?.aborted) throw error;
         console.warn(error);
-        if (requestSeq !== null && requestSeq !== state8.tasksRequestSeq) return;
+        if (requestSeq !== null && requestSeq !== state10.tasksRequestSeq) return;
       }
     }
     renderPreview3();
@@ -32756,7 +34156,7 @@
   }
 
   // codex_image/webui/frontend/src/task-derived.ts
-  var RATIO_ORIENTATION = {
+  var RATIO_ORIENTATION2 = {
     "1:1": "square",
     "4:5": "portrait",
     "5:4": "landscape",
@@ -32769,7 +34169,7 @@
     "9:21": "portrait",
     "21:9": "landscape"
   };
-  var GPT_IMAGE_2_SIZE_PRESETS = {
+  var GPT_IMAGE_2_SIZE_PRESETS2 = {
     standard: {
       "1:1": [1024, 1024],
       "4:5": [1024, 1280],
@@ -32810,23 +34210,23 @@
       "21:9": [3808, 1632]
     }
   };
-  function legacyMethod13(name, ...args) {
+  function legacyMethod16(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
     }
     return method(...args);
   }
-  function escapeHtml5(...args) {
-    return legacyMethod13("escapeHtml", ...args);
+  function escapeHtml6(...args) {
+    return legacyMethod16("escapeHtml", ...args);
   }
   function taskRatio(task) {
     const dimensions2 = taskSizeDimensions(task);
     if (!dimensions2) return "";
     const [width, height] = dimensions2;
-    for (const ratios of Object.values(GPT_IMAGE_2_SIZE_PRESETS)) {
-      for (const [ratio, presetDimensions] of Object.entries(ratios)) {
-        if (presetDimensions[0] === width && presetDimensions[1] === height) return ratio;
+    for (const ratios of Object.values(GPT_IMAGE_2_SIZE_PRESETS2)) {
+      for (const [ratio, presetDimensions2] of Object.entries(ratios)) {
+        if (presetDimensions2[0] === width && presetDimensions2[1] === height) return ratio;
       }
     }
     const divisor = greatestCommonDivisor(width, height);
@@ -32837,7 +34237,7 @@
   }
   function taskOrientation(task) {
     const ratio = taskRatio(task);
-    if (RATIO_ORIENTATION[ratio]) return RATIO_ORIENTATION[ratio];
+    if (RATIO_ORIENTATION2[ratio]) return RATIO_ORIENTATION2[ratio];
     const dimensions2 = taskSizeDimensions(task);
     if (!dimensions2) return "";
     const [width, height] = dimensions2;
@@ -32852,9 +34252,9 @@
     const dimensions2 = taskSizeDimensions(task);
     if (!dimensions2) return "";
     const [width, height] = dimensions2;
-    for (const [resolution, ratios] of Object.entries(GPT_IMAGE_2_SIZE_PRESETS)) {
-      const matchesPreset = Object.values(ratios).some((presetDimensions) => {
-        return presetDimensions[0] === width && presetDimensions[1] === height;
+    for (const [resolution, ratios] of Object.entries(GPT_IMAGE_2_SIZE_PRESETS2)) {
+      const matchesPreset = Object.values(ratios).some((presetDimensions2) => {
+        return presetDimensions2[0] === width && presetDimensions2[1] === height;
       });
       if (matchesPreset) return resolution;
     }
@@ -33378,7 +34778,7 @@
     return formatDurationParts2(totalMilliseconds).text;
   }
   function elapsedWheelMarkup(char) {
-    const safeChar = escapeHtml5(char);
+    const safeChar = escapeHtml6(char);
     if (/^\d$/.test(char)) {
       const digitStrip = "0123456789".split("").map((digit) => `<span>${digit}</span>`).join("");
       return `<span class="elapsed-wheel" aria-hidden="true" data-elapsed-char="${safeChar}" data-elapsed-char-value="${safeChar}" style="--digit-offset: ${safeChar};"><span class="elapsed-wheel-strip">${digitStrip}</span></span>`;
@@ -33395,7 +34795,7 @@
   function elapsedTimerSpan(kind, startValue) {
     const elapsedMs = elapsedMillisecondsSince2(startValue);
     const elapsed = formatDurationTenths2(elapsedMs);
-    return `<span class="elapsed-timer" aria-label="${elapsed}" data-preview-elapsed="${escapeHtml5(kind)}" data-preview-start="${escapeHtml5(startValue || "")}">${elapsedTimerMarkup2(elapsedMs)}</span>`;
+    return `<span class="elapsed-timer" aria-label="${elapsed}" data-preview-elapsed="${escapeHtml6(kind)}" data-preview-start="${escapeHtml6(startValue || "")}">${elapsedTimerMarkup2(elapsedMs)}</span>`;
   }
   function taskGeneratedCount(task, fallback = 0) {
     const visibleCompleted = taskVisibleCompletedCount(task);
@@ -33484,9 +34884,9 @@
   }
 
   // codex_image/webui/frontend/src/recent-assets.ts
-  var bridge12 = getLegacyBridge();
-  var state9 = bridge12.state;
-  var els13 = bridge12.els;
+  var bridge15 = getLegacyBridge();
+  var state11 = bridge15.state;
+  var els17 = bridge15.els;
   var recentAssetsFeatureInitialized = false;
   var RECENT_ASSET_RENDER_BATCH_SIZE = 12;
   var RECENT_ASSET_LOAD_AHEAD_PX = 96;
@@ -33497,33 +34897,33 @@
   var recentAssetLoadState = "idle";
   var recentAssetLoadError = "";
   var recentAssetRefreshController = null;
-  function legacyMethod14(name, ...args) {
+  function legacyMethod17(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
     }
     return method(...args);
   }
-  function escapeHtml6(value) {
-    return legacyMethod14("escapeHtml", value);
+  function escapeHtml7(value) {
+    return legacyMethod17("escapeHtml", value);
   }
   function setStatus10(message, type) {
-    legacyMethod14("setStatus", message, type);
+    legacyMethod17("setStatus", message, type);
   }
   function openConfirmPopover4(anchor, options) {
-    legacyMethod14("openConfirmPopover", anchor, options);
+    legacyMethod17("openConfirmPopover", anchor, options);
   }
-  function setMode2(mode) {
-    legacyMethod14("setMode", mode);
+  function setMode3(mode) {
+    legacyMethod17("setMode", mode);
   }
   function addReferenceAssetInput(item) {
-    legacyMethod14("addReferenceAssetInput", item);
+    legacyMethod17("addReferenceAssetInput", item);
   }
   function renderImageStrip3() {
-    legacyMethod14("renderImageStrip");
+    legacyMethod17("renderImageStrip");
   }
   function updateRequestPreview6() {
-    legacyMethod14("updateRequestPreview");
+    legacyMethod17("updateRequestPreview");
   }
   function recentAssetName(item) {
     return item?.filename || translate("recentAssets.defaultName");
@@ -33546,13 +34946,13 @@
     return fallback;
   }
   function syncRecentAssetPreviewVisibility() {
-    els13.recentAssetDock?.classList.toggle("previews-hidden", recentAssetPreviewsHidden);
-    els13.recentAssetList?.setAttribute("aria-hidden", String(recentAssetPreviewsHidden));
-    els13.recentAssetList?.toggleAttribute("inert", recentAssetPreviewsHidden);
+    els17.recentAssetDock?.classList.toggle("previews-hidden", recentAssetPreviewsHidden);
+    els17.recentAssetList?.setAttribute("aria-hidden", String(recentAssetPreviewsHidden));
+    els17.recentAssetList?.toggleAttribute("inert", recentAssetPreviewsHidden);
     const label = translate(recentAssetPreviewsHidden ? "recentAssets.showPreviews" : "recentAssets.hidePreviews");
-    els13.recentAssetVisibilityToggle?.setAttribute("aria-expanded", String(!recentAssetPreviewsHidden));
-    els13.recentAssetVisibilityToggle?.setAttribute("aria-label", label);
-    els13.recentAssetVisibilityToggle?.setAttribute("title", label);
+    els17.recentAssetVisibilityToggle?.setAttribute("aria-expanded", String(!recentAssetPreviewsHidden));
+    els17.recentAssetVisibilityToggle?.setAttribute("aria-label", label);
+    els17.recentAssetVisibilityToggle?.setAttribute("title", label);
   }
   function readRecentAssetPreviewsHidden() {
     try {
@@ -33570,7 +34970,7 @@
     syncRecentAssetPreviewVisibility();
   }
   async function refreshRecentAssets() {
-    const list = els13.recentAssetList;
+    const list = els17.recentAssetList;
     if (!list) return;
     recentAssetRefreshController?.abort();
     const controller = new AbortController();
@@ -33592,7 +34992,7 @@
       const items = Array.isArray(data.items) ? data.items : [];
       preparedImages = await prepareRecentAssetImages(list, items, signal);
       signal.throwIfAborted();
-      state9.recentAssets = items;
+      state11.recentAssets = items;
       recentAssetLoadState = "idle";
     } catch (error) {
       if (recentAssetRefreshController !== controller) return;
@@ -33609,27 +35009,27 @@
     }
   }
   function renderRecentAssetStatus() {
-    if (!els13.recentAssetStatus) return;
+    if (!els17.recentAssetStatus) return;
     if (recentAssetLoadState === "idle") {
-      els13.recentAssetStatus.hidden = true;
-      els13.recentAssetStatus.innerHTML = "";
+      els17.recentAssetStatus.hidden = true;
+      els17.recentAssetStatus.innerHTML = "";
       return;
     }
-    els13.recentAssetStatus.hidden = false;
+    els17.recentAssetStatus.hidden = false;
     if (recentAssetLoadState === "loading") {
-      els13.recentAssetStatus.className = "recent-asset-status is-loading";
-      els13.recentAssetStatus.textContent = translate("history.loading");
+      els17.recentAssetStatus.className = "recent-asset-status is-loading";
+      els17.recentAssetStatus.textContent = translate("history.loading");
       return;
     }
-    els13.recentAssetStatus.className = "recent-asset-status is-error";
-    els13.recentAssetStatus.innerHTML = `
-    <span>${escapeHtml6(recentAssetLoadError || translate("recentAssets.loadFailed"))}</span>
-    <button class="ghost-button text-sm" type="button" data-recent-assets-retry>${escapeHtml6(translate("action.refresh"))}</button>
+    els17.recentAssetStatus.className = "recent-asset-status is-error";
+    els17.recentAssetStatus.innerHTML = `
+    <span>${escapeHtml7(recentAssetLoadError || translate("recentAssets.loadFailed"))}</span>
+    <button class="ghost-button text-sm" type="button" data-recent-assets-retry>${escapeHtml7(translate("action.refresh"))}</button>
   `;
   }
   function renderRecentAssetDock(hasItems) {
-    els13.recentAssetDock?.classList.toggle("hidden", !hasItems && recentAssetLoadState === "idle");
-    els13.recentAssetDock?.classList.toggle("is-loading", recentAssetLoadState === "loading");
+    els17.recentAssetDock?.classList.toggle("hidden", !hasItems && recentAssetLoadState === "idle");
+    els17.recentAssetDock?.classList.toggle("is-loading", recentAssetLoadState === "loading");
     renderRecentAssetStatus();
     syncRecentAssetPreviewVisibility();
   }
@@ -33750,9 +35150,9 @@
     action.title = hideOnly ? formatTranslation("recentAssets.inUse", { count: recentAssetReferenceCount(item) }) : translate("recentAssets.deleteTitle");
   }
   function renderRecentAssets(preparedImages) {
-    const list = els13.recentAssetList;
+    const list = els17.recentAssetList;
     if (!list) return;
-    const items = state9.recentAssets.filter((item) => item?.id && item?.image_url);
+    const items = state11.recentAssets.filter((item) => item?.id && item?.image_url);
     const visibleItems = items.slice(0, recentAssetRenderLimit);
     const desiredIds = new Set(visibleItems.map((item) => item.id));
     const cards = recentAssetCards(list);
@@ -33780,7 +35180,7 @@
     const hideButton = target?.closest("[data-reference-asset-hide]");
     if (hideButton) {
       event.stopPropagation();
-      const item2 = state9.recentAssets.find((candidate) => candidate.id === hideButton.dataset.referenceAssetHide);
+      const item2 = state11.recentAssets.find((candidate) => candidate.id === hideButton.dataset.referenceAssetHide);
       if (!item2) return;
       const referenceCount = recentAssetReferenceCount(item2);
       openConfirmPopover4(hideButton, {
@@ -33796,7 +35196,7 @@
     const deleteButton = target?.closest("[data-reference-asset-delete]");
     if (deleteButton) {
       event.stopPropagation();
-      const item2 = state9.recentAssets.find((candidate) => candidate.id === deleteButton.dataset.referenceAssetDelete);
+      const item2 = state11.recentAssets.find((candidate) => candidate.id === deleteButton.dataset.referenceAssetDelete);
       if (!item2) return;
       openConfirmPopover4(deleteButton, {
         title: translate("recentAssets.deleteTitle"),
@@ -33809,12 +35209,12 @@
     }
     const useButton = target?.closest("[data-reference-asset-id]");
     if (!useButton) return;
-    const item = state9.recentAssets.find((candidate) => candidate.id === useButton.dataset.referenceAssetId);
+    const item = state11.recentAssets.find((candidate) => candidate.id === useButton.dataset.referenceAssetId);
     if (item) addReferenceAssetInput(item);
   }
   function handleRecentAssetScroll() {
-    const list = els13.recentAssetList;
-    if (!list || recentAssetRenderLimit >= state9.recentAssets.length) return;
+    const list = els17.recentAssetList;
+    if (!list || recentAssetRenderLimit >= state11.recentAssets.length) return;
     const remaining = list.scrollWidth - list.clientWidth - list.scrollLeft;
     if (remaining > RECENT_ASSET_LOAD_AHEAD_PX) return;
     recentAssetRenderLimit += RECENT_ASSET_RENDER_BATCH_SIZE;
@@ -33824,12 +35224,12 @@
     const dominantDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
     if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) return dominantDelta * 16;
     if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) {
-      return dominantDelta * Math.max(1, els13.recentAssetList?.clientWidth || 1);
+      return dominantDelta * Math.max(1, els17.recentAssetList?.clientWidth || 1);
     }
     return dominantDelta;
   }
   function handleRecentAssetWheel(event) {
-    const list = els13.recentAssetList;
+    const list = els17.recentAssetList;
     if (!list) return;
     const maxScrollLeft = Math.max(0, list.scrollWidth - list.clientWidth);
     if (!maxScrollLeft) return;
@@ -33850,7 +35250,7 @@
       if (!response.ok) {
         throw new Error(recentAssetRequestError(data, translate("recentAssets.hideFailed")));
       }
-      state9.recentAssets = state9.recentAssets.filter((item) => item.id !== assetId);
+      state11.recentAssets = state11.recentAssets.filter((item) => item.id !== assetId);
       renderRecentAssets();
       if (recentAssetLoadState === "loading") void refreshRecentAssets();
       setStatus10(translate("recentAssets.hidden"), "ok");
@@ -33868,15 +35268,15 @@
       if (!response.ok) {
         if (data?.detail?.code === "reference_asset_in_use") {
           const referenceCount = Math.max(1, Number(data.detail.reference_count) || 1);
-          state9.recentAssets = state9.recentAssets.map((item) => item.id === assetId ? { ...item, reference_count: referenceCount, deletable: false } : item);
+          state11.recentAssets = state11.recentAssets.map((item) => item.id === assetId ? { ...item, reference_count: referenceCount, deletable: false } : item);
           renderRecentAssets();
         }
         throw new Error(recentAssetRequestError(data, translate("recentAssets.deleteFailed")));
       }
-      state9.recentAssets = state9.recentAssets.filter((item) => item.id !== assetId);
-      state9.images = state9.images.filter((source) => !(source.kind === "asset" && source.id === assetId));
-      if (!state9.images.length) {
-        setMode2("generate");
+      state11.recentAssets = state11.recentAssets.filter((item) => item.id !== assetId);
+      state11.images = state11.images.filter((source) => !(source.kind === "asset" && source.id === assetId));
+      if (!state11.images.length) {
+        setMode3("generate");
       }
       renderRecentAssets();
       if (recentAssetLoadState === "loading") void refreshRecentAssets();
@@ -33892,16 +35292,16 @@
     recentAssetsFeatureInitialized = true;
     recentAssetPreviewsHidden = readRecentAssetPreviewsHidden();
     syncRecentAssetPreviewVisibility();
-    els13.recentAssetList?.addEventListener("wheel", handleRecentAssetWheel, { passive: false });
-    els13.recentAssetList?.addEventListener("scroll", handleRecentAssetScroll, { passive: true });
-    els13.recentAssetList?.addEventListener("click", handleRecentAssetClick);
-    els13.recentAssetList?.addEventListener("error", handleRecentAssetImageError, true);
-    els13.recentAssetStatus?.addEventListener("click", (event) => {
+    els17.recentAssetList?.addEventListener("wheel", handleRecentAssetWheel, { passive: false });
+    els17.recentAssetList?.addEventListener("scroll", handleRecentAssetScroll, { passive: true });
+    els17.recentAssetList?.addEventListener("click", handleRecentAssetClick);
+    els17.recentAssetList?.addEventListener("error", handleRecentAssetImageError, true);
+    els17.recentAssetStatus?.addEventListener("click", (event) => {
       const target = event.target instanceof Element ? event.target : null;
       if (!target?.closest("[data-recent-assets-retry]")) return;
       void refreshRecentAssets();
     });
-    els13.recentAssetVisibilityToggle?.addEventListener("click", toggleRecentAssetPreviews);
+    els17.recentAssetVisibilityToggle?.addEventListener("click", toggleRecentAssetPreviews);
     document.addEventListener(LOCALE_CHANGE_EVENT, () => renderRecentAssets());
     Object.assign(getLegacyBridge().methods, {
       refreshRecentAssets,
@@ -33941,43 +35341,43 @@
     [PROMPT_TEMPLATE_CATEGORY_POSTER]: "templates.categoryPoster",
     [PROMPT_TEMPLATE_CATEGORY_ECOMMERCE]: "templates.categoryEcommerce"
   };
-  var bridge13 = getLegacyBridge();
-  var state10 = bridge13.state;
-  var els14 = bridge13.els;
+  var bridge16 = getLegacyBridge();
+  var state12 = bridge16.state;
+  var els18 = bridge16.els;
   var promptTemplateSearchAcceptManualInput = false;
   var lastPromptTemplateTrigger = null;
   var promptTemplateLoading = false;
   var promptTemplateLoadError = "";
-  function legacyMethod15(name, ...args) {
+  function legacyMethod18(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
     }
     return method(...args);
   }
-  function escapeHtml7(value) {
-    return legacyMethod15("escapeHtml", value);
+  function escapeHtml8(value) {
+    return legacyMethod18("escapeHtml", value);
   }
   function setStatus11(message, type) {
-    legacyMethod15("setStatus", message, type);
+    legacyMethod18("setStatus", message, type);
   }
-  function getPromptText2() {
-    return legacyMethod15("getPromptText");
+  function getPromptText3() {
+    return legacyMethod18("getPromptText");
   }
   function appendPromptText(text) {
-    legacyMethod15("appendPromptText", text);
+    legacyMethod18("appendPromptText", text);
   }
   function setPromptText2(text) {
-    legacyMethod15("setPromptText", text);
+    legacyMethod18("setPromptText", text);
   }
   function syncPromptFromEditor() {
-    legacyMethod15("syncPromptFromEditor");
+    legacyMethod18("syncPromptFromEditor");
   }
   function updatePromptCount3() {
-    legacyMethod15("updatePromptCount");
+    legacyMethod18("updatePromptCount");
   }
   function updateRequestPreview7() {
-    legacyMethod15("updateRequestPreview");
+    legacyMethod18("updateRequestPreview");
   }
   function normalizePromptTemplate(value) {
     if (!value || typeof value !== "object") return null;
@@ -34033,10 +35433,10 @@
     return categories;
   }
   function applyPromptTemplateSettingsResponse(data) {
-    state10.promptTemplates = normalizePromptTemplateList(data?.templates);
-    state10.promptTemplateCategories = normalizePromptTemplateCategoryList(data?.categories);
-    if (state10.promptTemplateCategory && !state10.promptTemplateCategories.some((category) => category.id === state10.promptTemplateCategory)) {
-      state10.promptTemplateCategory = "";
+    state12.promptTemplates = normalizePromptTemplateList(data?.templates);
+    state12.promptTemplateCategories = normalizePromptTemplateCategoryList(data?.categories);
+    if (state12.promptTemplateCategory && !state12.promptTemplateCategories.some((category) => category.id === state12.promptTemplateCategory)) {
+      state12.promptTemplateCategory = "";
     }
     renderPromptTemplateRecentDock();
     if (promptTemplateDrawerIsOpen()) {
@@ -34046,12 +35446,12 @@
     }
   }
   function promptTemplateDrawerIsOpen() {
-    return Boolean(els14.promptTemplateDrawer?.classList.contains("open"));
+    return Boolean(els18.promptTemplateDrawer?.classList.contains("open"));
   }
   async function refreshPromptTemplates() {
     promptTemplateLoading = true;
     promptTemplateLoadError = "";
-    els14.promptTemplateList?.setAttribute("aria-busy", "true");
+    els18.promptTemplateList?.setAttribute("aria-busy", "true");
     if (promptTemplateDrawerIsOpen()) renderPromptTemplateList();
     try {
       const response = await fetch(PROMPT_TEMPLATES_ENDPOINT);
@@ -34063,31 +35463,31 @@
       console.warn(promptTemplateLoadError);
     } finally {
       promptTemplateLoading = false;
-      els14.promptTemplateList?.removeAttribute("aria-busy");
+      els18.promptTemplateList?.removeAttribute("aria-busy");
       if (promptTemplateDrawerIsOpen()) renderPromptTemplateList();
     }
   }
   function syncPromptTemplateSearchInput() {
-    const input = els14.promptTemplateSearch;
+    const input = els18.promptTemplateSearch;
     if (!input) {
       updatePromptTemplateSearchClearButton();
       return;
     }
-    const nextValue = String(state10.promptTemplateQuery || "");
+    const nextValue = String(state12.promptTemplateQuery || "");
     if (input.value !== nextValue) input.value = nextValue;
     updatePromptTemplateSearchClearButton();
   }
   function promptTemplateSearchHasValue() {
-    return Boolean(String(state10.promptTemplateQuery || "").trim());
+    return Boolean(String(state12.promptTemplateQuery || "").trim());
   }
   function updatePromptTemplateSearchClearButton() {
-    const button = els14.promptTemplateSearchClearButton;
+    const button = els18.promptTemplateSearchClearButton;
     if (!button) return;
     button.hidden = !promptTemplateSearchHasValue();
   }
   function clearPromptTemplateSearch() {
-    const input = els14.promptTemplateSearch;
-    state10.promptTemplateQuery = "";
+    const input = els18.promptTemplateSearch;
+    state12.promptTemplateQuery = "";
     promptTemplateSearchAcceptManualInput = false;
     setPromptTemplateSearchLocked(false);
     if (input) {
@@ -34098,7 +35498,7 @@
     renderPromptTemplateList();
   }
   function setPromptTemplateSearchLocked(locked) {
-    const input = els14.promptTemplateSearch;
+    const input = els18.promptTemplateSearch;
     if (!input) return;
     input.readOnly = locked;
     if (locked) {
@@ -34110,18 +35510,18 @@
   function guardPromptTemplateSearchInput(delays = [0, 120, 360, 900]) {
     delays.forEach((delay) => {
       window.setTimeout(() => {
-        if (!els14.promptTemplateDrawer?.classList.contains("open")) return;
+        if (!els18.promptTemplateDrawer?.classList.contains("open")) return;
         syncPromptTemplateSearchInput();
       }, delay);
     });
   }
   function openPromptTemplateDrawer() {
-    legacyMethod15("closeGallery", { restoreFocus: false });
-    lastPromptTemplateTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : els14.promptTemplateButton;
-    els14.promptTemplateDrawer?.classList.add("open");
-    els14.promptTemplateDrawer?.setAttribute("aria-hidden", "false");
-    els14.promptTemplateDrawerBackdrop?.classList.remove("hidden");
-    els14.promptTemplateButton?.setAttribute("aria-expanded", "true");
+    legacyMethod18("closeGallery", { restoreFocus: false });
+    lastPromptTemplateTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : els18.promptTemplateButton;
+    els18.promptTemplateDrawer?.classList.add("open");
+    els18.promptTemplateDrawer?.setAttribute("aria-hidden", "false");
+    els18.promptTemplateDrawerBackdrop?.classList.remove("hidden");
+    els18.promptTemplateButton?.setAttribute("aria-expanded", "true");
     promptTemplateSearchAcceptManualInput = false;
     setPromptTemplateSearchLocked(true);
     renderPromptTemplateCategories();
@@ -34130,35 +35530,35 @@
     guardPromptTemplateSearchInput();
     window.setTimeout(() => {
       syncPromptTemplateSearchInput();
-      els14.promptTemplateDrawerClose?.focus({ preventScroll: true });
+      els18.promptTemplateDrawerClose?.focus({ preventScroll: true });
     }, 0);
   }
   function closePromptTemplateDrawer2(options = {}) {
-    if (!els14.promptTemplateDrawer?.classList.contains("open")) return;
+    if (!els18.promptTemplateDrawer?.classList.contains("open")) return;
     const restoreFocus = options?.restoreFocus !== false;
-    els14.promptTemplateDrawer?.classList.remove("open");
-    els14.promptTemplateDrawer?.setAttribute("aria-hidden", "true");
-    els14.promptTemplateDrawerBackdrop?.classList.add("hidden");
-    els14.promptTemplateButton?.setAttribute("aria-expanded", "false");
+    els18.promptTemplateDrawer?.classList.remove("open");
+    els18.promptTemplateDrawer?.setAttribute("aria-hidden", "true");
+    els18.promptTemplateDrawerBackdrop?.classList.add("hidden");
+    els18.promptTemplateButton?.setAttribute("aria-expanded", "false");
     promptTemplateSearchAcceptManualInput = false;
     setPromptTemplateSearchLocked(true);
     hidePromptTemplateDetail();
     hidePromptTemplateForm();
     hidePromptTemplateCategoryPanel();
     if (restoreFocus) {
-      const focusTarget = lastPromptTemplateTrigger || els14.promptTemplateButton;
+      const focusTarget = lastPromptTemplateTrigger || els18.promptTemplateButton;
       focusTarget?.focus?.({ preventScroll: true });
     }
   }
   function renderPromptTemplateCategories() {
-    if (!els14.promptTemplateCategoryList) return;
-    const categories = normalizePromptTemplateCategoryList(state10.promptTemplateCategories);
-    state10.promptTemplateCategories = categories;
-    els14.promptTemplateCategoryList.innerHTML = [
-      `<button class="prompt-template-category ${state10.promptTemplateCategory ? "" : "active"}" data-prompt-template-category="" type="button">${translate("templates.all")}</button>`,
+    if (!els18.promptTemplateCategoryList) return;
+    const categories = normalizePromptTemplateCategoryList(state12.promptTemplateCategories);
+    state12.promptTemplateCategories = categories;
+    els18.promptTemplateCategoryList.innerHTML = [
+      `<button class="prompt-template-category ${state12.promptTemplateCategory ? "" : "active"}" data-prompt-template-category="" type="button">${translate("templates.all")}</button>`,
       ...categories.map((category) => `
-      <button class="prompt-template-category ${state10.promptTemplateCategory === category.id ? "active" : ""}" data-prompt-template-category="${escapeHtml7(category.id)}" type="button">
-        ${escapeHtml7(promptTemplateCategoryLabel(category.name))}
+      <button class="prompt-template-category ${state12.promptTemplateCategory === category.id ? "active" : ""}" data-prompt-template-category="${escapeHtml8(category.id)}" type="button">
+        ${escapeHtml8(promptTemplateCategoryLabel(category.name))}
       </button>
     `)
     ].join("");
@@ -34169,45 +35569,45 @@
     return key2 ? translate(key2) : name;
   }
   function renderPromptTemplateCategoryPanel() {
-    if (!els14.promptTemplateCategoryPanel) return;
-    const categories = normalizePromptTemplateCategoryList(state10.promptTemplateCategories);
-    els14.promptTemplateCategoryPanel.innerHTML = `
+    if (!els18.promptTemplateCategoryPanel) return;
+    const categories = normalizePromptTemplateCategoryList(state12.promptTemplateCategories);
+    els18.promptTemplateCategoryPanel.innerHTML = `
     <div class="prompt-template-category-create">
-      <input class="control" type="text" maxlength="32" placeholder="${escapeHtml7(translate("templates.newCategory"))}" data-prompt-template-category-new>
-      <button class="ghost-button text-sm" type="button" data-prompt-template-category-create>${escapeHtml7(translate("action.add"))}</button>
+      <input class="control" type="text" maxlength="32" placeholder="${escapeHtml8(translate("templates.newCategory"))}" data-prompt-template-category-new>
+      <button class="ghost-button text-sm" type="button" data-prompt-template-category-create>${escapeHtml8(translate("action.add"))}</button>
     </div>
     <div class="prompt-template-category-manage-list">
       ${categories.map((category) => `
-        <div class="prompt-template-category-manage-row" data-prompt-template-category-row="${escapeHtml7(category.id)}">
-          <input class="control" type="text" maxlength="32" value="${escapeHtml7(category.name)}" data-prompt-template-category-name>
-          <button class="ghost-button text-sm" type="button" data-prompt-template-category-rename>${escapeHtml7(translate("action.save"))}</button>
-          <button class="ghost-button text-sm quiet-danger-button" type="button" data-prompt-template-category-delete ${category.id === PROMPT_TEMPLATE_CATEGORY_COMMON ? "disabled" : ""}>${escapeHtml7(translate("action.delete"))}</button>
+        <div class="prompt-template-category-manage-row" data-prompt-template-category-row="${escapeHtml8(category.id)}">
+          <input class="control" type="text" maxlength="32" value="${escapeHtml8(category.name)}" data-prompt-template-category-name>
+          <button class="ghost-button text-sm" type="button" data-prompt-template-category-rename>${escapeHtml8(translate("action.save"))}</button>
+          <button class="ghost-button text-sm quiet-danger-button" type="button" data-prompt-template-category-delete ${category.id === PROMPT_TEMPLATE_CATEGORY_COMMON ? "disabled" : ""}>${escapeHtml8(translate("action.delete"))}</button>
         </div>
       `).join("")}
     </div>
   `;
   }
   function togglePromptTemplateCategoryPanel() {
-    if (!els14.promptTemplateCategoryPanel) return;
-    const isHidden = els14.promptTemplateCategoryPanel.classList.contains("hidden");
+    if (!els18.promptTemplateCategoryPanel) return;
+    const isHidden = els18.promptTemplateCategoryPanel.classList.contains("hidden");
     if (isHidden) {
       renderPromptTemplateCategoryPanel();
-      els14.promptTemplateCategoryPanel.classList.remove("hidden");
-      els14.promptTemplateCategoryManageButton?.setAttribute("aria-expanded", "true");
+      els18.promptTemplateCategoryPanel.classList.remove("hidden");
+      els18.promptTemplateCategoryManageButton?.setAttribute("aria-expanded", "true");
     } else {
       hidePromptTemplateCategoryPanel();
     }
   }
   function hidePromptTemplateCategoryPanel() {
-    els14.promptTemplateCategoryPanel?.classList.add("hidden");
-    els14.promptTemplateCategoryManageButton?.setAttribute("aria-expanded", "false");
+    els18.promptTemplateCategoryPanel?.classList.add("hidden");
+    els18.promptTemplateCategoryManageButton?.setAttribute("aria-expanded", "false");
   }
   function promptTemplatesForDisplay() {
-    const query = String(state10.promptTemplateQuery || "").trim().toLowerCase();
-    return (state10.promptTemplates || []).filter((template) => {
-      if (state10.promptTemplateFilter === "favorite" && !template.favorite) return false;
-      if (state10.promptTemplateFilter === "recent" && !template.last_used_at) return false;
-      if (state10.promptTemplateCategory && template.category !== state10.promptTemplateCategory) return false;
+    const query = String(state12.promptTemplateQuery || "").trim().toLowerCase();
+    return (state12.promptTemplates || []).filter((template) => {
+      if (state12.promptTemplateFilter === "favorite" && !template.favorite) return false;
+      if (state12.promptTemplateFilter === "recent" && !template.last_used_at) return false;
+      if (state12.promptTemplateCategory && template.category !== state12.promptTemplateCategory) return false;
       if (!query) return true;
       return [
         template.title,
@@ -34221,28 +35621,28 @@
     });
   }
   function renderPromptTemplateList() {
-    if (!els14.promptTemplateList) return;
+    if (!els18.promptTemplateList) return;
     const templates = promptTemplatesForDisplay();
-    const statusHtml = promptTemplateLoading ? `<div class="prompt-template-load-state is-loading" role="status">${escapeHtml7(translate("history.loading"))}</div>` : promptTemplateLoadError ? `<div class="prompt-template-load-state is-error" role="alert">
-          <span>${escapeHtml7(promptTemplateLoadError)}</span>
-          <button class="ghost-button text-sm" type="button" data-prompt-template-retry>${escapeHtml7(translate("action.refresh"))}</button>
+    const statusHtml = promptTemplateLoading ? `<div class="prompt-template-load-state is-loading" role="status">${escapeHtml8(translate("history.loading"))}</div>` : promptTemplateLoadError ? `<div class="prompt-template-load-state is-error" role="alert">
+          <span>${escapeHtml8(promptTemplateLoadError)}</span>
+          <button class="ghost-button text-sm" type="button" data-prompt-template-retry>${escapeHtml8(translate("action.refresh"))}</button>
         </div>` : "";
-    if (els14.promptTemplateSummary) {
-      els14.promptTemplateSummary.className = `prompt-template-summary${promptTemplateLoadError ? " is-error" : ""}`;
-      els14.promptTemplateSummary.textContent = promptTemplateLoadError ? promptTemplateLoadError : templates.length ? formatTranslation("templates.availableCount", { count: templates.length }) : translate("templates.noMatch");
+    if (els18.promptTemplateSummary) {
+      els18.promptTemplateSummary.className = `prompt-template-summary${promptTemplateLoadError ? " is-error" : ""}`;
+      els18.promptTemplateSummary.textContent = promptTemplateLoadError ? promptTemplateLoadError : templates.length ? formatTranslation("templates.availableCount", { count: templates.length }) : translate("templates.noMatch");
     }
     if (!templates.length) {
-      els14.promptTemplateList.innerHTML = statusHtml || `<div class="prompt-template-empty">${translate("templates.empty")}</div>`;
+      els18.promptTemplateList.innerHTML = statusHtml || `<div class="prompt-template-empty">${translate("templates.empty")}</div>`;
       return;
     }
-    els14.promptTemplateList.innerHTML = statusHtml + templates.map((template) => `
-    <button class="prompt-template-card" type="button" data-prompt-template-id="${escapeHtml7(template.id)}">
-      ${template.thumbnail_url ? `<span class="prompt-template-card-thumb"><img src="${escapeHtml7(template.thumbnail_url)}" alt="" loading="lazy" decoding="async"></span>` : ""}
-      <span class="prompt-template-card-title">${escapeHtml7(promptTemplateCardTitle(template))}</span>
-      ${promptTemplateCardSubtitle(template) ? `<span class="prompt-template-card-subtitle">${escapeHtml7(promptTemplateCardSubtitle(template))}</span>` : ""}
-      <span class="prompt-template-card-preview">${escapeHtml7(promptTemplatePreview(template.content, 64))}</span>
+    els18.promptTemplateList.innerHTML = statusHtml + templates.map((template) => `
+    <button class="prompt-template-card" type="button" data-prompt-template-id="${escapeHtml8(template.id)}">
+      ${template.thumbnail_url ? `<span class="prompt-template-card-thumb"><img src="${escapeHtml8(template.thumbnail_url)}" alt="" loading="lazy" decoding="async"></span>` : ""}
+      <span class="prompt-template-card-title">${escapeHtml8(promptTemplateCardTitle(template))}</span>
+      ${promptTemplateCardSubtitle(template) ? `<span class="prompt-template-card-subtitle">${escapeHtml8(promptTemplateCardSubtitle(template))}</span>` : ""}
+      <span class="prompt-template-card-preview">${escapeHtml8(promptTemplatePreview(template.content, 64))}</span>
       <span class="prompt-template-card-meta">
-        <span>${escapeHtml7(promptTemplateCategoryLabel(template.category))}</span>
+        <span>${escapeHtml8(promptTemplateCategoryLabel(template.category))}</span>
         <span>${template.favorite ? translate("templates.favoriteBadge") : formatTranslation("templates.usageCount", { count: template.usage_count || 0 })}</span>
       </span>
     </button>
@@ -34258,49 +35658,49 @@
     return title && title !== primaryTitle ? title : "";
   }
   function renderPromptTemplateRecentDock() {
-    if (!els14.promptTemplateRecentDock) return;
-    const recent = (state10.promptTemplates || []).filter((template) => template.last_used_at || template.favorite).slice(0, 4);
+    if (!els18.promptTemplateRecentDock) return;
+    const recent = (state12.promptTemplates || []).filter((template) => template.last_used_at || template.favorite).slice(0, 4);
     if (!recent.length) {
-      els14.promptTemplateRecentDock.classList.add("hidden");
-      els14.promptTemplateRecentDock.innerHTML = "";
+      els18.promptTemplateRecentDock.classList.add("hidden");
+      els18.promptTemplateRecentDock.innerHTML = "";
       return;
     }
-    els14.promptTemplateRecentDock.innerHTML = recent.map((template) => `
-    <button class="prompt-template-recent-chip" type="button" data-prompt-template-insert="${escapeHtml7(template.id)}">
-      ${escapeHtml7(template.short_title)}
+    els18.promptTemplateRecentDock.innerHTML = recent.map((template) => `
+    <button class="prompt-template-recent-chip" type="button" data-prompt-template-insert="${escapeHtml8(template.id)}">
+      ${escapeHtml8(template.short_title)}
     </button>
   `).join("");
-    els14.promptTemplateRecentDock.classList.remove("hidden");
+    els18.promptTemplateRecentDock.classList.remove("hidden");
   }
   function selectPromptTemplate(templateId) {
     const template = findPromptTemplateById(templateId);
-    if (!template || !els14.promptTemplateDetail) return;
-    state10.selectedPromptTemplateId = template.id;
+    if (!template || !els18.promptTemplateDetail) return;
+    state12.selectedPromptTemplateId = template.id;
     hidePromptTemplateForm();
-    els14.promptTemplateDetail.innerHTML = `
+    els18.promptTemplateDetail.innerHTML = `
     <div class="prompt-template-detail-header">
       <button class="ghost-button prompt-template-detail-back" type="button" data-prompt-template-back>${translate("templates.back")}</button>
-      <button class="ghost-button prompt-template-detail-edit" type="button" data-prompt-template-edit="${escapeHtml7(template.id)}">${translate("templates.edit")}</button>
+      <button class="ghost-button prompt-template-detail-edit" type="button" data-prompt-template-edit="${escapeHtml8(template.id)}">${translate("templates.edit")}</button>
     </div>
-    ${template.thumbnail_url ? `<img class="prompt-template-detail-thumb" src="${escapeHtml7(template.thumbnail_url)}" alt="" loading="lazy" decoding="async">` : ""}
-    <h3>${escapeHtml7(template.title)}</h3>
+    ${template.thumbnail_url ? `<img class="prompt-template-detail-thumb" src="${escapeHtml8(template.thumbnail_url)}" alt="" loading="lazy" decoding="async">` : ""}
+    <h3>${escapeHtml8(template.title)}</h3>
     <div class="prompt-template-detail-meta">
-      <span>${escapeHtml7(promptTemplateCategoryLabel(template.category))}</span>
-      <span>${escapeHtml7(template.model_hint)}</span>
+      <span>${escapeHtml8(promptTemplateCategoryLabel(template.category))}</span>
+      <span>${escapeHtml8(template.model_hint)}</span>
       ${template.favorite ? `<span>${translate("templates.favoriteBadge")}</span>` : ""}
     </div>
-    <div class="prompt-template-detail-content">${escapeHtml7(template.content)}</div>
-    ${template.notes ? `<p class="prompt-template-detail-notes">${escapeHtml7(template.notes)}</p>` : ""}
+    <div class="prompt-template-detail-content">${escapeHtml8(template.content)}</div>
+    ${template.notes ? `<p class="prompt-template-detail-notes">${escapeHtml8(template.notes)}</p>` : ""}
     <div class="prompt-template-detail-actions">
       <div class="prompt-template-detail-secondary-actions">
-        <button class="ghost-button text-sm" type="button" data-prompt-template-copy="${escapeHtml7(template.id)}">${translate("templates.copy")}</button>
-        <button class="ghost-button text-sm" type="button" data-prompt-template-insert="${escapeHtml7(template.id)}">${translate("templates.insert")}</button>
+        <button class="ghost-button text-sm" type="button" data-prompt-template-copy="${escapeHtml8(template.id)}">${translate("templates.copy")}</button>
+        <button class="ghost-button text-sm" type="button" data-prompt-template-insert="${escapeHtml8(template.id)}">${translate("templates.insert")}</button>
       </div>
-      <button class="ghost-button text-sm prompt-template-detail-replace" type="button" data-prompt-template-replace="${escapeHtml7(template.id)}">${translate("action.replace")}</button>
+      <button class="ghost-button text-sm prompt-template-detail-replace" type="button" data-prompt-template-replace="${escapeHtml8(template.id)}">${translate("action.replace")}</button>
     </div>
   `;
-    els14.promptTemplateList?.classList.add("hidden");
-    els14.promptTemplateDetail.classList.remove("hidden");
+    els18.promptTemplateList?.classList.add("hidden");
+    els18.promptTemplateDetail.classList.remove("hidden");
   }
   async function applyPromptTemplate(template, mode) {
     if (!template) return;
@@ -34309,7 +35709,7 @@
     if (mode === "replace") {
       setPromptText2(content);
     } else {
-      const current = getPromptText2();
+      const current = getPromptText3();
       if (current && !/\s$/.test(current)) appendPromptText("\n\n");
       appendPromptText(content);
       syncPromptFromEditor();
@@ -34339,7 +35739,7 @@
     }
   }
   function renderPromptTemplateForm(template = null) {
-    if (!els14.promptTemplateForm) return;
+    if (!els18.promptTemplateForm) return;
     const value = template || {
       id: "",
       title: "",
@@ -34352,61 +35752,61 @@
       favorite: false
     };
     hidePromptTemplateDetail();
-    els14.promptTemplateList?.classList.add("hidden");
+    els18.promptTemplateList?.classList.add("hidden");
     const categories = promptTemplateCategoriesForSelect(value.category);
-    els14.promptTemplateForm.innerHTML = `
-    <form class="prompt-template-form" data-prompt-template-form-id="${escapeHtml7(value.id || "")}">
+    els18.promptTemplateForm.innerHTML = `
+    <form class="prompt-template-form" data-prompt-template-form-id="${escapeHtml8(value.id || "")}">
       <div class="prompt-template-form-header">
-        <button class="ghost-button text-sm" type="button" data-prompt-template-back>${escapeHtml7(translate("templates.back"))}</button>
-        ${value.id ? `<button class="ghost-button text-sm danger-button" type="button" data-prompt-template-delete="${escapeHtml7(value.id)}">${escapeHtml7(translate("action.delete"))}</button>` : ""}
+        <button class="ghost-button text-sm" type="button" data-prompt-template-back>${escapeHtml8(translate("templates.back"))}</button>
+        ${value.id ? `<button class="ghost-button text-sm danger-button" type="button" data-prompt-template-delete="${escapeHtml8(value.id)}">${escapeHtml8(translate("action.delete"))}</button>` : ""}
       </div>
       <label class="prompt-template-field">
-        <span>${escapeHtml7(translate("templates.formTitle"))}</span>
-        <input class="control" type="text" maxlength="80" value="${escapeHtml7(value.title || "")}" data-prompt-template-title>
+        <span>${escapeHtml8(translate("templates.formTitle"))}</span>
+        <input class="control" type="text" maxlength="80" value="${escapeHtml8(value.title || "")}" data-prompt-template-title>
       </label>
       <label class="prompt-template-field">
-        <span>${escapeHtml7(translate("templates.formShortTitle"))}</span>
-        <input class="control" type="text" maxlength="12" value="${escapeHtml7(value.short_title || "")}" data-prompt-template-short-title>
+        <span>${escapeHtml8(translate("templates.formShortTitle"))}</span>
+        <input class="control" type="text" maxlength="12" value="${escapeHtml8(value.short_title || "")}" data-prompt-template-short-title>
       </label>
       <label class="prompt-template-field">
-        <span>${escapeHtml7(translate("templates.formCategory"))}</span>
+        <span>${escapeHtml8(translate("templates.formCategory"))}</span>
         <select class="control" data-prompt-template-category-input>
-          ${categories.map((category) => `<option value="${escapeHtml7(category.id)}" ${category.id === value.category ? "selected" : ""}>${escapeHtml7(promptTemplateCategoryLabel(category.name))}</option>`).join("")}
+          ${categories.map((category) => `<option value="${escapeHtml8(category.id)}" ${category.id === value.category ? "selected" : ""}>${escapeHtml8(promptTemplateCategoryLabel(category.name))}</option>`).join("")}
         </select>
       </label>
       <label class="prompt-template-field prompt-template-field-full">
-        <span>${escapeHtml7(translate("templates.formTags"))}</span>
-        <input class="control" type="text" value="${escapeHtml7((value.tags || []).join("\uFF0C"))}" data-prompt-template-tags>
+        <span>${escapeHtml8(translate("templates.formTags"))}</span>
+        <input class="control" type="text" value="${escapeHtml8((value.tags || []).join("\uFF0C"))}" data-prompt-template-tags>
       </label>
       <div class="prompt-template-field prompt-template-field-full prompt-template-thumbnail-field">
-        <span>${escapeHtml7(translate("templates.formThumbnail"))}</span>
-        <input type="hidden" value="${escapeHtml7(value.thumbnail_url || "")}" data-prompt-template-thumbnail-url>
+        <span>${escapeHtml8(translate("templates.formThumbnail"))}</span>
+        <input type="hidden" value="${escapeHtml8(value.thumbnail_url || "")}" data-prompt-template-thumbnail-url>
         <div class="prompt-template-thumbnail-row">
           <div class="prompt-template-thumbnail-preview" data-prompt-template-thumbnail-preview></div>
-          <button class="ghost-button text-sm" type="button" data-prompt-template-thumbnail-clear>${escapeHtml7(translate("templates.thumbnailClear"))}</button>
+          <button class="ghost-button text-sm" type="button" data-prompt-template-thumbnail-clear>${escapeHtml8(translate("templates.thumbnailClear"))}</button>
         </div>
         <div class="prompt-template-thumbnail-picker" data-prompt-template-thumbnail-picker></div>
       </div>
       <label class="prompt-template-field prompt-template-field-full">
-        <span>${escapeHtml7(translate("templates.formContent"))}</span>
-        <textarea class="control prompt-template-textarea" maxlength="8000" data-prompt-template-content>${escapeHtml7(value.content || "")}</textarea>
+        <span>${escapeHtml8(translate("templates.formContent"))}</span>
+        <textarea class="control prompt-template-textarea" maxlength="8000" data-prompt-template-content>${escapeHtml8(value.content || "")}</textarea>
       </label>
       <label class="prompt-template-field prompt-template-field-full">
-        <span>${escapeHtml7(translate("templates.formNotes"))}</span>
-        <textarea class="control prompt-template-notes" maxlength="500" data-prompt-template-notes>${escapeHtml7(value.notes || "")}</textarea>
+        <span>${escapeHtml8(translate("templates.formNotes"))}</span>
+        <textarea class="control prompt-template-notes" maxlength="500" data-prompt-template-notes>${escapeHtml8(value.notes || "")}</textarea>
       </label>
       <label class="prompt-template-check">
         <input type="checkbox" ${value.favorite ? "checked" : ""} data-prompt-template-favorite>
-        <span>${escapeHtml7(translate("templates.formFavorite"))}</span>
+        <span>${escapeHtml8(translate("templates.formFavorite"))}</span>
       </label>
-      <button class="run-button prompt-template-save" type="submit">${escapeHtml7(translate("action.save"))}</button>
+      <button class="run-button prompt-template-save" type="submit">${escapeHtml8(translate("action.save"))}</button>
     </form>
   `;
-    els14.promptTemplateForm.classList.remove("hidden");
+    els18.promptTemplateForm.classList.remove("hidden");
     renderPromptTemplateThumbnailPicker(value.thumbnail_url || "");
   }
   function promptTemplateCategoriesForSelect(selectedCategory) {
-    const categories = normalizePromptTemplateCategoryList(state10.promptTemplateCategories);
+    const categories = normalizePromptTemplateCategoryList(state12.promptTemplateCategories);
     const selected = String(selectedCategory || "").trim();
     if (selected && !categories.some((category) => category.id === selected)) {
       categories.push({ id: selected, name: selected, order: categories.length * 10 + 10 });
@@ -34416,7 +35816,7 @@
   function historyTemplateThumbnails() {
     const seen = /* @__PURE__ */ new Set();
     const items = [];
-    (state10.tasks || []).forEach((task) => {
+    (state12.tasks || []).forEach((task) => {
       const urls = [];
       if (Array.isArray(task?.outputs)) {
         task.outputs.forEach((output) => {
@@ -34437,24 +35837,24 @@
     return items.slice(0, 16);
   }
   function renderPromptTemplateThumbnailPicker(selectedUrl = "") {
-    const form = els14.promptTemplateForm?.querySelector(".prompt-template-form");
+    const form = els18.promptTemplateForm?.querySelector(".prompt-template-form");
     if (!form) return;
     const picker = form.querySelector("[data-prompt-template-thumbnail-picker]");
     const preview = form.querySelector("[data-prompt-template-thumbnail-preview]");
     const input = form.querySelector("[data-prompt-template-thumbnail-url]");
     if (input) input.value = selectedUrl;
     if (preview) {
-      preview.innerHTML = selectedUrl ? `<img src="${escapeHtml7(selectedUrl)}" alt=""><span>${escapeHtml7(promptTemplatePreview(selectedUrl, 30))}</span>` : `<span>${escapeHtml7(translate("templates.thumbnailNone"))}</span>`;
+      preview.innerHTML = selectedUrl ? `<img src="${escapeHtml8(selectedUrl)}" alt=""><span>${escapeHtml8(promptTemplatePreview(selectedUrl, 30))}</span>` : `<span>${escapeHtml8(translate("templates.thumbnailNone"))}</span>`;
     }
     if (!picker) return;
     const thumbnails = historyTemplateThumbnails();
     if (!thumbnails.length) {
-      picker.innerHTML = `<div class="prompt-template-thumbnail-empty">${escapeHtml7(translate("templates.thumbnailEmpty"))}</div>`;
+      picker.innerHTML = `<div class="prompt-template-thumbnail-empty">${escapeHtml8(translate("templates.thumbnailEmpty"))}</div>`;
       return;
     }
     picker.innerHTML = thumbnails.map((item) => `
-    <button class="prompt-template-thumbnail-option ${item.url === selectedUrl ? "active" : ""}" type="button" data-prompt-template-thumbnail-select="${escapeHtml7(item.url)}" title="${escapeHtml7(item.label)}">
-      <img src="${escapeHtml7(item.url)}" alt="">
+    <button class="prompt-template-thumbnail-option ${item.url === selectedUrl ? "active" : ""}" type="button" data-prompt-template-thumbnail-select="${escapeHtml8(item.url)}" title="${escapeHtml8(item.label)}">
+      <img src="${escapeHtml8(item.url)}" alt="">
     </button>
   `).join("");
   }
@@ -34462,12 +35862,12 @@
     renderPromptTemplateThumbnailPicker(String(url || "").trim());
   }
   function setPromptTemplateSummary(message, type = "") {
-    if (!els14.promptTemplateSummary) return;
-    els14.promptTemplateSummary.textContent = message;
-    els14.promptTemplateSummary.className = ["prompt-template-summary", type].filter(Boolean).join(" ");
+    if (!els18.promptTemplateSummary) return;
+    els18.promptTemplateSummary.textContent = message;
+    els18.promptTemplateSummary.className = ["prompt-template-summary", type].filter(Boolean).join(" ");
   }
   async function savePromptTemplateFromDrawer() {
-    const form = els14.promptTemplateForm?.querySelector(".prompt-template-form");
+    const form = els18.promptTemplateForm?.querySelector(".prompt-template-form");
     if (!form) return;
     const templateId = form.dataset.promptTemplateFormId || "";
     const payload = {
@@ -34479,7 +35879,7 @@
       notes: form.querySelector("[data-prompt-template-notes]")?.value || "",
       thumbnail_url: form.querySelector("[data-prompt-template-thumbnail-url]")?.value || "",
       favorite: Boolean(form.querySelector("[data-prompt-template-favorite]")?.checked),
-      ...templateId ? {} : { model_hint: state10.selectedModelId || "gpt-image-2" }
+      ...templateId ? {} : { model_hint: state12.selectedModelId || "gpt-image-2" }
     };
     try {
       const response = await fetch(templateId ? `${PROMPT_TEMPLATES_ENDPOINT}/${encodeURIComponent(templateId)}` : PROMPT_TEMPLATES_ENDPOINT, {
@@ -34578,7 +35978,7 @@
     }
   }
   async function exportPromptTemplatePack() {
-    const button = els14.promptTemplateExportButton;
+    const button = els18.promptTemplateExportButton;
     if (button) button.disabled = true;
     try {
       const response = await fetch(PROMPT_TEMPLATE_EXPORT_ENDPOINT, {
@@ -34617,51 +36017,51 @@
     }
   }
   function hidePromptTemplateDetail() {
-    if (!els14.promptTemplateDetail) return;
-    els14.promptTemplateDetail.classList.add("hidden");
-    els14.promptTemplateDetail.innerHTML = "";
-    els14.promptTemplateList?.classList.remove("hidden");
+    if (!els18.promptTemplateDetail) return;
+    els18.promptTemplateDetail.classList.add("hidden");
+    els18.promptTemplateDetail.innerHTML = "";
+    els18.promptTemplateList?.classList.remove("hidden");
   }
   function hidePromptTemplateForm() {
-    if (!els14.promptTemplateForm) return;
-    els14.promptTemplateForm.classList.add("hidden");
-    els14.promptTemplateForm.innerHTML = "";
-    els14.promptTemplateList?.classList.remove("hidden");
+    if (!els18.promptTemplateForm) return;
+    els18.promptTemplateForm.classList.add("hidden");
+    els18.promptTemplateForm.innerHTML = "";
+    els18.promptTemplateList?.classList.remove("hidden");
   }
   function findPromptTemplateById(id) {
-    return (state10.promptTemplates || []).find((template) => template.id === id) || null;
+    return (state12.promptTemplates || []).find((template) => template.id === id) || null;
   }
   function promptTemplatePreview(text, length = 80) {
     const clean = String(text || "").replace(/\s+/g, " ").trim();
     return clean.length > length ? `${clean.slice(0, length)}...` : clean;
   }
   function bindPromptTemplateEvents() {
-    els14.promptTemplateButton?.addEventListener("click", openPromptTemplateDrawer);
-    els14.promptTemplateDrawerClose?.addEventListener("click", closePromptTemplateDrawer2);
-    els14.promptTemplateDrawerBackdrop?.addEventListener("click", closePromptTemplateDrawer2);
-    els14.promptTemplateCreateButton?.addEventListener("click", () => renderPromptTemplateForm());
-    els14.promptTemplateCategoryManageButton?.addEventListener("click", togglePromptTemplateCategoryPanel);
-    els14.promptTemplateImportButton?.addEventListener("click", () => els14.promptTemplateImportInput?.click());
-    els14.promptTemplateExportButton?.addEventListener("click", () => {
+    els18.promptTemplateButton?.addEventListener("click", openPromptTemplateDrawer);
+    els18.promptTemplateDrawerClose?.addEventListener("click", closePromptTemplateDrawer2);
+    els18.promptTemplateDrawerBackdrop?.addEventListener("click", closePromptTemplateDrawer2);
+    els18.promptTemplateCreateButton?.addEventListener("click", () => renderPromptTemplateForm());
+    els18.promptTemplateCategoryManageButton?.addEventListener("click", togglePromptTemplateCategoryPanel);
+    els18.promptTemplateImportButton?.addEventListener("click", () => els18.promptTemplateImportInput?.click());
+    els18.promptTemplateExportButton?.addEventListener("click", () => {
       void exportPromptTemplatePack();
     });
-    els14.promptTemplateImportInput?.addEventListener("change", () => {
-      const input = els14.promptTemplateImportInput;
+    els18.promptTemplateImportInput?.addEventListener("change", () => {
+      const input = els18.promptTemplateImportInput;
       const file = input?.files?.[0];
       void importPromptTemplatePack(file);
       if (input) input.value = "";
     });
-    els14.promptTemplateSearchClearButton?.addEventListener("click", clearPromptTemplateSearch);
-    els14.promptTemplateSearch?.addEventListener("pointerdown", (event) => {
-      const input = els14.promptTemplateSearch;
+    els18.promptTemplateSearchClearButton?.addEventListener("click", clearPromptTemplateSearch);
+    els18.promptTemplateSearch?.addEventListener("pointerdown", (event) => {
+      const input = els18.promptTemplateSearch;
       if (!input?.readOnly) return;
       event.preventDefault();
       setPromptTemplateSearchLocked(false);
       syncPromptTemplateSearchInput();
       input.focus({ preventScroll: true });
     });
-    els14.promptTemplateSearch?.addEventListener("keydown", (event) => {
-      const input = els14.promptTemplateSearch;
+    els18.promptTemplateSearch?.addEventListener("keydown", (event) => {
+      const input = els18.promptTemplateSearch;
       if (input?.readOnly && !event.metaKey && !event.ctrlKey && !event.altKey) {
         const key2 = event.key || "";
         const isPrintable = key2.length === 1;
@@ -34672,7 +36072,7 @@
           promptTemplateSearchAcceptManualInput = true;
           const nextValue = isClearKey ? "" : key2;
           input.value = nextValue;
-          state10.promptTemplateQuery = nextValue;
+          state12.promptTemplateQuery = nextValue;
           updatePromptTemplateSearchClearButton();
           renderPromptTemplateList();
         }
@@ -34680,31 +36080,31 @@
       }
       promptTemplateSearchAcceptManualInput = true;
     });
-    els14.promptTemplateSearch?.addEventListener("paste", () => {
+    els18.promptTemplateSearch?.addEventListener("paste", () => {
       promptTemplateSearchAcceptManualInput = true;
     });
-    els14.promptTemplateSearch?.addEventListener("drop", () => {
+    els18.promptTemplateSearch?.addEventListener("drop", () => {
       promptTemplateSearchAcceptManualInput = true;
     });
-    els14.promptTemplateSearch?.addEventListener("blur", () => {
+    els18.promptTemplateSearch?.addEventListener("blur", () => {
       promptTemplateSearchAcceptManualInput = false;
       setPromptTemplateSearchLocked(true);
     });
-    els14.promptTemplateSearch?.addEventListener("input", () => {
+    els18.promptTemplateSearch?.addEventListener("input", () => {
       if (!promptTemplateSearchAcceptManualInput) {
         syncPromptTemplateSearchInput();
         guardPromptTemplateSearchInput([120, 360, 900]);
         return;
       }
-      state10.promptTemplateQuery = els14.promptTemplateSearch?.value || "";
+      state12.promptTemplateQuery = els18.promptTemplateSearch?.value || "";
       updatePromptTemplateSearchClearButton();
       renderPromptTemplateList();
     });
-    els14.promptTemplateSearch?.addEventListener("focus", () => {
+    els18.promptTemplateSearch?.addEventListener("focus", () => {
       promptTemplateSearchAcceptManualInput = false;
       guardPromptTemplateSearchInput();
     });
-    els14.promptTemplateDrawer?.addEventListener("click", (event) => {
+    els18.promptTemplateDrawer?.addEventListener("click", (event) => {
       const target = event.target;
       const retry = target?.closest("[data-prompt-template-retry]");
       const filter = target?.closest("[data-prompt-template-filter]");
@@ -34726,21 +36126,21 @@
         return;
       }
       if (filter) {
-        state10.promptTemplateFilter = filter.dataset.promptTemplateFilter || "all";
-        els14.promptTemplateDrawer?.querySelectorAll("[data-prompt-template-filter]").forEach((button) => {
+        state12.promptTemplateFilter = filter.dataset.promptTemplateFilter || "all";
+        els18.promptTemplateDrawer?.querySelectorAll("[data-prompt-template-filter]").forEach((button) => {
           button.classList.toggle("active", button === filter);
         });
         renderPromptTemplateList();
         return;
       }
       if (category) {
-        state10.promptTemplateCategory = category.dataset.promptTemplateCategory || "";
+        state12.promptTemplateCategory = category.dataset.promptTemplateCategory || "";
         renderPromptTemplateCategories();
         renderPromptTemplateList();
         return;
       }
       if (categoryCreate) {
-        const input = els14.promptTemplateCategoryPanel?.querySelector("[data-prompt-template-category-new]");
+        const input = els18.promptTemplateCategoryPanel?.querySelector("[data-prompt-template-category-new]");
         void createPromptTemplateCategory(input?.value || "");
         return;
       }
@@ -34784,11 +36184,11 @@
         selectPromptTemplate(card.dataset.promptTemplateId);
       }
     });
-    els14.promptTemplateForm?.addEventListener("submit", (event) => {
+    els18.promptTemplateForm?.addEventListener("submit", (event) => {
       event.preventDefault();
       void savePromptTemplateFromDrawer();
     });
-    els14.promptTemplateRecentDock?.addEventListener("click", (event) => {
+    els18.promptTemplateRecentDock?.addEventListener("click", (event) => {
       const button = event.target?.closest("[data-prompt-template-insert]");
       if (!button) return;
       const template = findPromptTemplateById(button.dataset.promptTemplateInsert);
@@ -34800,8 +36200,8 @@
       if (promptTemplateDrawerIsOpen()) {
         renderPromptTemplateCategories();
         renderPromptTemplateList();
-        if (state10.selectedPromptTemplateId && !els14.promptTemplateDetail?.classList.contains("hidden")) {
-          selectPromptTemplate(state10.selectedPromptTemplateId);
+        if (state12.selectedPromptTemplateId && !els18.promptTemplateDetail?.classList.contains("hidden")) {
+          selectPromptTemplate(state12.selectedPromptTemplateId);
         }
       }
     });
@@ -34900,9 +36300,9 @@
   var PROMPT_SNIPPET_TRIGGER_CHARS = "~\uFF5E\u301C\u223C\u02DC";
   var PROMPT_SNIPPET_BOUNDARY_CHARS = `\uFF0C\u3002,.\uFF1B;\uFF1A:\uFF01\uFF1F!?\u3001\uFF08\uFF09()[]\u3010\u3011"'\u201C\u201D\u2018\u2019`;
   var PROMPT_SNIPPET_TRIGGER_PATTERN = /(^|[\s\n，。,.；;：:！？!?、（）()\[\]【】"'“”‘’])([~～〜∼˜]+)([^\s~～〜∼˜@#，。,.；;：:！？!?、（）()\[\]【】"'“”‘’]*)$/;
-  var bridge14 = getLegacyBridge();
-  var state11 = bridge14.state;
-  var els15 = bridge14.els;
+  var bridge17 = getLegacyBridge();
+  var state13 = bridge17.state;
+  var els19 = bridge17.els;
   var promptSnippetSuggestEl = null;
   var promptSnippetSelectionButtonEl = null;
   var promptSnippetPopoverEl = null;
@@ -34911,42 +36311,42 @@
     chip: null,
     snippetId: null
   };
-  function legacyMethod16(name, ...args) {
+  function legacyMethod19(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
     }
     return method(...args);
   }
-  function escapeHtml8(value) {
-    return legacyMethod16("escapeHtml", value);
+  function escapeHtml9(value) {
+    return legacyMethod19("escapeHtml", value);
   }
   function setStatus12(message, type) {
-    legacyMethod16("setStatus", message, type);
+    legacyMethod19("setStatus", message, type);
   }
-  function getPromptText3() {
-    return legacyMethod16("getPromptText");
+  function getPromptText4() {
+    return legacyMethod19("getPromptText");
   }
   function promptTextFromRange(range) {
-    return legacyMethod16("promptTextFromRange", range);
+    return legacyMethod19("promptTextFromRange", range);
   }
   function rangeIntersectsNode(range, node) {
-    return legacyMethod16("rangeIntersectsNode", range, node);
+    return legacyMethod19("rangeIntersectsNode", range, node);
   }
   function appendPromptText2(text) {
-    legacyMethod16("appendPromptText", text);
+    legacyMethod19("appendPromptText", text);
   }
   function mentionRangeRect(range) {
-    return legacyMethod16("mentionRangeRect", range);
+    return legacyMethod19("mentionRangeRect", range);
   }
   function removePromptGalleryChip(chip) {
-    legacyMethod16("removePromptGalleryChip", chip);
+    legacyMethod19("removePromptGalleryChip", chip);
   }
   function syncPromptAfterChipMutation() {
-    legacyMethod16("syncPromptAfterChipMutation");
+    legacyMethod19("syncPromptAfterChipMutation");
   }
   function setCaretAfterNode(node) {
-    legacyMethod16("setCaretAfterNode", node);
+    legacyMethod19("setCaretAfterNode", node);
   }
   function normalizePromptSnippet(value) {
     if (!value || typeof value !== "object") return null;
@@ -34982,11 +36382,11 @@
       const response = await fetch(PROMPT_SNIPPETS_ENDPOINT);
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || translate("snippets.loadFailed"));
-      state11.promptSnippets = normalizePromptSnippetList(data.snippets);
+      state13.promptSnippets = normalizePromptSnippetList(data.snippets);
       updatePromptSnippetSuggest();
     } catch (error) {
       console.warn(error.message || translate("snippets.loadFailed"));
-      state11.promptSnippets = [];
+      state13.promptSnippets = [];
     }
   }
   function promptSnippetSuggestElement() {
@@ -34994,7 +36394,7 @@
     promptSnippetSuggestEl = document.createElement("div");
     promptSnippetSuggestEl.className = "prompt-snippet-suggest hidden";
     promptSnippetSuggestEl.setAttribute("aria-label", translate("snippets.suggestLabel"));
-    els15.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetSuggestEl);
+    els19.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetSuggestEl);
     return promptSnippetSuggestEl;
   }
   function promptSnippetSelectionButtonElement() {
@@ -35010,7 +36410,7 @@
       event.stopPropagation();
       openPromptSnippetSavePopover();
     });
-    els15.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetSelectionButtonEl);
+    els19.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetSelectionButtonEl);
     return promptSnippetSelectionButtonEl;
   }
   function promptSnippetPopoverElement() {
@@ -35019,13 +36419,13 @@
     promptSnippetPopoverEl.className = "prompt-snippet-popover hidden";
     promptSnippetPopoverEl.setAttribute("role", "dialog");
     promptSnippetPopoverEl.setAttribute("aria-label", translate("snippets.popoverLabel"));
-    els15.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetPopoverEl);
+    els19.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetPopoverEl);
     return promptSnippetPopoverEl;
   }
   function activePromptSnippetMatch() {
     const selection = window.getSelection();
-    if (!selection || !selection.rangeCount || !selection.isCollapsed || !els15.promptEditor) return null;
-    if (!els15.promptEditor.contains(selection.anchorNode)) return null;
+    if (!selection || !selection.rangeCount || !selection.isCollapsed || !els19.promptEditor) return null;
+    if (!els19.promptEditor.contains(selection.anchorNode)) return null;
     const selectionRange = selection.getRangeAt(0);
     let container = selectionRange.startContainer;
     let offset = selectionRange.startOffset;
@@ -35052,7 +36452,7 @@
   }
   function updatePromptSnippetSuggest() {
     const suggest = promptSnippetSuggestElement();
-    if (!suggest || !els15.promptEditor) return;
+    if (!suggest || !els19.promptEditor) return;
     const match = activePromptSnippetMatch();
     if (!match) {
       hidePromptSnippetSuggest2();
@@ -35064,15 +36464,15 @@
       hidePromptSnippetSuggest2();
       return;
     }
-    state11.activePromptSnippetRange = match.range.cloneRange();
+    state13.activePromptSnippetRange = match.range.cloneRange();
     suggest.innerHTML = snippets.map((snippet) => `
-    <button type="button" class="prompt-snippet-option" data-prompt-snippet-id="${escapeHtml8(snippet.id)}">
-      <span class="prompt-snippet-option-tag">~${escapeHtml8(snippet.tag)}</span>
+    <button type="button" class="prompt-snippet-option" data-prompt-snippet-id="${escapeHtml9(snippet.id)}">
+      <span class="prompt-snippet-option-tag">~${escapeHtml9(snippet.tag)}</span>
       <span class="prompt-snippet-option-main">
-        <span>${escapeHtml8(snippet.title)}</span>
-        <small>${escapeHtml8(promptSnippetPreview(snippet.content))}</small>
+        <span>${escapeHtml9(snippet.title)}</span>
+        <small>${escapeHtml9(promptSnippetPreview(snippet.content))}</small>
       </span>
-      <small>${escapeHtml8(snippet.category)}</small>
+      <small>${escapeHtml9(snippet.category)}</small>
     </button>
   `).join("");
     suggest.querySelectorAll("[data-prompt-snippet-id]").forEach((button) => {
@@ -35087,8 +36487,8 @@
   }
   function promptSnippetsForQuery(query) {
     const normalized = String(query || "").trim().toLowerCase();
-    if (!normalized) return state11.promptSnippets.slice();
-    return state11.promptSnippets.filter((snippet) => snippet.tag.toLowerCase().includes(normalized) || snippet.title.toLowerCase().includes(normalized) || snippet.content.toLowerCase().includes(normalized));
+    if (!normalized) return state13.promptSnippets.slice();
+    return state13.promptSnippets.filter((snippet) => snippet.tag.toLowerCase().includes(normalized) || snippet.title.toLowerCase().includes(normalized) || snippet.content.toLowerCase().includes(normalized));
   }
   function promptSnippetPreview(text) {
     const clean = String(text || "").replace(/\s+/g, " ").trim();
@@ -35096,9 +36496,9 @@
   }
   function positionPromptSnippetSuggestAtCaret(match) {
     const suggest = promptSnippetSuggestElement();
-    if (!suggest || !els15.promptEditor || !match?.range) return;
-    const host = els15.promptEditor.closest(".prompt-editor-wrap") || els15.promptEditor;
-    const anchorRect = mentionRangeRect(match.range) || els15.promptEditor.getBoundingClientRect();
+    if (!suggest || !els19.promptEditor || !match?.range) return;
+    const host = els19.promptEditor.closest(".prompt-editor-wrap") || els19.promptEditor;
+    const anchorRect = mentionRangeRect(match.range) || els19.promptEditor.getBoundingClientRect();
     positionPromptPopoverAtAnchor(
       suggest,
       host,
@@ -35114,10 +36514,10 @@
   }
   function insertPromptSnippet(snippet) {
     const normalized = normalizePromptSnippet(snippet);
-    if (!normalized || !els15.promptEditor) return;
+    if (!normalized || !els19.promptEditor) return;
     let match = activePromptSnippetMatch();
-    if (!match?.range && state11.activePromptSnippetRange) {
-      match = { query: "", range: state11.activePromptSnippetRange };
+    if (!match?.range && state13.activePromptSnippetRange) {
+      match = { query: "", range: state13.activePromptSnippetRange };
     }
     let trailingSpace = null;
     if (match?.range) {
@@ -35127,11 +36527,11 @@
       match.range.insertNode(chip);
       chip.after(trailingSpace);
     } else {
-      const currentText = getPromptText3();
+      const currentText = getPromptText4();
       if (currentText && !/\s$/.test(currentText)) appendPromptText2(" ");
-      els15.promptEditor.append(createPromptSnippetChip(normalized));
+      els19.promptEditor.append(createPromptSnippetChip(normalized));
       trailingSpace = document.createTextNode(" ");
-      els15.promptEditor.append(trailingSpace);
+      els19.promptEditor.append(trailingSpace);
     }
     syncPromptAfterChipMutation();
     hidePromptSnippetSuggest2();
@@ -35198,13 +36598,13 @@
     return { snippet, end: tagStart + tag.length };
   }
   function findPromptSnippetById(id) {
-    return state11.promptSnippets.find((snippet) => snippet.id === id) || null;
+    return state13.promptSnippets.find((snippet) => snippet.id === id) || null;
   }
   function findPromptSnippetByTag(tag) {
     const key2 = String(tag || "").replace(/^[~～〜∼˜]+/, "").toLowerCase();
-    return state11.promptSnippets.find((snippet) => snippet.tag.toLowerCase() === key2) || null;
+    return state13.promptSnippets.find((snippet) => snippet.tag.toLowerCase() === key2) || null;
   }
-  function expandPromptSnippets(prompt) {
+  function expandPromptSnippets2(prompt) {
     const text = String(prompt || "");
     let previousSnippetEnd = -1;
     return text.replace(/([~～〜∼˜]+)([^\s~～〜∼˜@#，。,.；;：:！？!?、（）()\[\]【】"'“”‘’]+)/g, (full, _trigger, tag, offset) => {
@@ -35225,9 +36625,9 @@
   }
   function getPromptSelectionForSnippet() {
     const selection = window.getSelection();
-    if (!selection || !selection.rangeCount || selection.isCollapsed || !els15.promptEditor) return null;
+    if (!selection || !selection.rangeCount || selection.isCollapsed || !els19.promptEditor) return null;
     const range = selection.getRangeAt(0);
-    if (!rangeIntersectsNode(range, els15.promptEditor)) return null;
+    if (!rangeIntersectsNode(range, els19.promptEditor)) return null;
     const text = promptTextFromRange(range).replace(/\u00a0/g, " ").trim();
     if (!text || selectionContainsPromptAtomicChip(range)) return null;
     return { range: range.cloneRange(), text };
@@ -35249,8 +36649,8 @@
   function showPromptSnippetSelectionButton(selection) {
     const button = promptSnippetSelectionButtonElement();
     if (!button || !selection?.range) return;
-    state11.promptSnippetSelectionRange = selection.range.cloneRange();
-    state11.promptSnippetSelectionText = selection.text;
+    state13.promptSnippetSelectionRange = selection.range.cloneRange();
+    state13.promptSnippetSelectionText = selection.text;
     const editorRect = promptSnippetVisibleEditorRect();
     const rect = promptSnippetSelectionAnchorRect(selection, editorRect);
     if (!rect || !editorRect) return;
@@ -35280,8 +36680,8 @@
     return visibleRects.length ? visibleRects[visibleRects.length - 1] : promptSnippetFallbackVisibleAnchorRect(editorRect);
   }
   function promptSnippetVisibleEditorRect() {
-    if (!els15.promptEditor) return null;
-    const rect = els15.promptEditor.getBoundingClientRect();
+    if (!els19.promptEditor) return null;
+    const rect = els19.promptEditor.getBoundingClientRect();
     const viewportWidth = window.innerWidth || document.documentElement.clientWidth || rect.right;
     const viewportHeight = window.innerHeight || document.documentElement.clientHeight || rect.bottom;
     return clipRectToBounds(rect, {
@@ -35323,15 +36723,15 @@
     button?.classList.add("hidden");
     button?.style.removeProperty("--prompt-snippet-save-left");
     button?.style.removeProperty("--prompt-snippet-save-top");
-    state11.promptSnippetSelectionRange = null;
-    state11.promptSnippetSelectionText = "";
+    state13.promptSnippetSelectionRange = null;
+    state13.promptSnippetSelectionText = "";
   }
   function openPromptSnippetSavePopover() {
-    if (!state11.promptSnippetSelectionText || !state11.promptSnippetSelectionRange) return;
+    if (!state13.promptSnippetSelectionText || !state13.promptSnippetSelectionRange) return;
     const snippet = {
-      tag: suggestPromptSnippetTag(state11.promptSnippetSelectionText),
+      tag: suggestPromptSnippetTag(state13.promptSnippetSelectionText),
       title: "",
-      content: state11.promptSnippetSelectionText,
+      content: state13.promptSnippetSelectionText,
       category: DEFAULT_PROMPT_SNIPPET_CATEGORY
     };
     renderPromptSnippetForm("save", snippet);
@@ -35346,13 +36746,13 @@
     promptSnippetPopoverState.chip = chip;
     promptSnippetPopoverState.snippetId = snippet.id;
     popover.innerHTML = `
-    <div class="prompt-snippet-popover-title">~${escapeHtml8(snippet.tag)}</div>
-    <div class="prompt-snippet-popover-meta">${escapeHtml8(snippet.title)} \xB7 ${escapeHtml8(snippet.category)}</div>
-    <div class="prompt-snippet-popover-preview">${escapeHtml8(snippet.content)}</div>
+    <div class="prompt-snippet-popover-title">~${escapeHtml9(snippet.tag)}</div>
+    <div class="prompt-snippet-popover-meta">${escapeHtml9(snippet.title)} \xB7 ${escapeHtml9(snippet.category)}</div>
+    <div class="prompt-snippet-popover-preview">${escapeHtml9(snippet.content)}</div>
     <div class="prompt-snippet-popover-actions">
-      <button class="ghost-button text-sm" type="button" data-prompt-snippet-expand>${escapeHtml8(translate("snippets.expand"))}</button>
-      <button class="ghost-button text-sm" type="button" data-prompt-snippet-edit>${escapeHtml8(translate("snippets.edit"))}</button>
-      <button class="ghost-button text-sm" type="button" data-prompt-snippet-close>${escapeHtml8(translate("snippets.close"))}</button>
+      <button class="ghost-button text-sm" type="button" data-prompt-snippet-expand>${escapeHtml9(translate("snippets.expand"))}</button>
+      <button class="ghost-button text-sm" type="button" data-prompt-snippet-edit>${escapeHtml9(translate("snippets.edit"))}</button>
+      <button class="ghost-button text-sm" type="button" data-prompt-snippet-close>${escapeHtml9(translate("snippets.close"))}</button>
     </div>
   `;
     function handlePopoverActionClick(event, action) {
@@ -35374,26 +36774,26 @@
     promptSnippetPopoverState.snippetId = snippet.id || null;
     popover.innerHTML = `
     <form class="prompt-snippet-form">
-      <div class="prompt-snippet-popover-title">${escapeHtml8(mode === "edit" ? translate("snippets.editTitle") : translate("snippets.saveTitle"))}</div>
+      <div class="prompt-snippet-popover-title">${escapeHtml9(mode === "edit" ? translate("snippets.editTitle") : translate("snippets.saveTitle"))}</div>
       <label class="prompt-snippet-field">
-        <span>${escapeHtml8(translate("snippets.shortTag"))}</span>
-        <input class="prompt-snippet-input" type="text" maxlength="24" value="${escapeHtml8(snippet.tag || "")}" data-prompt-snippet-tag>
+        <span>${escapeHtml9(translate("snippets.shortTag"))}</span>
+        <input class="prompt-snippet-input" type="text" maxlength="24" value="${escapeHtml9(snippet.tag || "")}" data-prompt-snippet-tag>
       </label>
       <label class="prompt-snippet-field">
-        <span>${escapeHtml8(translate("snippets.title"))}</span>
-        <input class="prompt-snippet-input" type="text" maxlength="80" value="${escapeHtml8(snippet.title || "")}" placeholder="${escapeHtml8(translate("snippets.titlePlaceholder"))}" data-prompt-snippet-title>
+        <span>${escapeHtml9(translate("snippets.title"))}</span>
+        <input class="prompt-snippet-input" type="text" maxlength="80" value="${escapeHtml9(snippet.title || "")}" placeholder="${escapeHtml9(translate("snippets.titlePlaceholder"))}" data-prompt-snippet-title>
       </label>
       <label class="prompt-snippet-field">
-        <span>${escapeHtml8(translate("snippets.category"))}</span>
-        <input class="prompt-snippet-input" type="text" maxlength="32" value="${escapeHtml8(snippet.category || DEFAULT_PROMPT_SNIPPET_CATEGORY)}" data-prompt-snippet-category>
+        <span>${escapeHtml9(translate("snippets.category"))}</span>
+        <input class="prompt-snippet-input" type="text" maxlength="32" value="${escapeHtml9(snippet.category || DEFAULT_PROMPT_SNIPPET_CATEGORY)}" data-prompt-snippet-category>
       </label>
       <label class="prompt-snippet-field">
-        <span>${escapeHtml8(translate("snippets.content"))}</span>
-        <textarea class="prompt-snippet-input prompt-snippet-textarea" maxlength="4000" data-prompt-snippet-content>${escapeHtml8(snippet.content || "")}</textarea>
+        <span>${escapeHtml9(translate("snippets.content"))}</span>
+        <textarea class="prompt-snippet-input prompt-snippet-textarea" maxlength="4000" data-prompt-snippet-content>${escapeHtml9(snippet.content || "")}</textarea>
       </label>
       <div class="prompt-snippet-popover-actions">
-        <button class="ghost-button text-sm" type="button" data-prompt-snippet-cancel>${escapeHtml8(translate("snippets.cancel"))}</button>
-        <button class="ghost-button text-sm" type="submit">${escapeHtml8(mode === "edit" ? translate("snippets.save") : translate("snippets.saveSelection"))}</button>
+        <button class="ghost-button text-sm" type="button" data-prompt-snippet-cancel>${escapeHtml9(translate("snippets.cancel"))}</button>
+        <button class="ghost-button text-sm" type="submit">${escapeHtml9(mode === "edit" ? translate("snippets.save") : translate("snippets.saveSelection"))}</button>
       </div>
     </form>
   `;
@@ -35423,7 +36823,7 @@
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || translate("snippets.saveFailed"));
-      state11.promptSnippets = normalizePromptSnippetList(data.snippets);
+      state13.promptSnippets = normalizePromptSnippetList(data.snippets);
       const snippet = normalizePromptSnippet(data.snippet);
       if (isEdit && promptSnippetPopoverState.chip) {
         updatePromptSnippetChip(promptSnippetPopoverState.chip, snippet);
@@ -35439,9 +36839,9 @@
     }
   }
   function replacePromptSelectionWithSnippet(snippet) {
-    if (!state11.promptSnippetSelectionRange || !els15.promptEditor) return;
-    const range = state11.promptSnippetSelectionRange;
-    if (!els15.promptEditor.contains(range.commonAncestorContainer)) return;
+    if (!state13.promptSnippetSelectionRange || !els19.promptEditor) return;
+    const range = state13.promptSnippetSelectionRange;
+    if (!els19.promptEditor.contains(range.commonAncestorContainer)) return;
     range.deleteContents();
     const chip = createPromptSnippetChip(snippet);
     const trailingSpace = document.createTextNode(" ");
@@ -35477,7 +36877,7 @@
   }
   function expandPromptSnippetChip(chip) {
     const snippet = promptSnippetFromChip(chip);
-    if (!snippet || !els15.promptEditor?.contains(chip)) return;
+    if (!snippet || !els19.promptEditor?.contains(chip)) return;
     const text = document.createTextNode(snippet.content);
     chip.replaceWith(text);
     closePromptSnippetPopover3();
@@ -35496,14 +36896,14 @@
     positionPromptSnippetPopover(buttonRect);
   }
   function positionPromptSnippetPopoverAtChip(chip) {
-    if (!chip || !els15.promptEditor) return;
+    if (!chip || !els19.promptEditor) return;
     const chipRect = chip.getBoundingClientRect();
     positionPromptSnippetPopover(chipRect);
   }
   function positionPromptSnippetPopover(anchorRect) {
     const popover = promptSnippetPopoverElement();
-    if (!popover || !els15.promptEditor) return;
-    const host = els15.promptEditor.closest(".prompt-editor-wrap") || els15.promptEditor;
+    if (!popover || !els19.promptEditor) return;
+    const host = els19.promptEditor.closest(".prompt-editor-wrap") || els19.promptEditor;
     positionPromptPopoverAtAnchor(
       popover,
       host,
@@ -35528,8 +36928,8 @@
     promptSnippetPopoverState.mode = null;
     promptSnippetPopoverState.chip = null;
     promptSnippetPopoverState.snippetId = null;
-    state11.promptSnippetSelectionRange = null;
-    state11.promptSnippetSelectionText = "";
+    state13.promptSnippetSelectionRange = null;
+    state13.promptSnippetSelectionText = "";
   }
   function hidePromptSnippetSuggest2() {
     const suggest = promptSnippetSuggestElement();
@@ -35540,12 +36940,12 @@
     suggest.style.removeProperty("--prompt-snippet-top");
     suggest.style.removeProperty("--prompt-snippet-width");
     suggest.style.removeProperty("--prompt-popover-max-height");
-    state11.activePromptSnippetRange = null;
+    state13.activePromptSnippetRange = null;
   }
   function handlePromptSnippetDocumentClick(target) {
     if (promptSnippetSuggestEl && !promptSnippetSuggestEl.classList.contains("hidden")) {
       const clickedSuggest = promptSnippetSuggestEl.contains(target);
-      const clickedPromptEditor = els15.promptEditor?.contains(target);
+      const clickedPromptEditor = els19.promptEditor?.contains(target);
       if (!clickedSuggest && !clickedPromptEditor) {
         hidePromptSnippetSuggest2();
       }
@@ -35577,7 +36977,7 @@
       findPromptSnippetRefAt,
       findPromptSnippetById,
       findPromptSnippetByTag,
-      expandPromptSnippets,
+      expandPromptSnippets: expandPromptSnippets2,
       getPromptSelectionForSnippet,
       selectionContainsPromptAtomicChip,
       updatePromptSnippetSelectionButton,
@@ -35897,12 +37297,12 @@
 
   // codex_image/webui/frontend/src/task-card-view.ts
   function createTaskCardView(dependencies) {
-    const { getState: getState2, activeTaskSections: activeTaskSections2, compressTaskImageBlockStates: compressTaskImageBlockStates3, elapsedTimerSpan: elapsedTimerSpan3, escapeHtml: escapeHtml13, formatTaskCardStatus: formatTaskCardStatus3, formatTaskStatus: formatTaskStatus5, queueTaskIdsBySection: queueTaskIdsBySection2, taskApiProviderId: taskApiProviderId3, taskApiProviderLabel: taskApiProviderLabel3, taskCardRetryStateText: taskCardRetryStateText3, taskCompletionTimestampText: taskCompletionTimestampText3, taskCompletionTimestampTitle: taskCompletionTimestampTitle3, taskDurationText: taskDurationText3, taskGroupCount: taskGroupCount3, taskHasUnreadUpdate: taskHasUnreadUpdate2, taskImageBlockStates: taskImageBlockStates3, taskImageStatusCounts: taskImageStatusCounts3, taskInputPreviewUrls: taskInputPreviewUrls3, taskOutputUrls: taskOutputUrls5, taskProgressStartValue: taskProgressStartValue4, taskQueueSection: taskQueueSection2, taskRetryStateText: taskRetryStateText4, taskRuntimeText: taskRuntimeText3, taskThumbnailUrls: taskThumbnailUrls3, timestampMs: timestampMs4, waitingQueueIndex: waitingQueueIndex2, isQueueDispatchPending: isQueueDispatchPending2 } = dependencies;
+    const { getState: getState2, activeTaskSections: activeTaskSections2, compressTaskImageBlockStates: compressTaskImageBlockStates3, elapsedTimerSpan: elapsedTimerSpan3, escapeHtml: escapeHtml14, formatTaskCardStatus: formatTaskCardStatus3, formatTaskStatus: formatTaskStatus5, queueTaskIdsBySection: queueTaskIdsBySection2, taskApiProviderId: taskApiProviderId3, taskApiProviderLabel: taskApiProviderLabel3, taskCardRetryStateText: taskCardRetryStateText3, taskCompletionTimestampText: taskCompletionTimestampText3, taskCompletionTimestampTitle: taskCompletionTimestampTitle3, taskDurationText: taskDurationText3, taskGroupCount: taskGroupCount3, taskHasUnreadUpdate: taskHasUnreadUpdate2, taskImageBlockStates: taskImageBlockStates3, taskImageStatusCounts: taskImageStatusCounts3, taskInputPreviewUrls: taskInputPreviewUrls3, taskOutputUrls: taskOutputUrls5, taskProgressStartValue: taskProgressStartValue4, taskQueueSection: taskQueueSection2, taskRetryStateText: taskRetryStateText4, taskRuntimeText: taskRuntimeText3, taskThumbnailUrls: taskThumbnailUrls3, timestampMs: timestampMs4, waitingQueueIndex: waitingQueueIndex2, isQueueDispatchPending: isQueueDispatchPending2 } = dependencies;
     const TASK_THUMB_OUTER_SPIN_DURATION_MS = 1300;
     const TASK_THUMB_INNER_SPIN_DURATION_MS = 950;
     const TASK_THUMB_INNER_SPIN_OFFSET_MS = 280;
     function expandedTaskGroupHeaderHtml2(group, options = {}) {
-      const groupKey = escapeHtml13(group.key);
+      const groupKey = escapeHtml14(group.key);
       const startExpanded = options.startExpanded !== false;
       return `
     <button
@@ -35911,11 +37311,11 @@
       data-task-group-toggle-key="${groupKey}"
       data-task-group-expanded="true"
       aria-expanded="${startExpanded ? "true" : "false"}"
-      aria-label="${escapeHtml13(formatTranslation("taskGroup.collapse", { label: group.label }))}"
+      aria-label="${escapeHtml14(formatTranslation("taskGroup.collapse", { label: group.label }))}"
     >
       <span class="task-group-label-button">
         <span class="task-group-title">
-          <span class="task-group-label">${escapeHtml13(group.label)}</span>
+          <span class="task-group-label">${escapeHtml14(group.label)}</span>
           <span class="task-group-count-separator" aria-hidden="true">\xB7</span>
           <span class="task-group-count">${taskGroupCount3(group)}</span>
         </span>
@@ -35932,7 +37332,7 @@
   `;
     }
     function renderExpandedTaskGroupBodyShellHtml2(group) {
-      const groupKey = escapeHtml13(group.key);
+      const groupKey = escapeHtml14(group.key);
       return `
     <section class="task-group task-group-expanded" data-task-group="${groupKey}">
       <div class="task-group-items task-group-items-expanded" data-expanded-task-group-items-key="${groupKey}"></div>
@@ -35940,7 +37340,7 @@
   `;
     }
     function renderExpandedTaskGroupShellHtml2(group, options = {}) {
-      const groupKey = escapeHtml13(group.key);
+      const groupKey = escapeHtml14(group.key);
       return `
     <section class="task-group task-group-expanded" data-task-group="${groupKey}">
       ${expandedTaskGroupHeaderHtml2(group, options)}
@@ -35957,7 +37357,7 @@
     <div ${sectionClass} ${sectionData}>
       <div class="task-active-section-title">
         <span class="task-active-section-heading">
-          <span>${escapeHtml13(label)}</span>
+          <span>${escapeHtml14(label)}</span>
           <span class="task-active-section-count-separator" aria-hidden="true">\xB7</span>
           <span class="task-active-section-count">${tasks.length}</span>
         </span>
@@ -35978,7 +37378,7 @@
     }
     function activeTaskGroupHtml2(group) {
       const state24 = getState2();
-      const groupKey = escapeHtml13(group.key);
+      const groupKey = escapeHtml14(group.key);
       const sections = activeTaskSections2(group.tasks || []);
       const dispatchPending = Boolean(isQueueDispatchPending2());
       const collapsed = Boolean(state24.activeTaskGroupCollapsed);
@@ -35987,9 +37387,9 @@
         activeTaskSectionHtml2("waiting", translate("taskGroup.waiting"), sections.waiting),
         !sections.running.length && !sections.waiting.length && dispatchPending ? activeTaskDispatchPendingHtml2() : ""
       ].join("");
-      const activeLabel = escapeHtml13(group.label);
+      const activeLabel = escapeHtml14(group.label);
       const activeCount = group.tasks.length;
-      const toggleLabel = escapeHtml13(formatTranslation(collapsed ? "taskGroup.expand" : "taskGroup.collapse", { label: group.label }));
+      const toggleLabel = escapeHtml14(formatTranslation(collapsed ? "taskGroup.expand" : "taskGroup.collapse", { label: group.label }));
       return `
     <section class="task-group task-group-expanded task-group-active${collapsed ? " task-active-collapsed" : ""}" data-task-group="${groupKey}">
       <button
@@ -36019,7 +37419,7 @@
   `;
     }
     function expandedTaskGroupHtml2(group) {
-      const groupKey = escapeHtml13(group.key);
+      const groupKey = escapeHtml14(group.key);
       return `
     <section class="task-group task-group-expanded" data-task-group="${groupKey}">
       ${expandedTaskGroupHeaderHtml2(group)}
@@ -36045,7 +37445,7 @@
     }
     function taskQueueReorderHintHtml2(waitingCount) {
       if (!taskQueueReorderHintVisible2(waitingCount)) return "";
-      return `<span class="task-queue-reorder-hint">${escapeHtml13(translate("queue.dragWaiting"))}</span>`;
+      return `<span class="task-queue-reorder-hint">${escapeHtml14(translate("queue.dragWaiting"))}</span>`;
     }
     function taskCardSwipeActionLabel2(action) {
       if (action === "archive") return translate("action.archive");
@@ -36062,13 +37462,13 @@
     }
     function taskCardSwipeActionHtml2(action) {
       if (!action) return "";
-      const label = escapeHtml13(taskCardSwipeActionLabel2(action));
-      const title = escapeHtml13(taskCardSwipeActionTitle2(action));
+      const label = escapeHtml14(taskCardSwipeActionLabel2(action));
+      const title = escapeHtml14(taskCardSwipeActionTitle2(action));
       return `<button class="task-card-swipe-action task-card-swipe-${action}" type="button" data-task-card-action="${action}" aria-label="${title}" title="${title}" tabindex="-1" disabled>${label}</button>`;
     }
     function taskCardSwipeActionsHtml2(actions) {
       if (!actions.positive && !actions.negative) return "";
-      const actionGroupLabel = escapeHtml13(translate("taskActions.group"));
+      const actionGroupLabel = escapeHtml14(translate("taskActions.group"));
       return `
       <div class="task-card-swipe-actions" role="group" aria-label="${actionGroupLabel}" aria-hidden="true" inert>
         ${taskCardSwipeActionHtml2(actions.positive)}
@@ -36090,43 +37490,43 @@
       const activeCurrent = active ? ' aria-current="true"' : "";
       const unread = taskHasUnreadUpdate2(task);
       const unreadClass = unread ? " unread" : "";
-      const statusClass = task.status ? ` ${escapeHtml13(task.status)}` : "";
-      const title = escapeHtml13(task.prompt || task.mode || "Untitled");
-      const taskId = escapeHtml13(task.task_id);
+      const statusClass = task.status ? ` ${escapeHtml14(task.status)}` : "";
+      const title = escapeHtml14(task.prompt || task.mode || "Untitled");
+      const taskId = escapeHtml14(task.task_id);
       const showImageSummary = taskImageSummaryVisible2(task);
       const imageBlocks = showImageSummary ? taskImageBlocksHtml2(task) : "";
-      const imageSummary = showImageSummary ? escapeHtml13(taskImageSummaryText2(task)) : "";
+      const imageSummary = showImageSummary ? escapeHtml14(taskImageSummaryText2(task)) : "";
       const imageSummaryHtml = imageSummary ? `<span class="task-image-summary">${imageSummary}</span>` : "";
       const groundingCount = groundingSourceCount(task);
-      const groundingHtml = groundingCount > 0 ? `<span class="task-grounding-badge">${escapeHtml13(formatTranslation("grounding.sourceCount", { count: groundingCount }))}</span>` : "";
+      const groundingHtml = groundingCount > 0 ? `<span class="task-grounding-badge">${escapeHtml14(formatTranslation("grounding.sourceCount", { count: groundingCount }))}</span>` : "";
       const retryFullText = taskRetryStateText4(task);
       const retryText = taskCardRetryStateText3(task) || retryFullText;
       const runningTimerHtml = taskCardRunningTimerHtml2(task, taskId);
       const statusLabel = taskStatusLabelHtml2(task);
       const modelFamilyIcon = taskModelFamilyIconHtml2(task);
       const statusMetaText = retryText ? taskMetaDetailsWithCompletionText2(task) : taskMetaDetailsText3(task);
-      const statusMeta = escapeHtml13(statusMetaText);
+      const statusMeta = escapeHtml14(statusMetaText);
       const taskTime = taskCardCompletionTimeText2(task);
       const runtime = taskCardRuntimeText3(task);
       const runtimeFullText = taskRuntimeText3(task);
       const completionTitle = taskCompletionTimestampTitle3(task);
       const runtimeTitleText = [runtimeFullText, completionTitle].filter(Boolean).join(" \xB7 ");
-      const runtimeTitle = runtimeTitleText ? ` title="${escapeHtml13(runtimeTitleText)}"` : "";
-      const runtimeHtml = runtime ? `<span class="task-runtime" data-task-runtime-id="${taskId}" data-task-completed-at-id="${taskId}"${runtimeTitle}>${escapeHtml13(runtime)}</span>` : "";
+      const runtimeTitle = runtimeTitleText ? ` title="${escapeHtml14(runtimeTitleText)}"` : "";
+      const runtimeHtml = runtime ? `<span class="task-runtime" data-task-runtime-id="${taskId}" data-task-completed-at-id="${taskId}"${runtimeTitle}>${escapeHtml14(runtime)}</span>` : "";
       const topTimeHtml = runningTimerHtml || runtimeHtml;
       const imageRow = showImageSummary ? `
           <span class="task-image-row">
             ${imageBlocks}
-            <span class="task-status-row task-status-inline" aria-label="${escapeHtml13(taskStatusAccessibleLabel3(task))}">
+            <span class="task-status-row task-status-inline" aria-label="${escapeHtml14(taskStatusAccessibleLabel3(task))}">
               ${statusLabel}
               ${modelFamilyIcon}
             </span>
             ${imageSummaryHtml}
           </span>
     ` : "";
-      const retryTitle = retryFullText && retryFullText !== retryText ? ` title="${escapeHtml13(retryFullText)}"` : "";
-      const retryHtml = retryText ? `<span class="task-retry-state" data-task-retry-id="${taskId}"${retryTitle}>${escapeHtml13(retryText)}</span>` : "";
-      const timeHtml = !retryText && taskTime ? `<span class="task-card-time">${escapeHtml13(taskTime)}</span>` : "";
+      const retryTitle = retryFullText && retryFullText !== retryText ? ` title="${escapeHtml14(retryFullText)}"` : "";
+      const retryHtml = retryText ? `<span class="task-retry-state" data-task-retry-id="${taskId}"${retryTitle}>${escapeHtml14(retryText)}</span>` : "";
+      const timeHtml = !retryText && taskTime ? `<span class="task-card-time">${escapeHtml14(taskTime)}</span>` : "";
       const detailRightHtml = retryHtml || timeHtml;
       const detailRowClass = detailRightHtml ? "task-detail-row" : "task-detail-row task-detail-row-meta-only";
       const detailRow = statusMeta || detailRightHtml ? `
@@ -36140,10 +37540,10 @@
       const batchSelectedClass = batchSelected ? " batch-selected" : "";
       const queueIds = queueTaskIdsBySection2();
       const queueSection = taskQueueSection2(task, queueIds);
-      const queueClass = queueSection ? ` queue-${escapeHtml13(queueSection)}` : "";
+      const queueClass = queueSection ? ` queue-${escapeHtml14(queueSection)}` : "";
       const waitingIndexValue = waitingQueueIndex2(task.task_id, queueIds);
       const queueReorderable = queueSection === "waiting" && waitingIndexValue >= 0 && (state24.queue.waiting || []).length > 1;
-      const queueReorderDescription = queueReorderable ? escapeHtml13(translate("queue.dragWaiting")) : "";
+      const queueReorderDescription = queueReorderable ? escapeHtml14(translate("queue.dragWaiting")) : "";
       const queueReorderData = queueReorderable ? ` data-queue-reorderable="true" aria-description="${queueReorderDescription}"` : "";
       const queueTaskData = queueSection === "waiting" ? ` data-queue-task-id="${taskId}"${queueReorderData}` : "";
       const swipeActions = taskCardSwipeActionsForState(
@@ -36153,19 +37553,19 @@
       );
       const swipeEnabled = Boolean(swipeActions.positive || swipeActions.negative);
       const swipeActionsHtml = taskCardSwipeActionsHtml2(swipeActions);
-      const swipeKeyboardShortcuts = escapeHtml13(taskCardSwipeKeyboardShortcuts2(swipeActions, queueReorderable));
+      const swipeKeyboardShortcuts = escapeHtml14(taskCardSwipeKeyboardShortcuts2(swipeActions, queueReorderable));
       const batchSelect = state24.batchMode ? `
-      <button class="task-select-button" type="button" role="checkbox" data-batch-select-task-id="${taskId}" aria-checked="${batchSelected ? "true" : "false"}" aria-label="${escapeHtml13(translate("taskList.selectSession"))}">
+      <button class="task-select-button" type="button" role="checkbox" data-batch-select-task-id="${taskId}" aria-checked="${batchSelected ? "true" : "false"}" aria-label="${escapeHtml14(translate("taskList.selectSession"))}">
         <span></span>
       </button>
     ` : "";
-      const unreadDot = unread ? `<span class="task-unread-dot" aria-label="${escapeHtml13(translate("taskList.unreadUpdate"))}"></span>` : "";
-      const activeLabel = escapeHtml13(translate("taskList.viewing"));
+      const unreadDot = unread ? `<span class="task-unread-dot" aria-label="${escapeHtml14(translate("taskList.unreadUpdate"))}"></span>` : "";
+      const activeLabel = escapeHtml14(translate("taskList.viewing"));
       return `
-    <div class="task-card${active}${unreadClass}${statusClass}${batchClass}${batchSelectedClass}${queueClass}" role="button" tabindex="0" data-task-id="${taskId}" data-task-unread="${unread ? "true" : "false"}" data-task-swipe-enabled="${swipeEnabled ? "true" : "false"}" data-task-swipe-positive-action="${escapeHtml13(swipeActions.positive || "")}" data-task-swipe-negative-action="${escapeHtml13(swipeActions.negative || "")}" data-active-label="${activeLabel}" aria-keyshortcuts="${swipeKeyboardShortcuts}"${activeCurrent}${queueTaskData}>
+    <div class="task-card${active}${unreadClass}${statusClass}${batchClass}${batchSelectedClass}${queueClass}" role="button" tabindex="0" data-task-id="${taskId}" data-task-unread="${unread ? "true" : "false"}" data-task-swipe-enabled="${swipeEnabled ? "true" : "false"}" data-task-swipe-positive-action="${escapeHtml14(swipeActions.positive || "")}" data-task-swipe-negative-action="${escapeHtml14(swipeActions.negative || "")}" data-active-label="${activeLabel}" aria-keyshortcuts="${swipeKeyboardShortcuts}"${activeCurrent}${queueTaskData}>
       ${swipeActionsHtml}
       <div class="task-card-swipe-surface">
-        <button type="button" class="task-touch-menu ghost-button" data-task-context-trigger aria-label="${escapeHtml13(translate("mobile.taskActions"))}" aria-haspopup="menu">\xB7\xB7\xB7</button>
+        <button type="button" class="task-touch-menu ghost-button" data-task-context-trigger aria-label="${escapeHtml14(translate("mobile.taskActions"))}" aria-haspopup="menu">\xB7\xB7\xB7</button>
         ${batchSelect}
         ${image}
         <div class="task-info">
@@ -36195,7 +37595,7 @@
       if (!group?.key || loadedCount >= totalCount) return "";
       const loading = String(state24.taskSidebarGroupLoading || "") === String(group.key);
       const failed = String(state24.taskSidebarGroupLoadError || "") === String(group.key);
-      const groupKey = escapeHtml13(group.key);
+      const groupKey = escapeHtml14(group.key);
       if (loading) {
         return `
       <div
@@ -36214,7 +37614,7 @@
         class="ghost-button text-sm task-group-load-more task-group-load-more-error"
         type="button"
         data-load-more-task-group="${groupKey}"
-      >${escapeHtml13(translate("taskGroup.loadFailedRetry"))}</button>
+      >${escapeHtml14(translate("taskGroup.loadFailedRetry"))}</button>
     `;
       }
       return `
@@ -36246,55 +37646,55 @@
       const loading = taskThumbShowsLoading2(task);
       const outputImageUrl = outputThumbnailUrl || outputUrl || (!loading ? task.preview_url : "");
       const imageUrl = outputImageUrl || inputPreviewUrl || task.preview_url;
-      const safeClassName = escapeHtml13(className);
+      const safeClassName = escapeHtml14(className);
       const loadingSpinner = loading ? `<span class="task-thumb-stack-spinner" aria-hidden="true"${taskThumbSpinnerStyle2(task)}></span>` : "";
       if (outputImageUrl && inputPreviewUrl && outputImageUrl !== inputPreviewUrl) {
-        const imageToImageLabel = escapeHtml13(translate("taskCard.imageToImageThumb"));
+        const imageToImageLabel = escapeHtml14(translate("taskCard.imageToImageThumb"));
         return `
       <div class="${safeClassName} task-thumb-stack" aria-label="${imageToImageLabel}">
-        <img class="task-thumb-output" src="${escapeHtml13(outputImageUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
+        <img class="task-thumb-output" src="${escapeHtml14(outputImageUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
         <span class="task-thumb-reference-badge" aria-hidden="true">
-          <img class="task-thumb-reference" src="${escapeHtml13(inputPreviewUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
+          <img class="task-thumb-reference" src="${escapeHtml14(inputPreviewUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
         </span>
         ${loadingSpinner}
       </div>
     `;
       }
       if (inputPreviewUrl && loading) {
-        const imageToImageLabel = escapeHtml13(translate("taskCard.imageToImageThumb"));
+        const imageToImageLabel = escapeHtml14(translate("taskCard.imageToImageThumb"));
         return `
       <div class="${safeClassName} task-thumb-single task-thumb-loading-reference" aria-label="${imageToImageLabel}">
-        <img class="task-thumb-single-image" src="${escapeHtml13(inputPreviewUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
+        <img class="task-thumb-single-image" src="${escapeHtml14(inputPreviewUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
         ${loadingSpinner}
       </div>
     `;
       }
       if (imageUrl) {
-        const thumbnailLabel = escapeHtml13(translate(inputPreviewUrl ? "taskCard.imageToImageThumb" : "taskCard.textToImageThumb"));
+        const thumbnailLabel = escapeHtml14(translate(inputPreviewUrl ? "taskCard.imageToImageThumb" : "taskCard.textToImageThumb"));
         return `
       <div class="${safeClassName} task-thumb-single" aria-label="${thumbnailLabel}">
-        <img class="task-thumb-single-image" src="${escapeHtml13(imageUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
+        <img class="task-thumb-single-image" src="${escapeHtml14(imageUrl)}" alt="" loading="lazy" decoding="async" draggable="false">
       </div>
     `;
       }
       if (taskWasCancelled(task)) {
-        return `<div class="${safeClassName} failed-thumb task-cancelled-thumb" aria-label="${escapeHtml13(translate("queue.runningCancelled"))}"><span>\xD7</span></div>`;
+        return `<div class="${safeClassName} failed-thumb task-cancelled-thumb" aria-label="${escapeHtml14(translate("queue.runningCancelled"))}"><span>\xD7</span></div>`;
       }
       if (task.status === "failed") {
-        return `<div class="${safeClassName} failed-thumb" aria-label="${escapeHtml13(translate("taskCard.failedThumb"))}"><span>!</span></div>`;
+        return `<div class="${safeClassName} failed-thumb" aria-label="${escapeHtml14(translate("taskCard.failedThumb"))}"><span>!</span></div>`;
       }
       return `<div class="${safeClassName} running-thumb"><span${taskThumbSpinnerStyle2(task)}></span></div>`;
     }
     function taskStatusLabelHtml2(task) {
-      const label = escapeHtml13(formatTaskCardStatus3(task) || translate("taskStatus.unknown"));
-      const taskId = escapeHtml13(task?.task_id || "");
+      const label = escapeHtml14(formatTaskCardStatus3(task) || translate("taskStatus.unknown"));
+      const taskId = escapeHtml14(task?.task_id || "");
       return `<span class="task-status-label" data-task-status-id="${taskId}">${label}</span>`;
     }
     function taskModelFamilyIconHtml2(task) {
       const state24 = getState2();
       const familyId = taskModelFamilyId(task, state24.generationCatalog);
       const modelName = taskModelDisplayName(task, state24.generationCatalog);
-      return `<span class="task-model-family-icon task-model-family-icon-${familyId}" title="${escapeHtml13(modelName)}">${modelFamilyBrandMarkHtml(familyId, "task-model-family-brand-mark")}</span>`;
+      return `<span class="task-model-family-icon task-model-family-icon-${familyId}" title="${escapeHtml14(modelName)}">${modelFamilyBrandMarkHtml(familyId, "task-model-family-brand-mark")}</span>`;
     }
     function taskStatusAccessibleLabel3(task) {
       const state24 = getState2();
@@ -36320,7 +37720,7 @@
     }
     function taskCardElapsedLineHtml2(key2, values, elapsedHtml) {
       const marker = "__TASK_CARD_ELAPSED_TIMER__";
-      return formatTranslation(key2, { ...values, elapsed: marker }).split(marker).map((part) => escapeHtml13(part)).join(elapsedHtml);
+      return formatTranslation(key2, { ...values, elapsed: marker }).split(marker).map((part) => escapeHtml14(part)).join(elapsedHtml);
     }
     function taskCardRunningTimerHtml2(task, taskId) {
       if (!["running", "cancelling"].includes(String(task?.status || ""))) return "";
@@ -36658,7 +38058,7 @@
 
   // codex_image/webui/frontend/src/task-list-viewport.ts
   function createTaskListViewport(dependencies) {
-    const { getState: getState2, els: els29, consumeLatestTaskNavigationScrollAnchor: consumeLatestTaskNavigationScrollAnchor3, expandedTaskGroupHeaderHtml: expandedTaskGroupHeaderHtml2, scheduleLatestTaskNavigationRefresh: scheduleLatestTaskNavigationRefresh3, scheduleSidebarTaskGroupAutoLoad: scheduleSidebarTaskGroupAutoLoad3, taskCardHtml: taskCardHtml2, taskGroupCount: taskGroupCount3, taskGroupLoadMoreHtml: taskGroupLoadMoreHtml2, updateTaskElapsedDisplays: updateTaskElapsedDisplays3, cancelActiveTaskQueueReorder: cancelActiveTaskQueueReorder2, consumeExpansionAnimation } = dependencies;
+    const { getState: getState2, els: els30, consumeLatestTaskNavigationScrollAnchor: consumeLatestTaskNavigationScrollAnchor3, expandedTaskGroupHeaderHtml: expandedTaskGroupHeaderHtml2, scheduleLatestTaskNavigationRefresh: scheduleLatestTaskNavigationRefresh3, scheduleSidebarTaskGroupAutoLoad: scheduleSidebarTaskGroupAutoLoad3, taskCardHtml: taskCardHtml2, taskGroupCount: taskGroupCount3, taskGroupLoadMoreHtml: taskGroupLoadMoreHtml2, updateTaskElapsedDisplays: updateTaskElapsedDisplays3, cancelActiveTaskQueueReorder: cancelActiveTaskQueueReorder2, consumeExpansionAnimation } = dependencies;
     let expandedTaskGroupRenderToken = 0;
     let deferredActiveTaskHtml = null;
     const pendingScrollRestorations = /* @__PURE__ */ new WeakMap();
@@ -36667,12 +38067,12 @@
     const EXPANDED_TASK_GROUP_ANIMATION_FALLBACK_MS = 320;
     function captureTaskListScrollAnchors2() {
       const historyAnchor = captureTaskListScrollAnchor2(
-        els29.sidebarContent || els29.taskHistoryShell || els29.taskList,
-        els29.taskList,
+        els30.sidebarContent || els30.taskHistoryShell || els30.taskList,
+        els30.taskList,
         { retryMissingTask: true }
       );
       return [
-        captureTaskListScrollAnchor2(els29.taskActiveList, els29.taskActiveList),
+        captureTaskListScrollAnchor2(els30.taskActiveList, els30.taskActiveList),
         consumeLatestTaskNavigationScrollAnchor3(historyAnchor)
       ].filter((anchor) => Boolean(anchor));
     }
@@ -36734,9 +38134,9 @@
       restore();
     }
     function applyActiveTaskGroupHtml2(activeHtml) {
-      if (!els29.taskActiveList) return;
-      els29.taskActiveList.innerHTML = activeHtml;
-      els29.taskActiveList.classList.toggle("hidden", !activeHtml);
+      if (!els30.taskActiveList) return;
+      els30.taskActiveList.innerHTML = activeHtml;
+      els30.taskActiveList.classList.toggle("hidden", !activeHtml);
     }
     function draggedTaskStillWaiting2() {
       const state24 = getState2();
@@ -36747,7 +38147,7 @@
     }
     function renderActiveTaskGroup2(activeHtml) {
       const state24 = getState2();
-      if (!els29.taskActiveList) return;
+      if (!els30.taskActiveList) return;
       if (state24.queueDragTaskId && draggedTaskStillWaiting2()) {
         deferredActiveTaskHtml = activeHtml;
         return;
@@ -36763,7 +38163,7 @@
       if (state24.queueDragTaskId || deferredActiveTaskHtml === null) return false;
       const activeHtml = deferredActiveTaskHtml;
       deferredActiveTaskHtml = null;
-      const anchor = captureTaskListScrollAnchor2(els29.taskActiveList, els29.taskActiveList);
+      const anchor = captureTaskListScrollAnchor2(els30.taskActiveList, els30.taskActiveList);
       applyActiveTaskGroupHtml2(activeHtml);
       restoreTaskListScrollAnchor2(anchor);
       updateTaskElapsedDisplays3();
@@ -36776,10 +38176,10 @@
     }
     function expandedTaskGroupBodyElements2(groupKey) {
       const escapedGroupKey = cssEscape(groupKey);
-      const body = els29.taskList?.querySelector(
+      const body = els30.taskList?.querySelector(
         `.task-group-items-expanded[data-expanded-task-group-items-key="${escapedGroupKey}"]`
       );
-      const headerButton = els29.taskHistoryCurrentAnchor?.querySelector(
+      const headerButton = els30.taskHistoryCurrentAnchor?.querySelector(
         `.task-group-header-split[data-task-group-toggle-key="${escapedGroupKey}"]`
       );
       return { body, headerButton };
@@ -36822,14 +38222,14 @@
       fallbackTimerId = window.setTimeout(finalize, EXPANDED_TASK_GROUP_ANIMATION_FALLBACK_MS);
     }
     function expandedTaskGroupItemsContainer2(groupKey) {
-      if (!els29.taskList) return null;
-      return els29.taskList.querySelector(
+      if (!els30.taskList) return null;
+      return els30.taskList.querySelector(
         `.task-group-items-expanded[data-expanded-task-group-items-key="${cssEscape(groupKey)}"]`
       );
     }
     function updateExpandedTaskGroupCount2(group) {
-      if (!group || !els29.taskHistoryCurrentAnchor) return;
-      const count = els29.taskHistoryCurrentAnchor.querySelector(".task-group-count");
+      if (!group || !els30.taskHistoryCurrentAnchor) return;
+      const count = els30.taskHistoryCurrentAnchor.querySelector(".task-group-count");
       if (count) count.textContent = String(taskGroupCount3(group));
     }
     function appendExpandedTaskGroupPage2(group, requestedGroupKey, activeGroupKey = null) {
@@ -36901,10 +38301,10 @@
       requestAnimationFrame(renderChunk);
     }
     function renderExpandedTaskGroupHeader2(group, options = {}) {
-      if (!els29.taskHistoryCurrentAnchor) return;
+      if (!els30.taskHistoryCurrentAnchor) return;
       const html = group ? expandedTaskGroupHeaderHtml2(group, options) : "";
-      els29.taskHistoryCurrentAnchor.innerHTML = html;
-      els29.taskHistoryCurrentAnchor.classList.toggle("hidden", !html);
+      els30.taskHistoryCurrentAnchor.innerHTML = html;
+      els30.taskHistoryCurrentAnchor.classList.toggle("hidden", !html);
     }
     function invalidateTaskGroupRender2() {
       expandedTaskGroupRenderToken += 1;
@@ -36913,98 +38313,98 @@
   }
 
   // codex_image/webui/frontend/src/task-list-render.ts
-  var bridge15 = getLegacyBridge();
-  var state12 = bridge15.state;
-  var els16 = bridge15.els;
-  function legacyMethod17(name, ...args) {
+  var bridge18 = getLegacyBridge();
+  var state14 = bridge18.state;
+  var els20 = bridge18.els;
+  function legacyMethod20(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
     }
     return method(...args);
   }
-  function escapeHtml9(...args) {
-    return legacyMethod17("escapeHtml", ...args);
+  function escapeHtml10(...args) {
+    return legacyMethod20("escapeHtml", ...args);
   }
   function updateDocumentTitle2(...args) {
-    return legacyMethod17("updateDocumentTitle", ...args);
+    return legacyMethod20("updateDocumentTitle", ...args);
   }
   function isTaskArchived(...args) {
-    return legacyMethod17("isTaskArchived", ...args);
+    return legacyMethod20("isTaskArchived", ...args);
   }
   function taskArchived(...args) {
-    return legacyMethod17("taskArchived", ...args);
+    return legacyMethod20("taskArchived", ...args);
   }
   function renderBatchToolbar(...args) {
-    return legacyMethod17("renderBatchToolbar", ...args);
+    return legacyMethod20("renderBatchToolbar", ...args);
   }
   function updateTaskElapsedDisplays2(...args) {
-    return legacyMethod17("updateTaskElapsedDisplays", ...args);
+    return legacyMethod20("updateTaskElapsedDisplays", ...args);
   }
   function taskBackendLabel2(...args) {
-    return legacyMethod17("taskBackendLabel", ...args);
+    return legacyMethod20("taskBackendLabel", ...args);
   }
   function taskApiProviderId2(...args) {
-    return legacyMethod17("taskApiProviderId", ...args);
+    return legacyMethod20("taskApiProviderId", ...args);
   }
   function taskApiProviderLabel2(...args) {
-    return legacyMethod17("taskApiProviderLabel", ...args);
+    return legacyMethod20("taskApiProviderLabel", ...args);
   }
   function formatTaskCardStatus2(...args) {
-    return legacyMethod17("formatTaskCardStatus", ...args);
+    return legacyMethod20("formatTaskCardStatus", ...args);
   }
   function formatTaskStatus3(...args) {
-    return legacyMethod17("formatTaskStatus", ...args);
+    return legacyMethod20("formatTaskStatus", ...args);
   }
   function ensureExpandedTaskGroupKey(...args) {
-    return legacyMethod17("ensureExpandedTaskGroupKey", ...args);
+    return legacyMethod20("ensureExpandedTaskGroupKey", ...args);
   }
   function renderTaskHistoryAnchors(...args) {
-    return legacyMethod17("renderTaskHistoryAnchors", ...args);
+    return legacyMethod20("renderTaskHistoryAnchors", ...args);
   }
   function scrollExpandedTaskGroupToTop(...args) {
-    return legacyMethod17("scrollExpandedTaskGroupToTop", ...args);
+    return legacyMethod20("scrollExpandedTaskGroupToTop", ...args);
   }
   function captureTaskHistoryLayout(...args) {
-    return legacyMethod17("captureTaskHistoryLayout", ...args);
+    return legacyMethod20("captureTaskHistoryLayout", ...args);
   }
   function animateTaskHistoryLayout(...args) {
-    return legacyMethod17("animateTaskHistoryLayout", ...args);
+    return legacyMethod20("animateTaskHistoryLayout", ...args);
   }
   function scheduleLatestTaskNavigationRefresh(...args) {
-    return legacyMethod17("scheduleLatestTaskNavigationRefresh", ...args);
+    return legacyMethod20("scheduleLatestTaskNavigationRefresh", ...args);
   }
   function scheduleSidebarTaskGroupAutoLoad(...args) {
     const method = getLegacyBridge().methods.scheduleSidebarTaskGroupAutoLoad;
     return typeof method === "function" ? method(...args) : void 0;
   }
   function consumeLatestTaskNavigationScrollAnchor(...args) {
-    return legacyMethod17("consumeLatestTaskNavigationScrollAnchor", ...args);
+    return legacyMethod20("consumeLatestTaskNavigationScrollAnchor", ...args);
   }
   function rememberLatestTaskNavigationBeforeRender(...args) {
-    return legacyMethod17("rememberLatestTaskNavigationBeforeRender", ...args);
+    return legacyMethod20("rememberLatestTaskNavigationBeforeRender", ...args);
   }
-  var taskRatio2 = (...args) => legacyMethod17("taskRatio", ...args);
-  var taskOrientation2 = (...args) => legacyMethod17("taskOrientation", ...args);
-  var taskPromptFidelity2 = (...args) => legacyMethod17("taskPromptFidelity", ...args);
-  var taskResolution2 = (...args) => legacyMethod17("taskResolution", ...args);
-  var taskInputPreviewUrls2 = (...args) => legacyMethod17("taskInputPreviewUrls", ...args);
-  var taskThumbnailUrls2 = (...args) => legacyMethod17("taskThumbnailUrls", ...args);
-  var taskOutputUrls3 = (...args) => legacyMethod17("taskOutputUrls", ...args);
-  var taskImageBlockStates2 = (...args) => legacyMethod17("taskImageBlockStates", ...args);
-  var compressTaskImageBlockStates2 = (...args) => legacyMethod17("compressTaskImageBlockStates", ...args);
-  var taskImageStatusCounts2 = (...args) => legacyMethod17("taskImageStatusCounts", ...args);
-  var taskRetryStateText3 = (...args) => legacyMethod17("taskRetryStateText", ...args);
-  var taskCardRetryStateText2 = (...args) => legacyMethod17("taskCardRetryStateText", ...args);
-  var taskDurationText2 = (...args) => legacyMethod17("taskDurationText", ...args);
-  var taskRuntimeText2 = (...args) => legacyMethod17("taskRuntimeText", ...args);
-  var taskProgressStartValue3 = (...args) => legacyMethod17("taskProgressStartValue", ...args);
-  var elapsedTimerSpan2 = (...args) => legacyMethod17("elapsedTimerSpan", ...args);
-  var taskCompletionTimestampText2 = (...args) => legacyMethod17("taskCompletionTimestampText", ...args);
-  var taskCompletionTimestampTitle2 = (...args) => legacyMethod17("taskCompletionTimestampTitle", ...args);
-  var timestampMs3 = (...args) => legacyMethod17("timestampMs", ...args);
+  var taskRatio2 = (...args) => legacyMethod20("taskRatio", ...args);
+  var taskOrientation2 = (...args) => legacyMethod20("taskOrientation", ...args);
+  var taskPromptFidelity2 = (...args) => legacyMethod20("taskPromptFidelity", ...args);
+  var taskResolution2 = (...args) => legacyMethod20("taskResolution", ...args);
+  var taskInputPreviewUrls2 = (...args) => legacyMethod20("taskInputPreviewUrls", ...args);
+  var taskThumbnailUrls2 = (...args) => legacyMethod20("taskThumbnailUrls", ...args);
+  var taskOutputUrls3 = (...args) => legacyMethod20("taskOutputUrls", ...args);
+  var taskImageBlockStates2 = (...args) => legacyMethod20("taskImageBlockStates", ...args);
+  var compressTaskImageBlockStates2 = (...args) => legacyMethod20("compressTaskImageBlockStates", ...args);
+  var taskImageStatusCounts2 = (...args) => legacyMethod20("taskImageStatusCounts", ...args);
+  var taskRetryStateText3 = (...args) => legacyMethod20("taskRetryStateText", ...args);
+  var taskCardRetryStateText2 = (...args) => legacyMethod20("taskCardRetryStateText", ...args);
+  var taskDurationText2 = (...args) => legacyMethod20("taskDurationText", ...args);
+  var taskRuntimeText2 = (...args) => legacyMethod20("taskRuntimeText", ...args);
+  var taskProgressStartValue3 = (...args) => legacyMethod20("taskProgressStartValue", ...args);
+  var elapsedTimerSpan2 = (...args) => legacyMethod20("elapsedTimerSpan", ...args);
+  var taskCompletionTimestampText2 = (...args) => legacyMethod20("taskCompletionTimestampText", ...args);
+  var taskCompletionTimestampTitle2 = (...args) => legacyMethod20("taskCompletionTimestampTitle", ...args);
+  var timestampMs3 = (...args) => legacyMethod20("timestampMs", ...args);
   var { taskAnchorLayout, taskSearchHistoryResultMatches, taskMatchesSearch, taskMatchesFilters, activeTaskSections, activeTaskGroup, taskQueueSection, waitingQueueIndex, taskHasUnreadUpdate, taskHasViewableUpdate: taskHasViewableUpdate2, taskHistoryGroups, isAlwaysVisibleTask, queueTaskIdsBySection, activeTaskOrderIndex, activeTasksForGroup, taskHistoryActivityTimestamp, taskDateBucket, taskGroupCount, taskListRenderKey, activeQueueTaskListRenderKey } = createTaskListModel({
-    getState: () => ({ activeTaskGroupCollapsed: state12.activeTaskGroupCollapsed, batchMode: state12.batchMode, batchSelectedTaskIds: state12.batchSelectedTaskIds, expandedTaskGroupKey: state12.expandedTaskGroupKey, historyTaskReveal: state12.historyTaskReveal, queue: state12.queue, selectedTaskId: state12.selectedTaskId, taskSearchHistoryResultIds: state12.taskSearchHistoryResultIds, taskSearchHistoryResultQuery: state12.taskSearchHistoryResultQuery, taskSidebarGroupCounts: state12.taskSidebarGroupCounts, tasks: state12.tasks }),
+    getState: () => ({ activeTaskGroupCollapsed: state14.activeTaskGroupCollapsed, batchMode: state14.batchMode, batchSelectedTaskIds: state14.batchSelectedTaskIds, expandedTaskGroupKey: state14.expandedTaskGroupKey, historyTaskReveal: state14.historyTaskReveal, queue: state14.queue, selectedTaskId: state14.selectedTaskId, taskSearchHistoryResultIds: state14.taskSearchHistoryResultIds, taskSearchHistoryResultQuery: state14.taskSearchHistoryResultQuery, taskSidebarGroupCounts: state14.taskSidebarGroupCounts, tasks: state14.tasks }),
     taskArchived: (...args) => taskArchived(...args),
     taskBackendLabel: (...args) => taskBackendLabel2(...args),
     taskFilterValues: (...args) => taskFilterValues(...args),
@@ -37016,11 +38416,11 @@
     timestampMs: (...args) => timestampMs3(...args)
   });
   var { expandedTaskGroupHeaderHtml, renderExpandedTaskGroupBodyShellHtml, renderExpandedTaskGroupShellHtml, activeTaskSectionHtml, activeTaskDispatchPendingHtml, activeTaskGroupHtml, expandedTaskGroupHtml, taskGroupHtml, taskGroupButtonLabel, taskQueueReorderHintVisible, taskQueueReorderHintHtml, taskCardSwipeActionLabel, taskCardSwipeActionTitle, taskCardSwipeActionHtml, taskCardSwipeActionsHtml, taskCardSwipeKeyboardShortcuts, taskCardHtml, taskGroupLoadMoreHtml, taskThumbShowsLoading, taskThumbSpinnerStyle, taskThumbHtml, taskStatusLabelHtml, taskModelFamilyIconHtml, taskStatusAccessibleLabel: taskStatusAccessibleLabel2, taskMetaDetailsText: taskMetaDetailsText2, taskMetaDetailsWithCompletionText, taskCardCompletionTimeText, taskCardElapsedLineHtml, taskCardRunningTimerHtml, taskCardProviderLabel, taskCardRuntimeText: taskCardRuntimeText2, taskImageBlocksHtml, taskImageSummaryText, taskImageSummaryVisible, taskMetaText } = createTaskCardView({
-    getState: () => ({ activeTaskGroupCollapsed: state12.activeTaskGroupCollapsed, batchMode: state12.batchMode, batchSelectedTaskIds: state12.batchSelectedTaskIds, generationCatalog: state12.generationCatalog, queue: state12.queue, selectedTaskId: state12.selectedTaskId, taskSidebarGroupLoadError: state12.taskSidebarGroupLoadError, taskSidebarGroupLoadedCounts: state12.taskSidebarGroupLoadedCounts, taskSidebarGroupLoading: state12.taskSidebarGroupLoading }),
+    getState: () => ({ activeTaskGroupCollapsed: state14.activeTaskGroupCollapsed, batchMode: state14.batchMode, batchSelectedTaskIds: state14.batchSelectedTaskIds, generationCatalog: state14.generationCatalog, queue: state14.queue, selectedTaskId: state14.selectedTaskId, taskSidebarGroupLoadError: state14.taskSidebarGroupLoadError, taskSidebarGroupLoadedCounts: state14.taskSidebarGroupLoadedCounts, taskSidebarGroupLoading: state14.taskSidebarGroupLoading }),
     activeTaskSections: (...args) => activeTaskSections(...args),
     compressTaskImageBlockStates: (...args) => compressTaskImageBlockStates2(...args),
     elapsedTimerSpan: (...args) => elapsedTimerSpan2(...args),
-    escapeHtml: (...args) => escapeHtml9(...args),
+    escapeHtml: (...args) => escapeHtml10(...args),
     formatTaskCardStatus: (...args) => formatTaskCardStatus2(...args),
     formatTaskStatus: (...args) => formatTaskStatus3(...args),
     queueTaskIdsBySection: (...args) => queueTaskIdsBySection(...args),
@@ -37043,11 +38443,11 @@
     taskThumbnailUrls: (...args) => taskThumbnailUrls2(...args),
     timestampMs: (...args) => timestampMs3(...args),
     waitingQueueIndex: (...args) => waitingQueueIndex(...args),
-    isQueueDispatchPending: () => legacyMethod17("isQueueDispatchPending")
+    isQueueDispatchPending: () => legacyMethod20("isQueueDispatchPending")
   });
   var { captureTaskListScrollAnchors, captureTaskListScrollAnchor, restoreTaskListScrollAnchors, restoreTaskListScrollAnchor, applyActiveTaskGroupHtml, draggedTaskStillWaiting, renderActiveTaskGroup, flushDeferredActiveTaskGroupRender, discardDeferredActiveTaskGroupRender, expandedTaskGroupBodyElements, finalizeExpandedTaskGroupBody, animateExpandedTaskGroupBody, expandedTaskGroupItemsContainer, updateExpandedTaskGroupCount, appendExpandedTaskGroupPage, scheduleExpandedTaskGroupItemsRender, renderExpandedTaskGroupHeader, invalidateTaskGroupRender } = createTaskListViewport({
-    getState: () => ({ queue: state12.queue, queueDragTaskId: state12.queueDragTaskId }),
-    els: { taskHistoryShell: els16.taskHistoryShell, sidebarContent: els16.sidebarContent, taskActiveList: els16.taskActiveList, taskList: els16.taskList, taskHistoryCurrentAnchor: els16.taskHistoryCurrentAnchor },
+    getState: () => ({ queue: state14.queue, queueDragTaskId: state14.queueDragTaskId }),
+    els: { taskHistoryShell: els20.taskHistoryShell, sidebarContent: els20.sidebarContent, taskActiveList: els20.taskActiveList, taskList: els20.taskList, taskHistoryCurrentAnchor: els20.taskHistoryCurrentAnchor },
     consumeLatestTaskNavigationScrollAnchor: (...args) => consumeLatestTaskNavigationScrollAnchor(...args),
     expandedTaskGroupHeaderHtml: (...args) => expandedTaskGroupHeaderHtml(...args),
     scheduleLatestTaskNavigationRefresh: (...args) => scheduleLatestTaskNavigationRefresh(...args),
@@ -37058,8 +38458,8 @@
     updateTaskElapsedDisplays: (...args) => updateTaskElapsedDisplays2(...args),
     cancelActiveTaskQueueReorder: (options) => getLegacyBridge().methods.cancelActiveTaskQueueReorder?.(options),
     consumeExpansionAnimation: () => {
-      const pending = state12.expandedTaskGroupAnimationPending === true;
-      state12.expandedTaskGroupAnimationPending = false;
+      const pending = state14.expandedTaskGroupAnimationPending === true;
+      state14.expandedTaskGroupAnimationPending = false;
       return pending;
     }
   });
@@ -37069,15 +38469,15 @@
     const query = taskSearchQuery();
     const filters = taskFilterValues();
     const revealedTaskId = String(
-      state12.historyTaskReveal?.ready && String(state12.historyTaskReveal?.taskId || "") === String(state12.selectedTaskId || "") ? state12.historyTaskReveal.taskId : ""
+      state14.historyTaskReveal?.ready && String(state14.historyTaskReveal?.taskId || "") === String(state14.selectedTaskId || "") ? state14.historyTaskReveal.taskId : ""
     );
-    const visibleTasks = state12.tasks.filter((task) => !isTaskArchived(task.task_id) || String(task?.task_id || "") === revealedTaskId);
+    const visibleTasks = state14.tasks.filter((task) => !isTaskArchived(task.task_id) || String(task?.task_id || "") === revealedTaskId);
     const tasks = visibleTasks.filter((task) => {
       return String(task?.task_id || "") === revealedTaskId || taskMatchesSearch(task, query) && taskMatchesFilters(task, filters);
     });
     const visibleTaskIds = visibleTasks.map((task) => String(task.task_id));
-    if (!state12.batchSelectionIncludesUnloaded) {
-      state12.batchSelectedTaskIds = state12.batchSelectedTaskIds.filter((taskId) => visibleTaskIds.includes(String(taskId)));
+    if (!state14.batchSelectionIncludesUnloaded) {
+      state14.batchSelectedTaskIds = state14.batchSelectedTaskIds.filter((taskId) => visibleTaskIds.includes(String(taskId)));
     }
     renderBatchToolbar();
     const activeGroup = activeTaskGroup(tasks, query);
@@ -37087,7 +38487,7 @@
     const nextRenderKey = taskListRenderKey(tasks, query, layout, filters, activeGroup);
     const appendGroupKey = String(options.appendGroupKey || "");
     if (appendGroupKey && appendExpandedTaskGroupPage(layout.expandedGroup, appendGroupKey, layout.expandedKey)) {
-      state12.tasksRenderKey = nextRenderKey;
+      state14.tasksRenderKey = nextRenderKey;
       updateExpandedTaskGroupCount(layout.expandedGroup);
       updateTaskElapsedDisplays2();
       updateTaskSelectionVisuals();
@@ -37096,20 +38496,20 @@
       scheduleLatestTaskNavigationRefresh();
       return;
     }
-    if (!appendGroupKey && state12.tasksRenderKey === nextRenderKey) {
+    if (!appendGroupKey && state14.tasksRenderKey === nextRenderKey) {
       updateTaskElapsedDisplays2();
       restoreTaskListScrollAnchors(scrollAnchors);
       scheduleLatestTaskNavigationRefresh();
       return;
     }
-    state12.tasksRenderKey = nextRenderKey;
+    state14.tasksRenderKey = nextRenderKey;
     renderTaskHistoryAnchors(layout);
     const activeHtml = activeGroup ? activeTaskGroupHtml(activeGroup) : "";
     renderActiveTaskGroup(activeHtml);
     if (!tasks.length) {
       invalidateTaskGroupRender();
       renderExpandedTaskGroupHeader(null);
-      els16.taskList.innerHTML = `<div class="task-meta">${escapeHtml9(translate("taskList.empty"))}</div>`;
+      els20.taskList.innerHTML = `<div class="task-meta">${escapeHtml10(translate("taskList.empty"))}</div>`;
       updateDocumentTitle2();
       restoreTaskListScrollAnchors(scrollAnchors);
       scheduleLatestTaskNavigationRefresh();
@@ -37118,32 +38518,32 @@
     if (!layout.expandedGroup) {
       invalidateTaskGroupRender();
       renderExpandedTaskGroupHeader(null);
-      els16.taskList.innerHTML = "";
+      els20.taskList.innerHTML = "";
       updateDocumentTitle2();
       restoreTaskListScrollAnchors(scrollAnchors);
       scheduleLatestTaskNavigationRefresh();
       return;
     }
     const group = layout.expandedGroup;
-    const shouldAnimateExpandedGroup = state12.expandedTaskGroupAnimationPending === true;
+    const shouldAnimateExpandedGroup = state14.expandedTaskGroupAnimationPending === true;
     renderExpandedTaskGroupHeader(group, {
       startExpanded: !shouldAnimateExpandedGroup
     });
-    els16.taskList.innerHTML = renderExpandedTaskGroupBodyShellHtml(group);
+    els20.taskList.innerHTML = renderExpandedTaskGroupBodyShellHtml(group);
     scheduleExpandedTaskGroupItemsRender(group, layout.expandedKey || group?.key || null);
     updateDocumentTitle2();
     restoreTaskListScrollAnchors(scrollAnchors);
     scheduleLatestTaskNavigationRefresh();
   }
   function taskCardRoot() {
-    return els16.taskHistoryShell || els16.sidebarContent || els16.taskList;
+    return els20.taskHistoryShell || els20.sidebarContent || els20.taskList;
   }
   function taskCardElement(taskId) {
     const root = taskCardRoot();
     if (!root || taskId == null) return null;
     return root.querySelector(`.task-card[data-task-id="${cssEscape(taskId)}"]`);
   }
-  function updateTaskSelectionVisuals(taskId = state12.selectedTaskId) {
+  function updateTaskSelectionVisuals(taskId = state14.selectedTaskId) {
     const root = taskCardRoot();
     if (!root) return;
     const selectedId = taskId == null ? "" : String(taskId);
@@ -37165,29 +38565,29 @@
     updateDocumentTitle2();
   }
   function taskSearchQuery() {
-    return String(state12.taskSearchQuery || "").trim().toLowerCase();
+    return String(state14.taskSearchQuery || "").trim().toLowerCase();
   }
   function taskFilterValues() {
     return {
-      status: els16.taskStatusFilter?.value || "",
-      ratio: els16.taskRatioFilter?.value || "",
-      orientation: els16.taskOrientationFilter?.value || "",
-      promptFidelity: els16.taskPromptFidelityFilter?.value || "",
-      resolution: els16.taskResolutionFilter?.value || ""
+      status: els20.taskStatusFilter?.value || "",
+      ratio: els20.taskRatioFilter?.value || "",
+      orientation: els20.taskOrientationFilter?.value || "",
+      promptFidelity: els20.taskPromptFidelityFilter?.value || "",
+      resolution: els20.taskResolutionFilter?.value || ""
     };
   }
   function filteredVisibleTasks(query = taskSearchQuery(), filters = taskFilterValues()) {
-    return state12.tasks.filter((task) => {
+    return state14.tasks.filter((task) => {
       return !isTaskArchived(task.task_id) && taskMatchesSearch(task, query) && taskMatchesFilters(task, filters);
     });
   }
   function clearTaskListFiltersForActiveGroup() {
     let changed = false;
-    if (els16.taskSearch?.value) {
-      els16.taskSearch.value = "";
+    if (els20.taskSearch?.value) {
+      els20.taskSearch.value = "";
       changed = true;
     }
-    [els16.taskStatusFilter, els16.taskRatioFilter, els16.taskOrientationFilter, els16.taskPromptFidelityFilter, els16.taskResolutionFilter].filter(Boolean).forEach((element2) => {
+    [els20.taskStatusFilter, els20.taskRatioFilter, els20.taskOrientationFilter, els20.taskPromptFidelityFilter, els20.taskResolutionFilter].filter(Boolean).forEach((element2) => {
       if (element2.value) {
         element2.value = "";
         changed = true;
@@ -37199,7 +38599,7 @@
     return changed;
   }
   function revealActiveTaskGroup() {
-    const activeTasks = state12.tasks.filter((task) => !isTaskArchived(task.task_id) && isAlwaysVisibleTask(task));
+    const activeTasks = state14.tasks.filter((task) => !isTaskArchived(task.task_id) && isAlwaysVisibleTask(task));
     if (!activeTasks.length) return;
     const visibleActiveTasks = filteredVisibleTasks().filter((task) => isAlwaysVisibleTask(task));
     const clearedControls = visibleActiveTasks.length ? false : clearTaskListFiltersForActiveGroup();
@@ -37210,12 +38610,12 @@
     }
     scrollExpandedTaskGroupToTop("smooth");
     if (clearedControls) {
-      legacyMethod17("setStatus", translate("status.shownActiveTasks"), "ok");
+      legacyMethod20("setStatus", translate("status.shownActiveTasks"), "ok");
     }
   }
   function initTaskListRenderFeature() {
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
-      state12.tasksRenderKey = null;
+      state14.tasksRenderKey = null;
       renderTasks4();
     });
     Object.assign(getLegacyBridge().methods, {
@@ -37263,9 +38663,9 @@
   }
 
   // codex_image/webui/frontend/src/task-history-anchors.ts
-  var bridge16 = getLegacyBridge();
-  var state13 = bridge16.state;
-  var els17 = bridge16.els;
+  var bridge19 = getLegacyBridge();
+  var state15 = bridge19.state;
+  var els21 = bridge19.els;
   var latestTaskNavigationFrameId = 0;
   var latestTaskNavigationPinToken = 0;
   var latestTaskNavigationInitialized = false;
@@ -37276,18 +38676,18 @@
   var TASK_HISTORY_LAYOUT_DURATION_MS = 180;
   var TASK_GROUP_ORDER = ["active", "current", "today", "yesterday", "last7", "older", "search"];
   var TASK_HISTORY_ALL_COLLAPSED_SENTINEL = "__all_collapsed__";
-  function legacyMethod18(name, ...args) {
+  function legacyMethod21(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
     }
     return method(...args);
   }
-  function escapeHtml10(...args) {
-    return legacyMethod18("escapeHtml", ...args);
+  function escapeHtml11(...args) {
+    return legacyMethod21("escapeHtml", ...args);
   }
   function taskGroupCount2(...args) {
-    return legacyMethod18("taskGroupCount", ...args);
+    return legacyMethod21("taskGroupCount", ...args);
   }
   function element(node) {
     return node instanceof HTMLElement ? node : null;
@@ -37334,10 +38734,10 @@
   }
   function consumeLatestTaskNavigationScrollAnchor2(anchor) {
     const keepAtTop = Boolean(
-      state13.latestTaskKeepAtTop === true && Number(state13.latestTaskKeepAtTopExpiresAt || 0) >= Date.now()
+      state15.latestTaskKeepAtTop === true && Number(state15.latestTaskKeepAtTopExpiresAt || 0) >= Date.now()
     );
     if (!keepAtTop) {
-      releaseLatestTaskTopPin(state13);
+      releaseLatestTaskTopPin(state15);
     }
     return latestTaskNavigationPinnedScrollAnchor(anchor, keepAtTop);
   }
@@ -37345,26 +38745,26 @@
     const token = ++latestTaskNavigationPinToken;
     let remainingFrames = 4;
     const pinToTop = () => {
-      if (token !== latestTaskNavigationPinToken || state13.latestTaskKeepAtTop !== true) return;
-      const sidebarContent = element(els17.sidebarContent);
+      if (token !== latestTaskNavigationPinToken || state15.latestTaskKeepAtTop !== true) return;
+      const sidebarContent = element(els21.sidebarContent);
       if (sidebarContent) sidebarContent.scrollTop = 0;
       remainingFrames -= 1;
       if (remainingFrames > 0) {
         requestAnimationFrame(pinToTop);
         return;
       }
-      releaseLatestTaskTopPin(state13);
+      releaseLatestTaskTopPin(state15);
       scheduleLatestTaskNavigationRefresh2();
     };
     requestAnimationFrame(pinToTop);
   }
   function cancelLatestTaskNavigationTopPin() {
-    if (state13.latestTaskKeepAtTop !== true) return;
-    releaseLatestTaskTopPin(state13);
+    if (state15.latestTaskKeepAtTop !== true) return;
+    releaseLatestTaskTopPin(state15);
     latestTaskNavigationPinToken += 1;
   }
   function handleLatestTaskNavigationKeydown(event) {
-    const sidebarContent = element(els17.sidebarContent);
+    const sidebarContent = element(els21.sidebarContent);
     if (!sidebarContent || !(document.activeElement instanceof Node)) return;
     if (!sidebarContent.contains(document.activeElement)) return;
     if (!["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) return;
@@ -37381,15 +38781,15 @@
   function restoreExpandedTaskGroupKey() {
     try {
       const stored = localStorage.getItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY) || "";
-      setExpandedTaskGroupKeyInState(state13, stored || null);
+      setExpandedTaskGroupKeyInState(state15, stored || null);
     } catch {
-      setExpandedTaskGroupKeyInState(state13, null);
+      setExpandedTaskGroupKeyInState(state15, null);
     }
   }
   function persistExpandedTaskGroupKey() {
     try {
-      if (state13.expandedTaskGroupKey) {
-        localStorage.setItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY, state13.expandedTaskGroupKey);
+      if (state15.expandedTaskGroupKey) {
+        localStorage.setItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY, state15.expandedTaskGroupKey);
       } else {
         localStorage.removeItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY);
       }
@@ -37413,18 +38813,18 @@
   function ensureExpandedTaskGroupKey2(groups) {
     const visible = groups.filter((group) => taskGroupCount2(group) > 0);
     if (!visible.length) {
-      setExpandedTaskGroupKeyInState(state13, null);
+      setExpandedTaskGroupKeyInState(state15, null);
       persistExpandedTaskGroupKey();
       return null;
     }
-    if (isAllCollapsedExpandedTaskGroupKey(state13.expandedTaskGroupKey)) {
+    if (isAllCollapsedExpandedTaskGroupKey(state15.expandedTaskGroupKey)) {
       return null;
     }
-    const existing = visible.find((group) => String(group.key) === String(state13.expandedTaskGroupKey));
+    const existing = visible.find((group) => String(group.key) === String(state15.expandedTaskGroupKey));
     if (existing) return existing;
-    const fallbackKey = nearestVisibleGroupKey(visible, state13.expandedTaskGroupKey);
+    const fallbackKey = nearestVisibleGroupKey(visible, state15.expandedTaskGroupKey);
     const fallback = visible.find((group) => String(group.key) === String(fallbackKey)) || visible[0] || null;
-    setExpandedTaskGroupKeyInState(state13, fallback?.key || null);
+    setExpandedTaskGroupKeyInState(state15, fallback?.key || null);
     persistExpandedTaskGroupKey();
     return fallback;
   }
@@ -37438,18 +38838,18 @@
   }
   function setExpandedTaskGroupKey(groupKey, { immediate = false } = {}) {
     const key2 = normalizedExpandedTaskGroupKey(groupKey);
-    if (state13.expandedTaskGroupKey === key2) {
+    if (state15.expandedTaskGroupKey === key2) {
       if (immediate) applyImmediateAnchorSelection(isAllCollapsedExpandedTaskGroupKey(key2) ? "" : key2);
       return false;
     }
-    setExpandedTaskGroupKeyInState(state13, key2, { animate: !isAllCollapsedExpandedTaskGroupKey(key2) });
+    setExpandedTaskGroupKeyInState(state15, key2, { animate: !isAllCollapsedExpandedTaskGroupKey(key2) });
     persistExpandedTaskGroupKey();
     if (immediate) applyImmediateAnchorSelection(isAllCollapsedExpandedTaskGroupKey(key2) ? "" : key2);
-    invalidateTasksRenderKey(state13);
+    invalidateTasksRenderKey(state15);
     return true;
   }
   function scrollExpandedTaskGroupToTop2(behavior = "smooth") {
-    const sidebarContent = element(els17.sidebarContent);
+    const sidebarContent = element(els21.sidebarContent);
     if (!sidebarContent) return;
     sidebarContent.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : behavior });
   }
@@ -37462,20 +38862,20 @@
     return Array.from(keys);
   }
   function currentTaskHistoryGroupKey() {
-    const group = els17.taskList?.querySelector?.("[data-task-group]");
-    return String(group?.dataset?.taskGroup || state13.expandedTaskGroupKey || "");
+    const group = els21.taskList?.querySelector?.("[data-task-group]");
+    return String(group?.dataset?.taskGroup || state15.expandedTaskGroupKey || "");
   }
   function taskHistoryRenderInProgress() {
-    const expandedItems = els17.taskList?.querySelector?.(".task-group-items-expanded");
+    const expandedItems = els21.taskList?.querySelector?.(".task-group-items-expanded");
     return Boolean(
       expandedItems && expandedItems instanceof HTMLElement && expandedItems.dataset.renderComplete !== "true"
     );
   }
   function latestTaskNavigationCurrentViewModel() {
-    const sidebarContent = element(els17.sidebarContent);
+    const sidebarContent = element(els21.sidebarContent);
     const renderInProgress = taskHistoryRenderInProgress();
     const currentGroupKey = currentTaskHistoryGroupKey();
-    const firstTask = element(els17.taskList?.querySelector?.(".task-group-items-expanded .task-card[data-task-id]:not(.task-card-removing)"));
+    const firstTask = element(els21.taskList?.querySelector?.(".task-group-items-expanded .task-card[data-task-id]:not(.task-card-removing)"));
     return latestTaskNavigationViewModel({
       scrollTop: sidebarContent?.scrollTop || 0,
       scrollHeight: sidebarContent?.scrollHeight || 0,
@@ -37484,9 +38884,9 @@
       viewportTop: sidebarContent ? sidebarContent.getBoundingClientRect().top + sidebarContent.clientTop : 0,
       currentGroupKey,
       visibleGroupKeys: visibleTaskHistoryGroupKeys(),
-      searchActive: Boolean(String(els17.taskSearch?.value || "").trim()),
-      batchMode: Boolean(state13.batchMode),
-      noticeCount: state13.latestTaskNoticeCount,
+      searchActive: Boolean(String(els21.taskSearch?.value || "").trim()),
+      batchMode: Boolean(state15.batchMode),
+      noticeCount: state15.latestTaskNoticeCount,
       renderInProgress,
       preRenderAtLatest: renderInProgress ? latestTaskNavigationPreRenderAtLatest : null,
       preRenderFirstTaskAboveViewport: renderInProgress && currentGroupKey === latestTaskNavigationPreRenderGroupKey ? latestTaskNavigationPreRenderFirstTaskAboveViewport : null
@@ -37500,18 +38900,18 @@
     latestTaskNavigationPreRenderGroupKey = currentTaskHistoryGroupKey();
   }
   function focusExpandedTaskGroupHeader() {
-    const header = els17.taskHistoryCurrentAnchor?.querySelector?.(".task-group-header-split");
+    const header = els21.taskHistoryCurrentAnchor?.querySelector?.(".task-group-header-split");
     if (header instanceof HTMLElement) header.focus({ preventScroll: true });
   }
   function refreshLatestTaskNavigation() {
-    const button = element(els17.taskLatestButton);
-    const badge = element(els17.taskLatestBadge);
+    const button = element(els21.taskLatestButton);
+    const badge = element(els21.taskLatestBadge);
     if (!button) return;
     const viewModel = latestTaskNavigationCurrentViewModel();
-    if (viewModel.shouldClearNotice && state13.latestTaskNoticeCount) {
-      setLatestTaskNoticeCount(state13, 0);
+    if (viewModel.shouldClearNotice && state15.latestTaskNoticeCount) {
+      setLatestTaskNoticeCount(state15, 0);
     }
-    const noticeCount = Math.max(0, Number(state13.latestTaskNoticeCount || 0));
+    const noticeCount = Math.max(0, Number(state15.latestTaskNoticeCount || 0));
     const badgeText = noticeCount > 9 ? "9+" : noticeCount > 0 ? String(noticeCount) : "";
     const shouldHide = !viewModel.visible;
     if (shouldHide && document.activeElement === button) {
@@ -37536,17 +38936,17 @@
     });
   }
   function notifyLatestTaskAvailable(task) {
-    const incomingGroupKey = String(legacyMethod18("taskDateBucket", task) || "");
+    const incomingGroupKey = String(legacyMethod21("taskDateBucket", task) || "");
     const viewModel = latestTaskNavigationCurrentViewModel();
     const atIncomingTask = Boolean(
       incomingGroupKey && viewModel.latestGroupKey === incomingGroupKey && viewModel.atLatest
     );
     if (atIncomingTask) {
-      pinLatestTaskAtTop(state13, Date.now() + 500);
+      pinLatestTaskAtTop(state15, Date.now() + 500);
       settleLatestTaskNavigationAtTop();
     }
-    setLatestTaskNoticeCount(state13, latestTaskNavigationNextNoticeCount(
-      state13.latestTaskNoticeCount,
+    setLatestTaskNoticeCount(state15, latestTaskNavigationNextNoticeCount(
+      state15.latestTaskNoticeCount,
       atIncomingTask
     ));
     scheduleLatestTaskNavigationRefresh2();
@@ -37554,10 +38954,10 @@
   function returnToLatestTask() {
     const viewModel = latestTaskNavigationCurrentViewModel();
     if (!viewModel.latestGroupKey) return;
-    setLatestTaskNoticeCount(state13, 0);
+    setLatestTaskNoticeCount(state15, 0);
     const changed = setExpandedTaskGroupKey(viewModel.latestGroupKey, { immediate: true });
     if (changed) {
-      legacyMethod18("renderTasks");
+      legacyMethod21("renderTasks");
     }
     requestAnimationFrame(() => {
       focusExpandedTaskGroupHeader();
@@ -37566,7 +38966,7 @@
     });
   }
   function anchorRowHtml(group) {
-    const key2 = escapeHtml10(group.key);
+    const key2 = escapeHtml11(group.key);
     return `
     <button
       class="task-history-anchor-row"
@@ -37574,11 +38974,11 @@
       data-task-group-anchor-key="${key2}"
       data-task-group-toggle-key="${key2}"
       aria-expanded="false"
-      aria-label="${escapeHtml10(formatTranslation("taskGroup.expand", { label: group.label }))}"
+      aria-label="${escapeHtml11(formatTranslation("taskGroup.expand", { label: group.label }))}"
     >
       <span class="task-history-anchor-label">
         <span class="task-group-title">
-          <span class="task-group-label">${escapeHtml10(group.label)}</span>
+          <span class="task-group-label">${escapeHtml11(group.label)}</span>
           <span class="task-group-count-separator" aria-hidden="true">\xB7</span>
           <span class="task-group-count">${taskGroupCount2(group)}</span>
         </span>
@@ -37595,8 +38995,8 @@
   `;
   }
   function renderTaskHistoryAnchors2(layout) {
-    const topAnchors = element(els17.taskHistoryTopAnchors);
-    const bottomAnchors = element(els17.taskHistoryBottomAnchors);
+    const topAnchors = element(els21.taskHistoryTopAnchors);
+    const bottomAnchors = element(els21.taskHistoryBottomAnchors);
     if (!topAnchors || !bottomAnchors) return;
     topAnchors.innerHTML = layout.top.map((group) => anchorRowHtml(group)).join("");
     bottomAnchors.innerHTML = layout.bottom.map((group) => anchorRowHtml(group)).join("");
@@ -37605,7 +39005,7 @@
     applyImmediateAnchorSelection(layout.expandedKey || "");
   }
   function taskHistoryLayoutElements() {
-    const shell = element(els17.taskHistoryShell);
+    const shell = element(els21.taskHistoryShell);
     if (!shell) return [];
     return Array.from(
       shell.querySelectorAll(".task-history-anchor-row, .task-group-header-split")
@@ -37695,10 +39095,10 @@
     });
     if (!latestTaskNavigationInitialized) {
       latestTaskNavigationInitialized = true;
-      els17.sidebarContent?.addEventListener("scroll", scheduleLatestTaskNavigationRefresh2, { passive: true });
-      els17.sidebarContent?.addEventListener("wheel", cancelLatestTaskNavigationTopPin, { passive: true });
-      els17.sidebarContent?.addEventListener("pointerdown", cancelLatestTaskNavigationTopPin, { passive: true });
-      els17.taskLatestButton?.addEventListener("click", returnToLatestTask);
+      els21.sidebarContent?.addEventListener("scroll", scheduleLatestTaskNavigationRefresh2, { passive: true });
+      els21.sidebarContent?.addEventListener("wheel", cancelLatestTaskNavigationTopPin, { passive: true });
+      els21.sidebarContent?.addEventListener("pointerdown", cancelLatestTaskNavigationTopPin, { passive: true });
+      els21.taskLatestButton?.addEventListener("click", returnToLatestTask);
       window.addEventListener("resize", scheduleLatestTaskNavigationRefresh2);
       document.addEventListener(LOCALE_CHANGE_EVENT, scheduleLatestTaskNavigationRefresh2);
       document.addEventListener("keydown", handleLatestTaskNavigationKeydown);
@@ -37707,10 +39107,10 @@
   }
 
   // codex_image/webui/frontend/src/task-archive-controls.ts
-  var bridge17 = getLegacyBridge();
-  var state14 = bridge17.state;
-  var els18 = bridge17.els;
-  function legacyMethod19(name, ...args) {
+  var bridge20 = getLegacyBridge();
+  var state16 = bridge20.state;
+  var els22 = bridge20.els;
+  function legacyMethod22(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -37722,25 +39122,25 @@
     return error instanceof Error ? error.message || fallback : fallback;
   }
   function setStatus13(...args) {
-    return legacyMethod19("setStatus", ...args);
+    return legacyMethod22("setStatus", ...args);
   }
   function renderTasks5(...args) {
-    return legacyMethod19("renderTasks", ...args);
+    return legacyMethod22("renderTasks", ...args);
   }
   function closePromptPopover5(...args) {
-    return legacyMethod19("closePromptPopover", ...args);
+    return legacyMethod22("closePromptPopover", ...args);
   }
   function taskThumbHtml2(...args) {
-    return legacyMethod19("taskThumbHtml", ...args);
+    return legacyMethod22("taskThumbHtml", ...args);
   }
-  function escapeHtml11(...args) {
-    return legacyMethod19("escapeHtml", ...args);
+  function escapeHtml12(...args) {
+    return legacyMethod22("escapeHtml", ...args);
   }
   function formatTaskStatus4(...args) {
-    return legacyMethod19("formatTaskStatus", ...args);
+    return legacyMethod22("formatTaskStatus", ...args);
   }
   function openTaskDeleteConfirm(...args) {
-    return legacyMethod19("openTaskDeleteConfirm", ...args);
+    return legacyMethod22("openTaskDeleteConfirm", ...args);
   }
   function taskArchived2(task) {
     return Boolean(task?.archived_at);
@@ -37748,9 +39148,9 @@
   function restoreLegacyArchivedTasks() {
     try {
       const stored = JSON.parse(localStorage.getItem(ARCHIVED_TASKS_STORAGE_KEY) || "[]");
-      state14.legacyArchivedTaskIds = Array.isArray(stored) ? stored.filter(Boolean).map(String) : [];
+      state16.legacyArchivedTaskIds = Array.isArray(stored) ? stored.filter(Boolean).map(String) : [];
     } catch {
-      state14.legacyArchivedTaskIds = [];
+      state16.legacyArchivedTaskIds = [];
     }
   }
   function clearLegacyArchivedTasks() {
@@ -37758,24 +39158,24 @@
       localStorage.removeItem(ARCHIVED_TASKS_STORAGE_KEY);
     } catch {
     }
-    state14.legacyArchivedTaskIds = [];
+    state16.legacyArchivedTaskIds = [];
   }
   function isTaskArchived2(taskId) {
     const id = String(taskId);
-    const task = state14.tasks.find((item) => String(item.task_id) === id);
-    return taskArchived2(task) || state14.legacyArchivedTaskIds.includes(id);
+    const task = state16.tasks.find((item) => String(item.task_id) === id);
+    return taskArchived2(task) || state16.legacyArchivedTaskIds.includes(id);
   }
   function firstVisibleTaskId() {
-    return state14.tasks.find((task) => !isTaskArchived2(task.task_id))?.task_id || null;
+    return state16.tasks.find((task) => !isTaskArchived2(task.task_id))?.task_id || null;
   }
   function replaceTask(updatedTask) {
     if (!updatedTask?.task_id) return;
-    state14.tasks = state14.tasks.map((task) => String(task.task_id) === String(updatedTask.task_id) ? updatedTask : task);
+    state16.tasks = state16.tasks.map((task) => String(task.task_id) === String(updatedTask.task_id) ? updatedTask : task);
   }
   function cleanupSessionSelections2() {
-    if (state14.batchSelectionIncludesUnloaded) return;
-    const taskIds = new Set(state14.tasks.map((task) => String(task.task_id)));
-    state14.batchSelectedTaskIds = state14.batchSelectedTaskIds.filter((taskId) => {
+    if (state16.batchSelectionIncludesUnloaded) return;
+    const taskIds = new Set(state16.tasks.map((task) => String(task.task_id)));
+    state16.batchSelectedTaskIds = state16.batchSelectedTaskIds.filter((taskId) => {
       return taskIds.has(String(taskId)) && !isTaskArchived2(taskId);
     });
   }
@@ -37799,8 +39199,8 @@
     return legacyArchiveMigration;
   }
   async function migrateLegacyArchivedTasksOnce() {
-    const ids = state14.legacyArchivedTaskIds.filter((taskId) => {
-      const task = state14.tasks.find((item) => String(item.task_id) === String(taskId));
+    const ids = state16.legacyArchivedTaskIds.filter((taskId) => {
+      const task = state16.tasks.find((item) => String(item.task_id) === String(taskId));
       return task && !taskArchived2(task);
     });
     if (!ids.length) {
@@ -37822,8 +39222,8 @@
     return !hasFailure;
   }
   function renderArchiveButton2() {
-    if (!els18.archiveButton) return;
-    els18.archiveButton.textContent = translate("footer.historyLibrary");
+    if (!els22.archiveButton) return;
+    els22.archiveButton.textContent = translate("footer.historyLibrary");
   }
   async function restoreArchivedTask(taskId) {
     try {
@@ -37840,29 +39240,29 @@
   function openArchiveModal() {
     closePromptPopover5();
     renderArchiveModal2();
-    els18.archiveModal?.classList.remove("hidden");
-    els18.archiveModal?.setAttribute("aria-hidden", "false");
+    els22.archiveModal?.classList.remove("hidden");
+    els22.archiveModal?.setAttribute("aria-hidden", "false");
   }
   function closeArchiveModal3() {
-    els18.archiveModal?.classList.add("hidden");
-    els18.archiveModal?.setAttribute("aria-hidden", "true");
+    els22.archiveModal?.classList.add("hidden");
+    els22.archiveModal?.setAttribute("aria-hidden", "true");
   }
   function renderArchiveModal2() {
-    if (!els18.archiveList || !els18.archiveCount) return;
-    const archivedTasks = state14.tasks.filter((task) => isTaskArchived2(task.task_id));
-    els18.archiveCount.textContent = archivedTasks.length ? formatTranslation("archive.count", { count: archivedTasks.length }) : translate("archive.empty");
+    if (!els22.archiveList || !els22.archiveCount) return;
+    const archivedTasks = state16.tasks.filter((task) => isTaskArchived2(task.task_id));
+    els22.archiveCount.textContent = archivedTasks.length ? formatTranslation("archive.count", { count: archivedTasks.length }) : translate("archive.empty");
     if (!archivedTasks.length) {
-      els18.archiveList.innerHTML = `<div class="archive-empty">${translate("archive.empty")}</div>`;
+      els22.archiveList.innerHTML = `<div class="archive-empty">${translate("archive.empty")}</div>`;
       return;
     }
-    els18.archiveList.innerHTML = archivedTasks.map((task) => {
+    els22.archiveList.innerHTML = archivedTasks.map((task) => {
       const image = taskThumbHtml2(task, "archive-thumb");
-      const title = escapeHtml11(task.prompt || task.mode || "Untitled");
-      const status = escapeHtml11(formatTaskStatus4(task));
-      const size = escapeHtml11(task.output_size || task.params?.size || "");
-      const provider = escapeHtml11(legacyMethod19("taskCardProviderLabel", task) || "");
+      const title = escapeHtml12(task.prompt || task.mode || "Untitled");
+      const status = escapeHtml12(formatTaskStatus4(task));
+      const size = escapeHtml12(task.output_size || task.params?.size || "");
+      const provider = escapeHtml12(legacyMethod22("taskCardProviderLabel", task) || "");
       const meta = [status, size, provider].filter(Boolean).join(" \xB7 ");
-      const taskId = escapeHtml11(task.task_id);
+      const taskId = escapeHtml12(task.task_id);
       return `
       <article class="archive-card" data-archive-select-task-id="${taskId}">
         ${image}
@@ -37877,19 +39277,19 @@
       </article>
     `;
     }).join("");
-    els18.archiveList.querySelectorAll("[data-archive-select-task-id]").forEach((card) => {
+    els22.archiveList.querySelectorAll("[data-archive-select-task-id]").forEach((card) => {
       card.addEventListener("click", () => {
-        legacyMethod19("selectTask", card.dataset.archiveSelectTaskId);
+        legacyMethod22("selectTask", card.dataset.archiveSelectTaskId);
         closeArchiveModal3();
       });
     });
-    els18.archiveList.querySelectorAll("[data-restore-archive-task-id]").forEach((button) => {
+    els22.archiveList.querySelectorAll("[data-restore-archive-task-id]").forEach((button) => {
       button.addEventListener("click", (event) => {
         event.stopPropagation();
         restoreArchivedTask(button.dataset.restoreArchiveTaskId);
       });
     });
-    els18.archiveList.querySelectorAll("[data-delete-archive-task-id]").forEach((button) => {
+    els22.archiveList.querySelectorAll("[data-delete-archive-task-id]").forEach((button) => {
       button.addEventListener("click", (event) => {
         event.stopPropagation();
         openTaskDeleteConfirm(button, button.dataset.deleteArchiveTaskId);
@@ -37934,13 +39334,13 @@
   }
 
   // codex_image/webui/frontend/src/task-batch-controls.ts
-  var bridge18 = getLegacyBridge();
-  var state15 = bridge18.state;
-  var els19 = bridge18.els;
+  var bridge21 = getLegacyBridge();
+  var state17 = bridge21.state;
+  var els23 = bridge21.els;
   var groupSelectionSnapshot = null;
   var groupSelectionRequestSeq = 0;
   var groupSelectionPending = false;
-  function legacyMethod20(name, ...args) {
+  function legacyMethod23(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -37952,54 +39352,54 @@
     return error instanceof Error ? error.message || fallback : fallback;
   }
   function setStatus14(...args) {
-    return legacyMethod20("setStatus", ...args);
+    return legacyMethod23("setStatus", ...args);
   }
   function isTaskArchived3(...args) {
-    return legacyMethod20("isTaskArchived", ...args);
+    return legacyMethod23("isTaskArchived", ...args);
   }
   function renderTasks6(...args) {
-    return legacyMethod20("renderTasks", ...args);
+    return legacyMethod23("renderTasks", ...args);
   }
   function setTaskArchiveState2(...args) {
-    return legacyMethod20("setTaskArchiveState", ...args);
+    return legacyMethod23("setTaskArchiveState", ...args);
   }
   function replaceTask2(...args) {
-    return legacyMethod20("replaceTask", ...args);
+    return legacyMethod23("replaceTask", ...args);
   }
   function firstVisibleTaskId2(...args) {
-    return legacyMethod20("firstVisibleTaskId", ...args);
+    return legacyMethod23("firstVisibleTaskId", ...args);
   }
   function renderArchiveButton3(...args) {
-    return legacyMethod20("renderArchiveButton", ...args);
+    return legacyMethod23("renderArchiveButton", ...args);
   }
   function renderArchiveModal3(...args) {
-    return legacyMethod20("renderArchiveModal", ...args);
+    return legacyMethod23("renderArchiveModal", ...args);
   }
   function renderPreview4(...args) {
-    return legacyMethod20("renderPreview", ...args);
+    return legacyMethod23("renderPreview", ...args);
   }
   function openConfirmPopover5(...args) {
-    return legacyMethod20("openConfirmPopover", ...args);
+    return legacyMethod23("openConfirmPopover", ...args);
   }
   function runTaskCardRemovalTransition(...args) {
-    return legacyMethod20("runTaskCardRemovalTransition", ...args);
+    return legacyMethod23("runTaskCardRemovalTransition", ...args);
   }
   function refreshTasksAfterDeletion2(...args) {
-    return legacyMethod20("refreshTasksAfterDeletion", ...args);
+    return legacyMethod23("refreshTasksAfterDeletion", ...args);
   }
   function taskFilterValues2(...args) {
-    return legacyMethod20("taskFilterValues", ...args);
+    return legacyMethod23("taskFilterValues", ...args);
   }
   function activeTaskIds() {
-    return [...state15.queue.running || [], ...state15.queue.waiting || []].map((task) => String(task?.task_id || "")).filter(Boolean);
+    return [...state17.queue.running || [], ...state17.queue.waiting || []].map((task) => String(task?.task_id || "")).filter(Boolean);
   }
   function toggleBatchMode(force) {
-    setBatchMode(state15, typeof force === "boolean" ? force : !state15.batchMode);
-    if (!state15.batchMode) {
+    setBatchMode(state17, typeof force === "boolean" ? force : !state17.batchMode);
+    if (!state17.batchMode) {
       groupSelectionRequestSeq += 1;
       groupSelectionPending = false;
       groupSelectionSnapshot = null;
-      clearBatchSelection(state15);
+      clearBatchSelection(state17);
       finishBatchMarqueeSelection2();
     }
     renderTasks6({ preserveScroll: true });
@@ -38008,26 +39408,26 @@
   function toggleBatchTaskSelection(taskId) {
     const id = String(taskId || "");
     if (!id || isTaskArchived3(id)) return;
-    if (state15.batchSelectedTaskIds.includes(id)) {
+    if (state17.batchSelectedTaskIds.includes(id)) {
       removeBatchSelectedTaskId2(id);
     } else {
-      addBatchSelectedTaskId(state15, id);
+      addBatchSelectedTaskId(state17, id);
     }
     syncBatchTaskSelectionVisuals();
   }
   function removeBatchSelectedTaskId2(taskId) {
-    removeBatchSelectedTaskId(state15, String(taskId || ""));
+    removeBatchSelectedTaskId(state17, String(taskId || ""));
   }
   function visibleBatchTaskIds() {
-    const root = els19.taskHistoryShell || els19.sidebarContent || els19.taskList;
+    const root = els23.taskHistoryShell || els23.sidebarContent || els23.taskList;
     if (!root) return [];
     return Array.from(root.querySelectorAll(TASK_CARD_SELECTOR)).map((card) => String(card.dataset.taskId || "")).filter((taskId) => taskId && !isTaskArchived3(taskId));
   }
   function applyBatchTaskSelection(taskIds, anchorTaskId = null) {
-    const wasBatchMode = Boolean(state15.batchMode);
-    setBatchSelectedTaskIds(state15, Array.from(new Set(taskIds.map(String).filter(Boolean))));
-    if (anchorTaskId) setBatchSelectionAnchorTaskId(state15, String(anchorTaskId));
-    setBatchMode(state15, true);
+    const wasBatchMode = Boolean(state17.batchMode);
+    setBatchSelectedTaskIds(state17, Array.from(new Set(taskIds.map(String).filter(Boolean))));
+    if (anchorTaskId) setBatchSelectionAnchorTaskId(state17, String(anchorTaskId));
+    setBatchMode(state17, true);
     if (wasBatchMode) {
       syncBatchTaskSelectionVisuals();
     } else {
@@ -38039,16 +39439,16 @@
     const id = String(taskId || "");
     if (!id || isTaskArchived3(id)) return;
     const visibleIds = visibleBatchTaskIds();
-    const fallbackAnchor = state15.batchSelectedTaskIds[state15.batchSelectedTaskIds.length - 1] || state15.selectedTaskId || id;
+    const fallbackAnchor = state17.batchSelectedTaskIds[state17.batchSelectedTaskIds.length - 1] || state17.selectedTaskId || id;
     const anchor = String(anchorTaskId || fallbackAnchor || id);
     const anchorIndex = visibleIds.indexOf(anchor);
     const targetIndex = visibleIds.indexOf(id);
     if (anchorIndex < 0 || targetIndex < 0) {
-      applyBatchTaskSelection([...state15.batchSelectedTaskIds, id], id);
+      applyBatchTaskSelection([...state17.batchSelectedTaskIds, id], id);
       return;
     }
     const [start, end] = anchorIndex <= targetIndex ? [anchorIndex, targetIndex] : [targetIndex, anchorIndex];
-    applyBatchTaskSelection([...state15.batchSelectedTaskIds, ...visibleIds.slice(start, end + 1)], anchor);
+    applyBatchTaskSelection([...state17.batchSelectedTaskIds, ...visibleIds.slice(start, end + 1)], anchor);
   }
   function handleBatchTaskShortcutSelection(taskId, event) {
     const id = String(taskId || "");
@@ -38057,17 +39457,17 @@
     event.preventDefault();
     event.stopPropagation();
     if (event.shiftKey) {
-      selectBatchTaskRange(state15.batchSelectionAnchorTaskId || state15.selectedTaskId || id, id);
+      selectBatchTaskRange(state17.batchSelectionAnchorTaskId || state17.selectedTaskId || id, id);
       return true;
     }
-    const selected = state15.batchSelectedTaskIds.includes(id);
-    const nextIds = selected ? state15.batchSelectedTaskIds.filter((item) => String(item) !== id) : [...state15.batchSelectedTaskIds, id];
+    const selected = state17.batchSelectedTaskIds.includes(id);
+    const nextIds = selected ? state17.batchSelectedTaskIds.filter((item) => String(item) !== id) : [...state17.batchSelectedTaskIds, id];
     applyBatchTaskSelection(nextIds, id);
     return true;
   }
   function syncBatchTaskSelectionVisuals() {
-    const selectedIds = new Set(state15.batchSelectedTaskIds.map(String));
-    const root = els19.taskHistoryShell || els19.sidebarContent || els19.taskList;
+    const selectedIds = new Set(state17.batchSelectedTaskIds.map(String));
+    const root = els23.taskHistoryShell || els23.sidebarContent || els23.taskList;
     root?.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
       const selected = selectedIds.has(String(card.dataset.taskId || ""));
       card.classList.toggle("batch-selected", selected);
@@ -38077,68 +39477,68 @@
     renderBatchToolbar2();
   }
   function renderBatchToolbar2() {
-    if (!els19.batchToolbar) return;
+    if (!els23.batchToolbar) return;
     const activeIds = activeTaskIds();
     const showCancelShortcut = activeIds.length >= 2;
-    if (!showCancelShortcut && document.activeElement === els19.batchCancelTasksButton) {
-      els19.batchManageButton?.focus({ preventScroll: true });
+    if (!showCancelShortcut && document.activeElement === els23.batchCancelTasksButton) {
+      els23.batchManageButton?.focus({ preventScroll: true });
     }
-    if (els19.batchCancelTasksButton) {
-      els19.batchCancelTasksButton.hidden = !showCancelShortcut;
-      els19.batchCancelTasksButton.classList.toggle("hidden", !showCancelShortcut);
+    if (els23.batchCancelTasksButton) {
+      els23.batchCancelTasksButton.hidden = !showCancelShortcut;
+      els23.batchCancelTasksButton.classList.toggle("hidden", !showCancelShortcut);
     }
-    els19.batchToolbar.classList.toggle("hidden", !state15.batchMode);
-    els19.taskList?.classList.toggle("batch-marquee-enabled", state15.batchMode);
-    els19.batchManageButton?.classList.toggle("active", state15.batchMode);
-    els19.batchManageButton?.setAttribute("aria-pressed", state15.batchMode ? "true" : "false");
-    const count = state15.batchSelectedTaskIds.length;
+    els23.batchToolbar.classList.toggle("hidden", !state17.batchMode);
+    els23.taskList?.classList.toggle("batch-marquee-enabled", state17.batchMode);
+    els23.batchManageButton?.classList.toggle("active", state17.batchMode);
+    els23.batchManageButton?.setAttribute("aria-pressed", state17.batchMode ? "true" : "false");
+    const count = state17.batchSelectedTaskIds.length;
     const activeIdSet = new Set(activeIds);
-    const selectedActiveCount = state15.batchSelectedTaskIds.filter((taskId) => activeIdSet.has(String(taskId))).length;
-    if (els19.batchSelectedCount) {
-      els19.batchSelectedCount.textContent = formatTranslation("batch.selectedCount", { count });
+    const selectedActiveCount = state17.batchSelectedTaskIds.filter((taskId) => activeIdSet.has(String(taskId))).length;
+    if (els23.batchSelectedCount) {
+      els23.batchSelectedCount.textContent = formatTranslation("batch.selectedCount", { count });
     }
-    if (els19.batchSelectGroupButton) {
+    if (els23.batchSelectGroupButton) {
       const scope = currentBatchGroupScope();
-      const selected = isBatchScopeSelected(state15.batchSelectedTaskIds, knownGroupScopeIds(scope));
+      const selected = isBatchScopeSelected(state17.batchSelectedTaskIds, knownGroupScopeIds(scope));
       const key2 = selected ? "batch.deselectCurrentGroup" : "batch.selectCurrentGroup";
-      const label = els19.batchSelectGroupButton.querySelector("[data-batch-selection-label]") || els19.batchSelectGroupButton;
+      const label = els23.batchSelectGroupButton.querySelector("[data-batch-selection-label]") || els23.batchSelectGroupButton;
       label.textContent = formatTranslation(key2);
       label.setAttribute("data-i18n", key2);
-      els19.batchSelectGroupButton.setAttribute("aria-pressed", String(selected));
-      els19.batchSelectGroupButton.setAttribute("aria-busy", String(groupSelectionPending));
-      els19.batchSelectGroupButton.disabled = groupSelectionPending || !scope.valid;
+      els23.batchSelectGroupButton.setAttribute("aria-pressed", String(selected));
+      els23.batchSelectGroupButton.setAttribute("aria-busy", String(groupSelectionPending));
+      els23.batchSelectGroupButton.disabled = groupSelectionPending || !scope.valid;
     }
-    if (els19.batchSelectWaitingButton) {
-      const taskIds = waitingBatchTaskIds(state15.queue);
-      const selected = isBatchScopeSelected(state15.batchSelectedTaskIds, taskIds);
+    if (els23.batchSelectWaitingButton) {
+      const taskIds = waitingBatchTaskIds(state17.queue);
+      const selected = isBatchScopeSelected(state17.batchSelectedTaskIds, taskIds);
       const key2 = selected ? "batch.deselectWaiting" : "batch.selectWaiting";
-      const label = els19.batchSelectWaitingButton.querySelector("[data-batch-selection-label]") || els19.batchSelectWaitingButton;
+      const label = els23.batchSelectWaitingButton.querySelector("[data-batch-selection-label]") || els23.batchSelectWaitingButton;
       label.textContent = formatTranslation(key2);
       label.setAttribute("data-i18n", key2);
-      els19.batchSelectWaitingButton.setAttribute("aria-pressed", String(selected));
-      els19.batchSelectWaitingButton.disabled = taskIds.length === 0;
+      els23.batchSelectWaitingButton.setAttribute("aria-pressed", String(selected));
+      els23.batchSelectWaitingButton.disabled = taskIds.length === 0;
     }
-    [els19.batchArchiveButton, els19.batchDeleteButton].forEach((button) => {
+    [els23.batchArchiveButton, els23.batchDeleteButton].forEach((button) => {
       if (button) button.disabled = count === 0;
     });
-    if (els19.batchCancelSelectedButton) {
-      els19.batchCancelSelectedButton.disabled = selectedActiveCount === 0;
+    if (els23.batchCancelSelectedButton) {
+      els23.batchCancelSelectedButton.disabled = selectedActiveCount === 0;
     }
   }
   function selectWaitingTasksForBatch() {
-    const taskIds = waitingBatchTaskIds(state15.queue);
+    const taskIds = waitingBatchTaskIds(state17.queue);
     if (!taskIds.length) return;
     toggleBatchScopeSelection(taskIds);
   }
   function toggleBatchScopeSelection(taskIds) {
-    const nextIds = toggleBatchScopeIds(state15.batchSelectedTaskIds, taskIds);
-    const loadedIds = new Set((state15.tasks || []).map((task) => String(task.task_id)));
-    setBatchSelectionIncludesUnloaded(state15, nextIds.some((id) => !loadedIds.has(id)));
-    setBatchSelectionAnchorTaskId(state15, nextIds[nextIds.length - 1] || null);
-    applyBatchTaskSelection(nextIds, state15.batchSelectionAnchorTaskId);
+    const nextIds = toggleBatchScopeIds(state17.batchSelectedTaskIds, taskIds);
+    const loadedIds = new Set((state17.tasks || []).map((task) => String(task.task_id)));
+    setBatchSelectionIncludesUnloaded(state17, nextIds.some((id) => !loadedIds.has(id)));
+    setBatchSelectionAnchorTaskId(state17, nextIds[nextIds.length - 1] || null);
+    applyBatchTaskSelection(nextIds, state17.batchSelectionAnchorTaskId);
   }
   function currentBatchGroupScope() {
-    const groupKey = String(state15.expandedTaskGroupKey || "");
+    const groupKey = String(state17.expandedTaskGroupKey || "");
     const filters = taskFilterValues2();
     const params = new URLSearchParams();
     [
@@ -38150,8 +39550,8 @@
     ].forEach(([key2, value]) => {
       if (value) params.set(String(key2), String(value));
     });
-    const query = String(state15.taskSearchQuery || "").trim();
-    const count = state15.taskSidebarGroupCounts?.[groupKey];
+    const query = String(state17.taskSearchQuery || "").trim();
+    const count = state17.taskSidebarGroupCounts?.[groupKey];
     return {
       groupKey,
       params,
@@ -38163,7 +39563,7 @@
   function knownGroupScopeIds(scope) {
     if (!scope.valid) return [];
     if (groupSelectionSnapshot?.key === scope.key) return groupSelectionSnapshot.taskIds;
-    if (typeof scope.count !== "number" || Number(state15.taskSidebarGroupLoadedCounts?.[scope.groupKey] || 0) < scope.count) return [];
+    if (typeof scope.count !== "number" || Number(state17.taskSidebarGroupLoadedCounts?.[scope.groupKey] || 0) < scope.count) return [];
     const methods2 = getLegacyBridge().methods;
     const groups = methods2.taskHistoryGroups?.(methods2.filteredVisibleTasks?.() || [], "") || [];
     const group = groups.find((item) => item.key === scope.groupKey);
@@ -38171,15 +39571,15 @@
   }
   async function selectAllMatchingTasksInExpandedGroup() {
     const scope = currentBatchGroupScope();
-    if (groupSelectionPending || !scope.valid || !state15.batchMode) return;
+    if (groupSelectionPending || !scope.valid || !state17.batchMode) return;
     const knownIds = knownGroupScopeIds(scope);
-    if (isBatchScopeSelected(state15.batchSelectedTaskIds, knownIds)) {
+    if (isBatchScopeSelected(state17.batchSelectedTaskIds, knownIds)) {
       toggleBatchScopeSelection(knownIds);
       return;
     }
     const requestSeq = ++groupSelectionRequestSeq;
-    const selectedBefore = JSON.stringify(state15.batchSelectedTaskIds);
-    const current = () => requestSeq === groupSelectionRequestSeq && state15.batchMode && currentBatchGroupScope().key === scope.key && JSON.stringify(state15.batchSelectedTaskIds) === selectedBefore;
+    const selectedBefore = JSON.stringify(state17.batchSelectedTaskIds);
+    const current = () => requestSeq === groupSelectionRequestSeq && state17.batchMode && currentBatchGroupScope().key === scope.key && JSON.stringify(state17.batchSelectedTaskIds) === selectedBefore;
     groupSelectionPending = true;
     renderBatchToolbar2();
     try {
@@ -38203,18 +39603,18 @@
   }
   function selectActiveTasksForBatchCancel() {
     if (activeTaskIds().length < 2) return;
-    setBatchSelectedTaskIds(state15, activeTaskIds());
-    setBatchSelectionAnchorTaskId(state15, state15.batchSelectedTaskIds[0] || null);
-    setBatchSelectionIncludesUnloaded(state15, false);
-    setBatchMode(state15, true);
+    setBatchSelectedTaskIds(state17, activeTaskIds());
+    setBatchSelectionAnchorTaskId(state17, state17.batchSelectedTaskIds[0] || null);
+    setBatchSelectionIncludesUnloaded(state17, false);
+    setBatchMode(state17, true);
     renderTasks6({ preserveScroll: true });
     renderBatchToolbar2();
-    els19.batchCancelSelectedButton?.focus({ preventScroll: true });
+    els23.batchCancelSelectedButton?.focus({ preventScroll: true });
   }
   function openBatchCancelConfirm() {
-    const runningIds = new Set((state15.queue.running || []).map((task) => String(task?.task_id || "")));
-    const waitingIds = new Set((state15.queue.waiting || []).map((task) => String(task?.task_id || "")));
-    const selectedActiveIds = state15.batchSelectedTaskIds.filter(
+    const runningIds = new Set((state17.queue.running || []).map((task) => String(task?.task_id || "")));
+    const waitingIds = new Set((state17.queue.waiting || []).map((task) => String(task?.task_id || "")));
+    const selectedActiveIds = state17.batchSelectedTaskIds.filter(
       (taskId) => runningIds.has(String(taskId)) || waitingIds.has(String(taskId))
     );
     const runningCount = selectedActiveIds.filter((taskId) => runningIds.has(String(taskId))).length;
@@ -38223,7 +39623,7 @@
       setStatus14(formatTranslation("batch.noActiveSelected"), "error");
       return;
     }
-    openConfirmPopover5(els19.batchCancelSelectedButton, {
+    openConfirmPopover5(els23.batchCancelSelectedButton, {
       title: formatTranslation("batch.cancelTitle", { count: selectedActiveIds.length }),
       message: formatTranslation("batch.cancelMessage"),
       detail: formatTranslation("batch.cancelDetail", { running: runningCount, waiting: waitingCount }),
@@ -38242,9 +39642,9 @@
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || formatTranslation("batch.cancelFailed"));
-      resetBatchMode(state15);
+      resetBatchMode(state17);
       await window.refreshQueue?.();
-      await legacyMethod20("refreshTasks");
+      await legacyMethod23("refreshTasks");
       renderPreview4();
       const summary = data.summary || {};
       const statusType = Number(summary.failed || 0) > 0 ? "error" : "ok";
@@ -38260,7 +39660,7 @@
     }
   }
   async function archiveSelectedTasks() {
-    const ids = state15.batchSelectedTaskIds.slice();
+    const ids = state17.batchSelectedTaskIds.slice();
     if (!ids.length) return;
     const updatedTasks = [];
     try {
@@ -38269,10 +39669,10 @@
         updatedTasks.push(updatedTask);
       }
       updatedTasks.forEach(replaceTask2);
-      if (ids.includes(String(state15.selectedTaskId))) {
-        selectTask(state15, firstVisibleTaskId2());
+      if (ids.includes(String(state17.selectedTaskId))) {
+        selectTask(state17, firstVisibleTaskId2());
       }
-      resetBatchMode(state15);
+      resetBatchMode(state17);
       renderTasks6();
       renderArchiveButton3();
       renderArchiveModal3();
@@ -38290,15 +39690,15 @@
   function openBatchDeleteConfirm() {
     const activeIds = new Set(activeTaskIds());
     const localPendingIds = new Set(
-      state15.tasks.filter((task) => task?.local_pending).map((task) => String(task.task_id || ""))
+      state17.tasks.filter((task) => task?.local_pending).map((task) => String(task.task_id || ""))
     );
-    const deletableTaskIds = state15.batchSelectedTaskIds.map(String).filter((taskId) => !activeIds.has(taskId) && !localPendingIds.has(taskId));
-    const skippedCount = state15.batchSelectedTaskIds.length - deletableTaskIds.length;
+    const deletableTaskIds = state17.batchSelectedTaskIds.map(String).filter((taskId) => !activeIds.has(taskId) && !localPendingIds.has(taskId));
+    const skippedCount = state17.batchSelectedTaskIds.length - deletableTaskIds.length;
     if (!deletableTaskIds.length) {
       setStatus14(formatTranslation("batch.runningCannotDeleteSelected"), "error");
       return;
     }
-    openConfirmPopover5(els19.batchDeleteButton, {
+    openConfirmPopover5(els23.batchDeleteButton, {
       title: formatTranslation("batch.deleteTitle", { count: deletableTaskIds.length }),
       message: formatTranslation("batch.deleteMessage"),
       detail: skippedCount ? formatTranslation("batch.deleteSkippedDetail", { count: skippedCount }) : "",
@@ -38320,11 +39720,11 @@
       if (!response.ok) throw new Error(data.detail || formatTranslation("batch.deleteFailed"));
       deletedTaskIds.push(...Array.isArray(data.deleted) ? data.deleted.map(String) : []);
       skippedCount += Array.isArray(data.skipped) ? data.skipped.length : 0;
-      removeTasksByIds(state15, deletedTaskIds);
-      if (deletedTaskIds.includes(String(state15.selectedTaskId || ""))) {
-        selectTask(state15, firstVisibleTaskId2());
+      removeTasksByIds(state17, deletedTaskIds);
+      if (deletedTaskIds.includes(String(state17.selectedTaskId || ""))) {
+        selectTask(state17, firstVisibleTaskId2());
       }
-      resetBatchMode(state15);
+      resetBatchMode(state17);
       await runTaskCardRemovalTransition(deletedTaskIds, renderTasks6);
       await refreshTasksAfterDeletion2();
       renderArchiveButton3();
@@ -38345,17 +39745,17 @@
     }
   }
   function handleTaskListPointerDown(event) {
-    if (!state15.batchMode || !els19.taskList || event.button !== 0) return;
+    if (!state17.batchMode || !els23.taskList || event.button !== 0) return;
     if (event.target.closest("button, input, select, textarea, a")) return;
-    if (!event.target.closest(".task-card[data-task-id]") && event.target !== els19.taskList) return;
-    setBatchSelectionDrag(state15, {
+    if (!event.target.closest(".task-card[data-task-id]") && event.target !== els23.taskList) return;
+    setBatchSelectionDrag(state17, {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       currentX: event.clientX,
       currentY: event.clientY,
       active: false,
-      originSelectedTaskIds: state15.batchSelectedTaskIds.slice(),
+      originSelectedTaskIds: state17.batchSelectedTaskIds.slice(),
       marquee: null
     });
     window.addEventListener("pointermove", handleTaskListPointerMove);
@@ -38363,7 +39763,7 @@
     window.addEventListener("pointercancel", handleTaskListPointerUp);
   }
   function handleTaskListPointerMove(event) {
-    const drag = state15.batchSelectionDrag;
+    const drag = state17.batchSelectionDrag;
     if (!drag || event.pointerId !== drag.pointerId) return;
     drag.currentX = event.clientX;
     drag.currentY = event.clientY;
@@ -38371,8 +39771,8 @@
       const distance = Math.hypot(drag.currentX - drag.startX, drag.currentY - drag.startY);
       if (distance < 6) return;
       drag.active = true;
-      suppressTaskClickAfterDrag(state15, true);
-      els19.taskList?.classList.add("batch-marquee-active");
+      suppressTaskClickAfterDrag(state17, true);
+      els23.taskList?.classList.add("batch-marquee-active");
       drag.marquee = document.createElement("div");
       drag.marquee.className = "batch-selection-marquee";
       document.body.appendChild(drag.marquee);
@@ -38381,7 +39781,7 @@
     updateBatchMarqueeSelection();
   }
   function handleTaskListPointerUp(event) {
-    const drag = state15.batchSelectionDrag;
+    const drag = state17.batchSelectionDrag;
     if (!drag || event.pointerId !== drag.pointerId) return;
     if (drag.active) {
       event.preventDefault();
@@ -38390,7 +39790,7 @@
     finishBatchMarqueeSelection2();
   }
   function updateBatchMarqueeSelection() {
-    const drag = state15.batchSelectionDrag;
+    const drag = state17.batchSelectionDrag;
     if (!drag?.active) return;
     const selectionRect = normalizeSelectionRect(drag.startX, drag.startY, drag.currentX, drag.currentY);
     if (drag.marquee) {
@@ -38400,7 +39800,7 @@
       drag.marquee.style.height = `${selectionRect.height}px`;
     }
     const nextSelectedIds = new Set(drag.originSelectedTaskIds.map(String));
-    els19.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
+    els23.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
       const cardRect = card.getBoundingClientRect();
       if (rectsIntersect(selectionRect, cardRect)) {
         nextSelectedIds.add(String(card.dataset.taskId));
@@ -38411,12 +39811,12 @@
   function applyBatchSelectionPreview(taskIds) {
     const nextIds = taskIds.map(String).filter((id) => id && !isTaskArchived3(id));
     const nextSet = new Set(nextIds);
-    const previous = state15.batchSelectedTaskIds.map(String).sort().join("|");
+    const previous = state17.batchSelectedTaskIds.map(String).sort().join("|");
     const next = nextIds.slice().sort().join("|");
     if (previous === next) return;
-    setBatchSelectedTaskIds(state15, nextIds);
-    setBatchSelectionAnchorTaskId(state15, nextIds.length ? nextIds[nextIds.length - 1] : state15.batchSelectionAnchorTaskId || null);
-    els19.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
+    setBatchSelectedTaskIds(state17, nextIds);
+    setBatchSelectionAnchorTaskId(state17, nextIds.length ? nextIds[nextIds.length - 1] : state17.batchSelectionAnchorTaskId || null);
+    els23.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
       const selected = nextSet.has(String(card.dataset.taskId));
       card.classList.toggle("batch-selected", selected);
       const selectButton = card.querySelector("[data-batch-select-task-id]");
@@ -38442,12 +39842,12 @@
     return selectionRect.left <= cardRect.right && selectionRect.right >= cardRect.left && selectionRect.top <= cardRect.bottom && selectionRect.bottom >= cardRect.top;
   }
   function finishBatchMarqueeSelection2() {
-    const drag = state15.batchSelectionDrag;
+    const drag = state17.batchSelectionDrag;
     if (drag?.marquee) {
       drag.marquee.remove();
     }
-    setBatchSelectionDrag(state15, null);
-    els19.taskList?.classList.remove("batch-marquee-active");
+    setBatchSelectionDrag(state17, null);
+    els23.taskList?.classList.remove("batch-marquee-active");
     window.removeEventListener("pointermove", handleTaskListPointerMove);
     window.removeEventListener("pointerup", handleTaskListPointerUp);
     window.removeEventListener("pointercancel", handleTaskListPointerUp);
@@ -38484,15 +39884,15 @@
   }
 
   // codex_image/webui/frontend/src/task-actions.ts
-  var bridge19 = getLegacyBridge();
-  var state16 = bridge19.state;
-  var els20 = bridge19.els;
+  var bridge22 = getLegacyBridge();
+  var state18 = bridge22.state;
+  var els24 = bridge22.els;
   var TASK_CARD_REMOVING_CLASS = "task-card-removing";
   var TASK_CARD_REMOVAL_FALLBACK_MS = 320;
   var TASK_CARD_REFLOW_DURATION_MS = 180;
   var TASK_CARD_REFLOW_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
   var pendingTaskDeletions = /* @__PURE__ */ new Set();
-  function legacyMethod21(name, ...args) {
+  function legacyMethod24(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -38514,61 +39914,61 @@
     return error instanceof TaskActionHttpError && error.status === 409;
   }
   function setStatus15(...args) {
-    return legacyMethod21("setStatus", ...args);
+    return legacyMethod24("setStatus", ...args);
   }
   function closePromptPopover6(...args) {
-    return legacyMethod21("closePromptPopover", ...args);
+    return legacyMethod24("closePromptPopover", ...args);
   }
   function setTaskArchiveState3(...args) {
-    return legacyMethod21("setTaskArchiveState", ...args);
+    return legacyMethod24("setTaskArchiveState", ...args);
   }
   function replaceTask3(...args) {
-    return legacyMethod21("replaceTask", ...args);
+    return legacyMethod24("replaceTask", ...args);
   }
   function removeBatchSelectedTaskId3(...args) {
-    return legacyMethod21("removeBatchSelectedTaskId", ...args);
+    return legacyMethod24("removeBatchSelectedTaskId", ...args);
   }
   function firstVisibleTaskId3(...args) {
-    return legacyMethod21("firstVisibleTaskId", ...args);
+    return legacyMethod24("firstVisibleTaskId", ...args);
   }
   function renderTasks7(...args) {
-    return legacyMethod21("renderTasks", ...args);
+    return legacyMethod24("renderTasks", ...args);
   }
   function updateTaskSelectionVisuals2(...args) {
-    return legacyMethod21("updateTaskSelectionVisuals", ...args);
+    return legacyMethod24("updateTaskSelectionVisuals", ...args);
   }
   function renderArchiveButton4(...args) {
-    return legacyMethod21("renderArchiveButton", ...args);
+    return legacyMethod24("renderArchiveButton", ...args);
   }
   function renderArchiveModal4(...args) {
-    return legacyMethod21("renderArchiveModal", ...args);
+    return legacyMethod24("renderArchiveModal", ...args);
   }
   function renderPreview5(...args) {
-    return legacyMethod21("renderPreview", ...args);
+    return legacyMethod24("renderPreview", ...args);
   }
   function openConfirmPopover6(...args) {
-    return legacyMethod21("openConfirmPopover", ...args);
+    return legacyMethod24("openConfirmPopover", ...args);
   }
   function canRetryFailedTask2(...args) {
-    return legacyMethod21("canRetryFailedTask", ...args);
+    return legacyMethod24("canRetryFailedTask", ...args);
   }
   function canAcceptTaskSuccesses2(...args) {
-    return legacyMethod21("canAcceptTaskSuccesses", ...args);
+    return legacyMethod24("canAcceptTaskSuccesses", ...args);
   }
   function currentApiProviderId2(...args) {
-    return legacyMethod21("currentApiProviderId", ...args);
+    return legacyMethod24("currentApiProviderId", ...args);
   }
   function updateTaskInState3(...args) {
-    return legacyMethod21("updateTaskInState", ...args);
+    return legacyMethod24("updateTaskInState", ...args);
   }
   function captureTaskHistoryLayout3(...args) {
-    return legacyMethod21("captureTaskHistoryLayout", ...args);
+    return legacyMethod24("captureTaskHistoryLayout", ...args);
   }
   function animateTaskHistoryLayout3(...args) {
-    return legacyMethod21("animateTaskHistoryLayout", ...args);
+    return legacyMethod24("animateTaskHistoryLayout", ...args);
   }
   function refreshTasksAfterDeletion3(...args) {
-    return legacyMethod21("refreshTasksAfterDeletion", ...args);
+    return legacyMethod24("refreshTasksAfterDeletion", ...args);
   }
   function taskCardElements() {
     return Array.from(document.querySelectorAll(".task-card[data-task-id]"));
@@ -38676,7 +40076,7 @@
       if (!response.ok || !data.task) return false;
       const updatedTask = data.task;
       updateTaskInState3(updatedTask);
-      state16.selectedTaskId = updatedTask.task_id;
+      state18.selectedTaskId = updatedTask.task_id;
       renderTasks7({ preserveScroll: true });
       renderArchiveButton4();
       renderArchiveModal4();
@@ -38689,14 +40089,14 @@
     }
   }
   async function archiveTask(taskId) {
-    const task = state16.tasks.find((item) => String(item.task_id) === String(taskId));
+    const task = state18.tasks.find((item) => String(item.task_id) === String(taskId));
     if (!task) return false;
     try {
       const updatedTask = await setTaskArchiveState3(taskId, true);
       replaceTask3(updatedTask);
       removeBatchSelectedTaskId3(taskId);
-      if (String(state16.selectedTaskId) === String(taskId)) {
-        state16.selectedTaskId = firstVisibleTaskId3();
+      if (String(state18.selectedTaskId) === String(taskId)) {
+        state18.selectedTaskId = firstVisibleTaskId3();
       }
       await runTaskCardRemovalTransition2([taskId], renderTasks7, "archive");
       renderArchiveButton4();
@@ -38740,15 +40140,15 @@
     if (!response.ok) {
       throw new Error(data.detail || translate("taskActions.deleteFailed"));
     }
-    state16.tasks = state16.tasks.filter((item) => String(item.task_id) !== String(taskId));
+    state18.tasks = state18.tasks.filter((item) => String(item.task_id) !== String(taskId));
     removeBatchSelectedTaskId3(taskId);
-    if (String(state16.selectedTaskId) === String(taskId)) {
-      state16.selectedTaskId = firstVisibleTaskId3();
+    if (String(state18.selectedTaskId) === String(taskId)) {
+      state18.selectedTaskId = firstVisibleTaskId3();
     }
   }
   async function retryFailedTask(taskId) {
     closePromptPopover6();
-    const task = state16.tasks.find((item) => String(item.task_id) === String(taskId));
+    const task = state18.tasks.find((item) => String(item.task_id) === String(taskId));
     if (!task || !canRetryFailedTask2(task)) {
       if (await refreshTaskAfterActionConflict(taskId)) return;
       setStatus15(translate("taskActions.noRetryableFailedImages"), "error");
@@ -38763,8 +40163,8 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new TaskActionHttpError(data.detail || translate("taskActions.retryFailedOutputsFailed"), response.status);
       const updatedTask = data.task;
-      state16.tasks = [updatedTask, ...state16.tasks.filter((item) => String(item.task_id) !== String(taskId))];
-      state16.selectedTaskId = updatedTask.task_id;
+      state18.tasks = [updatedTask, ...state18.tasks.filter((item) => String(item.task_id) !== String(taskId))];
+      state18.selectedTaskId = updatedTask.task_id;
       renderTasks7();
       renderPreview5(updatedTask);
       await window.refreshQueue?.();
@@ -38776,7 +40176,7 @@
   }
   async function acceptTaskSuccesses(taskId) {
     closePromptPopover6();
-    const task = state16.tasks.find((item) => String(item.task_id) === String(taskId));
+    const task = state18.tasks.find((item) => String(item.task_id) === String(taskId));
     if (!task || !canAcceptTaskSuccesses2(task)) {
       if (await refreshTaskAfterActionConflict(taskId)) return;
       setStatus15(translate("taskActions.noAcceptableSuccessImages"), "error");
@@ -38791,7 +40191,7 @@
       if (!response.ok) throw new TaskActionHttpError(data.detail || translate("taskActions.acceptSuccessesFailed"), response.status);
       const updatedTask = data.task;
       updateTaskInState3(updatedTask);
-      state16.selectedTaskId = updatedTask.task_id;
+      state18.selectedTaskId = updatedTask.task_id;
       renderTasks7({ preserveScroll: true });
       renderArchiveButton4();
       renderArchiveModal4();
@@ -38803,11 +40203,11 @@
     }
   }
   async function markTaskViewed2(taskId) {
-    if (!taskId || state16.taskViewedRequestIds.has(String(taskId))) return;
-    const task = state16.tasks.find((item) => String(item.task_id) === String(taskId));
+    if (!taskId || state18.taskViewedRequestIds.has(String(taskId))) return;
+    const task = state18.tasks.find((item) => String(item.task_id) === String(taskId));
     if (!task || task.local_pending) return;
     const beforeStructureKey = taskListStructureKey(task);
-    state16.taskViewedRequestIds.add(String(taskId));
+    state18.taskViewedRequestIds.add(String(taskId));
     const viewedAt = (/* @__PURE__ */ new Date()).toISOString();
     task.viewed_at = viewedAt;
     updateTaskSelectionVisuals2(taskId);
@@ -38834,13 +40234,13 @@
     } catch (error) {
       console.warn(error);
     } finally {
-      state16.taskViewedRequestIds.delete(String(taskId));
+      state18.taskViewedRequestIds.delete(String(taskId));
     }
   }
   function openTaskDeleteConfirm2(anchor, taskId, onCancel) {
     if (isTaskDeletionPending(taskId)) return;
     closePromptPopover6();
-    const task = state16.tasks.find((item) => String(item.task_id) === String(taskId));
+    const task = state18.tasks.find((item) => String(item.task_id) === String(taskId));
     if (!task) return;
     if (task.status === "running" || task.status === "cancelling" || task.local_pending) {
       setStatus15(translate("taskActions.runningCannotDelete"), "error");
@@ -38873,79 +40273,79 @@
   }
 
   // codex_image/webui/frontend/src/task-list-controls.ts
-  var bridge20 = getLegacyBridge();
-  var state17 = bridge20.state;
-  var els21 = bridge20.els;
-  function legacyMethod22(name, ...args) {
+  var bridge23 = getLegacyBridge();
+  var state19 = bridge23.state;
+  var els25 = bridge23.els;
+  function legacyMethod25(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
     }
     return method(...args);
   }
-  var renderTasks8 = () => legacyMethod22("renderTasks");
-  var syncTaskSearchHistoryResults2 = () => legacyMethod22("syncTaskSearchHistoryResults");
-  var setExpandedTaskGroupKey2 = (...args) => legacyMethod22("setExpandedTaskGroupKey", ...args);
-  var scrollExpandedTaskGroupToTop3 = (...args) => legacyMethod22("scrollExpandedTaskGroupToTop", ...args);
-  var captureTaskHistoryLayout4 = (...args) => legacyMethod22("captureTaskHistoryLayout", ...args);
-  var animateTaskHistoryLayout4 = (...args) => legacyMethod22("animateTaskHistoryLayout", ...args);
-  var revealTaskCardAction = (...args) => legacyMethod22("revealTaskCardAction", ...args);
-  var closeOpenTaskCardDrawer = (...args) => legacyMethod22("closeOpenTaskCardDrawer", ...args);
-  var toggleBatchMode2 = (...args) => legacyMethod22("toggleBatchMode", ...args);
-  var toggleBatchTaskSelection2 = (...args) => legacyMethod22("toggleBatchTaskSelection", ...args);
-  var handleBatchTaskShortcutSelection2 = (...args) => legacyMethod22("handleBatchTaskShortcutSelection", ...args);
-  var archiveSelectedTasks2 = (...args) => legacyMethod22("archiveSelectedTasks", ...args);
-  var selectActiveTasksForBatchCancel2 = (...args) => legacyMethod22("selectActiveTasksForBatchCancel", ...args);
-  var selectWaitingTasksForBatch2 = (...args) => legacyMethod22("selectWaitingTasksForBatch", ...args);
-  var openBatchCancelConfirm2 = (...args) => legacyMethod22("openBatchCancelConfirm", ...args);
-  var openBatchDeleteConfirm2 = (...args) => legacyMethod22("openBatchDeleteConfirm", ...args);
-  var selectAllMatchingTasksInExpandedGroup2 = (...args) => legacyMethod22("selectAllMatchingTasksInExpandedGroup", ...args);
-  var handleTaskListPointerDown2 = (...args) => legacyMethod22("handleTaskListPointerDown", ...args);
-  var loadMoreSidebarTaskGroup2 = (...args) => legacyMethod22("loadMoreSidebarTaskGroup", ...args);
-  var closeArchiveModal4 = (...args) => legacyMethod22("closeArchiveModal", ...args);
+  var renderTasks8 = () => legacyMethod25("renderTasks");
+  var syncTaskSearchHistoryResults2 = () => legacyMethod25("syncTaskSearchHistoryResults");
+  var setExpandedTaskGroupKey2 = (...args) => legacyMethod25("setExpandedTaskGroupKey", ...args);
+  var scrollExpandedTaskGroupToTop3 = (...args) => legacyMethod25("scrollExpandedTaskGroupToTop", ...args);
+  var captureTaskHistoryLayout4 = (...args) => legacyMethod25("captureTaskHistoryLayout", ...args);
+  var animateTaskHistoryLayout4 = (...args) => legacyMethod25("animateTaskHistoryLayout", ...args);
+  var revealTaskCardAction = (...args) => legacyMethod25("revealTaskCardAction", ...args);
+  var closeOpenTaskCardDrawer = (...args) => legacyMethod25("closeOpenTaskCardDrawer", ...args);
+  var toggleBatchMode2 = (...args) => legacyMethod25("toggleBatchMode", ...args);
+  var toggleBatchTaskSelection2 = (...args) => legacyMethod25("toggleBatchTaskSelection", ...args);
+  var handleBatchTaskShortcutSelection2 = (...args) => legacyMethod25("handleBatchTaskShortcutSelection", ...args);
+  var archiveSelectedTasks2 = (...args) => legacyMethod25("archiveSelectedTasks", ...args);
+  var selectActiveTasksForBatchCancel2 = (...args) => legacyMethod25("selectActiveTasksForBatchCancel", ...args);
+  var selectWaitingTasksForBatch2 = (...args) => legacyMethod25("selectWaitingTasksForBatch", ...args);
+  var openBatchCancelConfirm2 = (...args) => legacyMethod25("openBatchCancelConfirm", ...args);
+  var openBatchDeleteConfirm2 = (...args) => legacyMethod25("openBatchDeleteConfirm", ...args);
+  var selectAllMatchingTasksInExpandedGroup2 = (...args) => legacyMethod25("selectAllMatchingTasksInExpandedGroup", ...args);
+  var handleTaskListPointerDown2 = (...args) => legacyMethod25("handleTaskListPointerDown", ...args);
+  var loadMoreSidebarTaskGroup2 = (...args) => legacyMethod25("loadMoreSidebarTaskGroup", ...args);
+  var closeArchiveModal4 = (...args) => legacyMethod25("closeArchiveModal", ...args);
   var TASK_SIDEBAR_AUTO_LOAD_THRESHOLD_PX = 320;
   var taskListControlsInitialized = false;
   var taskListControlEventsBound = false;
   var taskSearchAcceptManualInput = false;
   var sidebarTaskGroupAutoLoadScheduled = false;
   function taskFilterControls() {
-    return [els21.taskStatusFilter, els21.taskRatioFilter, els21.taskOrientationFilter, els21.taskPromptFidelityFilter, els21.taskResolutionFilter].filter(Boolean);
+    return [els25.taskStatusFilter, els25.taskRatioFilter, els25.taskOrientationFilter, els25.taskPromptFidelityFilter, els25.taskResolutionFilter].filter(Boolean);
   }
   function activeTaskFilterCount() {
     return taskFilterControls().filter((element2) => Boolean(element2.value)).length;
   }
   function taskSearchHasValue() {
-    return Boolean(String(state17.taskSearchQuery || "").trim());
+    return Boolean(String(state19.taskSearchQuery || "").trim());
   }
   function updateTaskSearchClearButton() {
-    if (!els21.taskSearchClearButton) return;
-    els21.taskSearchClearButton.hidden = !taskSearchHasValue();
+    if (!els25.taskSearchClearButton) return;
+    els25.taskSearchClearButton.hidden = !taskSearchHasValue();
   }
   function clearTaskSearch() {
     if (!taskSearchHasValue()) {
       syncTaskSearchInput();
       return;
     }
-    setTaskSearchQuery(state17, "");
+    setTaskSearchQuery(state19, "");
     taskSearchAcceptManualInput = false;
     setTaskSearchLocked(false);
     syncTaskSearchInput();
     renderTasks8();
     void syncTaskSearchHistoryResults2();
-    els21.taskSearch?.focus({ preventScroll: true });
+    els25.taskSearch?.focus({ preventScroll: true });
   }
   function syncTaskSearchInput() {
-    const input = els21.taskSearch;
+    const input = els25.taskSearch;
     if (!input) {
       updateTaskSearchClearButton();
       return;
     }
-    const nextValue = String(state17.taskSearchQuery || "");
+    const nextValue = String(state19.taskSearchQuery || "");
     if (input.value !== nextValue) input.value = nextValue;
     updateTaskSearchClearButton();
   }
   function setTaskSearchLocked(locked) {
-    const input = els21.taskSearch;
+    const input = els25.taskSearch;
     if (!input) return;
     input.readOnly = locked;
     if (locked) {
@@ -38960,13 +40360,13 @@
     });
   }
   function setTaskFilterPopoverOpen(open) {
-    if (!els21.taskFilterPopover || !els21.taskFilterButton) return;
-    els21.taskFilterPopover.hidden = !open;
-    els21.taskFilterButton.setAttribute("aria-expanded", open ? "true" : "false");
-    els21.taskFilterButton.classList.toggle("is-open", open);
+    if (!els25.taskFilterPopover || !els25.taskFilterButton) return;
+    els25.taskFilterPopover.hidden = !open;
+    els25.taskFilterButton.setAttribute("aria-expanded", open ? "true" : "false");
+    els25.taskFilterButton.classList.toggle("is-open", open);
   }
   function toggleTaskFilterPopover() {
-    setTaskFilterPopoverOpen(Boolean(els21.taskFilterPopover?.hidden));
+    setTaskFilterPopoverOpen(Boolean(els25.taskFilterPopover?.hidden));
   }
   function clearTaskFilters(options = {}) {
     let changed = false;
@@ -38983,46 +40383,46 @@
   }
   function updateTaskFilterSummary() {
     const activeCount = activeTaskFilterCount();
-    if (els21.taskFilterActiveCount) {
-      els21.taskFilterActiveCount.hidden = activeCount === 0;
-      els21.taskFilterActiveCount.textContent = activeCount ? String(activeCount) : "";
+    if (els25.taskFilterActiveCount) {
+      els25.taskFilterActiveCount.hidden = activeCount === 0;
+      els25.taskFilterActiveCount.textContent = activeCount ? String(activeCount) : "";
     }
-    els21.taskFilterButton?.classList.toggle("has-active-filters", activeCount > 0);
-    if (els21.taskFilterClearButton) {
-      els21.taskFilterClearButton.disabled = activeCount === 0;
+    els25.taskFilterButton?.classList.toggle("has-active-filters", activeCount > 0);
+    if (els25.taskFilterClearButton) {
+      els25.taskFilterClearButton.disabled = activeCount === 0;
     }
   }
   function handleTaskFilterKeydown(event) {
-    if (event.key !== "Escape" || els21.taskFilterPopover?.hidden) return;
+    if (event.key !== "Escape" || els25.taskFilterPopover?.hidden) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     setTaskFilterPopoverOpen(false);
-    els21.taskFilterButton?.focus?.();
+    els25.taskFilterButton?.focus?.();
   }
   function bindTaskListControlEvents() {
     if (taskListControlEventsBound) return;
     taskListControlEventsBound = true;
-    els21.archiveModalClose?.addEventListener("click", closeArchiveModal4);
-    els21.archiveModal?.addEventListener("click", (event) => {
-      if (event.target === els21.archiveModal) closeArchiveModal4();
+    els25.archiveModalClose?.addEventListener("click", closeArchiveModal4);
+    els25.archiveModal?.addEventListener("click", (event) => {
+      if (event.target === els25.archiveModal) closeArchiveModal4();
     });
-    els21.batchCancelTasksButton?.addEventListener("click", selectActiveTasksForBatchCancel2);
-    els21.batchManageButton?.addEventListener("click", () => toggleBatchMode2());
-    els21.batchSelectGroupButton?.addEventListener("click", selectAllMatchingTasksInExpandedGroup2);
-    els21.batchSelectWaitingButton?.addEventListener("click", selectWaitingTasksForBatch2);
-    els21.batchArchiveButton?.addEventListener("click", archiveSelectedTasks2);
-    els21.batchCancelSelectedButton?.addEventListener("click", openBatchCancelConfirm2);
-    els21.batchDeleteButton?.addEventListener("click", openBatchDeleteConfirm2);
-    els21.taskSearch?.addEventListener("pointerdown", (event) => {
-      const input = els21.taskSearch;
+    els25.batchCancelTasksButton?.addEventListener("click", selectActiveTasksForBatchCancel2);
+    els25.batchManageButton?.addEventListener("click", () => toggleBatchMode2());
+    els25.batchSelectGroupButton?.addEventListener("click", selectAllMatchingTasksInExpandedGroup2);
+    els25.batchSelectWaitingButton?.addEventListener("click", selectWaitingTasksForBatch2);
+    els25.batchArchiveButton?.addEventListener("click", archiveSelectedTasks2);
+    els25.batchCancelSelectedButton?.addEventListener("click", openBatchCancelConfirm2);
+    els25.batchDeleteButton?.addEventListener("click", openBatchDeleteConfirm2);
+    els25.taskSearch?.addEventListener("pointerdown", (event) => {
+      const input = els25.taskSearch;
       if (!input?.readOnly) return;
       event.preventDefault();
       setTaskSearchLocked(false);
       syncTaskSearchInput();
       input.focus({ preventScroll: true });
     });
-    els21.taskSearch?.addEventListener("keydown", (event) => {
-      const input = els21.taskSearch;
+    els25.taskSearch?.addEventListener("keydown", (event) => {
+      const input = els25.taskSearch;
       if (input?.readOnly && !event.metaKey && !event.ctrlKey && !event.altKey) {
         const key2 = event.key || "";
         const isPrintable = key2.length === 1;
@@ -39033,7 +40433,7 @@
           taskSearchAcceptManualInput = true;
           const nextValue = isClearKey ? "" : key2;
           input.value = nextValue;
-          setTaskSearchQuery(state17, nextValue);
+          setTaskSearchQuery(state19, nextValue);
           updateTaskSearchClearButton();
           renderTasks8();
           void syncTaskSearchHistoryResults2();
@@ -39042,26 +40442,26 @@
       }
       taskSearchAcceptManualInput = true;
     });
-    els21.taskSearch?.addEventListener("paste", () => {
+    els25.taskSearch?.addEventListener("paste", () => {
       taskSearchAcceptManualInput = true;
       setTaskSearchLocked(false);
     });
-    els21.taskSearch?.addEventListener("drop", () => {
+    els25.taskSearch?.addEventListener("drop", () => {
       taskSearchAcceptManualInput = true;
       setTaskSearchLocked(false);
     });
-    els21.taskSearch?.addEventListener("blur", () => {
+    els25.taskSearch?.addEventListener("blur", () => {
       taskSearchAcceptManualInput = false;
       setTaskSearchLocked(true);
     });
-    els21.taskSearch.addEventListener("input", handleTaskSearchInput);
-    els21.taskSearch?.addEventListener("focus", () => {
+    els25.taskSearch.addEventListener("input", handleTaskSearchInput);
+    els25.taskSearch?.addEventListener("focus", () => {
       taskSearchAcceptManualInput = false;
       guardTaskSearchInput();
     });
-    els21.taskSearchClearButton?.addEventListener("click", clearTaskSearch);
-    els21.taskFilterButton?.addEventListener("click", toggleTaskFilterPopover);
-    els21.taskFilterClearButton?.addEventListener("click", () => clearTaskFilters());
+    els25.taskSearchClearButton?.addEventListener("click", clearTaskSearch);
+    els25.taskFilterButton?.addEventListener("click", toggleTaskFilterPopover);
+    els25.taskFilterClearButton?.addEventListener("click", () => clearTaskFilters());
     document.addEventListener("keydown", handleTaskFilterKeydown);
     taskFilterControls().forEach((element2) => {
       element2.addEventListener("change", () => {
@@ -39069,7 +40469,7 @@
         renderTasks8();
       });
     });
-    setTaskSearchQuery(state17, "");
+    setTaskSearchQuery(state19, "");
     taskSearchAcceptManualInput = false;
     setTaskSearchLocked(true);
     syncTaskSearchInput();
@@ -39084,24 +40484,24 @@
       guardTaskSearchInput([120, 360, 900, 1800]);
       return;
     }
-    setTaskSearchQuery(state17, els21.taskSearch?.value || "");
+    setTaskSearchQuery(state19, els25.taskSearch?.value || "");
     updateTaskSearchClearButton();
     renderTasks8();
     void syncTaskSearchHistoryResults2();
   }
   function bindTaskListEvents() {
-    const interactiveRoot = els21.taskHistoryShell || els21.sidebarContent || els21.taskList;
+    const interactiveRoot = els25.taskHistoryShell || els25.sidebarContent || els25.taskList;
     interactiveRoot?.addEventListener("click", handleTaskListClick);
     interactiveRoot?.addEventListener("keydown", handleTaskListKeydown);
-    els21.taskList?.addEventListener("pointerdown", handleTaskListPointerDown2);
-    els21.sidebarContent?.addEventListener("scroll", scheduleSidebarTaskGroupAutoLoad2, { passive: true });
+    els25.taskList?.addEventListener("pointerdown", handleTaskListPointerDown2);
+    els25.sidebarContent?.addEventListener("scroll", scheduleSidebarTaskGroupAutoLoad2, { passive: true });
   }
   function maybeAutoLoadSidebarTaskGroup() {
-    const scroller = els21.sidebarContent;
-    if (!scroller || state17.taskSidebarGroupLoading) return false;
-    const loadMore = els21.taskList?.querySelector?.("[data-load-more-task-group]");
+    const scroller = els25.sidebarContent;
+    if (!scroller || state19.taskSidebarGroupLoading) return false;
+    const loadMore = els25.taskList?.querySelector?.("[data-load-more-task-group]");
     const groupKey = String(loadMore?.dataset?.loadMoreTaskGroup || "");
-    if (!groupKey || String(state17.taskSidebarGroupLoadError || "") === groupKey) return false;
+    if (!groupKey || String(state19.taskSidebarGroupLoadError || "") === groupKey) return false;
     const remaining = Number(scroller.scrollHeight || 0) - Number(scroller.scrollTop || 0) - Number(scroller.clientHeight || 0);
     if (remaining > TASK_SIDEBAR_AUTO_LOAD_THRESHOLD_PX) return false;
     void loadMoreSidebarTaskGroup2(groupKey);
@@ -39116,7 +40516,7 @@
     });
   }
   function taskHistoryInteractiveRoot() {
-    return els21.taskHistoryShell || els21.sidebarContent || els21.taskList;
+    return els25.taskHistoryShell || els25.sidebarContent || els25.taskList;
   }
   function taskNavigationCards() {
     const root = taskHistoryInteractiveRoot();
@@ -39143,8 +40543,8 @@
     const nextCard = cards[nextIndex];
     if (!nextCard) return true;
     focusTaskNavigationCard(nextCard);
-    if (!state17.batchMode) {
-      void legacyMethod22("selectTask", nextCard.dataset.taskId);
+    if (!state19.batchMode) {
+      void legacyMethod25("selectTask", nextCard.dataset.taskId);
     }
     return true;
   }
@@ -39163,8 +40563,8 @@
     commitExpandedTaskGroupKey(nextKey);
   }
   function handleTaskListClick(event) {
-    if (state17.suppressTaskClickAfterDrag) {
-      suppressTaskClickAfterDrag(state17, false);
+    if (state19.suppressTaskClickAfterDrag) {
+      suppressTaskClickAfterDrag(state19, false);
       event.preventDefault();
       event.stopPropagation();
       return;
@@ -39190,8 +40590,8 @@
     if (activeGroupToggle) {
       event.stopPropagation();
       const previousLayout = captureTaskHistoryLayout4();
-      toggleActiveTaskGroupCollapsed(state17);
-      invalidateTasksRenderKey(state17);
+      toggleActiveTaskGroupCollapsed(state19);
+      invalidateTasksRenderKey(state19);
       renderTasks8();
       animateTaskHistoryLayout4(previousLayout);
       return;
@@ -39211,11 +40611,11 @@
       return;
     }
     if (handleBatchTaskShortcutSelection2(card.dataset.taskId, event)) return;
-    if (state17.batchMode) {
+    if (state19.batchMode) {
       toggleBatchTaskSelection2(card.dataset.taskId);
       return;
     }
-    legacyMethod22("selectTask", card.dataset.taskId);
+    legacyMethod25("selectTask", card.dataset.taskId);
   }
   function handleTaskListKeydown(event) {
     if (isTaskListKeyboardInputTarget(event.target)) return;
@@ -39223,7 +40623,7 @@
     const root = taskHistoryInteractiveRoot();
     if (!card || !root?.contains(card)) return;
     if (handleTaskCardArrowNavigation(card, event)) return;
-    if (event.key === "Delete" && !state17.batchMode) {
+    if (event.key === "Delete" && !state19.batchMode) {
       const action = card.dataset.taskSwipeNegativeAction;
       if (!action) return;
       event.preventDefault();
@@ -39234,10 +40634,10 @@
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
     if (handleBatchTaskShortcutSelection2(card.dataset.taskId, event)) return;
-    if (state17.batchMode) {
+    if (state19.batchMode) {
       toggleBatchTaskSelection2(card.dataset.taskId);
     } else {
-      legacyMethod22("selectTask", card.dataset.taskId);
+      legacyMethod25("selectTask", card.dataset.taskId);
     }
   }
   function initTaskListControlsFeature() {
@@ -39260,14 +40660,14 @@
   }
 
   // codex_image/webui/frontend/src/task-card-swipe.ts
-  var bridge21 = getLegacyBridge();
-  var state18 = bridge21.state;
-  var els22 = bridge21.els;
+  var bridge24 = getLegacyBridge();
+  var state20 = bridge24.state;
+  var els26 = bridge24.els;
   var TASK_CARD_SWIPE_SETTLE_MS = 180;
   var taskCardSwipeInitialized = false;
   var activeSwipe = null;
   var openTaskCard = null;
-  function legacyMethod23(name, ...args) {
+  function legacyMethod26(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -39275,7 +40675,7 @@
     return method(...args);
   }
   function taskCardSwipeRoot() {
-    return els22.taskHistoryShell || els22.sidebarContent || els22.taskList;
+    return els26.taskHistoryShell || els26.sidebarContent || els26.taskList;
   }
   function eventTargetElement2(event) {
     return event.target instanceof Element ? event.target : null;
@@ -39387,15 +40787,15 @@
     return Array.from(root.querySelectorAll('.task-card[data-task-swipe-enabled="true"]')).find((card) => String(card.dataset.taskId || "") === normalizedTaskId) || null;
   }
   function revealTaskCardAction2(taskId, action, focusAction = false) {
-    if (state18.batchMode) return false;
+    if (state20.batchMode) return false;
     const card = taskCardById(taskId);
     if (!card || card.classList.contains("task-card-removing")) return false;
     return openTaskCardDrawer(card, action, focusAction);
   }
   function suppressClickAfterTaskCardSwipe() {
-    state18.suppressTaskClickAfterDrag = true;
+    state20.suppressTaskClickAfterDrag = true;
     window.setTimeout(() => {
-      state18.suppressTaskClickAfterDrag = false;
+      state20.suppressTaskClickAfterDrag = false;
     }, 0);
   }
   function stopTaskCardSwipeTracking(swipe, options = {}) {
@@ -39455,7 +40855,7 @@
       return;
     }
     if (action === "delete") {
-      legacyMethod23("openTaskDeleteConfirm", button, taskId);
+      legacyMethod26("openTaskDeleteConfirm", button, taskId);
       return;
     }
     card.classList.add("task-card-action-pending");
@@ -39464,7 +40864,7 @@
     setTaskCardActionAvailability(card, null);
     if (openTaskCard === card) openTaskCard = null;
     try {
-      const succeeded = action === "archive" ? await legacyMethod23("archiveTask", taskId) : action === "promote" ? await promoteQueueTask(taskId) : action === "cancel" ? await performCancelWaitingTask(taskId) : false;
+      const succeeded = action === "archive" ? await legacyMethod26("archiveTask", taskId) : action === "promote" ? await promoteQueueTask(taskId) : action === "cancel" ? await performCancelWaitingTask(taskId) : false;
       if (succeeded === false && card.isConnected) {
         card.classList.remove("task-card-action-pending");
         card.removeAttribute("data-task-action-pending");
@@ -39484,7 +40884,7 @@
     }
   }
   function handleTaskCardSwipePointerDown(event) {
-    if (state18.batchMode) return;
+    if (state20.batchMode) return;
     if (!event.isPrimary) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     const target = eventTargetElement2(event);
@@ -39654,9 +41054,9 @@
   }
 
   // codex_image/webui/frontend/src/task-list-queue-controls.ts
-  var bridge22 = getLegacyBridge();
-  var state19 = bridge22.state;
-  var els23 = bridge22.els;
+  var bridge25 = getLegacyBridge();
+  var state21 = bridge25.state;
+  var els27 = bridge25.els;
   var TASK_QUEUE_AUTOSCROLL_EDGE_PX = 32;
   var TASK_QUEUE_AUTOSCROLL_STEP_PX = 12;
   var TASK_QUEUE_TOUCH_MOVE_OPTIONS = { passive: false };
@@ -39667,7 +41067,7 @@
     return event.target instanceof Element ? event.target : null;
   }
   function taskListQueueControlRoots() {
-    return [els23.taskActiveList, els23.taskList].filter((root) => root instanceof HTMLElement);
+    return [els27.taskActiveList, els27.taskList].filter((root) => root instanceof HTMLElement);
   }
   function bindTaskListQueueControls() {
     if (taskListQueueControlsBound) return;
@@ -39734,9 +41134,9 @@
     document.querySelectorAll(".task-queue-reorder-hint").forEach((hint) => hint.remove());
   }
   function suppressTaskClickAfterQueueReorder() {
-    suppressTaskClickAfterDrag(state19, true);
+    suppressTaskClickAfterDrag(state21, true);
     window.setTimeout(() => {
-      suppressTaskClickAfterDrag(state19, false);
+      suppressTaskClickAfterDrag(state21, false);
     }, 0);
   }
   function clearQueueReorderHoldTimer(pointer) {
@@ -39777,7 +41177,7 @@
     releaseQueueReorderPointerCapture(pointer);
   }
   function queueReorderCardFromEvent(event) {
-    if (state19.batchMode || !event.isPrimary) return null;
+    if (state21.batchMode || !event.isPrimary) return null;
     if (event.pointerType === "mouse" && event.button !== 0) return null;
     const target = eventTargetElement3(event);
     if (!target || target.closest("button, input, select, textarea, a")) return null;
@@ -39806,7 +41206,7 @@
   function rollbackQueueReorderStart(pointer) {
     const { card, placeholder, section } = pointer;
     pointer.active = false;
-    setQueueDragTaskId(state19, null);
+    setQueueDragTaskId(state21, null);
     if (section && placeholder?.isConnected) {
       section.insertBefore(card, placeholder);
       placeholder.remove();
@@ -39820,8 +41220,8 @@
   }
   function beginQueueReorder(pointer) {
     const section = waitingQueueSectionItems();
-    const dragLayer = els23.taskQueueDragLayer;
-    const sidebar = els23.sidebar;
+    const dragLayer = els27.taskQueueDragLayer;
+    const sidebar = els27.sidebar;
     if (!section || pointer.card.parentElement !== section || !(dragLayer instanceof HTMLElement) || !(sidebar instanceof HTMLElement)) return false;
     getLegacyBridge().methods.cancelActiveTaskCardSwipeTracking?.({ releaseCapture: false });
     getLegacyBridge().methods.closeOpenTaskCardDrawer?.({ immediate: true });
@@ -39846,7 +41246,7 @@
       dragLayer.append(pointer.card);
       section.classList.add("task-queue-reordering");
       pointer.active = true;
-      setQueueDragTaskId(state19, String(pointer.card.dataset.queueTaskId || ""));
+      setQueueDragTaskId(state21, String(pointer.card.dataset.queueTaskId || ""));
       dismissQueueReorderHint();
       return true;
     } catch {
@@ -39903,7 +41303,7 @@
     }
     clearDraggedQueueCardStyles(card);
     section?.classList.remove("task-queue-reordering");
-    setQueueDragTaskId(state19, null);
+    setQueueDragTaskId(state21, null);
     suppressTaskClickAfterQueueReorder();
     if (!commit) {
       if (pointer.originalOrder.length && !sameQueueOrder(pointer.originalOrder, waitingQueueDomOrder())) {
@@ -39915,15 +41315,15 @@
       return;
     }
     const visibleReorderedIds = waitingQueueDomOrder();
-    const currentWaitingIds = (state19.queue.waiting || []).map((task) => String(task.task_id || "")).filter(Boolean);
+    const currentWaitingIds = (state21.queue.waiting || []).map((task) => String(task.task_id || "")).filter(Boolean);
     const reorderedIds = mergeTaskQueueReorderIds(currentWaitingIds, visibleReorderedIds);
     if (reorderedIds.length && !sameQueueOrder(currentWaitingIds, reorderedIds)) {
       const waitingById = new Map(
-        (state19.queue.waiting || []).map((task) => [String(task.task_id || ""), task])
+        (state21.queue.waiting || []).map((task) => [String(task.task_id || ""), task])
       );
-      reorderWaitingQueueTasks(state19, reorderedIds.map((taskId) => waitingById.get(taskId)).filter(Boolean));
+      reorderWaitingQueueTasks(state21, reorderedIds.map((taskId) => waitingById.get(taskId)).filter(Boolean));
       getLegacyBridge().methods.discardDeferredActiveTaskGroupRender?.();
-      invalidateTasksRenderKey(state19);
+      invalidateTasksRenderKey(state21);
       getLegacyBridge().methods.renderTasks?.({ preserveScroll: true });
       void reorderQueue(reorderedIds);
       return;
@@ -40061,35 +41461,35 @@
   }
 
   // codex_image/webui/frontend/src/task-context-menu.ts
-  var bridge23 = getLegacyBridge();
-  var state20 = bridge23.state;
-  var els24 = bridge23.els;
+  var bridge26 = getLegacyBridge();
+  var state22 = bridge26.state;
+  var els28 = bridge26.els;
   var taskContextMenuInitialized = false;
   var taskContextMenuEventsBound = false;
   var taskContextMenuEl = null;
   var taskContextMenuCard = null;
   var taskListMutationObserver = null;
-  function legacyMethod24(name, ...args) {
+  function legacyMethod27(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
     }
     return method(...args);
   }
-  function escapeHtml12(...args) {
-    return legacyMethod24("escapeHtml", ...args);
+  function escapeHtml13(...args) {
+    return legacyMethod27("escapeHtml", ...args);
   }
   function setStatus16(...args) {
-    return legacyMethod24("setStatus", ...args);
+    return legacyMethod27("setStatus", ...args);
   }
   function closePromptPopover7(...args) {
-    return legacyMethod24("closePromptPopover", ...args);
+    return legacyMethod27("closePromptPopover", ...args);
   }
   function selectTask2(...args) {
-    return legacyMethod24("selectTask", ...args);
+    return legacyMethod27("selectTask", ...args);
   }
   function revealTaskCardAction3(...args) {
-    return legacyMethod24("revealTaskCardAction", ...args);
+    return legacyMethod27("revealTaskCardAction", ...args);
   }
   function bindTaskContextMenuEvents() {
     if (taskContextMenuEventsBound) return;
@@ -40117,14 +41517,14 @@
     }
   }
   function taskContextMenuRoots() {
-    return [els24.taskActiveList, els24.taskList].filter((root) => root instanceof HTMLElement);
+    return [els28.taskActiveList, els28.taskList].filter((root) => root instanceof HTMLElement);
   }
   function taskContextMenuContains(card) {
     return taskContextMenuRoots().some((root) => root.contains(card));
   }
   function restoreTaskContextFocus(taskId) {
     const focusCard = () => {
-      const card = legacyMethod24("taskCardElement", taskId);
+      const card = legacyMethod27("taskCardElement", taskId);
       if (!card?.getClientRects().length || card.closest("[inert]")) return false;
       card.focus({ preventScroll: true });
       return document.activeElement === card;
@@ -40212,8 +41612,8 @@
   function taskContextMenuHtml(task) {
     const hasOutput = taskHasOutput(task);
     const queueSection = taskContextQueueSection(task);
-    const waitingIndex = queueSection === "waiting" ? (state20.queue.waiting || []).findIndex((item) => String(item?.task_id || "") === String(task?.task_id || "")) : -1;
-    const waitingCount = (state20.queue.waiting || []).length;
+    const waitingIndex = queueSection === "waiting" ? (state22.queue.waiting || []).findIndex((item) => String(item?.task_id || "") === String(task?.task_id || "")) : -1;
+    const waitingCount = (state22.queue.waiting || []).length;
     const lifecycleActions = queueSection === "running" ? taskContextButton("stop", translate("action.stop"), task.status === "cancelling", true) : queueSection === "waiting" ? [
       taskContextButton("move-up", translate("queue.moveUpTitle"), waitingIndex <= 0),
       taskContextButton("move-down", translate("queue.moveDownTitle"), waitingIndex < 0 || waitingIndex >= waitingCount - 1),
@@ -40239,10 +41639,10 @@
   }
   function taskContextQueueSection(task) {
     const taskId = String(task?.task_id || "");
-    if ((state20.queue.running || []).some((item) => String(item?.task_id || "") === taskId)) {
+    if ((state22.queue.running || []).some((item) => String(item?.task_id || "") === taskId)) {
       return "running";
     }
-    if ((state20.queue.waiting || []).some((item) => String(item?.task_id || "") === taskId)) {
+    if ((state22.queue.waiting || []).some((item) => String(item?.task_id || "") === taskId)) {
       return "waiting";
     }
     if (["running", "cancelling"].includes(String(task?.status || ""))) return "running";
@@ -40252,7 +41652,7 @@
   function taskContextButton(action, label, disabled = false, danger = false) {
     const disabledAttr = disabled ? " disabled" : "";
     const dangerClass = danger ? " danger" : "";
-    return `<button class="task-context-menu-button${dangerClass}" type="button" role="menuitem" data-task-context-action="${action}"${disabledAttr}>${escapeHtml12(label)}</button>`;
+    return `<button class="task-context-menu-button${dangerClass}" type="button" role="menuitem" data-task-context-action="${action}"${disabledAttr}>${escapeHtml13(label)}</button>`;
   }
   function bindTaskContextMenuActionEvents(menu) {
     menu.querySelectorAll("[data-task-context-action]").forEach((button) => {
@@ -40275,9 +41675,9 @@
     if (action === "delete") {
       const card = taskContextMenuCard;
       closeTaskContextMenu();
-      if (!card?.isConnected || state20.batchMode || card.dataset.taskSwipeNegativeAction !== "delete" || card.classList.contains("task-card-removing") || card.classList.contains("task-card-action-pending")) return;
-      legacyMethod24("closeOpenTaskCardDrawer");
-      legacyMethod24("openTaskDeleteConfirm", card, taskId, () => restoreTaskContextFocus(taskId));
+      if (!card?.isConnected || state22.batchMode || card.dataset.taskSwipeNegativeAction !== "delete" || card.classList.contains("task-card-removing") || card.classList.contains("task-card-action-pending")) return;
+      legacyMethod27("closeOpenTaskCardDrawer");
+      legacyMethod27("openTaskDeleteConfirm", card, taskId, () => restoreTaskContextFocus(taskId));
       return;
     }
     if (["archive", "stop", "promote", "cancel"].includes(action)) {
@@ -40335,7 +41735,7 @@
     input.remove();
   }
   function taskById(taskId) {
-    return state20.tasks.find((item) => String(item.task_id) === String(taskId));
+    return state22.tasks.find((item) => String(item.task_id) === String(taskId));
   }
   function taskCanCopyPrompt(task) {
     return Boolean(task?.summary_only || taskPromptText(task));
@@ -40353,11 +41753,11 @@
   }
   function replaceTaskInState(taskId, task) {
     if (!task?.task_id) return task;
-    const index = state20.tasks.findIndex((item) => String(item.task_id) === String(taskId));
+    const index = state22.tasks.findIndex((item) => String(item.task_id) === String(taskId));
     if (index >= 0) {
-      state20.tasks.splice(index, 1, task);
+      state22.tasks.splice(index, 1, task);
     } else {
-      state20.tasks.unshift(task);
+      state22.tasks.unshift(task);
     }
     return task;
   }
@@ -40400,13 +41800,13 @@
   }
 
   // codex_image/webui/frontend/src/task-selection.ts
-  var bridge24 = getLegacyBridge();
-  var state21 = bridge24.state;
-  var els25 = bridge24.els;
+  var bridge27 = getLegacyBridge();
+  var state23 = bridge27.state;
+  var els29 = bridge27.els;
   var taskSelectionInitialized = false;
   var HISTORY_TASK_REUSE_HANDOFF_KEY = "codex-image-history-task-reuse-handoff";
   var selectedTaskDetailRequestSeq = 0;
-  function legacyMethod25(name, ...args) {
+  function legacyMethod28(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -40414,72 +41814,72 @@
     return method(...args);
   }
   function setStatus17(message, type) {
-    legacyMethod25("setStatus", message, type);
+    legacyMethod28("setStatus", message, type);
   }
   function closePromptPopover8() {
-    legacyMethod25("closePromptPopover");
+    legacyMethod28("closePromptPopover");
   }
   function markTaskViewed3(taskId) {
-    return legacyMethod25("markTaskViewed", taskId);
+    return legacyMethod28("markTaskViewed", taskId);
   }
   function applyTaskToForm(task, options = {}) {
-    legacyMethod25("applyTaskToForm", task, options);
+    legacyMethod28("applyTaskToForm", task, options);
   }
   function updateTaskSelectionVisuals3(taskId) {
-    legacyMethod25("updateTaskSelectionVisuals", taskId);
+    legacyMethod28("updateTaskSelectionVisuals", taskId);
   }
   function renderPreview6(task) {
-    legacyMethod25("renderPreview", task);
+    legacyMethod28("renderPreview", task);
   }
   function taskRequestPreviewPayload(task) {
-    return legacyMethod25("taskRequestPreviewPayload", task);
+    return legacyMethod28("taskRequestPreviewPayload", task);
   }
   function revokeUploadPreviewUrls2(sources) {
-    legacyMethod25("revokeUploadPreviewUrls", sources);
+    legacyMethod28("revokeUploadPreviewUrls", sources);
   }
   function renderImageStrip4() {
-    legacyMethod25("renderImageStrip");
+    legacyMethod28("renderImageStrip");
   }
   function updateRequestPreview8() {
-    legacyMethod25("updateRequestPreview");
+    legacyMethod28("updateRequestPreview");
   }
   function taskInputUrls2(task) {
-    return legacyMethod25("taskInputUrls", task);
+    return legacyMethod28("taskInputUrls", task);
   }
   function taskOutputUrls4(task) {
-    return legacyMethod25("taskOutputUrls", task);
+    return legacyMethod28("taskOutputUrls", task);
   }
   function uploadSource(file) {
-    return legacyMethod25("uploadSource", file);
+    return legacyMethod28("uploadSource", file);
   }
   function gallerySource(item) {
-    return legacyMethod25("gallerySource", item);
+    return legacyMethod28("gallerySource", item);
   }
   function assetSource(item) {
-    return legacyMethod25("assetSource", item);
+    return legacyMethod28("assetSource", item);
   }
   function inspectTaskParameters(task) {
-    legacyMethod25("inspectTaskParameters", task);
+    legacyMethod28("inspectTaskParameters", task);
   }
   function clearTaskParameterInspection2() {
-    legacyMethod25("clearTaskParameterInspection");
+    legacyMethod28("clearTaskParameterInspection");
   }
   function renderTasks9(options = {}) {
-    legacyMethod25("renderTasks", options);
+    legacyMethod28("renderTasks", options);
   }
   function revealHistoryTaskInSidebar2(task) {
-    return legacyMethod25("revealHistoryTaskInSidebar", task);
+    return legacyMethod28("revealHistoryTaskInSidebar", task);
   }
   function applyTaskToFormWithOutputLock(task) {
-    const outputSettingsLocked = Boolean(legacyMethod25("isOutputSettingsLocked"));
-    const outputView = taskOutputSettingsView(task, String(state21.selectedModelId || ""), outputSettingsLocked, state21.generationCatalog);
+    const outputSettingsLocked = Boolean(legacyMethod28("isOutputSettingsLocked"));
+    const outputView = taskOutputSettingsView(task, String(state23.selectedModelId || ""), outputSettingsLocked, state23.generationCatalog);
     applyTaskToForm(task, {
       preserveOutputSettings: outputView !== "editor",
       preserveComposer: false
     });
     if (outputView === "locked-summary") {
       clearTaskParameterInspection2();
-      legacyMethod25("showTaskOutputSettings", task);
+      legacyMethod28("showTaskOutputSettings", task);
       return;
     }
     if (outputView === "parameter-inspector") {
@@ -40487,16 +41887,16 @@
       return;
     }
     clearTaskParameterInspection2();
-    legacyMethod25("showLockedOutputSettings");
+    legacyMethod28("showLockedOutputSettings");
   }
   function selectedTaskInputRestoreCurrent(taskId, restoreSeq) {
     if (restoreSeq == null) return true;
-    return state21.taskInputRestoreSeq === restoreSeq && String(state21.selectedTaskId) === String(taskId);
+    return state23.taskInputRestoreSeq === restoreSeq && String(state23.selectedTaskId) === String(taskId);
   }
   function applySelectedTaskRequestPreview(task) {
     const requestPayload = taskRequestPreviewPayload(task);
-    if (requestPayload && els25.requestJson) {
-      els25.requestJson.textContent = JSON.stringify(requestPayload, null, 2);
+    if (requestPayload && els29.requestJson) {
+      els29.requestJson.textContent = JSON.stringify(requestPayload, null, 2);
     }
   }
   function applyTaskInputRestoreSources(sources, taskId, restoreSeq) {
@@ -40504,8 +41904,8 @@
       revokeUploadPreviewUrls2(sources);
       return false;
     }
-    revokeUploadPreviewUrls2(state21.images);
-    state21.images = sources.filter(Boolean);
+    revokeUploadPreviewUrls2(state23.images);
+    state23.images = sources.filter(Boolean);
     renderImageStrip4();
     updateRequestPreview8();
     return true;
@@ -40546,22 +41946,22 @@
     if (!response.ok) throw new Error(data.detail || translate("notifications.taskMissing"));
     return data.task;
   }
-  async function ensureSelectedTaskDetail2(taskId = state21.selectedTaskId, { signal } = {}) {
+  async function ensureSelectedTaskDetail2(taskId = state23.selectedTaskId, { signal } = {}) {
     const normalizedTaskId = String(taskId || "").trim();
     if (!normalizedTaskId) return null;
-    const task = state21.tasks.find((item) => String(item.task_id) === normalizedTaskId);
+    const task = state23.tasks.find((item) => String(item.task_id) === normalizedTaskId);
     if (!task) return null;
     if (!task.summary_only) return task;
     const detailSeq = ++selectedTaskDetailRequestSeq;
     return loadCurrentTaskDetail(normalizedTaskId, {
       signal,
-      isCurrent: () => detailSeq === selectedTaskDetailRequestSeq && String(state21.selectedTaskId) === normalizedTaskId
+      isCurrent: () => detailSeq === selectedTaskDetailRequestSeq && String(state23.selectedTaskId) === normalizedTaskId
     });
   }
   async function loadCurrentTaskDetail(taskId, { signal, isCurrent }) {
     for (let attempt = 0; attempt < 2 && isCurrent(); attempt += 1) {
       signal?.throwIfAborted();
-      const expectedTask = state21.tasks.find((item) => String(item.task_id) === String(taskId));
+      const expectedTask = state23.tasks.find((item) => String(item.task_id) === String(taskId));
       if (!expectedTask || !expectedTask.summary_only) return expectedTask;
       const fullTask = await loadFullTaskDetail(taskId, { signal });
       if (!isCurrent()) return null;
@@ -40573,12 +41973,12 @@
   }
   function replaceSelectedTaskDetail(taskId, task, expectedTask) {
     if (!task?.task_id) return task;
-    const index = state21.tasks.findIndex((item) => String(item.task_id) === String(taskId));
+    const index = state23.tasks.findIndex((item) => String(item.task_id) === String(taskId));
     if (index < 0) return null;
-    const current = state21.tasks[index];
+    const current = state23.tasks[index];
     const sameSummaryVersion = current.summary_only && current.updated_at && current.updated_at === task.updated_at && current.status === task.status;
     if (current !== expectedTask && !sameSummaryVersion || taskUpdateIsOlder(current, task)) return current;
-    replaceTaskAt(state21, index, task);
+    replaceTaskAt(state23, index, task);
     return task;
   }
   async function restoreTaskReferenceFiles(task, options = {}) {
@@ -40586,13 +41986,13 @@
     const restoreSeq = options.restoreSeq;
     const referenceFiles = Array.isArray(task?.reference_files) ? task.reference_files : [];
     if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return false;
-    state21.referenceFiles = [];
-    legacyMethod25("renderReferenceFiles");
+    state23.referenceFiles = [];
+    legacyMethod28("renderReferenceFiles");
     if (!referenceFiles.length) {
       updateRequestPreview8();
       return true;
     }
-    state21.referenceFiles = referenceFiles.map((item) => ({
+    state23.referenceFiles = referenceFiles.map((item) => ({
       kind: "asset",
       id: String(item?.id || item?.reference_file_id || ""),
       filename: String(item?.filename || ""),
@@ -40601,7 +42001,7 @@
       family: item?.family,
       missing: Boolean(item?.missing)
     })).filter((item) => item.id && ["pdf", "spreadsheet", "document", "text"].includes(item.family));
-    legacyMethod25("renderReferenceFiles");
+    legacyMethod28("renderReferenceFiles");
     updateRequestPreview8();
     return true;
   }
@@ -40703,18 +42103,18 @@
   async function selectTask3(taskId) {
     closePromptPopover8();
     const leavingHistoryReveal = Boolean(
-      state21.historyTaskReveal && String(state21.historyTaskReveal.taskId || "") !== String(taskId || "")
+      state23.historyTaskReveal && String(state23.historyTaskReveal.taskId || "") !== String(taskId || "")
     );
     if (leavingHistoryReveal) {
-      invalidateHistoryTaskReveal(state21);
-      invalidateTasksRenderKey(state21);
+      invalidateHistoryTaskReveal(state23);
+      invalidateTasksRenderKey(state23);
     }
-    selectTask(state21, taskId);
+    selectTask(state23, taskId);
     if (leavingHistoryReveal) renderTasks9({ preserveScroll: true });
-    let task = state21.tasks.find((item) => String(item.task_id) === String(taskId));
+    let task = state23.tasks.find((item) => String(item.task_id) === String(taskId));
     if (!task) return;
     if (task.summary_only) {
-      const detailSeq = ++state21.taskInputRestoreSeq;
+      const detailSeq = ++state23.taskInputRestoreSeq;
       updateTaskSelectionVisuals3(taskId);
       setStatus17(translate("status.loadingHistoryInputs"), "");
       try {
@@ -40728,11 +42128,11 @@
         return;
       }
     }
-    const restoreSeq = ++state21.taskInputRestoreSeq;
+    const restoreSeq = ++state23.taskInputRestoreSeq;
     void markTaskViewed3(taskId);
     preserveComposerDraft();
     applyTaskToFormWithOutputLock(task);
-    const restoredPrompt = legacyMethod25("getPromptText");
+    const restoredPrompt = legacyMethod28("getPromptText");
     await restoreTaskReferenceFiles(task, { taskId, restoreSeq });
     if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return;
     renderSelectedTask(task, taskId);
@@ -40740,8 +42140,8 @@
       await restoreTaskInputs(task, { taskId, restoreSeq });
     } catch (error) {
       if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return;
-      revokeUploadPreviewUrls2(state21.images);
-      state21.images = [];
+      revokeUploadPreviewUrls2(state23.images);
+      state23.images = [];
       renderImageStrip4();
       setStatus17(error.message, "error");
       return;
@@ -40754,36 +42154,36 @@
   }
   async function editTaskInputs(taskId) {
     const task = await selectTask3(taskId);
-    if (!task || String(state21.selectedTaskId) !== String(taskId)) return;
-    legacyMethod25("unlockOutputSettings");
-    legacyMethod25("adoptTaskParameters", task);
-    if (taskModelFamilyId(task) === "gpt-image") legacyMethod25("applyTaskOutputParams", task);
+    if (!task || String(state23.selectedTaskId) !== String(taskId)) return;
+    legacyMethod28("unlockOutputSettings");
+    legacyMethod28("adoptTaskParameters", task);
+    if (taskModelFamilyId(task) === "gpt-image") legacyMethod28("applyTaskOutputParams", task);
     updateRequestPreview8();
-    legacyMethod25("showGenerationEditor");
+    legacyMethod28("showGenerationEditor");
     setStatus17(translate("ux.editInputsReady"), "ok");
   }
   function mainLightboxTaskIds() {
-    const root = els25.taskHistoryShell || els25.sidebarContent || els25.taskList;
+    const root = els29.taskHistoryShell || els29.sidebarContent || els29.taskList;
     if (!root) return [];
     const seen = /* @__PURE__ */ new Set();
     return Array.from(root.querySelectorAll(".task-card[data-task-id]")).map((card) => String(card.dataset.taskId || "")).filter((taskId) => {
       if (!taskId || seen.has(taskId)) return false;
       seen.add(taskId);
-      const task = state21.tasks.find((item) => String(item.task_id) === taskId);
+      const task = state23.tasks.find((item) => String(item.task_id) === taskId);
       if (!task) return false;
       return taskOutputUrls4(task).length > 0 || Array.isArray(task.thumbnail_urls) && task.thumbnail_urls.length > 0 || Number(task.generated_count || 0) > 0;
     });
   }
   async function openMainTaskLightboxByDirection(direction, context) {
     const taskIds = mainLightboxTaskIds();
-    const currentTaskId = String(context?.taskId || state21.selectedTaskId || "");
+    const currentTaskId = String(context?.taskId || state23.selectedTaskId || "");
     const currentIndex = taskIds.indexOf(currentTaskId);
     if (currentIndex < 0) return;
     const step = direction === "previous" ? -1 : 1;
     for (let index = currentIndex + step; index >= 0 && index < taskIds.length; index += step) {
       const taskId = taskIds[index];
       await selectTask3(taskId);
-      const task = state21.tasks.find((item) => String(item.task_id) === taskId);
+      const task = state23.tasks.find((item) => String(item.task_id) === taskId);
       const urls = taskOutputUrls4(task);
       if (!urls.length) continue;
       const imageIndex = Math.min(Math.max(0, Number(context?.imageIndex) || 0), urls.length - 1);
@@ -40808,12 +42208,12 @@
         task = await loadFullTaskDetail(taskId);
       }
       closePromptPopover8();
-      selectTask(state21, taskId);
+      selectTask(state23, taskId);
       await revealHistoryTaskInSidebar2(task);
-      const restoreSeq = ++state21.taskInputRestoreSeq;
+      const restoreSeq = ++state23.taskInputRestoreSeq;
       preserveComposerDraft();
       applyTaskToFormWithOutputLock(task);
-      const restoredPrompt = legacyMethod25("getPromptText");
+      const restoredPrompt = legacyMethod28("getPromptText");
       await restoreTaskReferenceFiles(task, { taskId, restoreSeq });
       if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return;
       renderSelectedTask(task, taskId);
@@ -40821,8 +42221,8 @@
         await restoreTaskInputs(task, { taskId, restoreSeq });
       } catch (error) {
         if (!selectedTaskInputRestoreCurrent(taskId, restoreSeq)) return;
-        revokeUploadPreviewUrls2(state21.images);
-        state21.images = [];
+        revokeUploadPreviewUrls2(state23.images);
+        state23.images = [];
         renderImageStrip4();
         setStatus17(error.message || translate("referenceCollector.addFailed"), "error");
         return;
@@ -41027,16 +42427,16 @@
     else if (action === "clear" && state24.inspectedGenerationSnapshot) clearTaskParameterInspection3();
   }
   function renderTaskParameterInspector() {
-    const { state: state24, els: els29 } = getLegacyBridge();
+    const { state: state24, els: els30 } = getLegacyBridge();
     const snapshot = state24.inspectedGenerationSnapshot;
-    const inspector = els29.taskParameterInspector;
+    const inspector = els30.taskParameterInspector;
     if (!inspector) return;
     inspector.classList.toggle("hidden", !snapshot);
     inspector.setAttribute("aria-hidden", snapshot ? "false" : "true");
     if (!snapshot) {
-      els29.taskParameterInspectorHeader?.replaceChildren();
-      els29.taskParameterInspectorGrid?.replaceChildren();
-      els29.taskParameterInspectorUnknown?.replaceChildren();
+      els30.taskParameterInspectorHeader?.replaceChildren();
+      els30.taskParameterInspectorGrid?.replaceChildren();
+      els30.taskParameterInspectorUnknown?.replaceChildren();
       return;
     }
     const title = document.createElement("strong");
@@ -41052,23 +42452,23 @@
       const task = state24.tasks.find((item) => String(item.task_id) === String(state24.selectedTaskId));
       if (task) adoptTaskParameters(task);
     });
-    els29.taskParameterInspectorHeader?.replaceChildren(title, badge, adopt);
+    els30.taskParameterInspectorHeader?.replaceChildren(title, badge, adopt);
     const model = state24.generationCatalog?.models.find((item) => item.id === snapshot.canonical_model_id);
     const inspectorModel = taskParameterInspectorModel(snapshot, model);
     const inspectorParameters = taskParameterInspectorParameters(snapshot);
-    if (inspectorModel && els29.taskParameterInspectorGrid) {
+    if (inspectorModel && els30.taskParameterInspectorGrid) {
       renderParameterDefinitionsInto(
-        els29.taskParameterInspectorGrid,
+        els30.taskParameterInspectorGrid,
         inspectorModel,
         inspectorParameters,
         { readOnly: true, operation: "generate" }
       );
     } else {
-      els29.taskParameterInspectorGrid?.replaceChildren();
+      els30.taskParameterInspectorGrid?.replaceChildren();
     }
     const known = new Set(inspectorModel?.parameters.map((definition) => definition.id) || []);
     const unknown = Object.entries(inspectorParameters).filter(([id]) => !known.has(id));
-    const list = els29.taskParameterInspectorUnknown;
+    const list = els30.taskParameterInspectorUnknown;
     list?.replaceChildren();
     unknown.forEach(([id, value]) => {
       const term = document.createElement("dt");
@@ -41892,7 +43292,7 @@
 
   // codex_image/webui/frontend/src/lightbox.ts
   var lightboxFeatureInitialized = false;
-  function legacyMethod26(name, ...args) {
+  function legacyMethod29(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -41924,13 +43324,13 @@
     }
     if (feedback2) feedback2.textContent = translate("ux.addingReference");
     try {
-      legacyMethod26("setStatus", translate("ux.addingReference"), "");
-      const file = await legacyMethod26("imageFileFromUrl", url, "preview-" + Date.now());
-      await legacyMethod26("addImageFiles", [file]);
-      legacyMethod26("setStatus", translate("ux.referenceAdded"), "ok");
+      legacyMethod29("setStatus", translate("ux.addingReference"), "");
+      const file = await legacyMethod29("imageFileFromUrl", url, "preview-" + Date.now());
+      await legacyMethod29("addImageFiles", [file]);
+      legacyMethod29("setStatus", translate("ux.referenceAdded"), "ok");
       if (feedback2) feedback2.textContent = translate("ux.referenceAdded");
     } catch (error) {
-      legacyMethod26("setStatus", `${translate("ux.referenceFailed")} ${error instanceof Error ? error.message : ""}`, "error");
+      legacyMethod29("setStatus", `${translate("ux.referenceFailed")} ${error instanceof Error ? error.message : ""}`, "error");
       if (feedback2) feedback2.textContent = translate("ux.referenceFailed");
     } finally {
       if (anchor) {
@@ -42011,12 +43411,12 @@
   // codex_image/webui/frontend/src/reference-file-inputs.ts
   var requirementActionVisible = false;
   var requirementFeedback = null;
-  function legacyMethod27(name, ...args) {
+  function legacyMethod30(name, ...args) {
     return getLegacyBridge().methods[name]?.(...args);
   }
   function responsesEnabled() {
-    const authSource = legacyMethod27("currentAuthSource") || "codex";
-    return authSource === "api" ? legacyMethod27("currentApiMode") === "responses" : legacyMethod27("currentCodexMode") === "responses";
+    const authSource = legacyMethod30("currentAuthSource") || "codex";
+    return authSource === "api" ? legacyMethod30("currentApiMode") === "responses" : legacyMethod30("currentCodexMode") === "responses";
   }
   function renderFormatIcon(target, filename) {
     target.className = "reference-file-icon";
@@ -42024,26 +43424,26 @@
     target.innerHTML = referenceFileIconSvgMarkup(filename);
   }
   function activateResponsesRequirementAction() {
-    if ((legacyMethod27("currentAuthSource") || "codex") === "api") {
-      legacyMethod27("openApiSettingsModal");
+    if ((legacyMethod30("currentAuthSource") || "codex") === "api") {
+      legacyMethod30("openApiSettingsModal");
       return;
     }
-    legacyMethod27("selectCodexMode", "responses");
+    legacyMethod30("selectCodexMode", "responses");
     requirementActionVisible = false;
     renderReferenceFiles();
     syncReferenceFileAvailability();
-    legacyMethod27("setStatus", translate("referenceFiles.responsesEnabled"), "ok");
+    legacyMethod30("setStatus", translate("referenceFiles.responsesEnabled"), "ok");
   }
   function removeReferenceFile(index) {
     const state24 = getState();
     if (!Number.isInteger(index) || index < 0 || index >= state24.referenceFiles.length) return;
     state24.referenceFiles.splice(index, 1);
     renderReferenceFiles();
-    legacyMethod27("updateRequestPreview");
+    legacyMethod30("updateRequestPreview");
   }
   function renderReferenceFiles() {
-    const els29 = getEls();
-    const container = els29.referenceFileSelection;
+    const els30 = getEls();
+    const container = els30.referenceFileSelection;
     if (!container) return;
     requirementFeedback?.remove();
     requirementFeedback = null;
@@ -42052,7 +43452,7 @@
     requirementActionVisible = sources.length > 0 && !responsesEnabled();
     if (!sources.length && !requirementActionVisible) {
       container.classList.add("hidden");
-      legacyMethod27("updateImageStripDensity");
+      legacyMethod30("updateImageStripDensity");
       return;
     }
     container.classList.toggle("hidden", !sources.length);
@@ -42064,11 +43464,11 @@
       const action = document.createElement("button");
       action.type = "button";
       action.className = "ghost-button text-sm";
-      action.textContent = (legacyMethod27("currentAuthSource") || "codex") === "api" ? translate("referenceFiles.openApiSettings") : translate("referenceFiles.switchToResponses");
+      action.textContent = (legacyMethod30("currentAuthSource") || "codex") === "api" ? translate("referenceFiles.openApiSettings") : translate("referenceFiles.switchToResponses");
       action.addEventListener("click", activateResponsesRequirementAction);
       feedback2.append(message);
       const state24 = getState();
-      const compatible = state24.generationCatalog ? (legacyMethod27("eligibleProviderBindings", state24.generationCatalog, state24.selectedModelId, state24.mode) || []).filter((entry) => entry.binding.protocol_profile.endsWith("_responses")) : [];
+      const compatible = state24.generationCatalog ? (legacyMethod30("eligibleProviderBindings", state24.generationCatalog, state24.selectedModelId, state24.mode) || []).filter((entry) => entry.binding.protocol_profile.endsWith("_responses")) : [];
       if (compatible.length) {
         const select = document.createElement("select");
         select.className = "control reference-file-provider";
@@ -42085,12 +43485,12 @@
         });
         select.addEventListener("change", () => {
           if (!select.value) return;
-          legacyMethod27("selectGenerationProvider", select.value);
+          legacyMethod30("selectGenerationProvider", select.value);
           syncReferenceFileAvailability();
         });
         feedback2.append(select);
       } else feedback2.append(action);
-      els29.imageUploaderGrid?.after(feedback2);
+      els30.imageUploaderGrid?.after(feedback2);
       requirementFeedback = feedback2;
     }
     sources.forEach((source, index) => {
@@ -42114,14 +43514,14 @@
       tile.append(icon, name, remove);
       container.append(tile);
     });
-    legacyMethod27("updateImageStripDensity");
+    legacyMethod30("updateImageStripDensity");
     if (requirementActionVisible) {
-      els29.imageUploaderGrid?.classList.add("has-inputs");
+      els30.imageUploaderGrid?.classList.add("has-inputs");
     }
   }
   function syncReferenceFileAvailability() {
     const supported = responsesEnabled();
-    const binding = legacyMethod27("selectedProviderBinding");
+    const binding = legacyMethod30("selectedProviderBinding");
     const showFileHint = Boolean(binding?.protocol_profile?.endsWith("_responses"));
     const upload = getEls().imageUploadSource;
     const title = upload?.querySelector(".upload-title-full");
@@ -42139,144 +43539,11 @@
       renderReferenceFiles();
       const status = getEls().statusText;
       if (status?.textContent === translate("referenceFiles.requiresResponses")) {
-        legacyMethod27("setStatus", translate("status.waiting"), "");
+        legacyMethod30("setStatus", translate("status.waiting"), "");
       }
     } else if (!supported && getState().referenceFiles.length) {
       renderReferenceFiles();
     }
-  }
-
-  // codex_image/webui/frontend/src/size-presets.ts
-  var GPT_IMAGE_2_MIN_PIXELS = 655360;
-  var GPT_IMAGE_2_MAX_PIXELS = 8294400;
-  var GPT_IMAGE_2_MAX_LONG_SHORT_RATIO = 3;
-  var { els: els26 } = getLegacyBridge();
-  function normalizeCustomDimension(value) {
-    const rawValue = String(value ?? "").trim();
-    if (!rawValue) return null;
-    const numericValue = Number(rawValue);
-    if (!Number.isInteger(numericValue)) return null;
-    return numericValue;
-  }
-  function customDimensionValue(input) {
-    return normalizeCustomDimension(input?.value);
-  }
-  function customSizeValidationMessage(width = customDimensionValue(els26.customWidth), height = customDimensionValue(els26.customHeight)) {
-    if (width === null || height === null) return translate("output.customSizeRequired");
-    if (width < 16 || width > 3840 || height < 16 || height > 3840) return translate("output.customSizeBounds");
-    if (width % 16 !== 0 || height % 16 !== 0) return translate("output.customSizeMultiple");
-    if (gptModelAtLeast26(getLegacyBridge().state.generationCatalog, getLegacyBridge().state.selectedModelId) && els26.outputFormat?.value === "gif") return "";
-    if (Math.max(width, height) / Math.min(width, height) > GPT_IMAGE_2_MAX_LONG_SHORT_RATIO) return translate("output.customSizeRatio");
-    const totalPixels = width * height;
-    if (totalPixels < GPT_IMAGE_2_MIN_PIXELS || totalPixels > GPT_IMAGE_2_MAX_PIXELS) return translate("output.customSizePixels");
-    return "";
-  }
-
-  // codex_image/webui/frontend/src/size-suggestion.ts
-  function suggestLegalSize(width, height) {
-    const w = Number.isFinite(width) && width > 0 ? width : 1024;
-    const h = Number.isFinite(height) && height > 0 ? height : 1024;
-    const ratio = Math.min(3, Math.max(1 / 3, w / h));
-    const pixels = Math.min(8294400, Math.max(655360, w * h));
-    let best = { width: 1024, height: 1024, score: Infinity };
-    for (let x = 16; x <= 3840; x += 16) {
-      const min = Math.ceil(Math.max(16, x / 3, 655360 / x) / 16) * 16;
-      const max = Math.floor(Math.min(3840, x * 3, 8294400 / x) / 16) * 16;
-      for (let y = min; y <= max; y += 16) {
-        const score = 8 * Math.abs(Math.log(x / y / ratio)) + Math.abs(Math.log(x * y / pixels));
-        if (score < best.score) best = { width: x, height: y, score };
-      }
-    }
-    return { width: best.width, height: best.height };
-  }
-
-  // codex_image/webui/frontend/src/custom-size-controls.ts
-  var bridge25 = getLegacyBridge();
-  var state22 = bridge25.state;
-  var els27 = bridge25.els;
-  function saveCurrentModelParameterDraft2() {
-    bridge25.methods.saveCurrentModelParameterDraft?.();
-  }
-  function updateCustomRatioFieldState() {
-    const locked = Boolean(state22.customAspectRatioLocked);
-    els27.customRatioField?.classList.toggle("active", locked);
-  }
-  document.addEventListener(LOCALE_CHANGE_EVENT, updateCustomSize);
-  function updateCustomSize() {
-    const isCustom = els27.size?.value === "custom";
-    setCustomSizeModeLayout(isCustom);
-    if (els27.customSizeToggle) els27.customSizeToggle.checked = isCustom;
-    els27.sizeModeGroup?.querySelectorAll("[data-custom-size-mode]").forEach((button) => {
-      const active = button.dataset.customSizeMode === (isCustom ? "custom" : "preset");
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-    const message = isCustom ? customSizeValidationMessage() : "";
-    const previousError = els27.customSizeHint?.textContent;
-    [els27.customWidth, els27.customHeight].forEach((input) => {
-      input?.setAttribute("aria-invalid", String(Boolean(message)));
-      input?.setAttribute("aria-describedby", "customSizeHint");
-    });
-    if (!message && els27.statusText?.textContent === previousError) {
-      els27.statusText.textContent = "";
-      els27.statusText.classList.remove("error");
-    }
-    let suggestion = document.getElementById("customSizeSuggestion");
-    if (!suggestion && els27.customSizeHint) {
-      suggestion = document.createElement("button");
-      suggestion.id = "customSizeSuggestion";
-      suggestion.type = "button";
-      suggestion.className = "ghost-button text-sm";
-      els27.customSizeHint.after(suggestion);
-    }
-    if (suggestion) {
-      suggestion.hidden = !message;
-      if (message) {
-        const next = suggestLegalSize(Number(els27.customWidth?.value), Number(els27.customHeight?.value));
-        suggestion.textContent = formatTranslation("ux.useSize", next);
-        suggestion.onclick = () => {
-          els27.customWidth.value = String(next.width);
-          els27.customHeight.value = String(next.height);
-          updateCustomSize();
-          updateRequestPreview2();
-          saveCurrentModelParameterDraft2();
-        };
-      }
-    }
-    els27.customSize?.classList.toggle("has-error", Boolean(message));
-    if (els27.customSizeHint) {
-      els27.customSizeHint.textContent = message || formatTranslation("output.customSizeHint");
-    }
-    updateCustomRatioFieldState();
-  }
-
-  // codex_image/webui/frontend/src/form-controls.ts
-  var bridge26 = getLegacyBridge();
-  var state23 = bridge26.state;
-  var els28 = bridge26.els;
-  function syncRunButtonLabel2() {
-    if (!els28.runButton || state23.runTimerId) return;
-    const mode = state23.mode === "edit" ? "edit" : "generate";
-    els28.runButton.textContent = translate(mode === "edit" ? "prompt.runEdit" : "prompt.run");
-    els28.runButton.title = translate(mode === "edit" ? "prompt.runEditTitle" : "prompt.runTitle");
-  }
-  function setMode3(mode) {
-    saveCurrentModelParameterDraft();
-    state23.mode = mode;
-    document.querySelectorAll("[data-mode]").forEach((button) => {
-      button.classList.toggle("active", button.dataset.mode === mode);
-    });
-    if (!state23.runTimerId) {
-      syncRunButtonLabel2();
-    }
-    syncRadioButtons(els28.quality, els28.outputFormat, els28.moderation);
-    bridge26.methods.renderProviderSelection?.();
-    restoreCurrentModelParameterDraft();
-    bridge26.methods.updateModeSpecificSettings?.();
-    bridge26.methods.updateRequestPreview?.();
-  }
-  function registerRunButtonLabelMethod() {
-    Object.assign(getLegacyBridge().methods, { syncRunButtonLabel: syncRunButtonLabel2 });
   }
 
   // codex_image/webui/frontend/src/upload-preview-urls.ts
@@ -42366,8 +43633,8 @@
 
   // codex_image/webui/frontend/src/batch-cartesian.ts
   initializeLegacyBridge();
-  var bridge27 = getLegacyBridge();
-  var methods = bridge27.methods;
+  var bridge28 = getLegacyBridge();
+  var methods = bridge28.methods;
   Object.assign(methods, {
     // ── Real implementations, shared semantics with the main page ──────────
     //
@@ -42399,7 +43666,7 @@
     syncRunButtonLabel: syncRunButtonLabel2,
     // Mode reader/writer: batch submits in generate mode from persisted drafts;
     // the real setter only touches [data-mode] buttons (none here) and state.
-    setMode: setMode3,
+    setMode: setMode2,
     // Task-viewed semantics identical everywhere; view tracking drives the
     // unread badges of the unified history page as well.
     taskHasViewableUpdate: (task) => {
@@ -42421,10 +43688,6 @@
     // modal do not exist in batch.html. Rendering them is meaningless, so these
     // stay noop — safe because their only effect is DOM writes into missing
     // containers; state mutations happen in the real pipeline above.
-    updateRequestPreview: () => {
-    },
-    updateModeSpecificSettings: () => {
-    },
     renderImageStrip: () => {
     },
     // renderTasks is deliberately NOT stubbed: initTaskListRenderFeature below
@@ -42441,16 +43704,6 @@
     },
     isOutputSettingsLocked: () => false,
     reconcileTaskParameterInspection: () => {
-    },
-    syncRadioButtons: () => {
-    },
-    updateQuantity: () => {
-    },
-    updateCompression: () => {
-    },
-    updateSizeFromPreset: () => {
-    },
-    syncSizeControlsFromSize: () => {
     },
     closeGallery: () => {
     },
@@ -42496,9 +43749,9 @@
     },
     updatePromptCount: () => {
     },
-    // The GPT legacy control readers belong to the single-task composer; the
-    // batch page submits from persisted parameter drafts only.
-    currentTaskParams: () => ({}),
+    // currentTaskParams + the output-control writers are registered by
+    // initFormControlsFeature below — the real implementations read the output
+    // settings block this page mounts (#settingsGrid in batch.html).
     // Card-view internals are closures inside the task-list-render feature,
     // which never initializes here. The elapsed-tick helpers that call them
     // iterate composer card DOM that does not exist, so a noop is unreachable
@@ -42511,8 +43764,6 @@
     handlePromptDocumentClick: () => {
     },
     handleGalleryDocumentClick: () => {
-    },
-    closeCompressionPopover: () => {
     },
     handleImageEditorHistoryShortcut: () => false,
     hideMentionSuggest: () => {
@@ -42609,6 +43860,10 @@
   initModelSelectionFeature();
   initModelParameterDraftFeature();
   initModelParametersFeature();
+  initFormControlsFeature();
+  initPromptModelFeature();
+  initAspectRatioControlsFeature();
+  initPromptFidelityHelpFeature();
   initGalleryCategoriesFeature();
   initGalleryFeature();
   initializeQueueFeature();
@@ -42618,7 +43873,8 @@
   initPromptTemplatesFeature();
   initPromptSnippetsFeature();
   methods.bindShellUiEvents?.();
-  bindSharedTopNavSettingsEvents(bridge27.els, methods);
+  methods.bindFormControlEvents?.();
+  bindSharedTopNavSettingsEvents(bridge28.els, methods);
   methods.restoreThemePreference?.();
   methods.restoreApiSettings?.();
   methods.restoreModelSelection?.();

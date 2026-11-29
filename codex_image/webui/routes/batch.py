@@ -5,12 +5,15 @@ selections into one standard generation task per combination and enqueues
 them through the regular queue. ``GET /api/batch/{batch_id}`` aggregates the
 group status; ``POST /api/batch/{batch_id}/retry-failed`` re-queues the failed
 combinations one task at a time (no batch atomicity — partial success stays).
+``POST /api/batch/{batch_id}/retry-batch`` recreates the whole group as a new
+batch that supersedes the old one.
 """
 
 from __future__ import annotations
 
 import base64
 import binascii
+import json
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
@@ -207,203 +210,214 @@ def _default(value: Any, fallback: Any) -> Any:
     return fallback if value is None else value
 
 
+def _submit_batch_generate(
+    ctx: WebUIContext,
+    payload: BatchGenerateRequest,
+    *,
+    extra_task_metadata: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    h = ctx.route_helpers
+    style_ids, style_kinds, style_uploads, style_predicted, style_stored = _batch_side_inputs(
+        ctx, payload.reference_images, field="reference_images",
+    )
+    template_ids, template_kinds, template_uploads, template_predicted, template_stored = _batch_side_inputs(
+        ctx, payload.template_images, field="template_images",
+    )
+    pairs = cartesian_pairs(style_ids, template_ids)
+    if len(pairs) > MAX_BATCH_TASKS:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "batch_too_large",
+                "message": f"A batch supports at most {MAX_BATCH_TASKS} combinations.",
+            },
+        )
+
+    auth_source = request_auth_source(ctx, payload.provider_id)
+    if auth_source == "codex" and not h["codex_auth_checker"]():
+        raise HTTPException(status_code=401, detail="Codex auth is not available")
+    provider_hint = (
+        payload.provider_id
+        if auth_source == "api" and payload.provider_id
+        else payload.api_provider_id
+    )
+    effective_api_provider_id = h["request_api_provider_id"](auth_source, provider_hint)
+    effective_api_provider_name = h["request_api_provider_name"](auth_source, effective_api_provider_id)
+    effective_api_mode = h["request_api_mode"](auth_source, payload.api_mode, effective_api_provider_id)
+    effective_codex_mode = codex_mode_for_binding(
+        payload.provider_id,
+        payload.binding_id,
+        h["request_codex_mode"](auth_source, payload.codex_mode),
+    )
+    effective_api_images_concurrency = h["request_api_images_concurrency"](
+        auth_source, effective_api_provider_id,
+    )
+    requested_backend = h["backend_for_submit"](auth_source, effective_api_mode, effective_codex_mode)
+
+    kinds = {**style_kinds, **template_kinds}
+    stored_by_id = {**style_stored, **template_stored}
+    uploads_by_id: dict[str, Any] = {}
+    for image in [*style_uploads, *template_uploads]:
+        uploads_by_id.setdefault(image.sha256, image)
+    predicted_by_id: dict[str, dict[str, Any]] = {}
+    for predicted in [*style_predicted, *template_predicted]:
+        predicted_by_id.setdefault(str(predicted["id"]), predicted)
+
+    batch_id = new_batch_id()
+    created_at = utc_now()
+    submitted: list[dict[str, Any]] = []
+    total = len(pairs)
+    main_model = _default(payload.main_model, "") or ""
+    # Canonical submissions carry every parameter inside parameters_json;
+    # legacy fallback fields are only read when no canonical selection is
+    # supplied (mirrors generation_command_from_form).
+    canonical = bool(
+        str(payload.canonical_model_id or "").strip()
+        and str(payload.provider_id or "").strip()
+        and payload.parameters_json is not None
+    )
+
+    # Commit uploads into the reference asset store once for the whole
+    # batch — content-addressed ids dedupe cross-side reuse, and the
+    # protect_submission lock mirrors the single-task generate path so
+    # concurrent deletion cannot race the commit.
+    upload_images = list(uploads_by_id.values())
+    with ctx.reference_asset_storage.protect_submission(uploads_by_id.keys()):
+        committed_by_id: dict[str, dict[str, Any]] = {}
+        if upload_images:
+            committed_uploads = commit_reference_assets(
+                ctx,
+                uploads=upload_images,
+                predicted_assets=list(predicted_by_id.values()),
+            )
+            committed_by_id = {str(item.get("id") or item.get("sha256") or ""): item for item in committed_uploads}
+
+        for index, pair in enumerate(pairs):
+            pair_ids = [pair[0], pair[1]]
+            image_order = batch_reference_image_order(pair, kinds)
+            pair_assets = [
+                committed_by_id.get(image_id) or predicted_by_id[image_id]
+                for image_id in pair_ids
+                if kinds[image_id] == "asset"
+            ]
+            pair_galleries = [
+                stored_by_id[image_id]
+                for image_id in pair_ids
+                if kinds[image_id] == "gallery"
+            ]
+            validate_task_image_resources(reference_assets=pair_assets, gallery_refs=pair_galleries)
+
+            def data_url_for(image_id: str) -> str:
+                upload = uploads_by_id.get(image_id)
+                if upload is not None:
+                    return bytes_to_data_url(
+                        upload.data,
+                        filename=upload.filename,
+                        mime_type=upload.mime_type,
+                    )
+                if kinds[image_id] == "gallery":
+                    return _file_to_data_url(
+                        ctx.gallery_storage.image_path(image_id),
+                        mime_type=str(stored_by_id[image_id].get("mime_type") or ""),
+                    )
+                asset_meta = committed_by_id.get(image_id) or stored_by_id.get(image_id) or {}
+                return _file_to_data_url(
+                    ctx.reference_asset_storage.image_path(image_id),
+                    mime_type=str(asset_meta.get("mime_type") or ""),
+                )
+
+            data_urls_by_id = {image_id: data_url_for(image_id) for image_id in pair_ids}
+            asset_urls = [data_urls_by_id[image_id] for image_id in pair_ids if kinds[image_id] == "asset"]
+            gallery_urls = [data_urls_by_id[image_id] for image_id in pair_ids if kinds[image_id] == "gallery"]
+            ordered_urls = ordered_reference_data_urls(
+                pair_assets, asset_urls, pair_galleries, gallery_urls, image_order,
+            )
+            prepared_submission = prepare_generation_submission(
+                ctx,
+                operation="generate",
+                prompt=payload.prompt,
+                prompt_for_model=payload.prompt_for_model,
+                ui_language=payload.ui_language,
+                prompt_fidelity=_default(payload.prompt_fidelity, "strict"),
+                main_model=main_model,
+                model=_default(payload.model, "gpt-image-2"),
+                size=_default(payload.size, "auto"),
+                resolution=payload.resolution,
+                ratio=payload.ratio,
+                orientation=payload.orientation,
+                quality=_default(payload.quality, "low"),
+                background=payload.background,
+                output_format=_default(payload.output_format, "png"),
+                input_fidelity=None,
+                moderation=payload.moderation,
+                output_compression=payload.output_compression,
+                n=int(payload.n or 1),
+                web_search=False,
+                auth_source=auth_source,
+                effective_api_mode=effective_api_mode,
+                effective_codex_mode=effective_codex_mode,
+                effective_api_provider_id=effective_api_provider_id,
+                effective_api_provider_name=effective_api_provider_name,
+                effective_api_images_concurrency=effective_api_images_concurrency,
+                requested_backend=requested_backend,
+                canonical_model_id=payload.canonical_model_id if canonical else None,
+                provider_id=payload.provider_id if canonical else None,
+                binding_id=payload.binding_id if canonical else None,
+                parameters_json=payload.parameters_json if canonical else None,
+                explicit_form_fields=frozenset(),
+                image_data_urls=ordered_urls,
+                mask_data_url=None,
+                reference_file_inputs=[],
+            )
+            task = ctx.storage.create_task("generate")
+            persist_generation_submission(
+                ctx,
+                prepared=prepared_submission,
+                operation="generate",
+                task_id=task.task_id,
+                created_at=created_at,
+                prompt=payload.prompt,
+                requested_backend=requested_backend,
+                auth_source=auth_source,
+                effective_api_provider_id=effective_api_provider_id,
+                effective_api_provider_name=effective_api_provider_name,
+                effective_api_images_concurrency=effective_api_images_concurrency,
+                input_files=[],
+                mask_file=None,
+                gallery_refs=pair_galleries,
+                reference_assets=list(pair_assets),
+                file_references=[],
+                reference_image_order=image_order,
+            )
+
+            def stamp_batch_metadata(metadata: dict[str, Any], *, index: int = index, total: int = total) -> None:
+                metadata["batch_id"] = batch_id
+                metadata["batch_index"] = index
+                metadata["batch_size"] = total
+                if extra_task_metadata:
+                    metadata.update(extra_task_metadata)
+
+            metadata = ctx.storage.mutate_metadata(task.task_id, stamp_batch_metadata)
+            submitted.append(
+                _with_file_urls(
+                    metadata,
+                    ctx.active_task_ids,
+                    ctx.gallery_storage,
+                    ctx.reference_asset_storage,
+                    ctx.reference_file_storage,
+                )
+            )
+    return {
+        "batch_id": batch_id,
+        "total": total,
+        "tasks": submitted,
+    }
+
+
 def register_batch_routes(app: FastAPI, ctx: WebUIContext) -> None:
     @app.post("/api/batch-generate")
     def batch_generate(payload: BatchGenerateRequest) -> dict[str, Any]:
-        h = ctx.route_helpers
-        style_ids, style_kinds, style_uploads, style_predicted, style_stored = _batch_side_inputs(
-            ctx, payload.reference_images, field="reference_images",
-        )
-        template_ids, template_kinds, template_uploads, template_predicted, template_stored = _batch_side_inputs(
-            ctx, payload.template_images, field="template_images",
-        )
-        pairs = cartesian_pairs(style_ids, template_ids)
-        if len(pairs) > MAX_BATCH_TASKS:
-            raise HTTPException(
-                status_code=422,
-                detail={
-                    "code": "batch_too_large",
-                    "message": f"A batch supports at most {MAX_BATCH_TASKS} combinations.",
-                },
-            )
-
-        auth_source = request_auth_source(ctx, payload.provider_id)
-        if auth_source == "codex" and not h["codex_auth_checker"]():
-            raise HTTPException(status_code=401, detail="Codex auth is not available")
-        provider_hint = (
-            payload.provider_id
-            if auth_source == "api" and payload.provider_id
-            else payload.api_provider_id
-        )
-        effective_api_provider_id = h["request_api_provider_id"](auth_source, provider_hint)
-        effective_api_provider_name = h["request_api_provider_name"](auth_source, effective_api_provider_id)
-        effective_api_mode = h["request_api_mode"](auth_source, payload.api_mode, effective_api_provider_id)
-        effective_codex_mode = codex_mode_for_binding(
-            payload.provider_id,
-            payload.binding_id,
-            h["request_codex_mode"](auth_source, payload.codex_mode),
-        )
-        effective_api_images_concurrency = h["request_api_images_concurrency"](
-            auth_source, effective_api_provider_id,
-        )
-        requested_backend = h["backend_for_submit"](auth_source, effective_api_mode, effective_codex_mode)
-
-        kinds = {**style_kinds, **template_kinds}
-        stored_by_id = {**style_stored, **template_stored}
-        uploads_by_id: dict[str, Any] = {}
-        for image in [*style_uploads, *template_uploads]:
-            uploads_by_id.setdefault(image.sha256, image)
-        predicted_by_id: dict[str, dict[str, Any]] = {}
-        for predicted in [*style_predicted, *template_predicted]:
-            predicted_by_id.setdefault(str(predicted["id"]), predicted)
-
-        batch_id = new_batch_id()
-        created_at = utc_now()
-        submitted: list[dict[str, Any]] = []
-        total = len(pairs)
-        main_model = _default(payload.main_model, "") or ""
-        # Canonical submissions carry every parameter inside parameters_json;
-        # legacy fallback fields are only read when no canonical selection is
-        # supplied (mirrors generation_command_from_form).
-        canonical = bool(
-            str(payload.canonical_model_id or "").strip()
-            and str(payload.provider_id or "").strip()
-            and payload.parameters_json is not None
-        )
-
-        # Commit uploads into the reference asset store once for the whole
-        # batch — content-addressed ids dedupe cross-side reuse, and the
-        # protect_submission lock mirrors the single-task generate path so
-        # concurrent deletion cannot race the commit.
-        upload_images = list(uploads_by_id.values())
-        with ctx.reference_asset_storage.protect_submission(uploads_by_id.keys()):
-            committed_by_id: dict[str, dict[str, Any]] = {}
-            if upload_images:
-                committed_uploads = commit_reference_assets(
-                    ctx,
-                    uploads=upload_images,
-                    predicted_assets=list(predicted_by_id.values()),
-                )
-                committed_by_id = {str(item.get("id") or item.get("sha256") or ""): item for item in committed_uploads}
-
-            for index, pair in enumerate(pairs):
-                pair_ids = [pair[0], pair[1]]
-                image_order = batch_reference_image_order(pair, kinds)
-                pair_assets = [
-                    committed_by_id.get(image_id) or predicted_by_id[image_id]
-                    for image_id in pair_ids
-                    if kinds[image_id] == "asset"
-                ]
-                pair_galleries = [
-                    stored_by_id[image_id]
-                    for image_id in pair_ids
-                    if kinds[image_id] == "gallery"
-                ]
-                validate_task_image_resources(reference_assets=pair_assets, gallery_refs=pair_galleries)
-
-                def data_url_for(image_id: str) -> str:
-                    upload = uploads_by_id.get(image_id)
-                    if upload is not None:
-                        return bytes_to_data_url(
-                            upload.data,
-                            filename=upload.filename,
-                            mime_type=upload.mime_type,
-                        )
-                    if kinds[image_id] == "gallery":
-                        return _file_to_data_url(
-                            ctx.gallery_storage.image_path(image_id),
-                            mime_type=str(stored_by_id[image_id].get("mime_type") or ""),
-                        )
-                    asset_meta = committed_by_id.get(image_id) or stored_by_id.get(image_id) or {}
-                    return _file_to_data_url(
-                        ctx.reference_asset_storage.image_path(image_id),
-                        mime_type=str(asset_meta.get("mime_type") or ""),
-                    )
-
-                data_urls_by_id = {image_id: data_url_for(image_id) for image_id in pair_ids}
-                asset_urls = [data_urls_by_id[image_id] for image_id in pair_ids if kinds[image_id] == "asset"]
-                gallery_urls = [data_urls_by_id[image_id] for image_id in pair_ids if kinds[image_id] == "gallery"]
-                ordered_urls = ordered_reference_data_urls(
-                    pair_assets, asset_urls, pair_galleries, gallery_urls, image_order,
-                )
-                prepared_submission = prepare_generation_submission(
-                    ctx,
-                    operation="generate",
-                    prompt=payload.prompt,
-                    prompt_for_model=payload.prompt_for_model,
-                    ui_language=payload.ui_language,
-                    prompt_fidelity=_default(payload.prompt_fidelity, "strict"),
-                    main_model=main_model,
-                    model=_default(payload.model, "gpt-image-2"),
-                    size=_default(payload.size, "auto"),
-                    resolution=payload.resolution,
-                    ratio=payload.ratio,
-                    orientation=payload.orientation,
-                    quality=_default(payload.quality, "low"),
-                    background=payload.background,
-                    output_format=_default(payload.output_format, "png"),
-                    input_fidelity=None,
-                    moderation=payload.moderation,
-                    output_compression=payload.output_compression,
-                    n=int(payload.n or 1),
-                    web_search=False,
-                    auth_source=auth_source,
-                    effective_api_mode=effective_api_mode,
-                    effective_codex_mode=effective_codex_mode,
-                    effective_api_provider_id=effective_api_provider_id,
-                    effective_api_provider_name=effective_api_provider_name,
-                    effective_api_images_concurrency=effective_api_images_concurrency,
-                    requested_backend=requested_backend,
-                    canonical_model_id=payload.canonical_model_id if canonical else None,
-                    provider_id=payload.provider_id if canonical else None,
-                    binding_id=payload.binding_id if canonical else None,
-                    parameters_json=payload.parameters_json if canonical else None,
-                    explicit_form_fields=frozenset(),
-                    image_data_urls=ordered_urls,
-                    mask_data_url=None,
-                    reference_file_inputs=[],
-                )
-                task = ctx.storage.create_task("generate")
-                persist_generation_submission(
-                    ctx,
-                    prepared=prepared_submission,
-                    operation="generate",
-                    task_id=task.task_id,
-                    created_at=created_at,
-                    prompt=payload.prompt,
-                    requested_backend=requested_backend,
-                    auth_source=auth_source,
-                    effective_api_provider_id=effective_api_provider_id,
-                    effective_api_provider_name=effective_api_provider_name,
-                    effective_api_images_concurrency=effective_api_images_concurrency,
-                    input_files=[],
-                    mask_file=None,
-                    gallery_refs=pair_galleries,
-                    reference_assets=list(pair_assets),
-                    file_references=[],
-                    reference_image_order=image_order,
-                )
-
-                def stamp_batch_metadata(metadata: dict[str, Any], *, index: int = index, total: int = total) -> None:
-                    metadata["batch_id"] = batch_id
-                    metadata["batch_index"] = index
-                    metadata["batch_size"] = total
-
-                metadata = ctx.storage.mutate_metadata(task.task_id, stamp_batch_metadata)
-                submitted.append(
-                    _with_file_urls(
-                        metadata,
-                        ctx.active_task_ids,
-                        ctx.gallery_storage,
-                        ctx.reference_asset_storage,
-                        ctx.reference_file_storage,
-                    )
-                )
-        return {
-            "batch_id": batch_id,
-            "total": total,
-            "tasks": submitted,
-        }
+        return _submit_batch_generate(ctx, payload)
 
     @app.get("/api/batch/{batch_id}")
     def batch_status(batch_id: str) -> dict[str, Any]:
@@ -477,3 +491,131 @@ def register_batch_routes(app: FastAPI, ctx: WebUIContext) -> None:
             "retried_task_ids": retried,
             "skipped": skipped,
         }
+
+    @app.post("/api/batch/{batch_id}/retry-batch")
+    def batch_retry_batch(batch_id: str) -> dict[str, Any]:
+        """Retry a failed batch as a fresh batch group.
+
+        A whole-group retry does not requeue the old tasks in place — it reads
+        each old task's stored generation snapshot + ordered image references,
+        rebuilds the same cartesian submission, and enqueues every combination
+        as a NEW task under a NEW batch_id. Old tasks keep their results and
+        are stamped ``batch_superseded_by`` so history can trace the lineage.
+        """
+        tasks = _batch_tasks(ctx, batch_id)
+        if not tasks:
+            raise HTTPException(status_code=404, detail="Batch not found")
+
+        metas: list[dict[str, Any]] = []
+        for summary in tasks:
+            task_id = str(summary.get("task_id") or "")
+            if not task_id:
+                continue
+            try:
+                metas.append(dict(ctx.storage.read_metadata(task_id)))
+            except (FileNotFoundError, ValueError, OSError):
+                continue
+        if not metas:
+            raise HTTPException(status_code=404, detail="Batch not found")
+
+        ordered = sorted(
+            metas,
+            key=lambda item: (
+                item.get("batch_index") if isinstance(item.get("batch_index"), int) else 1 << 30,
+                str(item.get("task_id") or ""),
+            ),
+        )
+        first = ordered[0]
+        snapshot = first.get("generation_snapshot") if isinstance(first.get("generation_snapshot"), dict) else {}
+        requested_parameters = snapshot.get("requested_parameters")
+        params = first.get("params") if isinstance(first.get("params"), dict) else {}
+
+        style_inputs: list[BatchImageInput] = []
+        template_inputs: list[BatchImageInput] = []
+        style_seen: set[str] = set()
+        template_seen: set[str] = set()
+        for meta in ordered:
+            order = meta.get("reference_image_order")
+            if not isinstance(order, list) or len(order) < 2:
+                continue
+            style_ref, template_ref = order[0], order[1]
+            if (
+                isinstance(style_ref, dict)
+                and style_ref.get("kind") in {"gallery", "asset"}
+                and str(style_ref.get("id") or "") not in style_seen
+            ):
+                style_seen.add(str(style_ref["id"]))
+                style_inputs.append(BatchImageInput(kind=str(style_ref["kind"]), id=str(style_ref["id"])))
+            if (
+                isinstance(template_ref, dict)
+                and template_ref.get("kind") in {"gallery", "asset"}
+                and str(template_ref.get("id") or "") not in template_seen
+            ):
+                template_seen.add(str(template_ref["id"]))
+                template_inputs.append(BatchImageInput(kind=str(template_ref["kind"]), id=str(template_ref["id"])))
+        if not style_inputs or not template_inputs:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "code": "batch_retry_missing_references",
+                    "message": "Batch tasks no longer carry reusable image references.",
+                },
+            )
+
+        provider_id = str(snapshot.get("provider_id") or "").strip()
+        payload = BatchGenerateRequest(
+            reference_images=style_inputs,
+            template_images=template_inputs,
+            prompt=str(first.get("prompt") or "x"),
+            prompt_for_model=str(first.get("prompt_for_model") or "") or None,
+            ui_language=str(first.get("prompt_locale") or "zh-CN"),
+            canonical_model_id=str(snapshot.get("canonical_model_id") or "") or None,
+            provider_id=provider_id or None,
+            binding_id=str(snapshot.get("binding_id") or "") or None,
+            parameters_json=(
+                json.dumps(requested_parameters, ensure_ascii=False)
+                if isinstance(requested_parameters, dict) and requested_parameters
+                else None
+            ),
+            model=str(params.get("model") or "") or None,
+            prompt_fidelity=str(params.get("prompt_fidelity") or "") or None,
+            size=str(params.get("size") or "") or None,
+            resolution=str(params.get("resolution") or "") or None,
+            ratio=str(params.get("ratio") or "") or None,
+            orientation=str(params.get("orientation") or "") or None,
+            quality=str(params.get("quality") or "") or None,
+            background=str(params.get("background") or "") or None,
+            output_format=str(params.get("output_format") or "") or None,
+            moderation=str(params.get("moderation") or "") or None,
+            output_compression=(
+                str(params.get("output_compression"))
+                if params.get("output_compression") is not None
+                else None
+            ),
+            n=int(params.get("n") or 1),
+            api_mode=str(params.get("api_mode") or "") or None,
+            codex_mode=str(params.get("codex_mode") or "") or None,
+            api_provider_id=str(params.get("api_provider_id") or "") or None,
+        )
+
+        result = _submit_batch_generate(
+            ctx,
+            payload,
+            extra_task_metadata={"batch_replaces_id": batch_id},
+        )
+        new_batch_id = str(result.get("batch_id") or "")
+
+        def _supersede(metadata: dict[str, Any]) -> None:
+            metadata["batch_superseded_by"] = new_batch_id
+            metadata["updated_at"] = utc_now()
+
+        for meta in metas:
+            task_id = str(meta.get("task_id") or "")
+            if not task_id:
+                continue
+            try:
+                ctx.storage.mutate_metadata(task_id, _supersede)
+            except (FileNotFoundError, ValueError, OSError):
+                continue
+        result["replaces_batch_id"] = batch_id
+        return result
