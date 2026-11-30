@@ -154,7 +154,7 @@ class GenerationDeadlineTests(unittest.TestCase):
             calls[request.url.path] += 1
             if request.url.path == "/saved":
                 if retry:
-                    await asyncio.Future()
+                    self.fail("Retry downloaded the already saved slot")
                 return httpx.Response(200, content=TEST_PNG_BYTES)
             return httpx.Response(200, content=TEST_WEBP_BYTES) if retry else httpx.Response(503)
 
@@ -164,8 +164,7 @@ class GenerationDeadlineTests(unittest.TestCase):
             before = calls["/saved"]
             retry = True
             self.assertEqual(client.post(f"/api/tasks/{task_id}/retry-failed").status_code, 200)
-            with patch("codex_image.webui.plan_executor.call_image_client", side_effect=self.short_deadline):
-                result = self.fixture.run_queue(app, task_id)
+            result = self.fixture.run_queue(app, task_id)
             self.assertEqual(result["status"], "completed")
             self.assertEqual(calls["POST"], 1)
             self.assertEqual(calls["/saved"], before)
