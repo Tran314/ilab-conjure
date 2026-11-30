@@ -56394,10 +56394,11 @@ ${hint}` : hint);
     }
   }
   function selectActiveTasksForBatchCancel() {
-    if (activeTaskIds().length < 2) return;
-    setBatchSelectedTaskIds(state22, activeTaskIds());
-    setBatchSelectionAnchorTaskId(state22, state22.batchSelectedTaskIds[0] || null);
-    setBatchSelectionIncludesUnloaded(state22, false);
+    const ids = activeTaskIds();
+    if (ids.length < 2) return;
+    setBatchSelectedTaskIds(state22, ids);
+    setBatchSelectionAnchorTaskId(state22, ids[0] || null);
+    setBatchSelectionIncludesUnloaded(state22, true);
     setBatchMode(state22, true);
     renderTasks4({ preserveScroll: true });
     renderBatchToolbar2();
@@ -56415,13 +56416,17 @@ ${hint}` : hint);
       setStatus17(formatTranslation("batch.noActiveSelected"), "error");
       return;
     }
-    openConfirmPopover5(els31.batchCancelSelectedButton, {
-      title: formatTranslation("batch.cancelTitle", { count: selectedActiveIds.length }),
+    confirmTaskBatchCancellation(els31.batchCancelSelectedButton, selectedActiveIds, runningCount, waitingCount);
+  }
+  function confirmTaskBatchCancellation(anchor, taskIds, runningCount, waitingCount, onCancelled) {
+    openConfirmPopover5(anchor, {
+      title: formatTranslation("batch.cancelTitle", { count: taskIds.length }),
       message: formatTranslation("batch.cancelMessage"),
       detail: formatTranslation("batch.cancelDetail", { running: runningCount, waiting: waitingCount }),
       confirmText: formatTranslation("batch.cancelConfirm"),
       onConfirm: async () => {
-        await cancelSelectedActiveTasks(selectedActiveIds);
+        await cancelSelectedActiveTasks(taskIds);
+        onCancelled?.();
       }
     });
   }

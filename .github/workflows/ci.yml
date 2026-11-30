@@ -203,6 +203,7 @@ jobs:
       - name: Run isolated browser regressions
         run: npm run test:browser
       - name: Run batch generation browser regression
+        if: ${{ !cancelled() }}
         run: npm run test:browser -- batch-cartesian
 
   rust-launcher:

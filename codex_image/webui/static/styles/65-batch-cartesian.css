@@ -52,6 +52,7 @@
   grid-auto-rows: minmax(0, 1fr);
 }
 
+#batchCancelCurrentButton[hidden],
 .batch-results-grid[hidden],
 .history-batch-progress [hidden] {
   display: none;
@@ -142,6 +143,15 @@
 .batch-controls-col .radio-group:not(#ratioGroup, .model-family-segments) > .radio-btn {
   flex-shrink: 0;
   padding-inline: 6px;
+}
+
+.batch-controls-col #orientationGroup.radio-group {
+  min-width: 0;
+  width: 100%;
+}
+
+.batch-controls-col .preset-size-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 }
 
 .batch-materials {
@@ -503,6 +513,10 @@
   .batch-sidebar .task-history-shell {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .batch-sidebar .task-history-batch-button:not(.hidden) {
+    display: inline-flex;
   }
 
   .batch-sidebar .batch-toolbar:not(.hidden),

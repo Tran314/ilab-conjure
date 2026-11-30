@@ -230,24 +230,33 @@ export async function runBatchCartesian(page, origin) {
   const active = await submit(page, confirm.locator('[data-confirm-popover-confirm]'));
   assert.equal(active.total, 25);
   const cancelTasks = page.locator('#batchCancelTasksButton');
-  try {
-    await cancelTasks.click({ timeout: 3500 });
-  } catch (error) {
-    const [{ status_counts }, queue] = await Promise.all([
-      page.request.get(`${origin}/api/batch/${active.batch_id}`).then(readJson),
-      page.request.get(`${origin}/api/queue`).then(readJson),
-    ]);
-    throw new Error(`Cancel tasks unavailable. Batch ${JSON.stringify(status_counts)}. Queue ${JSON.stringify(queue.summary)}`, { cause: error });
-  }
+  await cancelTasks.click();
   assert.equal(await page.locator('#batchManageButton').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#batchSelectedCount').textContent(), '25 selected');
   await page.locator('#batchCancelSelectedButton').click();
+  await page.keyboard.press('Escape');
+  await page.locator('#batchCancelCurrentButton').click();
   await page.locator('[data-confirm-popover-confirm]').click();
   await waitForText(page, '#batchResultsStatus', '25 cancelled');
   const cancelledStatus = await readJson(await page.request.get(`${origin}/api/batch/${active.batch_id}`));
   assert.equal(cancelledStatus.status, 'cancelled');
   assert.deepEqual(cancelledStatus.retryable_failed_tasks, []);
+  const [archivable, deletable] = active.tasks;
+  const manage = page.locator('#batchManageButton');
+  await manage.click();
+  await page.locator(`[data-batch-select-task-id="${archivable.task_id}"]`).click();
+  await page.locator('#batchArchiveButton').click();
+  await page.locator(`[data-task-id="${archivable.task_id}"]`).waitFor({ state: 'hidden' });
+  const archived = await page.request.get(`${origin}/api/tasks/${archivable.task_id}`).then(readJson);
+  assert.ok(archived.task.archived_at);
+  await manage.click();
+  await page.locator(`[data-batch-select-task-id="${deletable.task_id}"]`).click();
+  await page.locator('#batchDeleteButton').click();
+  await page.locator('[data-confirm-popover-confirm]').click();
+  await page.locator(`[data-task-id="${deletable.task_id}"]`).waitFor({ state: 'hidden' });
+  assert.equal((await page.request.get(`${origin}/api/tasks/${deletable.task_id}`)).status(), 404);
   await batchLink.click();
-  await waitForText(page, '.history-batch-progress-value', '25 cancelled');
+  await waitForText(page, '.history-batch-progress-value', '24 cancelled');
   assert.equal(await failed.isVisible(), false);
   assert.equal(await whole.isVisible(), false);
 }

@@ -267,7 +267,7 @@ Stopping a task interrupts local requests and waiting slots, but the provider ma
 
 On the Batch page, choose style and template images. Uploads with identical contents count once per side. You can edit the prompt while the gallery is open. Successful images appear in Preview as the batch runs. The batch banner in History also links to that batch's preview.
 
-Use Cancel tasks in the batch history sidebar to stop waiting or running tasks. Batch history counts cancellations separately. Retry failed requeues provider failures. Retry whole batch creates one replacement and keeps the original results.
+Use Cancel tasks in Preview to stop the waiting or running tasks in the current batch, or select tasks in the history sidebar to cancel them. Batch history counts cancellations separately. Retry failed requeues failed combinations. Retry whole batch creates one replacement and keeps the original results.
 
 ### Network and downloads
 

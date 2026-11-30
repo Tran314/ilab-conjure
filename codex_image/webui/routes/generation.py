@@ -75,7 +75,6 @@ from codex_image.webui.storage_utils import utc_now
 
 from codex_image.webui.task_enrichment import dedupe_preserve_order as _dedupe_preserve_order, params as _params, with_file_urls as _with_file_urls
 from codex_image.webui.task_outputs import write_queued_metadata as _write_queued_metadata
-from codex_image.webui.task_metadata_schema import TaskMetadata
 
 REFERENCE_FILE_ERROR_MESSAGES = {
     "reference_file_empty": "Reference files cannot be empty.",
@@ -244,11 +243,15 @@ def _preview_form_generation(
         raise _generation_request_error(exc) from exc
 
 
-def enqueue_generation_tasks(ctx: WebUIContext, task_ids: list[str], auth_source: str) -> None:
+def _configure_generation_queue(ctx: WebUIContext, auth_source: str) -> None:
     if ctx.queue_manager is not None:
         channels = ctx.route_helpers["queue_channels_for_source"](auth_source)
         ctx.queue_manager.channels = channels
         ctx.queue_manager.max_attempts = ctx.route_helpers["queue_max_attempts_for_channels"](channels)
+
+
+def enqueue_generation_tasks(ctx: WebUIContext, task_ids: list[str], auth_source: str) -> None:
+    _configure_generation_queue(ctx, auth_source)
     ctx.queue_storage.enqueue_many(task_ids)
 
 
@@ -543,7 +546,8 @@ def persist_generation_submission(
         submission_metadata={**(submission_metadata or {}), "generation_snapshot": generation_snapshot(prepared.plan)},
     )
     if not defer_enqueue:
-        enqueue_generation_tasks(ctx, [task_id], auth_source)
+        ctx.queue_storage.enqueue(task_id)
+        _configure_generation_queue(ctx, auth_source)
         h["wake_queue_worker"]()
     return {
         "task": _with_file_urls(

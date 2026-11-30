@@ -285,10 +285,11 @@ async function selectAllMatchingTasksInExpandedGroup() {
 }
 
 function selectActiveTasksForBatchCancel() {
-  if (activeTaskIds().length < 2) return;
-  setBatchSelectedTaskIds(state, activeTaskIds());
-  setBatchSelectionAnchorTaskId(state, state.batchSelectedTaskIds[0] || null);
-  setBatchSelectionIncludesUnloaded(state, false);
+  const ids = activeTaskIds();
+  if (ids.length < 2) return;
+  setBatchSelectedTaskIds(state, ids);
+  setBatchSelectionAnchorTaskId(state, ids[0] || null);
+  setBatchSelectionIncludesUnloaded(state, true);
   setBatchMode(state, true);
   renderTasks({ preserveScroll: true });
   renderBatchToolbar();
@@ -307,13 +308,21 @@ function openBatchCancelConfirm() {
     setStatus(formatTranslation("batch.noActiveSelected"), "error");
     return;
   }
-  openConfirmPopover(els.batchCancelSelectedButton, {
-    title: formatTranslation("batch.cancelTitle", { count: selectedActiveIds.length }),
+  confirmTaskBatchCancellation(els.batchCancelSelectedButton, selectedActiveIds, runningCount, waitingCount);
+}
+
+export function confirmTaskBatchCancellation(
+  anchor: HTMLElement, taskIds: string[], runningCount: number, waitingCount: number,
+  onCancelled?: () => void,
+): void {
+  openConfirmPopover(anchor, {
+    title: formatTranslation("batch.cancelTitle", { count: taskIds.length }),
     message: formatTranslation("batch.cancelMessage"),
     detail: formatTranslation("batch.cancelDetail", { running: runningCount, waiting: waitingCount }),
     confirmText: formatTranslation("batch.cancelConfirm"),
     onConfirm: async () => {
-      await cancelSelectedActiveTasks(selectedActiveIds);
+      await cancelSelectedActiveTasks(taskIds);
+      onCancelled?.();
     },
   });
 }

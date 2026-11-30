@@ -14,6 +14,7 @@ import {
 import { createImageUploader, uploaderAssetSource, type ImageUploaderHandle, type ImageUploaderSource, type UploaderDrawerElements, type UploaderDrawerContext } from "./image-uploader";
 import { createResultsGrid, type ResultsGridHandle } from "./results-grid";
 import { currentGenerationSelection } from "./generation-request";
+import { confirmTaskBatchCancellation } from "./task-batch-controls";
 import { renderCurrentModelParameters } from "./model-parameters";
 import { isGptImageModel } from "./gpt-image-family";
 import { currentLocaleCode, formatTranslation, translate, LOCALE_CHANGE_EVENT } from "./i18n";
@@ -236,6 +237,8 @@ function renderBatchResults(): void {
   if (root) {
     root.hidden = !imageCount && (!resultsLoaded || resultsError || Boolean(status && (!terminal || status.failed || status.cancelled)));
   }
+  const cancel = document.querySelector<HTMLButtonElement>("#batchCancelCurrentButton")!;
+  cancel.hidden = !status || !(status.running || status.queued);
   renderLastBatchIndicator();
 }
 
@@ -474,6 +477,15 @@ export function initBatchOrchestratorPage(): void {
     void window.refreshQueue?.();
   });
   document.querySelector<HTMLButtonElement>("#batchClearSelectionButton")?.addEventListener("click", clearUploaders);
+  document.querySelector<HTMLButtonElement>("#batchCancelCurrentButton")?.addEventListener("click", (event) => {
+    if (!resultsStatus) return;
+    const taskIds = resultsStatus.tasks
+      .filter((task) => ["queued", "running", "submitting"].includes(task.status))
+      .map((task) => task.task_id);
+    if (!taskIds.length) return;
+    confirmTaskBatchCancellation(event.currentTarget as HTMLButtonElement, taskIds,
+      resultsStatus.running, resultsStatus.queued, () => void pollResultsTasks());
+  });
   document.addEventListener(LOCALE_CHANGE_EVENT, () => {
     renderModelSelector();
     renderParameterGrid();
