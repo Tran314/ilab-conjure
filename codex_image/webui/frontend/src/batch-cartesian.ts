@@ -251,7 +251,10 @@ initTaskParameterInspectorFeature();
 methods.selectTask = async (taskId: unknown) => {
   const id = String(taskId || "").trim();
   if (!id) return;
-  window.location.assign(`/history?anchor_task_id=${encodeURIComponent(id)}`);
+  const query = new URLSearchParams({ anchor_task_id: id });
+  const batchId = bridge.state.tasks.find((task) => task.task_id === id)?.batch_id;
+  if (batchId) query.set("batch_id", String(batchId));
+  window.location.assign(`/history?${query}`);
 };
 // Results-grid zoom: the lightbox overlay self-mounts into document.body, so
 // it is page-agnostic. addToInput inside it is composer-specific but never

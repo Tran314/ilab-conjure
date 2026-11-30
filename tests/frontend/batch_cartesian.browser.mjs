@@ -144,15 +144,15 @@ export async function runBatchCartesian(page, origin) {
   await today.press('Enter');
   await completedCard.waitFor();
   await completedCard.press('Enter');
-  await page.waitForURL(`**/history?anchor_task_id=${original.tasks[0].task_id}`);
+  await page.waitForURL(`**/history?anchor_task_id=${original.tasks[0].task_id}&batch_id=${original.batch_id}`);
   await page.goBack();
   await previews.first().waitFor();
   await page.locator('#batchResultsRefreshButton').click();
   await previews.first().waitFor();
   await page.reload();
   await previews.first().waitFor();
-  await batchLink.click();
-  await page.waitForURL(`**/history?batch_id=${original.batch_id}`);
+  await failedCard.press('Enter');
+  await page.waitForURL(`**/history?anchor_task_id=${original.tasks[1].task_id}&batch_id=${original.batch_id}`);
   await page.locator('.history-batch-badge').first().waitFor();
   assert.deepEqual((await page.locator('.history-batch-badge').allTextContents()).sort(), ['Batch 1/2', 'Batch 2/2']);
 

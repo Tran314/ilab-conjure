@@ -44280,7 +44280,10 @@
   methods.selectTask = async (taskId) => {
     const id = String(taskId || "").trim();
     if (!id) return;
-    window.location.assign(`/history?anchor_task_id=${encodeURIComponent(id)}`);
+    const query = new URLSearchParams({ anchor_task_id: id });
+    const batchId = bridge28.state.tasks.find((task) => task.task_id === id)?.batch_id;
+    if (batchId) query.set("batch_id", String(batchId));
+    window.location.assign(`/history?${query}`);
   };
   initLightboxFeature();
   initI18nFeature();
