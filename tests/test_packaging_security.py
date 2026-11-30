@@ -68,7 +68,7 @@ class PackagingSecurityTests(unittest.TestCase):
                     else "packaging/macos/Start WebUI Portable.command")
         source = (ROOT / relative).read_text()
         start = source.index('set "CERTIFI_CA_BUNDLE=' if windows else 'CERTIFI_CA_BUNDLE=')
-        end = source.index('set "AUTH_SETTINGS_PATH=' if windows else 'LOG_FILE=', start)
+        end = source.index('call :is_webui_ready' if windows else 'LOG_FILE=', start)
         block = source[start:end]
         with tempfile.TemporaryDirectory(prefix="conjure ca test ") as directory:
             root = Path(directory)
@@ -118,9 +118,10 @@ class PackagingSecurityTests(unittest.TestCase):
             fake.write_text('@echo off\n"%TEST_PYTHON%" -c "import sys;sys.exit(23)"\nexit /b %errorlevel%\n')
             for name in ("build-app.ps1", "build-portable.ps1"):
                 source = (ROOT / "packaging/windows" / name).read_text().splitlines()
-                markers = ('& $PythonExe -m pip freeze', '& $PythonExe -c "import fastapi', '& $PythonExe (Join-Path $ScriptDir',
-                           '& $PythonExe (Join-Path $AppDir "codex_image\\runtime_security.py")',
-                           '& $PythonExe -m codex_image.dependency_check')
+                command = '& Invoke-PackagedPython' if name == 'build-portable.ps1' else '& $PythonExe'
+                markers = tuple(f'{command} {stage}' for stage in (
+                    '-m pip freeze', '-c ', '(', '-m codex_image.dependency_check',
+                ))
                 checks = [i for i, line in enumerate(source) if line.startswith(markers)]
                 self.assertEqual(len(checks), 6)
                 preflight = next(i for i in checks if 'runtime_security.py' in source[i])
@@ -142,6 +143,9 @@ class PackagingSecurityTests(unittest.TestCase):
                             "$ErrorActionPreference = 'Stop'\n"
                             "$PythonExe = $env:TEST_FAKE_PYTHON\n"
                             "$ResourcesDir = $BundleRoot = $ScriptDir = $AppDir = $PythonDir = $env:TEST_ROOT\n"
+                            "function Invoke-PackagedPython { & $PythonExe @args }\n"
+                            "function ConvertTo-WindowsPythonPath { $args[0] }\n"
+                            "$ImportSmokeCode = 'pass'\n"
                             + chunk + '\nWrite-Output "UNEXPECTED_SUCCESS"\n'
                         )
                         env = {**os.environ, "TEST_FAKE_PYTHON": str(fake), "TEST_ROOT": str(root), "TEST_PYTHON": sys.executable}

@@ -91,6 +91,14 @@ jobs:
           python -m pip install --require-hashes -r requirements-build.txt
           python -m pip install --require-hashes -r requirements-webui.txt
 
+      - name: Test Windows portable data migration
+        run: >-
+          python -m unittest -v
+          tests.test_portable_packaging.PortablePackagingTests.test_windows_portable_entrypoint_resolves_appdata_and_migrates_bundled_data
+          tests.test_portable_packaging.PortablePackagingTests.test_windows_portable_separate_package_preserves_gallery_history_and_outputs
+          tests.test_portable_packaging.PortablePackagingTests.test_windows_portable_preflight_keeps_existing_target_data_and_explains_skip
+          tests.test_portable_packaging.PortablePackagingTests.test_windows_portable_failed_install_restores_launcher_files_and_can_retry
+
       - name: Verify Windows startup trust and packaging failures
         run: python -m unittest tests.test_runtime_security tests.test_packaging_security -v
 
