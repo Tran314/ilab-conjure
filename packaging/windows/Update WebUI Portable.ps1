@@ -230,9 +230,6 @@ try {
   Write-Host "Bundle: $BundleDir"
   Write-Host "Data:   $DataDir"
 
-  if (-not (Test-Path $DataDir)) {
-    New-Item -ItemType Directory -Force -Path $DataDir | Out-Null
-  }
   New-Item -ItemType Directory -Force -Path $TempRoot, $ExtractDir | Out-Null
 
   Write-Step "Checking latest release"
@@ -359,7 +356,10 @@ try {
   Clear-UpdateNotice
   Write-PostUpdateOnboardingNotice -FromVersion $CurrentVersion -ToVersion $ReleaseVersion
   Write-Host "Updated to $ReleaseVersion."
-  Write-Host "Data was preserved at $DataDir"
+  Write-Host "The updater kept user data files in place."
+  if (Test-Path -LiteralPath (Join-Path $BundleDir "data")) {
+    Write-Host "The next launch will check the old bundle data for import. Keep this folder until you verify your data in the WebUI."
+  }
   Write-Host "Backup was saved at $BackupDir"
   if ($RestartLauncher -and (Test-Path $LauncherExe)) {
     Write-Host "Restarting Start iLab GPT CONJURE.exe."

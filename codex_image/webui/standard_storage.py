@@ -34,8 +34,12 @@ def previous_default_storage_paths(
     return previous
 
 
-def load_standard_storage_paths(data_dir: Path) -> dict[str, Path]:
-    settings_path = data_dir / "webui-settings.json"
+def load_standard_storage_paths(
+    data_dir: Path, *, settings_dir: Path | None = None
+) -> dict[str, Path]:
+    # An import can edit staged settings while resolving paths for the final data directory.
+    settings_dir = data_dir if settings_dir is None else settings_dir
+    settings_path = settings_dir / "webui-settings.json"
     try:
         original = settings_path.read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -52,16 +56,17 @@ def load_standard_storage_paths(data_dir: Path) -> dict[str, Path]:
         "gallery_root": _settings_path(saved.get("gallery_root"), input_root / "gallery"),
         "source_data_root": _settings_path(saved.get("source_data_root"), output_root / "source-data"),
     }
-    _validate_webui_paths(paths)
 
-    marker_path = data_dir / ".migration/portable-data-copied-v1.json"
+    marker_path = settings_dir / ".migration/portable-data-copied-v1.json"
     marker = _portable_copy_record(marker_path)
     if marker is None or marker.get("storage_paths_rebased") is True:
+        _validate_webui_paths(paths)
         return paths
     source = Path(marker["source"]).expanduser().resolve()
     target = data_dir.resolve()
     # A copy record must describe two separate data trees.
     if source.is_relative_to(target) or target.is_relative_to(source):
+        _validate_webui_paths(paths)
         return paths
     rebased = dict(paths)
     for key, path in paths.items():

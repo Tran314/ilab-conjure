@@ -1,9 +1,12 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
 use anyhow::{Context, Result};
+#[cfg(not(windows))]
+use ilab_conjure_launcher::migrate_bundled_portable_data;
+#[cfg(windows)]
+use ilab_conjure_launcher::prepare_windows_portable_data;
 use ilab_conjure_launcher::{
-    localized_menu_labels, maybe_offer_legacy_portable_migration, migrate_bundled_portable_data,
-    rabbit_icon_rgba,
+    localized_menu_labels, maybe_offer_legacy_portable_migration, rabbit_icon_rgba,
     resolve_launcher_locale, verify_update_manifest_file, AppLocale, LauncherConfig, UpdateOutcome,
     WebUiService, APP_NAME, WEBUI_URL,
 };
@@ -83,6 +86,9 @@ fn run() -> Result<()> {
         &config,
         resolve_launcher_locale(&config.webui_settings_path()),
     )?;
+    #[cfg(windows)]
+    prepare_windows_portable_data(&config)?;
+    #[cfg(not(windows))]
     migrate_bundled_portable_data(&config)?;
     let mut service = WebUiService::new(config.clone());
 
@@ -301,11 +307,10 @@ fn show_startup_error(message: &str) {
             .args([
                 "-NoProfile",
                 "-Command",
-                &format!(
-                    "Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show({:?}, {:?})",
-                    message, APP_NAME
-                ),
+                "Add-Type -AssemblyName System.Windows.Forms; [void][System.Windows.Forms.MessageBox]::Show($env:ILAB_CONJURE_MESSAGE, $env:ILAB_CONJURE_TITLE, 'OK', 'Error')",
             ])
+            .env("ILAB_CONJURE_MESSAGE", message)
+            .env("ILAB_CONJURE_TITLE", APP_NAME)
             .status();
     }
 

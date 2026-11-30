@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import runpy
+import shutil
+from contextlib import chdir
 from pathlib import Path
 from unittest.mock import patch
 import os
@@ -161,8 +163,10 @@ class PortablePackagingTests(unittest.TestCase):
 
         launcher_text = launcher.read_text(encoding="utf-8")
         self.assertIn(r"python\python.exe", launcher_text)
-        self.assertIn("codex_image.webui.startup_auth", launcher_text)
-        self.assertIn("webui-auth-settings.json", launcher_text)
+        prepare = launcher_text.index("portable_webui_app.py --prepare")
+        self.assertLess(prepare, launcher_text.index('mkdir "%DATA_DIR%\\logs"'))
+        self.assertLess(prepare, launcher_text.index("portable_webui_app:app"))
+        self.assertNotIn("codex_image.webui.startup_auth", launcher_text)
         self.assertIn("SSL_CERT_FILE", launcher_text)
         self.assertIn("REQUESTS_CA_BUNDLE", launcher_text)
         self.assertIn(r"python\Lib\site-packages\certifi\cacert.pem", launcher_text)
@@ -644,7 +648,8 @@ hdiutil() { printf 'dmg\n' >> "$TRACE"; touch "$DMG_PATH"; }
         )
         self.assertIn("ILAB_CONJURE_DATA_DIR", updater)
         self.assertIn("APPDATA", updater)
-        self.assertNotIn('Join-Path $BundleDir "data"', updater)
+        replace_items = updater.split("$ReplaceItems = @(", 1)[1].split(")", 1)[0]
+        self.assertNotIn('"data"', replace_items)
 
         build = Path("packaging/windows/build-portable.ps1").read_text(
             encoding="utf-8"
@@ -671,11 +676,13 @@ hdiutil() { printf 'dmg\n' >> "$TRACE"; touch "$DMG_PATH"; }
 
             legacy = bundle / "data"
             (legacy / "webui-inputs" / "gallery").mkdir(parents=True)
+            (legacy / "webui-auth-settings.json").write_text('{"source":"codex"}', encoding="utf-8")
             (legacy / "webui-settings.json").write_text("{}", encoding="utf-8")
             roaming = root / "Roaming"
             env = {
                 "APPDATA": str(roaming),
                 "ILAB_CONJURE_DATA_DIR": "",
+                "ILAB_CONJURE_IMPORT_FROM": "",
             }
             with (
                 patch.dict(os.environ, env),
@@ -704,6 +711,169 @@ hdiutil() { printf 'dmg\n' >> "$TRACE"; touch "$DMG_PATH"; }
             ):
                 runpy.run_path(str(module_path))
             self.assertFalse((expected / "webui-api-settings.json").exists())
+
+    def _windows_portable_fixture(self, root: Path) -> tuple[Path, Path, dict[str, str]]:
+        app = root / "new bundle" / "app" / "portable_webui_app.py"
+        app.parent.mkdir(parents=True)
+        shutil.copyfile("packaging/windows/portable_webui_app.py", app)
+        target = root / "profile" / "iLab GPT CONJURE"
+        env = {
+            **os.environ,
+            "APPDATA": str(target.parent),
+            "ILAB_CONJURE_DATA_DIR": "",
+            "ILAB_CONJURE_IMPORT_FROM": "",
+            "PYTHONPATH": str(Path.cwd()),
+            "WEB_CONCURRENCY": "1",
+        }
+        return app, target, env
+
+    def _run_windows_portable_prepare(
+        self, app: Path, env: dict[str, str], *args: str,
+    ) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, "-X", "utf8", str(app), "--prepare", *args],
+            cwd=app.parent, env=env, capture_output=True, encoding="utf-8", timeout=20,
+        )
+
+    def test_windows_portable_separate_package_preserves_gallery_history_and_outputs(self) -> None:
+        from fastapi.testclient import TestClient
+        from codex_image.webui.app import create_app
+        from codex_image.webui.gallery_storage import GalleryStorage
+        from codex_image.webui.settings_store import WebUISettings
+        from codex_image.webui.storage import TaskStorage
+        from tests.test_webui_storage import _png_bytes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            app_path, target, env = self._windows_portable_fixture(root)
+            source = root / "旧 portable" / "data"
+            external = root / "external input"
+            old_output = source / "webui-outputs"
+            settings = WebUISettings(source / "webui-settings.json")
+            settings.write_paths({
+                "input_root": str(external),
+                "gallery_root": str(external / "gallery"),
+                "output_root": str(old_output),
+                "source_data_root": str(old_output / "source-data"),
+            })
+            settings.write_locale("de")
+            old_auth = source / "webui-auth-settings.json"
+            old_auth.write_text('{"source":"codex"}', encoding="utf-8")
+            image = _png_bytes((4, 4))
+            copied_gallery = source / "webui-inputs/gallery"
+            copied_gallery.mkdir(parents=True)
+            (copied_gallery / "copied.png").write_bytes(image)
+            gallery = GalleryStorage(external / "gallery")
+            category = gallery.create_category("Portable test")
+            item = gallery.create_item("Old image", category["id"], "old.png", image, "image/png")
+            storage = TaskStorage(old_output, input_root=external, source_data_root=old_output / "source-data")
+            task_id = storage.create_task("generate").task_id
+            output = storage.output_file(storage.write_output(task_id, image, "png"))
+            storage.write_metadata(task_id, {
+                "task_id": task_id, "mode": "generate", "status": "completed",
+                "created_at": "2026-08-01T00:00:00Z", "prompt": "previous portable task",
+                "output_file": output, "output_files": [output], "generated_count": 1, "total_count": 1,
+            })
+
+            offered = self._run_windows_portable_prepare(app_path, env, "--offer")
+            self.assertEqual(offered.returncode, 2, offered.stderr)
+            self.assertFalse(target.exists())
+            target.mkdir()
+            imported = self._run_windows_portable_prepare(
+                app_path, {**env, "ILAB_CONJURE_IMPORT_FROM": str(source.parent)},
+            )
+            self.assertEqual(imported.returncode, 0, imported.stderr)
+            self.assertIn("Imported old portable data", imported.stdout)
+            self.assertEqual((target / old_auth.name).read_bytes(), old_auth.read_bytes())
+            self.assertTrue(settings.path.is_file())
+            self.assertFalse((target / "webui-outputs/source-data/webui.db").exists())
+            self.assertEqual((target / "webui-inputs/gallery/copied.png").read_bytes(), image)
+            rebased = WebUISettings(target / settings.path.name).read_paths()
+            self.assertEqual(rebased["output_root"], target / "webui-outputs")
+            self.assertEqual(rebased["source_data_root"], target / "webui-outputs/source-data")
+            self.assertEqual(rebased["input_root"], external)
+            self.assertEqual(rebased["gallery_root"], external / "gallery")
+            source.rename(source.with_name("retained data"))
+
+            for _ in range(2):
+                with (
+                    chdir(root),
+                    patch.dict(os.environ, env),
+                    patch("codex_image.webui.app.create_app", side_effect=lambda **kwargs: create_app(
+                        **kwargs, auth_checker=lambda: False, auto_start_queue=False,
+                    )),
+                ):
+                    app = runpy.run_path(str(app_path))["app"]
+                with TestClient(app) as client:
+                    self.assertEqual(client.get("/api/settings").json()["settings"]["locale"], "de")
+                    listed = client.get("/api/gallery").json()["items"]
+                    self.assertIn(item["id"], [entry["id"] for entry in listed])
+                    self.assertEqual(client.get(f"/api/gallery/{item['id']}/image").content, image)
+                    history = client.get("/api/task-history/tasks").json()["tasks"]
+                    self.assertEqual([entry["task_id"] for entry in history], [task_id])
+                    response = client.get(f"/outputs/{output}")
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.content, image)
+
+    def test_windows_portable_preflight_keeps_existing_target_data_and_explains_skip(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, target, env = self._windows_portable_fixture(Path(tmp))
+            bundled = app.parent.parent / "data"
+            bundled.mkdir()
+            (bundled / "webui-settings.json").write_text('{"locale":"en"}', encoding="utf-8")
+            target.mkdir(parents=True)
+            existing = target / "webui-settings.json"
+            existing.write_text('{"locale":"de"}', encoding="utf-8")
+
+            automatic = self._run_windows_portable_prepare(app, env, "--offer")
+            self.assertEqual(automatic.returncode, 0, automatic.stderr)
+            self.assertIn("already contains data", automatic.stdout)
+            explicit = self._run_windows_portable_prepare(app, env, "--import-from", str(bundled))
+            self.assertEqual(explicit.returncode, 1, explicit.stdout)
+            self.assertIn("already contains data", explicit.stderr)
+            self.assertEqual(existing.read_text(encoding="utf-8"), '{"locale":"de"}')
+            self.assertFalse((target / ".migration").exists())
+
+    def test_windows_portable_failed_install_restores_launcher_files_and_can_retry(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, target, env = self._windows_portable_fixture(Path(tmp).resolve())
+            bundled = app.parent.parent / "data"
+            bundled.mkdir()
+            (bundled / "webui-settings.json").write_text('{"locale":"en"}', encoding="utf-8")
+            (bundled / "webui-auth-settings.json").write_text('{"source":"codex"}', encoding="utf-8")
+            log = target / "logs/webui-server.log"
+            log.parent.mkdir(parents=True)
+            log.write_text("launcher log", encoding="utf-8")
+            auth = target / "webui-auth-settings.json"
+            auth.write_text('{"source":"api"}', encoding="utf-8")
+            rename = Path.rename
+
+            def fail_publish(path: Path, destination: Path) -> Path:
+                if path.name == "incoming" and destination == target:
+                    raise OSError("simulated disk error")
+                return rename(path, destination)
+
+            with (
+                patch.dict(os.environ, env),
+                patch.object(sys, "argv", [str(app), "--prepare"]),
+                patch.object(Path, "rename", fail_publish),
+                patch("sys.stderr") as stderr,
+            ):
+                with self.assertRaises(SystemExit) as failed:
+                    runpy.run_path(str(app), run_name="__main__")
+            self.assertEqual(failed.exception.code, 1)
+            self.assertIn("simulated disk error", stderr.write.call_args_list[0].args[0])
+            self.assertFalse((target / ".migration").exists())
+            self.assertFalse((target / "webui-settings.json").exists())
+            self.assertEqual(log.read_text(encoding="utf-8"), "launcher log")
+            self.assertEqual(auth.read_text(encoding="utf-8"), '{"source":"api"}')
+
+            result = self._run_windows_portable_prepare(app, env)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("existing authentication selection was kept", result.stdout)
+            self.assertEqual(log.read_text(encoding="utf-8"), "launcher log")
+            self.assertEqual(auth.read_text(encoding="utf-8"), '{"source":"api"}')
+            self.assertTrue((target / ".migration/portable-data-copied-v1.json").exists())
 
 
 if __name__ == "__main__":

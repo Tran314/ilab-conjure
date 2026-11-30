@@ -223,7 +223,25 @@ if (-not (Test-Path $CertifiCaBundle)) {
 }
 & Invoke-PackagedPython -m pip freeze | Set-Content -Path (Join-Path $BundleRoot "python-requirements.lock.txt") -Encoding UTF8
 if ($LASTEXITCODE -ne 0) { throw "Runtime dependency inventory failed." }
-& Invoke-PackagedPython -c "import fastapi, uvicorn, multipart, httpx, PIL; import portable_webui_app; print('portable import ok')"
+$ImportSmokeCode = @(
+  "import json, os, tempfile"
+  "from pathlib import Path"
+  "import fastapi, uvicorn, multipart, httpx, PIL"
+  "smoke = tempfile.TemporaryDirectory()"
+  "data = Path(smoke.name) / 'data'"
+  "data.mkdir()"
+  "(data / 'webui-auth-settings.json').write_text(json.dumps(dict(source='api')))"
+  "os.environ['ILAB_CONJURE_DATA_DIR'] = str(data)"
+  "os.environ.pop('ILAB_CONJURE_IMPORT_FROM', None)"
+  "cwd = Path.cwd()"
+  "os.chdir(smoke.name)"
+  "import portable_webui_app"
+  "portable_webui_app.app.state.webui_instance_lock.release()"
+  "os.chdir(cwd)"
+  "smoke.cleanup()"
+  "print('portable import ok')"
+) -join '; '
+& Invoke-PackagedPython -c $ImportSmokeCode
 if ($LASTEXITCODE -ne 0) { throw "Packaged application import check failed." }
 & Invoke-PackagedPython (ConvertTo-WindowsPythonPath (Join-Path $ScriptDir "..\cleanup-runtime.py")) `
   --app-dir (ConvertTo-WindowsPythonPath $AppDir) `

@@ -790,7 +790,9 @@ impl WebUiService {
         }
 
         let python = self.ensure_python_runtime()?;
-        self.initialize_auth_settings(&python)?;
+        if !cfg!(windows) || launcher_mode_for_app(&self.config.app_dir) != "portable" {
+            self.initialize_auth_settings(&python)?;
+        }
         self.spawn_uvicorn(&python)?;
         self.wait_until_ready()
     }
@@ -978,6 +980,12 @@ impl WebUiService {
         let log = open_log_file(&self.config.log_path)?;
         let err_log = log.try_clone()?;
         let mut command = command_with_no_window(python);
+        let mode = launcher_mode_for_app(&self.config.app_dir);
+        if cfg!(windows) && mode == "portable" {
+            command
+                .args(["-X", "utf8"])
+                .env_remove("ILAB_CONJURE_IMPORT_FROM");
+        }
         command
             .args([
                 "-m",
@@ -992,10 +1000,7 @@ impl WebUiService {
             .current_dir(&self.config.app_dir)
             .env("ILAB_CONJURE_DATA_DIR", &self.config.data_dir)
             .env("ILAB_CONJURE_APP_DIR", &self.config.app_dir)
-            .env(
-                "APP_LAUNCHER_MODE",
-                launcher_mode_for_app(&self.config.app_dir),
-            )
+            .env("APP_LAUNCHER_MODE", mode)
             .env("PYTHONPATH", python_path_for_app(&self.config.app_dir))
             .stdout(Stdio::from(log))
             .stderr(Stdio::from(err_log));
@@ -1374,9 +1379,78 @@ pub fn maybe_offer_legacy_portable_migration(
     migrate_legacy_portable_data(&source, &config.data_dir)
 }
 
+#[cfg(windows)]
+pub fn prepare_windows_portable_data(config: &LauncherConfig) -> Result<()> {
+    if launcher_mode_for_app(&config.app_dir) != "portable" {
+        return Ok(());
+    }
+    if is_webui_ready(config.port) {
+        if env::var_os("ILAB_CONJURE_IMPORT_FROM").is_some_and(|path| !path.is_empty()) {
+            return Err(anyhow!(
+                "Close the running WebUI before importing old portable data."
+            ));
+        }
+        return Ok(());
+    }
+    let python = bundled_or_venv_python(&config.app_dir)
+        .context("Portable Python was not found in the package.")?;
+    let prepare = |chosen: Option<&Path>| -> Result<bool> {
+        let mut command = command_with_no_window(&python);
+        command
+            .args(["-X", "utf8"])
+            .arg(config.app_dir.join("portable_webui_app.py"))
+            .arg("--prepare")
+            .env("ILAB_CONJURE_DATA_DIR", &config.data_dir)
+            .env("PYTHONPATH", python_path_for_app(&config.app_dir));
+        if let Some(source) = chosen {
+            command.arg("--import-from").arg(source);
+        } else {
+            command.arg("--offer");
+        }
+        let output = command
+            .output()
+            .context("Could not prepare portable data.")?;
+        if output.status.code() == Some(2) && chosen.is_none() {
+            return Ok(true);
+        }
+        if !output.status.success() {
+            return Err(anyhow!(
+                "Could not prepare portable data.\n{}",
+                String::from_utf8_lossy(&output.stderr).trim()
+            ));
+        }
+        let message = std::str::from_utf8(&output.stdout)?.trim();
+        if !message.is_empty() {
+            let status = command_with_no_window(Path::new("powershell"))
+                .args([
+                    "-NoProfile",
+                    "-Command",
+                    "Add-Type -AssemblyName System.Windows.Forms; [void][System.Windows.Forms.MessageBox]::Show($env:ILAB_CONJURE_MESSAGE, 'iLab CONJURE', 'OK', 'Information')",
+                ])
+                .env("ILAB_CONJURE_MESSAGE", message)
+                .status()
+                .context("Could not show the portable data import result.")?;
+            if !status.success() {
+                return Err(anyhow!(
+                    "Could not show the portable data import result.\n{message}"
+                ));
+            }
+        }
+        Ok(false)
+    };
+    if prepare(None)? {
+        let locale = resolve_launcher_locale(&config.webui_settings_path());
+        if let Some(source) = choose_legacy_data_dir(locale, true)? {
+            prepare(Some(&source))?;
+        }
+    }
+    Ok(())
+}
+
 /// One-shot copy of a pre-change in-bundle `data/` into the appdata default,
 /// reusing the same migration contract as the standard first-launch flow so
 /// copied settings get their saved paths rebased on next launch.
+#[cfg(not(windows))]
 pub fn migrate_bundled_portable_data(config: &LauncherConfig) -> Result<()> {
     if is_standard_app_dir(&config.app_dir) {
         return Ok(());
@@ -1685,20 +1759,29 @@ Write-Output $result
     }
     match String::from_utf8_lossy(&output.stdout).trim() {
         "Yes" => Ok(detected_data_dir.map(Path::to_path_buf)),
-        "No" | "OK" => choose_legacy_data_dir(locale),
+        "No" | "OK" => choose_legacy_data_dir(locale, false),
         _ => Ok(None),
     }
 }
 
 #[cfg(target_os = "windows")]
-fn choose_legacy_data_dir(locale: AppLocale) -> Result<Option<PathBuf>> {
-    let description = match locale {
-        AppLocale::ZhCn | AppLocale::ZhTw | AppLocale::ZhHk => "选择旧版本目录或其中的 data 目录",
-        _ => "Choose the old portable folder or its data folder",
+fn choose_legacy_data_dir(locale: AppLocale, portable: bool) -> Result<Option<PathBuf>> {
+    let description = match (locale, portable) {
+        (AppLocale::ZhCn | AppLocale::ZhTw | AppLocale::ZhHk, true) => {
+            "选择旧版本目录或其中的 data 目录。首次使用可以取消。"
+        }
+        (AppLocale::ZhCn | AppLocale::ZhTw | AppLocale::ZhHk, false) => {
+            "选择旧版本目录或其中的 data 目录"
+        }
+        (_, true) => {
+            "Choose the old portable folder or its data folder. Cancel to start without importing."
+        }
+        (_, false) => "Choose the old portable folder or its data folder",
     };
     let script = format!(
         r#"
 Add-Type -AssemblyName System.Windows.Forms
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
 $dialog.Description = {description}
 if ($dialog.ShowDialog() -eq 'OK') {{
@@ -1708,13 +1791,17 @@ if ($dialog.ShowDialog() -eq 'OK') {{
         description = powershell_string(description),
     );
     let output = command_with_no_window(Path::new("powershell"))
-        .args(["-NoProfile", "-Command", &script])
+        .args(["-NoProfile", "-STA", "-Command", &script])
         .output()
         .context("failed to show folder chooser")?;
     if !output.status.success() {
-        return Ok(None);
+        return if portable {
+            Err(anyhow!("Could not open the old portable folder chooser."))
+        } else {
+            Ok(None)
+        };
     }
-    let value = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    let value = std::str::from_utf8(&output.stdout)?.trim_end_matches(['\r', '\n']);
     if value.is_empty() {
         Ok(None)
     } else {

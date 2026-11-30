@@ -613,16 +613,14 @@ fn reads_locale_preference_from_webui_settings_json() {
 fn portable_app_dir_defaults_to_platform_user_data_directory() {
     let app_dir = PathBuf::from("/bundle/app");
 
-    assert_eq!(
-        default_data_dir_for_app(&app_dir),
-        standard_app_data_dir()
-    );
+    assert_eq!(default_data_dir_for_app(&app_dir), standard_app_data_dir());
     assert_ne!(
         default_data_dir_for_app(&app_dir),
         PathBuf::from("/bundle/data")
     );
 }
 
+#[cfg(not(windows))]
 #[test]
 fn bundled_portable_data_is_copied_into_the_appdata_default_once() {
     let root = env::temp_dir().join(format!(
@@ -643,10 +641,7 @@ fn bundled_portable_data_is_copied_into_the_appdata_default_once() {
     // Data was copied, not moved, and marked as a copy migration.
     assert!(source.join("webui-settings.json").exists());
     assert!(target.join("webui-settings.json").exists());
-    assert!(target
-        .join("webui-inputs")
-        .join("gallery")
-        .exists());
+    assert!(target.join("webui-inputs").join("gallery").exists());
     assert!(migration_marker_path(&target).exists());
 
     // Re-running does not touch existing appdata content.

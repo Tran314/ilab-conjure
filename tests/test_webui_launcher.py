@@ -253,7 +253,7 @@ class WebUILauncherTests(unittest.TestCase):
         self.assertIn("-m codex_image.webui.open_when_ready", windows_portable)
         self.assertIn("--timeout-graceful-shutdown 5", windows_portable)
         self.assertIn(
-            '"%PYTHON_BIN%" -m codex_image.webui.server '
+            '"%PYTHON_BIN%" -X utf8 -m codex_image.webui.server '
             "portable_webui_app:app",
             windows_portable,
         )

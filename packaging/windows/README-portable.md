@@ -7,8 +7,10 @@ WebUI without installing Python separately.
 
 1. Extract the zip package into a normal user directory, for example
    `D:\Apps\ilab-gpt-conjure`.
-2. Double-click `Start iLab GPT CONJURE.exe` for the system tray launcher, or
-   `Start WebUI Portable.bat` for the legacy terminal launcher.
+2. If your old portable package contains a `data\` folder, follow the import
+   steps under **Upgrading** before starting the WebUI for the first time.
+   Otherwise, double-click `Start iLab GPT CONJURE.exe` for the tray launcher
+   or `Start WebUI Portable.bat` for the terminal launcher.
 3. Open `http://127.0.0.1:8787/` if the browser does not open automatically.
 4. Choose `Codex` if this machine has a local Codex / ChatGPT OAuth session, or
    configure an OpenAI-compatible API provider in the WebUI for the recommended
@@ -74,7 +76,44 @@ folder, and preserves user data. A backup of replaced files is saved under
 If your local PowerShell policy blocks the updater, run it from a trusted local
 PowerShell session according to your organization or device policy.
 
-Data created by older portable packages that still have an in-bundle `data\`
-folder is copied into `%APPDATA%\iLab GPT CONJURE` on first launch of a new
-package; existing appdata content is never overwritten. For a manual upgrade,
-extract the new package and delete the old one; no data copy is needed.
+### Importing data from an older portable package
+
+1. Wait for pending work to finish and quit the old tray launcher or WebUI
+   terminal. Extract the new package into a separate directory and keep the
+   old package and its `data\` folder.
+2. Before using the new WebUI, start the new `Start iLab GPT CONJURE.exe`.
+   When the folder chooser appears, select the **old** package directory or
+   its `data\` folder. An in-place update or a new package with the old
+   `data\` already beside `app\` checks that folder automatically. If a
+   separate old package is still missing and no chooser appears, close the
+   WebUI and use the terminal import in the next step to check the result.
+3. To import with the terminal launcher, open Command Prompt in the new package
+   directory and pass the old package or data path:
+
+   ```bat
+   "Start WebUI Portable.bat" "D:\Apps\ilab-conjure-old"
+   ```
+
+4. Read the import result in the launcher. A successful copy goes to
+   `%APPDATA%\iLab GPT CONJURE` by default. Keep the old package until you
+   have checked your settings, gallery, task history, and opened old output
+   images in the new WebUI. Custom storage outside the copied `data\` tree
+   stays at its configured path. Keep those directories as well, including
+   any that you placed elsewhere inside the old package.
+
+The import can use an empty destination or one with only launcher logs,
+update notices, and launcher-created directories. An existing authentication
+selection is retained. The import preserves the original package and does not
+overwrite a destination that already contains user data, even if its history
+is empty. If the launcher reports an occupied destination and you want to open
+the old data separately, close the WebUI, choose a new empty data directory,
+and launch from Command Prompt with `ILAB_CONJURE_DATA_DIR` set for that session:
+
+```bat
+set "ILAB_CONJURE_DATA_DIR=D:\Apps\ilab-conjure-recovered-data"
+"Start WebUI Portable.bat" "D:\Apps\ilab-conjure-old"
+```
+
+For later launches using this separate directory, set the same variable and
+start the launcher without an old folder argument. If an import fails, keep
+the old folder, resolve the reported error, and retry the same import.
