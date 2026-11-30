@@ -31,7 +31,7 @@ import { initPromptModelFeature } from "./prompt-model";
 import { initPromptFidelityHelpFeature } from "./prompt-fidelity-help";
 import { initGalleryFeature } from "./gallery";
 import { initializeQueueFeature } from "./queue";
-import { initBatchOrchestratorPage, refreshBatchUploaderGalleries, renderBatchOrchestrator, syncBatchResults, addBatchRecentAsset } from "./batch-orchestrator";
+import { addBatchImageFiles, addBatchRecentAsset, initBatchOrchestratorPage, refreshBatchUploaderGalleries, renderBatchOrchestrator } from "./batch-orchestrator";
 import { initTaskFeature } from "./tasks";
 import { initTaskDerivedFeature } from "./task-derived";
 // Main-page history sidebar (left column): the full task-list surface — render,
@@ -131,6 +131,7 @@ Object.assign(methods, {
   addReferenceAssetInput: (item: Record<string, unknown>) => {
     addBatchRecentAsset(item);
   },
+  addImageFiles: addBatchImageFiles,
   markTaskViewed: () => {},
   //
   // ── Deliberate no-ops: composer-only surfaces ──────────────────────────
@@ -256,20 +257,6 @@ methods.selectTask = async (taskId: unknown) => {
 // it is page-agnostic. addToInput inside it is composer-specific but never
 // reachable here (no composer strip).
 initLightboxFeature();
-{
-  const realApplyTasksSnapshot = methods.applyTasksSnapshot;
-  const realApplyTaskUpdate = methods.applyTaskUpdate;
-  methods.applyTasksSnapshot = async (tasks: any, options?: any) => {
-    const result = await realApplyTasksSnapshot(tasks, options);
-    syncBatchResults();
-    return result;
-  };
-  methods.applyTaskUpdate = async (task: any) => {
-    const result = await realApplyTaskUpdate(task);
-    syncBatchResults();
-    return result;
-  };
-}
 
 initI18nFeature();
 initThemedSelectFeature();
@@ -314,6 +301,7 @@ initPromptSnippetsFeature();
 
 methods.bindShellUiEvents?.();
 methods.bindFormControlEvents?.();
+methods.bindTaskListControlEvents?.();
 bindSharedTopNavSettingsEvents(bridge.els, methods);
 methods.restoreThemePreference?.();
 methods.restoreApiSettings?.();

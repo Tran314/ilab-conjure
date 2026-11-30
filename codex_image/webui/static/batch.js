@@ -41,6 +41,12 @@
     "batch.finished": "Batch finished: {total} tasks",
     "batch.finishedWithFailures": "Batch finished with {failed}/{total} failures",
     "batch.retryGroup": "Retry whole batch",
+    "batch.retrying": "Retrying\u2026",
+    "batch.retryRequestFailed": "Could not retry the batch",
+    "batch.cancelledCount": "{count} cancelled",
+    "batch.resultsFailed": "Could not load batch preview",
+    "batch.gallerySelected": "Selected {name}",
+    "batch.galleryDeselected": "Deselected {name}",
     "batch.superseded": "Superseded by new batch {batch_id}",
     "batch.viewReplacement": "View new batch",
     "batch.viewInHistory": "View in history",
@@ -1504,6 +1510,12 @@
     "batch.finished": "Stapel abgeschlossen: {total} Aufgaben",
     "batch.finishedWithFailures": "Stapel abgeschlossen, {failed}/{total} fehlgeschlagen",
     "batch.retryGroup": "Gesamten Stapel wiederholen",
+    "batch.retrying": "Wiederholung wird gestartet\u2026",
+    "batch.retryRequestFailed": "Stapel konnte nicht erneut gestartet werden",
+    "batch.cancelledCount": "{count} abgebrochen",
+    "batch.resultsFailed": "Stapelvorschau konnte nicht geladen werden",
+    "batch.gallerySelected": "{name} ausgew\xE4hlt",
+    "batch.galleryDeselected": "Auswahl von {name} aufgehoben",
     "batch.superseded": "Durch neuen Stapel {batch_id} ersetzt",
     "batch.viewReplacement": "Neuen Stapel ansehen",
     "batch.viewInHistory": "Im Verlauf anzeigen",
@@ -2967,6 +2979,12 @@
     "batch.finished": "Lote completado: {total} tareas",
     "batch.finishedWithFailures": "Lote completado con {failed}/{total} fallidas",
     "batch.retryGroup": "Reintentar todo el lote",
+    "batch.retrying": "Reintentando\u2026",
+    "batch.retryRequestFailed": "No se pudo reintentar el lote",
+    "batch.cancelledCount": "{count} canceladas",
+    "batch.resultsFailed": "No se pudo cargar la vista previa del lote",
+    "batch.gallerySelected": "Se seleccion\xF3 {name}",
+    "batch.galleryDeselected": "Se deseleccion\xF3 {name}",
     "batch.superseded": "Reemplazado por el nuevo lote {batch_id}",
     "batch.viewReplacement": "Ver nuevo lote",
     "batch.viewInHistory": "Ver en el historial",
@@ -4430,6 +4448,12 @@
     "batch.finished": "Lot termin\xE9 : {total} t\xE2ches",
     "batch.finishedWithFailures": "Lot termin\xE9 avec {failed}/{total} \xE9checs",
     "batch.retryGroup": "R\xE9essayer tout le lot",
+    "batch.retrying": "Nouvelle tentative\u2026",
+    "batch.retryRequestFailed": "Impossible de relancer le lot",
+    "batch.cancelledCount": "{count} annul\xE9es",
+    "batch.resultsFailed": "Impossible de charger l\u2019aper\xE7u du lot",
+    "batch.gallerySelected": "{name} s\xE9lectionn\xE9e",
+    "batch.galleryDeselected": "{name} d\xE9s\xE9lectionn\xE9e",
     "batch.superseded": "Remplac\xE9 par le nouveau lot {batch_id}",
     "batch.viewReplacement": "Voir le nouveau lot",
     "batch.viewInHistory": "Voir dans l'historique",
@@ -5893,6 +5917,12 @@
     "batch.finished": "\u30D0\u30C3\u30C1\u5B8C\u4E86: {total} \u4EF6\u306E\u30BF\u30B9\u30AF",
     "batch.finishedWithFailures": "\u30D0\u30C3\u30C1\u5B8C\u4E86\u3001{failed}/{total} \u4EF6\u5931\u6557",
     "batch.retryGroup": "\u30D0\u30C3\u30C1\u5168\u4F53\u3092\u518D\u8A66\u884C",
+    "batch.retrying": "\u518D\u8A66\u884C\u3057\u3066\u3044\u307E\u3059\u2026",
+    "batch.retryRequestFailed": "\u30D0\u30C3\u30C1\u3092\u518D\u8A66\u884C\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F",
+    "batch.cancelledCount": "{count} \u4EF6\u30AD\u30E3\u30F3\u30BB\u30EB",
+    "batch.resultsFailed": "\u30D0\u30C3\u30C1\u306E\u30D7\u30EC\u30D3\u30E5\u30FC\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F",
+    "batch.gallerySelected": "{name} \u3092\u9078\u629E\u3057\u307E\u3057\u305F",
+    "batch.galleryDeselected": "{name} \u306E\u9078\u629E\u3092\u89E3\u9664\u3057\u307E\u3057\u305F",
     "batch.superseded": "\u65B0\u3057\u3044\u30D0\u30C3\u30C1 {batch_id} \u306B\u7F6E\u304D\u63DB\u3048\u6E08\u307F",
     "batch.viewReplacement": "\u65B0\u3057\u3044\u30D0\u30C3\u30C1\u3092\u8868\u793A",
     "batch.viewInHistory": "\u5C65\u6B74\u3067\u8868\u793A",
@@ -7356,6 +7386,12 @@
     "batch.finished": "\uBC30\uCE58 \uC644\uB8CC: {total}\uAC1C \uC791\uC5C5",
     "batch.finishedWithFailures": "\uBC30\uCE58 \uC644\uB8CC, {failed}/{total}\uAC1C \uC2E4\uD328",
     "batch.retryGroup": "\uC804\uCCB4 \uBC30\uCE58 \uC7AC\uC2DC\uB3C4",
+    "batch.retrying": "\uC7AC\uC2DC\uB3C4 \uC911\u2026",
+    "batch.retryRequestFailed": "\uBC30\uCE58\uB97C \uC7AC\uC2DC\uB3C4\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+    "batch.cancelledCount": "{count}\uAC1C \uCDE8\uC18C\uB428",
+    "batch.resultsFailed": "\uBC30\uCE58 \uBBF8\uB9AC\uBCF4\uAE30\uB97C \uBD88\uB7EC\uC62C \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+    "batch.gallerySelected": "{name} \uC120\uD0DD\uB428",
+    "batch.galleryDeselected": "{name} \uC120\uD0DD \uD574\uC81C\uB428",
     "batch.superseded": "\uC0C8 \uBC30\uCE58 {batch_id}(\uC73C)\uB85C \uB300\uCCB4\uB428",
     "batch.viewReplacement": "\uC0C8 \uBC30\uCE58 \uBCF4\uAE30",
     "batch.viewInHistory": "\uAE30\uB85D\uC5D0\uC11C \uBCF4\uAE30",
@@ -8819,6 +8855,12 @@
     "batch.finished": "Lote conclu\xEDdo: {total} tarefas",
     "batch.finishedWithFailures": "Lote conclu\xEDdo com {failed}/{total} falhas",
     "batch.retryGroup": "Repetir todo o lote",
+    "batch.retrying": "Tentando novamente\u2026",
+    "batch.retryRequestFailed": "N\xE3o foi poss\xEDvel repetir o lote",
+    "batch.cancelledCount": "{count} canceladas",
+    "batch.resultsFailed": "N\xE3o foi poss\xEDvel carregar a pr\xE9via do lote",
+    "batch.gallerySelected": "{name} selecionada",
+    "batch.galleryDeselected": "{name} desmarcada",
     "batch.superseded": "Substitu\xEDdo pelo novo lote {batch_id}",
     "batch.viewReplacement": "Ver novo lote",
     "batch.viewInHistory": "Ver no hist\xF3rico",
@@ -10282,6 +10324,12 @@
     "batch.finished": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D: {total} \u0437\u0430\u0434\u0430\u0447",
     "batch.finishedWithFailures": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D, \u043E\u0448\u0438\u0431\u043E\u043A: {failed}/{total}",
     "batch.retryGroup": "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0432\u0435\u0441\u044C \u043F\u0430\u043A\u0435\u0442",
+    "batch.retrying": "\u041F\u043E\u0432\u0442\u043E\u0440\u043D\u0430\u044F \u043F\u043E\u043F\u044B\u0442\u043A\u0430\u2026",
+    "batch.retryRequestFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u043F\u0430\u043A\u0435\u0442",
+    "batch.cancelledCount": "\u041E\u0442\u043C\u0435\u043D\u0435\u043D\u043E: {count}",
+    "batch.resultsFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u043F\u0430\u043A\u0435\u0442\u0430",
+    "batch.gallerySelected": "\u0412\u044B\u0431\u0440\u0430\u043D\u043E: {name}",
+    "batch.galleryDeselected": "\u0412\u044B\u0431\u043E\u0440 \u0441\u043D\u044F\u0442: {name}",
     "batch.superseded": "\u0417\u0430\u043C\u0435\u043D\u0451\u043D \u043D\u043E\u0432\u044B\u043C \u043F\u0430\u043A\u0435\u0442\u043E\u043C {batch_id}",
     "batch.viewReplacement": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u043F\u0430\u043A\u0435\u0442",
     "batch.viewInHistory": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0432 \u0438\u0441\u0442\u043E\u0440\u0438\u0438",
@@ -11745,6 +11793,12 @@
     "batch.finished": "Batch completato: {total} attivit\xE0",
     "batch.finishedWithFailures": "Batch completato con {failed}/{total} errori",
     "batch.retryGroup": "Riprova intero batch",
+    "batch.retrying": "Nuovo tentativo in corso\u2026",
+    "batch.retryRequestFailed": "Impossibile riprovare il batch",
+    "batch.cancelledCount": "{count} annullate",
+    "batch.resultsFailed": "Impossibile caricare l\u2019anteprima del batch",
+    "batch.gallerySelected": "{name} selezionata",
+    "batch.galleryDeselected": "{name} deselezionata",
     "batch.superseded": "Sostituito dal nuovo batch {batch_id}",
     "batch.viewReplacement": "Vedi nuovo batch",
     "batch.viewInHistory": "Vedi nella cronologia",
@@ -13208,6 +13262,12 @@
     "batch.finished": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923: {total} \u0915\u093E\u0930\u094D\u092F",
     "batch.finishedWithFailures": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923, {failed}/{total} \u0935\u093F\u092B\u0932",
     "batch.retryGroup": "\u092A\u0942\u0930\u093E \u092C\u0948\u091A \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902",
+    "batch.retrying": "\u092B\u093F\u0930 \u0938\u0947 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u093F\u092F\u093E \u091C\u093E \u0930\u0939\u093E \u0939\u0948\u2026",
+    "batch.retryRequestFailed": "\u092C\u0948\u091A \u092B\u093F\u0930 \u0938\u0947 \u0936\u0941\u0930\u0942 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E",
+    "batch.cancelledCount": "{count} \u0930\u0926\u094D\u0926",
+    "batch.resultsFailed": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0935\u093E\u0935\u0932\u094B\u0915\u0928 \u0932\u094B\u0921 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E",
+    "batch.gallerySelected": "{name} \u091A\u0941\u0928\u0940 \u0917\u0908",
+    "batch.galleryDeselected": "{name} \u0915\u093E \u091A\u092F\u0928 \u0939\u091F\u093E\u092F\u093E \u0917\u092F\u093E",
     "batch.superseded": "\u0928\u090F \u092C\u0948\u091A {batch_id} \u0926\u094D\u0935\u093E\u0930\u093E \u092A\u094D\u0930\u0924\u093F\u0938\u094D\u0925\u093E\u092A\u093F\u0924",
     "batch.viewReplacement": "\u0928\u092F\u093E \u092C\u0948\u091A \u0926\u0947\u0916\u0947\u0902",
     "batch.viewInHistory": "\u0907\u0924\u093F\u0939\u093E\u0938 \u092E\u0947\u0902 \u0926\u0947\u0916\u0947\u0902",
@@ -14671,6 +14731,12 @@
     "batch.finished": "Ho\xE0n t\u1EA5t l\xF4: {total} t\xE1c v\u1EE5",
     "batch.finishedWithFailures": "Ho\xE0n t\u1EA5t l\xF4, {failed}/{total} th\u1EA5t b\u1EA1i",
     "batch.retryGroup": "Th\u1EED l\u1EA1i to\xE0n b\u1ED9 l\xF4",
+    "batch.retrying": "\u0110ang th\u1EED l\u1EA1i\u2026",
+    "batch.retryRequestFailed": "Kh\xF4ng th\u1EC3 th\u1EED l\u1EA1i l\xF4",
+    "batch.cancelledCount": "\u0110\xE3 h\u1EE7y {count}",
+    "batch.resultsFailed": "Kh\xF4ng th\u1EC3 t\u1EA3i b\u1EA3n xem tr\u01B0\u1EDBc c\u1EE7a l\xF4",
+    "batch.gallerySelected": "\u0110\xE3 ch\u1ECDn {name}",
+    "batch.galleryDeselected": "\u0110\xE3 b\u1ECF ch\u1ECDn {name}",
     "batch.superseded": "\u0110\xE3 \u0111\u01B0\u1EE3c thay b\u1EB1ng l\xF4 m\u1EDBi {batch_id}",
     "batch.viewReplacement": "Xem l\xF4 m\u1EDBi",
     "batch.viewInHistory": "Xem trong l\u1ECBch s\u1EED",
@@ -16134,6 +16200,12 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u4E2A\u4EFB\u52A1",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u4E2A\u4EFB\u52A1\u5931\u8D25",
     "batch.retryGroup": "\u6574\u7EC4\u91CD\u8BD5",
+    "batch.retrying": "\u6B63\u5728\u91CD\u8BD5\u2026",
+    "batch.retryRequestFailed": "\u6279\u6B21\u91CD\u8BD5\u5931\u8D25",
+    "batch.cancelledCount": "\u5DF2\u53D6\u6D88 {count} \u4E2A",
+    "batch.resultsFailed": "\u65E0\u6CD5\u52A0\u8F7D\u6279\u6B21\u9884\u89C8",
+    "batch.gallerySelected": "\u5DF2\u9009\u4E2D {name}",
+    "batch.galleryDeselected": "\u5DF2\u53D6\u6D88\u9009\u62E9 {name}",
     "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
     "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u5386\u53F2\u5E93\u4E2D\u67E5\u770B",
@@ -17597,6 +17669,12 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
     "batch.retryGroup": "\u6574\u7D44\u91CD\u8A66",
+    "batch.retrying": "\u6B63\u5728\u91CD\u8A66\u2026",
+    "batch.retryRequestFailed": "\u6279\u6B21\u91CD\u8A66\u5931\u6557",
+    "batch.cancelledCount": "\u5DF2\u53D6\u6D88 {count} \u500B",
+    "batch.resultsFailed": "\u7121\u6CD5\u8F09\u5165\u6279\u6B21\u9810\u89BD",
+    "batch.gallerySelected": "\u5DF2\u9078\u53D6 {name}",
+    "batch.galleryDeselected": "\u5DF2\u53D6\u6D88\u9078\u53D6 {name}",
     "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
     "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
@@ -19060,6 +19138,12 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
     "batch.retryGroup": "\u6574\u7D44\u91CD\u8A66",
+    "batch.retrying": "\u6B63\u5728\u91CD\u8A66\u2026",
+    "batch.retryRequestFailed": "\u6279\u6B21\u91CD\u8A66\u5931\u6557",
+    "batch.cancelledCount": "\u5DF2\u53D6\u6D88 {count} \u500B",
+    "batch.resultsFailed": "\u7121\u6CD5\u8F09\u5165\u6279\u6B21\u9810\u89BD",
+    "batch.gallerySelected": "\u5DF2\u9078\u53D6 {name}",
+    "batch.galleryDeselected": "\u5DF2\u53D6\u6D88\u9078\u53D6 {name}",
     "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
     "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
@@ -23047,7 +23131,6 @@
     confirmPopoverEl = document.createElement("div");
     confirmPopoverEl.className = "confirm-popover hidden";
     confirmPopoverEl.setAttribute("role", "dialog");
-    confirmPopoverEl.setAttribute("aria-label", translate("action.confirm"));
     document.body.appendChild(confirmPopoverEl);
     return confirmPopoverEl;
   }
@@ -23062,13 +23145,13 @@
     closeGalleryEditPopover();
     confirmPopoverState.anchor = anchor;
     confirmPopoverState.onConfirm = typeof options.onConfirm === "function" ? options.onConfirm : null;
-    const message = options.message ? `<p class="confirm-popover-message">${escapeHtml2(options.message)}</p>` : "";
-    const detail = options.detail ? `<div class="confirm-popover-detail">${escapeHtml2(options.detail)}</div>` : "";
+    const message = options.message ? `<p class="confirm-popover-message" id="confirmPopoverMessage">${escapeHtml2(options.message)}</p>` : "";
+    const detail = options.detail ? `<div class="confirm-popover-detail" id="confirmPopoverDetail">${escapeHtml2(options.detail)}</div>` : "";
     const confirmText = options.confirmText || translate("action.confirm");
     const cancelText = options.cancelText || translate("action.cancel");
     const confirmClass = options.danger === false ? "ghost-button text-sm confirm-popover-confirm" : "ghost-button text-sm danger-button confirm-popover-confirm";
     popover.innerHTML = `
-    <div class="confirm-popover-title">${escapeHtml2(options.title || translate("action.confirmQuestion"))}</div>
+    <div class="confirm-popover-title" id="confirmPopoverTitle">${escapeHtml2(options.title || translate("action.confirmQuestion"))}</div>
     ${message}
     ${detail}
     <div class="confirm-popover-actions">
@@ -23076,6 +23159,10 @@
       <button class="${confirmClass}" type="button" data-confirm-popover-confirm>${escapeHtml2(confirmText)}</button>
     </div>
   `;
+    popover.setAttribute("aria-labelledby", "confirmPopoverTitle");
+    const descriptionIds = [options.message && "confirmPopoverMessage", options.detail && "confirmPopoverDetail"].filter(Boolean);
+    if (descriptionIds.length) popover.setAttribute("aria-describedby", descriptionIds.join(" "));
+    else popover.removeAttribute("aria-describedby");
     popover.querySelector("[data-confirm-popover-cancel]")?.addEventListener("click", () => {
       closeConfirmPopover();
       if (typeof options.onCancel === "function") options.onCancel();
@@ -29361,8 +29448,8 @@
   }
   function outputFileUrl(filename) {
     if (filename.startsWith("/outputs/")) return filename;
-    const clean = filename.split("/").filter(Boolean).map(encodeURIComponent).join("/");
-    return clean ? `/outputs/${clean}` : "";
+    const clean2 = filename.split("/").filter(Boolean).map(encodeURIComponent).join("/");
+    return clean2 ? `/outputs/${clean2}` : "";
   }
   function completedOutputCount(task) {
     if (Array.isArray(task.outputs)) {
@@ -32403,16 +32490,6 @@
   }
 
   // codex_image/webui/frontend/src/batch-cartesian-state.ts
-  function clearBatchSelection2(state24, side) {
-    if (!side || side === "style") {
-      state24.batchStyleIds = [];
-      state24.batchStyleSources = [];
-    }
-    if (!side || side === "template") {
-      state24.batchTemplateIds = [];
-      state24.batchTemplateSources = [];
-    }
-  }
   function setBatchSideSources(state24, side, sources) {
     if (side === "style") {
       state24.batchStyleSources = sources.slice();
@@ -32427,6 +32504,19 @@
   }
   function setBatchSubmitting(state24, submitting) {
     state24.batchSubmitting = submitting;
+  }
+  function batchGroupTerminal(status) {
+    if (!status) return false;
+    return status.running === 0 && status.queued === 0 && status.total > 0;
+  }
+  function batchProgressText(status) {
+    const { completed, failed, total } = status;
+    const progress = formatTranslation("batch.progress", { completed, failed, total });
+    return status.cancelled ? `${progress} \xB7 ${formatTranslation("batch.cancelledCount", { count: status.cancelled })}` : progress;
+  }
+  function batchTerminalText(status) {
+    const { failed, total } = status;
+    return failed ? formatTranslation("batch.finishedWithFailures", { failed, total }) : formatTranslation("batch.finished", { total });
   }
 
   // codex_image/webui/frontend/src/upload-thumbnails.ts
@@ -32481,6 +32571,387 @@
     return pending;
   }
 
+  // node_modules/@noble/hashes/_u64.js
+  var fromNumH = (n) => n / 2 ** 32 | 0;
+  var fromNumL = (n) => n >>> 0;
+  function setU64FromNum(view, byteOffset, n, isLE) {
+    const h = fromNumH(n);
+    const l = fromNumL(n);
+    view.setUint32(byteOffset, isLE ? l : h, isLE);
+    view.setUint32(byteOffset + 4, isLE ? h : l, isLE);
+  }
+
+  // node_modules/@noble/hashes/utils.js
+  function isBytes(a) {
+    return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array" && "BYTES_PER_ELEMENT" in a && a.BYTES_PER_ELEMENT === 1;
+  }
+  var atitle = (title) => title ? `"${title}" ` : "";
+  function anumber(n, title = "") {
+    if (typeof n !== "number")
+      throw new TypeError(atitle(title) + "expected number, got " + typeof n);
+    if (!Number.isSafeInteger(n) || n < 0)
+      throw new RangeError(atitle(title) + "expected integer >= 0, got " + n);
+    return n;
+  }
+  function abytes(value, length, title = "") {
+    if (isBytes(value) && (length === void 0 || value.length === length))
+      return value;
+    if (length !== void 0)
+      anumber(length, "length");
+    const bytes = isBytes(value);
+    const ofLen = length !== void 0 ? ` of length ${length}` : "";
+    const got = bytes ? `length=${value.length}` : `type=${typeof value}`;
+    const message = atitle(title) + "expected Uint8Array" + ofLen + ", got " + got;
+    if (!bytes)
+      throw new TypeError(message);
+    throw new RangeError(message);
+  }
+  var aobject = (value, label) => {
+    if (value === null || typeof value !== "object" || Array.isArray(value))
+      throw new TypeError((label === "object" ? "" : `"${label}" `) + "expected object, got type=" + typeof value);
+  };
+  var aopts = (value, label) => {
+    aobject(value, label);
+    const proto = Object.getPrototypeOf(value);
+    if (proto !== Object.prototype && proto !== null)
+      throw new TypeError(`"${label}" expected plain object`);
+    if (Object.hasOwn(value, "__proto__"))
+      throw new TypeError(`"${label}.__proto__" is not allowed`);
+  };
+  function aexists(instance, checkFinished = true) {
+    if (instance.destroyed)
+      throw new Error("hash was destroyed");
+    if (checkFinished && instance.finished)
+      throw new Error("digest() was already called");
+  }
+  function aoutput(out, instance) {
+    abytes(out, void 0, "output");
+    const min = instance.outputLen;
+    if (!(out.length >= min)) {
+      throw new RangeError('"output" expected length >= ' + min);
+    }
+  }
+  function clean(...arrays) {
+    for (let i = 0; i < arrays.length; i++) {
+      arrays[i].fill(0);
+    }
+  }
+  function createView(arr) {
+    return new DataView(arr.buffer, arr.byteOffset, arr.byteLength);
+  }
+  function rotr(word, shift) {
+    return word << 32 - shift | word >>> shift;
+  }
+  function checkOpts(defaults, opts, title = "opts") {
+    aopts(defaults, "defaults");
+    if (opts !== void 0)
+      aopts(opts, title);
+    const merged = Object.assign(/* @__PURE__ */ Object.create(null), defaults, opts);
+    return merged;
+  }
+  function createHasher(hashCons, info = {}) {
+    if (typeof hashCons !== "function")
+      throw new TypeError('"hashCons" expected function, got type=' + typeof hashCons);
+    info = checkOpts({}, info, "info");
+    const hashC = (msg, opts) => hashCons(opts).update(msg).digest();
+    const tmp = hashCons(void 0);
+    hashC.outputLen = tmp.outputLen;
+    hashC.blockLen = tmp.blockLen;
+    hashC.canXOF = tmp.canXOF;
+    hashC.create = (opts) => hashCons(opts);
+    Object.assign(hashC, info);
+    return Object.freeze(hashC);
+  }
+  var oidNist = (suffix) => ({
+    // Current NIST hashAlgs suffixes used here fit in one DER subidentifier octet.
+    // Larger suffix values would need base-128 OID encoding and a different length byte.
+    oid: Uint8Array.from([6, 9, 96, 134, 72, 1, 101, 3, 4, 2, suffix])
+  });
+
+  // node_modules/@noble/hashes/_md.js
+  function Chi(a, b, c) {
+    return a & b ^ ~a & c;
+  }
+  function Maj(a, b, c) {
+    return a & b ^ a & c ^ b & c;
+  }
+  var HashMD = class {
+    constructor(blockLen, outputLen, padOffset, isLE) {
+      __publicField(this, "blockLen");
+      __publicField(this, "outputLen");
+      __publicField(this, "canXOF", false);
+      __publicField(this, "padOffset");
+      __publicField(this, "isLE");
+      // For partial updates less than block size
+      __publicField(this, "buffer");
+      __publicField(this, "view");
+      __publicField(this, "finished", false);
+      __publicField(this, "length", 0);
+      __publicField(this, "pos", 0);
+      __publicField(this, "destroyed", false);
+      this.blockLen = blockLen;
+      this.outputLen = outputLen;
+      this.padOffset = padOffset;
+      this.isLE = isLE;
+      this.buffer = new Uint8Array(blockLen);
+      this.view = createView(this.buffer);
+    }
+    update(data) {
+      aexists(this);
+      abytes(data);
+      const { view, buffer, blockLen } = this;
+      const len = data.length;
+      let processed = false;
+      for (let pos = 0; pos < len; ) {
+        const take = Math.min(blockLen - this.pos, len - pos);
+        if (take === blockLen) {
+          const dataView = createView(data);
+          for (; blockLen <= len - pos; pos += blockLen)
+            this.process(dataView, pos);
+          processed = true;
+          continue;
+        }
+        buffer.set(pos === 0 && take === len ? data : data.subarray(pos, pos + take), this.pos);
+        this.pos += take;
+        pos += take;
+        if (this.pos === blockLen) {
+          this.process(view, 0);
+          this.pos = 0;
+          processed = true;
+        }
+      }
+      this.length += data.length;
+      if (processed)
+        this.roundClean();
+      return this;
+    }
+    digestInto(out) {
+      aexists(this);
+      aoutput(out, this);
+      this.finished = true;
+      const { buffer, view, blockLen, isLE } = this;
+      let { pos } = this;
+      buffer[pos++] = 128;
+      buffer.fill(0, pos);
+      if (this.padOffset > blockLen - pos) {
+        this.process(view, 0);
+        buffer.fill(0);
+      }
+      setU64FromNum(view, blockLen - 8, this.length * 8, isLE);
+      this.process(view, 0);
+      this.roundClean();
+      const oview = out === buffer ? view : createView(out);
+      const len = this.outputLen;
+      const outLen = len / 4;
+      const state24 = this.get();
+      if (len % 4 || outLen > state24.length)
+        throw new Error("invalid outputLen");
+      for (let i = 0; i < outLen; i++)
+        oview.setUint32(4 * i, state24[i], isLE);
+    }
+    digest() {
+      const { buffer, outputLen } = this;
+      this.digestInto(buffer);
+      const res = buffer.slice(0, outputLen);
+      this.destroy();
+      return res;
+    }
+    _cloneIntoMeta(to) {
+      const { buffer, length, finished, destroyed, pos } = this;
+      to.destroyed = destroyed;
+      to.finished = finished;
+      to.length = length;
+      to.pos = pos;
+      if (pos)
+        to.buffer.set(buffer);
+      return to;
+    }
+    clone() {
+      return this._cloneInto();
+    }
+  };
+  var SHA256_IV = /* @__PURE__ */ Uint32Array.from([
+    1779033703,
+    3144134277,
+    1013904242,
+    2773480762,
+    1359893119,
+    2600822924,
+    528734635,
+    1541459225
+  ]);
+
+  // node_modules/@noble/hashes/sha2.js
+  var SHA256_K = /* @__PURE__ */ Uint32Array.from([
+    1116352408,
+    1899447441,
+    3049323471,
+    3921009573,
+    961987163,
+    1508970993,
+    2453635748,
+    2870763221,
+    3624381080,
+    310598401,
+    607225278,
+    1426881987,
+    1925078388,
+    2162078206,
+    2614888103,
+    3248222580,
+    3835390401,
+    4022224774,
+    264347078,
+    604807628,
+    770255983,
+    1249150122,
+    1555081692,
+    1996064986,
+    2554220882,
+    2821834349,
+    2952996808,
+    3210313671,
+    3336571891,
+    3584528711,
+    113926993,
+    338241895,
+    666307205,
+    773529912,
+    1294757372,
+    1396182291,
+    1695183700,
+    1986661051,
+    2177026350,
+    2456956037,
+    2730485921,
+    2820302411,
+    3259730800,
+    3345764771,
+    3516065817,
+    3600352804,
+    4094571909,
+    275423344,
+    430227734,
+    506948616,
+    659060556,
+    883997877,
+    958139571,
+    1322822218,
+    1537002063,
+    1747873779,
+    1955562222,
+    2024104815,
+    2227730452,
+    2361852424,
+    2428436474,
+    2756734187,
+    3204031479,
+    3329325298
+  ]);
+  var SHA256_W = /* @__PURE__ */ new Uint32Array(64);
+  var SHA2_32B = class extends HashMD {
+    constructor(outputLen, IV) {
+      super(64, outputLen, 8, false);
+      // We cannot use array here since array allows indexing by variable
+      // which means optimizer/compiler cannot use registers.
+      // Numeric initializers matter: starting the fields as `undefined` changes
+      // V8's field representation and makes sha256 3x slower (measured).
+      __publicField(this, "A", 0);
+      __publicField(this, "B", 0);
+      __publicField(this, "C", 0);
+      __publicField(this, "D", 0);
+      __publicField(this, "E", 0);
+      __publicField(this, "F", 0);
+      __publicField(this, "G", 0);
+      __publicField(this, "H", 0);
+      this.A = IV[0] | 0;
+      this.B = IV[1] | 0;
+      this.C = IV[2] | 0;
+      this.D = IV[3] | 0;
+      this.E = IV[4] | 0;
+      this.F = IV[5] | 0;
+      this.G = IV[6] | 0;
+      this.H = IV[7] | 0;
+    }
+    get() {
+      const { A, B, C, D, E, F, G, H } = this;
+      return [A, B, C, D, E, F, G, H];
+    }
+    // prettier-ignore
+    set(A, B, C, D, E, F, G, H) {
+      this.A = A | 0;
+      this.B = B | 0;
+      this.C = C | 0;
+      this.D = D | 0;
+      this.E = E | 0;
+      this.F = F | 0;
+      this.G = G | 0;
+      this.H = H | 0;
+    }
+    _cloneInto(to) {
+      (to || (to = new this.constructor())).set(...this.get());
+      return this._cloneIntoMeta(to);
+    }
+    process(view, offset) {
+      for (let i = 0; i < 16; i++, offset += 4)
+        SHA256_W[i] = view.getUint32(offset, false);
+      for (let i = 16; i < 64; i++) {
+        const W15 = SHA256_W[i - 15];
+        const W2 = SHA256_W[i - 2];
+        const s0 = rotr(W15, 7) ^ rotr(W15, 18) ^ W15 >>> 3;
+        const s1 = rotr(W2, 17) ^ rotr(W2, 19) ^ W2 >>> 10;
+        SHA256_W[i] = s1 + SHA256_W[i - 7] + s0 + SHA256_W[i - 16] | 0;
+      }
+      let { A, B, C, D, E, F, G, H } = this;
+      for (let i = 0; i < 64; i++) {
+        const sigma1 = rotr(E, 6) ^ rotr(E, 11) ^ rotr(E, 25);
+        const T1 = H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i] | 0;
+        const sigma0 = rotr(A, 2) ^ rotr(A, 13) ^ rotr(A, 22);
+        const T2 = sigma0 + Maj(A, B, C) | 0;
+        H = G;
+        G = F;
+        F = E;
+        E = D + T1 | 0;
+        D = C;
+        C = B;
+        B = A;
+        A = T1 + T2 | 0;
+      }
+      A = A + this.A | 0;
+      B = B + this.B | 0;
+      C = C + this.C | 0;
+      D = D + this.D | 0;
+      E = E + this.E | 0;
+      F = F + this.F | 0;
+      G = G + this.G | 0;
+      H = H + this.H | 0;
+      this.set(A, B, C, D, E, F, G, H);
+    }
+    roundClean() {
+      clean(SHA256_W);
+    }
+    destroy() {
+      this.destroyed = true;
+      this.set(0, 0, 0, 0, 0, 0, 0, 0);
+      clean(this.buffer);
+    }
+  };
+  var _SHA256 = class extends SHA2_32B {
+    constructor() {
+      super(32, SHA256_IV);
+    }
+  };
+  var sha256 = /* @__PURE__ */ createHasher(
+    () => new _SHA256(),
+    /* @__PURE__ */ oidNist(1)
+  );
+
+  // codex_image/webui/frontend/src/sha256.ts
+  async function sha256Hex(bytes, cryptoProvider = globalThis.crypto) {
+    const digest = cryptoProvider?.subtle ? new Uint8Array(await cryptoProvider.subtle.digest("SHA-256", bytes)) : sha256(new Uint8Array(bytes));
+    return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+
   // codex_image/webui/frontend/src/image-uploader.ts
   var svgUse = (icon) => `<svg data-ui-icon="${icon}" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#${icon}"/></svg>`;
   function isImageFile(file) {
@@ -32513,9 +32984,10 @@
       missing: Boolean(item.missing)
     };
   }
-  function uploaderUploadSource(file) {
+  function uploaderUploadSource(file, id) {
     return {
       kind: "upload",
+      id,
       file,
       originalFile: file,
       name: file.name,
@@ -32540,7 +33012,11 @@
     let sources = [];
     let drawerOpen = false;
     let activeCategory = "";
-    let destroyed = false;
+    let pendingUploads = 0;
+    let uploadEpoch = 0;
+    let categoryMarkup = "";
+    let galleryMarkup = "";
+    const drawerId = `${root.id}Gallery`;
     const setStatus18 = (message, type) => {
       options.onStatus?.(message, type);
     };
@@ -32567,7 +33043,7 @@
         </div>
       </div>
       <div class="image-input-actions image-uploader-actions">
-        <button class="ghost-button icon-text-button text-sm" type="button" data-uploader-gallery>
+        <button class="ghost-button icon-text-button text-sm" type="button" data-uploader-gallery aria-controls="${drawerId}" aria-expanded="false">
           <span class="button-icon">${svgUse("gallery")}</span>
           <span data-i18n="gallery.quick">${escapeHtml(translate("gallery.quick"))}</span>
         </button>
@@ -32577,11 +33053,9 @@
         </button>
       </div>
     </div>
-    <div class="resource-sheet-backdrop hidden" data-uploader-drawer-backdrop></div>
-    <div class="resource-sheet image-uploader-drawer gallery-drawer-sheet" role="dialog" aria-modal="true" aria-hidden="true" data-uploader-drawer
-      aria-label="${escapeHtml(translate("gallery.title"))}" data-i18n-attr="aria-label:gallery.title">
+    <section id="${drawerId}" class="image-uploader-drawer" aria-labelledby="${drawerId}Title" data-uploader-drawer hidden>
       <div class="resource-sheet-heading image-uploader-drawer-heading">
-        <strong data-i18n="gallery.title">${escapeHtml(translate("gallery.title"))}</strong>
+        <strong id="${drawerId}Title"></strong>
         <button class="ghost-button drawer-close-button" type="button" data-uploader-drawer-close
           aria-label="${escapeHtml(translate("close.gallery"))}" title="${escapeHtml(translate("action.close"))}"
           data-i18n-attr="aria-label:close.gallery;title:action.close">
@@ -32591,18 +33065,28 @@
       <div class="gallery-drawer-category-tabs" data-uploader-drawer-tabs></div>
       <div class="image-uploader-drawer-grid" data-uploader-drawer-grid></div>
       <div class="image-uploader-drawer-footer" data-uploader-drawer-footer hidden></div>
-    </div>
+    </section>
   `;
     const grid = root.querySelector("[data-uploader-grid]");
     const dropzone = root.querySelector("[data-uploader-dropzone]");
     const input = root.querySelector("[data-uploader-input]");
     const thumbItems = root.querySelector("[data-uploader-thumb-items]");
     const drawer = root.querySelector("[data-uploader-drawer]");
-    const drawerBackdrop = root.querySelector("[data-uploader-drawer-backdrop]");
+    const galleryTrigger = root.querySelector("[data-uploader-gallery]");
+    const drawerTitle = drawer.querySelector("strong");
+    const drawerClose = drawer.querySelector("[data-uploader-drawer-close]");
     const drawerTabs = root.querySelector("[data-uploader-drawer-tabs]");
     const drawerGrid = root.querySelector("[data-uploader-drawer-grid]");
     const drawerFooter = root.querySelector("[data-uploader-drawer-footer]");
-    let drawerGroupButton = null;
+    options.drawerHost.append(drawer);
+    let drawerGroupButton;
+    if (options.drawerEnhancer) {
+      drawerGroupButton = document.createElement("button");
+      drawerGroupButton.type = "button";
+      drawerGroupButton.className = "ghost-button text-sm image-uploader-drawer-group-button";
+      drawerFooter.append(drawerGroupButton);
+      drawerFooter.hidden = false;
+    }
     const notifyChange = () => {
       render2();
       options.onChange(sources.slice());
@@ -32629,29 +33113,54 @@
         URL.revokeObjectURL(source.previewUrl);
       }
     }
-    function addFiles(files, options_ = {}) {
-      const imageFiles = Array.from(files || []).filter(isImageFile);
-      if (!imageFiles.length) return false;
-      const room = Math.max(0, maxImages - sources.length);
-      const accepted = imageFiles.slice(0, room);
-      if (!accepted.length) {
-        setStatus18(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
-        return false;
+    async function addFiles(files, options_ = {}) {
+      const imageFiles = Array.from(files).filter(isImageFile);
+      if (!imageFiles.length) return 0;
+      const epoch = uploadEpoch;
+      pendingUploads += 1;
+      if (pendingUploads === 1) options.onUploadPending?.(true);
+      let added = 0;
+      let duplicates = false;
+      let full = false;
+      try {
+        for (const file of imageFiles) {
+          const id = await sha256Hex(await file.arrayBuffer());
+          if (epoch !== uploadEpoch) return 0;
+          if (sources.some((source) => source.id === id)) {
+            duplicates = true;
+            continue;
+          }
+          if (sources.length >= maxImages) {
+            full = true;
+            break;
+          }
+          sources.push(uploaderUploadSource(file, id));
+          added += 1;
+        }
+        if (full) {
+          setStatus18(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
+        } else if (added || duplicates) {
+          const feedback2 = [
+            added && options_.successMessage?.(added),
+            duplicates && translate("referenceCollector.alreadyStaged")
+          ].filter(Boolean).join(" \xB7 ");
+          if (feedback2) setStatus18(feedback2, "ok");
+        }
+      } catch {
+        if (epoch === uploadEpoch) setStatus18(translate("referenceCollector.addFailed"), "error");
+      } finally {
+        if (added && epoch === uploadEpoch) notifyChange();
+        pendingUploads -= 1;
+        if (!pendingUploads) options.onUploadPending?.(false);
       }
-      sources.push(...accepted.map(uploaderUploadSource));
-      if (accepted.length < imageFiles.length) {
-        setStatus18(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
-      } else if (options_.successMessage) {
-        setStatus18(options_.successMessage(accepted.length), "ok");
-      }
-      notifyChange();
-      return true;
+      return added;
     }
     function toggleGalleryItem(item) {
       const existingIndex = sources.findIndex((source) => source.kind === "gallery" && source.id === item.id);
       if (existingIndex >= 0) {
         sources.splice(existingIndex, 1);
         notifyChange();
+        setStatus18(formatTranslation("batch.galleryDeselected", { name: item.name }), "ok");
         return;
       }
       if (sources.length >= maxImages) {
@@ -32660,6 +33169,7 @@
       }
       sources.push(uploaderGallerySource(item, options.categoryLabel));
       notifyChange();
+      setStatus18(formatTranslation("batch.gallerySelected", { name: item.name }), "ok");
     }
     function addSources(incoming) {
       const candidates = Array.isArray(incoming) ? incoming : [];
@@ -32680,7 +33190,10 @@
         if (id) existingIds.add(id);
         appended += 1;
       }
-      if (!appended && !skippedLimit) return;
+      if (!appended && !skippedLimit) {
+        setStatus18(translate("referenceCollector.alreadyStaged"), "ok");
+        return;
+      }
       if (skippedLimit) {
         setStatus18(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
       }
@@ -32700,12 +33213,12 @@
       notifyChange();
     }
     function clearAll() {
+      uploadEpoch += 1;
       sources.forEach(revokeUploadPreview);
       sources = [];
       notifyChange();
     }
     function render2() {
-      if (destroyed) return;
       const hasInputs = Boolean(sources.length);
       grid.classList.toggle("has-inputs", hasInputs);
       thumbItems.innerHTML = "";
@@ -32736,7 +33249,17 @@
         } else if (source.previewUrl) {
           image.src = source.previewUrl;
         }
-        image.alt = source.name || translate("inputSource.uploadFallback");
+        image.alt = "";
+        const preview = document.createElement("button");
+        preview.type = "button";
+        preview.className = "batch-uploader-preview";
+        preview.setAttribute("aria-label", `${translate("history.openPreview")} \xB7 ${source.name}`);
+        const originalUrl = source.image_url || source.previewUrl;
+        preview.disabled = !originalUrl || Boolean(source.missing);
+        preview.addEventListener("click", () => {
+          if (originalUrl) window.openLightbox?.(originalUrl);
+        });
+        preview.append(image);
         wrapper.title = source.name || "";
         const badge = document.createElement("span");
         badge.className = "thumb-badge";
@@ -32744,82 +33267,93 @@
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "thumb-remove";
-        remove.setAttribute("aria-label", translate("imageInput.removeImage"));
+        remove.setAttribute("aria-label", `${translate("imageInput.removeImage")} \xB7 ${source.name}`);
         remove.title = translate("imageInput.removeImage");
         remove.innerHTML = `<span class="thumb-remove-icon" aria-hidden="true">${svgUse("close")}</span>`;
         remove.addEventListener("click", (event) => {
           event.stopPropagation();
           removeAt(index);
+          const buttons = thumbItems.querySelectorAll(".thumb-remove");
+          (buttons[Math.min(index, buttons.length - 1)] || dropzone).focus();
         });
-        wrapper.append(image, badge, remove);
+        wrapper.append(preview, badge, remove);
         thumbItems.append(wrapper);
       });
       if (drawerOpen) renderDrawer();
     }
     function renderDrawer() {
+      drawerTitle.textContent = `${translate("gallery.title")} \xB7 ${root.getAttribute("aria-label") || ""}`;
       const cats = categories();
-      if (!activeCategory || !cats.some((category) => category.id === activeCategory)) {
-        activeCategory = cats[0]?.id || "";
-      }
-      drawerTabs.innerHTML = cats.map((category) => `
-      <button class="quick-gallery-category${category.id === activeCategory ? " active" : ""}" type="button"
-        data-uploader-category="${escapeHtml(category.id)}">${escapeHtml(category.name)}</button>
+      if (!cats.some((category) => category.id === activeCategory)) activeCategory = cats[0]?.id || "";
+      const tabs = cats.map((category) => `
+      <button class="quick-gallery-category" type="button" data-uploader-category="${escapeHtml(category.id)}">${escapeHtml(category.name)}</button>
     `).join("");
-      drawerTabs.querySelectorAll("[data-uploader-category]").forEach((button) => {
-        button.addEventListener("click", () => {
-          activeCategory = button.dataset.uploaderCategory || "";
-          renderDrawer();
-        });
-      });
-      drawerFooter.innerHTML = "";
-      drawerFooter.hidden = !options.drawerEnhancer;
-      drawerGroupButton = null;
-      if (options.drawerEnhancer) {
-        drawerGroupButton = document.createElement("button");
-        drawerGroupButton.type = "button";
-        drawerGroupButton.className = "ghost-button text-sm image-uploader-drawer-group-button";
-        drawerFooter.appendChild(drawerGroupButton);
-        options.drawerEnhancer(
-          { drawer, drawerBackdrop, drawerTabs, drawerGrid, drawerGroupButton },
-          { categories: cats, activeCategory }
-        );
+      if (tabs !== categoryMarkup) {
+        const restoreFocus = drawerTabs.contains(document.activeElement);
+        drawerTabs.innerHTML = tabs;
+        categoryMarkup = tabs;
+        if (restoreFocus) {
+          const active = [...drawerTabs.querySelectorAll("[data-uploader-category]")].find((button) => button.dataset.uploaderCategory === activeCategory);
+          (active || drawerClose).focus({ preventScroll: true });
+        }
       }
+      for (const button of drawerTabs.querySelectorAll("[data-uploader-category]")) {
+        const selected = button.dataset.uploaderCategory === activeCategory;
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      }
+      options.drawerEnhancer?.({ drawer, drawerTabs, drawerGrid, drawerGroupButton }, { categories: cats, activeCategory });
       const items = itemsInCategory(activeCategory);
-      if (!items.length) {
-        drawerGrid.innerHTML = `<div class="image-uploader-drawer-empty">${escapeHtml(formatTranslation("quickGallery.empty", { category: options.categoryLabel(activeCategory) || activeCategory }))}</div>`;
-        return;
-      }
-      drawerGrid.innerHTML = items.map((item) => `
-      <button type="button" class="image-uploader-drawer-card${isSelectedGalleryId(item.id) ? " selected" : ""}" data-uploader-item="${escapeHtml(item.id)}">
-        <img src="${escapeHtml(item.image_url || "")}" alt="${escapeHtml(item.name || "")}" loading="lazy" />
+      const cards = items.length ? items.map((item) => `
+      <button type="button" class="image-uploader-drawer-card" data-uploader-item="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.name || "")}">
+        <img src="${escapeHtml(item.image_url || "")}" alt="" loading="lazy" />
         <span class="image-uploader-drawer-card-name">${escapeHtml(item.name || "")}</span>
       </button>
-    `).join("");
-      drawerGrid.querySelectorAll("[data-uploader-item]").forEach((card) => {
-        card.addEventListener("click", () => {
-          const item = galleryItems2().find((candidate) => candidate.id === card.dataset.uploaderItem);
-          if (!item) return;
-          toggleGalleryItem(item);
-          card.classList.toggle("selected", isSelectedGalleryId(item.id));
-        });
-      });
+    `).join("") : `<div class="image-uploader-drawer-empty">${escapeHtml(formatTranslation("quickGallery.empty", { category: options.categoryLabel(activeCategory) || activeCategory }))}</div>`;
+      const focused = drawerGrid.contains(document.activeElement) ? document.activeElement : null;
+      if (cards !== galleryMarkup) {
+        drawerGrid.innerHTML = cards;
+        drawerGrid.scrollTop = 0;
+        galleryMarkup = cards;
+      }
+      let focusTarget;
+      for (const card of drawerGrid.querySelectorAll("[data-uploader-item]")) {
+        const selected = isSelectedGalleryId(card.dataset.uploaderItem || "");
+        card.classList.toggle("selected", selected);
+        if (card.getAttribute("aria-pressed") !== String(selected)) card.setAttribute("aria-pressed", String(selected));
+        if (focused?.dataset.uploaderItem === card.dataset.uploaderItem) focusTarget = card;
+      }
+      if (focused && !focused.isConnected) (focusTarget || drawerClose).focus({ preventScroll: true });
     }
     function openDrawer() {
+      options.onDrawerOpen?.();
       drawerOpen = true;
       renderDrawer();
-      drawer.classList.add("open");
-      drawer.setAttribute("aria-hidden", "false");
-      drawerBackdrop.classList.remove("hidden");
+      drawer.hidden = false;
+      galleryTrigger.setAttribute("aria-expanded", "true");
+      drawerClose.focus();
     }
-    function closeDrawer() {
+    function closeDrawer(restoreFocus = true) {
       if (!drawerOpen) return;
       drawerOpen = false;
-      drawer.classList.remove("open");
-      drawer.setAttribute("aria-hidden", "true");
-      drawerBackdrop.classList.add("hidden");
+      drawer.hidden = true;
+      galleryTrigger.setAttribute("aria-expanded", "false");
+      if (restoreFocus) galleryTrigger.focus();
     }
+    drawerTabs.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-uploader-category]");
+      if (!button) return;
+      activeCategory = button.dataset.uploaderCategory || "";
+      renderDrawer();
+    });
+    drawerGrid.addEventListener("click", (event) => {
+      const card = event.target.closest("[data-uploader-item]");
+      if (!card) return;
+      const item = galleryItems2().find((candidate) => candidate.id === card.dataset.uploaderItem);
+      if (item) toggleGalleryItem(item);
+    });
     input.addEventListener("change", () => {
-      addFiles(input.files || [], {
+      void addFiles(input.files || [], {
         successMessage: (count) => formatTranslation("inputSource.pastedCount", { count })
       });
       input.value = "";
@@ -32874,7 +33408,7 @@
         setStatus18(translate("inputSource.dropImagesOnly"), "error");
         return;
       }
-      addFiles(files, {
+      void addFiles(files, {
         successMessage: (count) => formatTranslation("inputSource.droppedCount", { count })
       });
     });
@@ -32892,21 +33426,20 @@
       const target = event.target;
       if (!target || !root.contains(target)) return;
       event.preventDefault();
-      addFiles(files, {
+      void addFiles(files, {
         successMessage: (count) => formatTranslation("inputSource.pastedCount", { count })
       });
     };
     document.addEventListener("paste", handlePaste);
     root.querySelector("[data-uploader-clear]").addEventListener("click", clearAll);
-    root.querySelector("[data-uploader-gallery]").addEventListener("click", () => {
+    galleryTrigger.addEventListener("click", () => {
       if (drawerOpen) closeDrawer();
       else openDrawer();
     });
-    root.querySelector("[data-uploader-drawer-close]").addEventListener("click", closeDrawer);
-    drawerBackdrop.addEventListener("click", closeDrawer);
+    drawerClose.addEventListener("click", () => closeDrawer());
     const handleKeydown = (event) => {
-      if (event.key === "Escape" && drawerOpen) {
-        event.stopPropagation();
+      if (event.key === "Escape" && drawerOpen && !event.defaultPrevented) {
+        event.preventDefault();
         closeDrawer();
       }
     };
@@ -32915,22 +33448,14 @@
     document.addEventListener(LOCALE_CHANGE_EVENT, relocalize);
     render2();
     return {
-      sources: () => sources.slice(),
-      render: render2,
+      clear: clearAll,
+      closeDrawer,
+      addFiles,
       refreshGallery: () => {
         if (drawerOpen) renderDrawer();
       },
       addSources,
-      addGalleryCategoryGroup,
-      destroy: () => {
-        destroyed = true;
-        sources.forEach(revokeUploadPreview);
-        sources = [];
-        document.removeEventListener("paste", handlePaste);
-        document.removeEventListener("keydown", handleKeydown);
-        document.removeEventListener(LOCALE_CHANGE_EVENT, relocalize);
-        root.innerHTML = "";
-      }
+      addGalleryCategoryGroup
     };
   }
 
@@ -32945,8 +33470,8 @@
     return Boolean(item.deleted) || item.status === "deleted";
   }
   function taskOutputIndexFromUrl(url) {
-    const match = /-image-(\d+)(?=\.[a-z0-9]+(?:[?#].*)?$|$)/i.exec(String(url || ""));
-    return positiveInt(match?.[1] ?? null);
+    const match = /(?:\/outputs\/(\d+)\/image\b|-image-(\d+)(?=\.[a-z0-9]+(?:[?#].*)?$|$))/i.exec(String(url || ""));
+    return positiveInt(match?.[1] || match?.[2]);
   }
   function taskDeletedOutputIndexes(task) {
     const indexes = /* @__PURE__ */ new Set();
@@ -32990,7 +33515,7 @@
     }
     const singleIndex = taskOutputIndexFromUrl(task.output_url) || 1;
     addUrl(task.output_url, singleIndex);
-    return [...urlsByIndex.entries()].sort(([left], [right]) => left - right).map(([, url]) => url);
+    return [...urlsByIndex.entries()].sort(([left], [right]) => left - right).map(([index, url]) => ({ index, url }));
   }
   function outputFilenameFromUrl(url) {
     try {
@@ -32998,8 +33523,8 @@
       const parts = parsed.pathname.split("/").filter(Boolean);
       return decodeURIComponent(parts[parts.length - 1] || "");
     } catch {
-      const clean = (String(url || "").split("?")[0] || "").split("#")[0] || "";
-      const parts = clean.split("/").filter(Boolean);
+      const clean2 = (String(url || "").split("?")[0] || "").split("#")[0] || "";
+      const parts = clean2.split("/").filter(Boolean);
       try {
         return decodeURIComponent(parts[parts.length - 1] || "");
       } catch {
@@ -33014,40 +33539,7 @@
     const root = options.root;
     root.classList.add("preview-grid");
     let tasks = [];
-    let destroyed = false;
-    function syncOrientation() {
-      const images = [...root.querySelectorAll("[data-lightbox-url]")];
-      const loaded = images.filter((image) => image.naturalWidth > 0 && image.naturalHeight > 0);
-      if (!loaded.length) return;
-      const portrait = loaded.filter((image) => image.naturalHeight > image.naturalWidth).length;
-      const landscape = loaded.filter((image) => image.naturalWidth > image.naturalHeight).length;
-      const orientation = portrait > landscape ? "portrait" : landscape > portrait ? "landscape" : "square";
-      root.classList.remove("preview-orientation-unknown", "preview-orientation-portrait", "preview-orientation-landscape", "preview-orientation-square");
-      root.classList.add(`preview-orientation-${orientation}`);
-    }
-    function clearLayoutClasses() {
-      root.classList.remove("multi-output");
-      [...root.classList].forEach((className) => {
-        if (className.startsWith("preview-count-") || className.startsWith("preview-orientation-")) {
-          root.classList.remove(className);
-        }
-      });
-    }
-    function flatOutputs() {
-      const flat = [];
-      for (const task of tasks) {
-        taskOutputUrls(task).forEach((url, index) => {
-          flat.push({ task, url, outputIndex: positiveInt(taskOutputIndexFromUrl(url)) || index + 1 });
-        });
-      }
-      return flat;
-    }
-    function cardKey(entry) {
-      return `${entry.task.task_id}-slot-${entry.outputIndex}`;
-    }
-    function ensureCard(key2) {
-      const existing = [...root.querySelectorAll(".preview-card[data-preview-card-key]")].find((card2) => card2.dataset.previewCardKey === key2);
-      if (existing) return existing;
+    function createCard(key2) {
       const card = document.createElement("div");
       card.className = "preview-card";
       card.setAttribute("data-preview-card-key", key2);
@@ -33057,7 +33549,7 @@
       const stageReferenceLabel = translate("preview.stageReference");
       card.innerHTML = `
       <span class="preview-index hidden"></span>
-      <img alt="" data-lightbox-url="">
+      <button class="batch-result-preview" type="button" data-lightbox-url=""><img alt="" loading="lazy" /></button>
       <div class="preview-overlay">
         <div class="prompt-action-row">
           ${options.onStageOutput ? `<button type="button" class="collect-input-btn" data-collect-input-url="" aria-label="${escapeHtml(stageReferenceLabel)}" title="${escapeHtml(stageReferenceLabel)}">${escapeHtml(stageLabel)}</button>` : ""}
@@ -33065,121 +33557,45 @@
         </div>
       </div>
     `;
-      card.querySelector("img")?.addEventListener("load", syncOrientation);
       return card;
     }
-    function updateCard(card, entry, totalOutputs, ordinal) {
-      const image = card.querySelector("img[data-lightbox-url]");
-      if (image && image.getAttribute("src") !== entry.url) {
-        image.src = entry.url;
-        image.dataset.lightboxUrl = entry.url;
-      }
-      card.dataset.previewOutputUrl = entry.url;
-      card.dataset.previewTaskId = String(entry.task.task_id || "");
-      const label = card.querySelector(".preview-index");
-      if (label) {
-        if (totalOutputs > 1) {
-          label.textContent = `${ordinal} / ${totalOutputs}`;
-          label.classList.remove("hidden");
-        } else {
-          label.textContent = "";
-          label.classList.add("hidden");
-        }
-      }
-      const downloadName = outputFilenameFromUrl(entry.url) || `${safeDownloadStem(entry.task.task_id)}-image-${entry.outputIndex}.png`;
-      const downloadLink = card.querySelector("[data-download-output-url]");
-      if (downloadLink) {
-        downloadLink.href = entry.url;
-        downloadLink.download = downloadName;
-      }
-      const collectButton = card.querySelector("[data-collect-input-url]");
-      if (collectButton) {
-        collectButton.dataset.collectInputUrl = entry.url;
-        collectButton.dataset.collectOutputName = downloadName;
-      }
-    }
-    function aggregateCardHtml(aggregate, outputCount) {
-      if (!tasks.length) return "";
-      if (aggregate.running || aggregate.queued) {
-        return `
-        <div class="preview-progress-card" data-preview-status-card="true">
-          <strong>${escapeHtml(formatTranslation("batch.progress", {
-          completed: aggregate.completed,
-          failed: aggregate.failed,
-          total: aggregate.total
-        }))}</strong>
-        </div>
-      `;
-      }
-      if (aggregate.failed && !outputCount) {
-        return `
-        <div class="empty-preview error-preview" data-preview-status-card="true">
-          <strong>${escapeHtml(formatTranslation("batch.finishedWithFailures", {
-          failed: aggregate.failed,
-          total: aggregate.total
-        }))}</strong>
-        </div>
-      `;
-      }
-      if (aggregate.failed) {
-        return `
-        <div class="preview-progress-card" data-preview-status-card="true">
-          <strong>${escapeHtml(formatTranslation("batch.finishedWithFailures", {
-          failed: aggregate.failed,
-          total: aggregate.total
-        }))}</strong>
-        </div>
-      `;
-      }
-      return "";
-    }
     function render2() {
-      if (destroyed) return;
-      const aggregate = options.aggregate(tasks);
-      const flat = flatOutputs();
-      if (!tasks.length || !flat.length && !aggregate.total) {
-        clearLayoutClasses();
+      const existing = new Map([...root.querySelectorAll("[data-preview-card-key]")].map((card) => [card.dataset.previewCardKey, card]));
+      const entries = tasks.flatMap((task) => taskOutputUrls(task).map(({ index, url }) => ({ task, index, url })));
+      root.classList.toggle("multi-output", entries.length > 1);
+      if (!entries.length) {
         root.innerHTML = `<div class="empty-preview">${escapeHtml(translate("preview.empty"))}</div>`;
-        return;
+        return 0;
       }
-      const itemCount = flat.length + (aggregate.running || aggregate.queued || aggregate.failed ? 1 : 0);
-      clearLayoutClasses();
-      root.classList.toggle("multi-output", itemCount > 1);
-      root.classList.add(`preview-count-${Math.max(1, Math.min(flat.length || aggregate.total, 4))}`);
-      root.classList.add("preview-orientation-unknown");
-      const desiredKeys = new Set(flat.map(cardKey));
-      [...root.children].forEach((child) => {
-        if (!(child instanceof HTMLElement)) return;
-        const key2 = child.dataset.previewCardKey;
-        if (key2) {
-          if (!desiredKeys.has(key2)) child.remove();
-          return;
-        }
-        if (child.dataset.previewStatusCard === "true") return;
-        child.remove();
-      });
-      flat.forEach((entry, index) => {
-        const card = ensureCard(cardKey(entry));
-        if (root.children[index] !== card) {
-          root.insertBefore(card, root.children[index] || null);
-        }
-        updateCard(card, entry, flat.length, index + 1);
-      });
-      const statusHtml = aggregateCardHtml(aggregate, flat.length);
-      const existingStatus = root.querySelector("[data-preview-status-card]");
-      if (!statusHtml) {
-        existingStatus?.remove();
-      } else {
-        const template = document.createElement("template");
-        template.innerHTML = statusHtml.trim();
-        const next = template.content.firstElementChild;
-        if (next instanceof HTMLElement) {
-          next.dataset.previewStatusCard = "true";
-          if (existingStatus) existingStatus.replaceWith(next);
-          else root.append(next);
+      root.querySelector(".empty-preview")?.remove();
+      for (const [position, { task, index, url }] of entries.entries()) {
+        const key2 = `${task.task_id}-slot-${index}`;
+        const card = existing.get(key2) || createCard(key2);
+        existing.delete(key2);
+        if (root.children[position] !== card) root.insertBefore(card, root.children[position] || null);
+        const output = task.outputs?.find((record4) => record4?.url === url);
+        const preview = card.querySelector("[data-lightbox-url]");
+        const image = preview.querySelector("img");
+        const thumbnail = String(output?.thumbnail_url || url);
+        if (image.getAttribute("src") !== thumbnail) image.src = thumbnail;
+        preview.dataset.lightboxUrl = url;
+        const count = entries.length > 1 ? `${position + 1} / ${entries.length}` : "";
+        preview.setAttribute("aria-label", [translate("history.openPreview"), count].filter(Boolean).join(" \xB7 "));
+        const label = card.querySelector(".preview-index");
+        if (label.textContent !== count) label.textContent = count;
+        label.classList.toggle("hidden", !count);
+        const downloadName = outputFilenameFromUrl(output?.file || (url.endsWith("/image") ? "" : url)) || `${safeDownloadStem(task.task_id)}-image-${index}.png`;
+        const downloadLink = card.querySelector("[data-download-output-url]");
+        downloadLink.href = url;
+        downloadLink.download = downloadName;
+        const collectButton = card.querySelector("[data-collect-input-url]");
+        if (collectButton) {
+          collectButton.dataset.collectInputUrl = url;
+          collectButton.dataset.collectOutputName = downloadName;
         }
       }
-      window.requestAnimationFrame(syncOrientation);
+      for (const card of existing.values()) card.remove();
+      return entries.length;
     }
     function handleClick(event) {
       const target = event.target instanceof Element ? event.target : null;
@@ -33190,33 +33606,27 @@
         options.onStageOutput(collectButton.dataset.collectInputUrl || "", collectButton.dataset.collectOutputName || "");
         return;
       }
-      const image = target.closest("[data-lightbox-url]");
-      if (!image) return;
-      const images = [...root.querySelectorAll("[data-lightbox-url]")];
-      const urls = images.map((item) => item.dataset.lightboxUrl || item.currentSrc || item.src).filter((url) => Boolean(url));
-      const currentUrl = image.dataset.lightboxUrl || image.currentSrc || image.src;
+      const preview = target.closest("[data-lightbox-url]");
+      const currentUrl = preview?.dataset.lightboxUrl;
       if (!currentUrl) return;
-      window.openLightbox?.(currentUrl, urls, Math.max(0, images.indexOf(image)), {});
+      const urls = [...root.querySelectorAll("[data-lightbox-url]")].map((button) => button.dataset.lightboxUrl || "");
+      window.openLightbox?.(currentUrl, urls);
     }
     root.addEventListener("click", handleClick);
     const relocalize = () => render2();
     document.addEventListener(LOCALE_CHANGE_EVENT, relocalize);
     return {
       update(nextTasks) {
-        tasks = Array.isArray(nextTasks) ? nextTasks : [];
-        render2();
-      },
-      destroy() {
-        destroyed = true;
-        root.removeEventListener("click", handleClick);
-        document.removeEventListener(LOCALE_CHANGE_EVENT, relocalize);
-        root.innerHTML = "";
+        tasks = nextTasks;
+        return render2();
       }
     };
   }
 
   // codex_image/webui/frontend/src/batch-orchestrator.ts
   var BATCH_CONFIRM_THRESHOLD = 20;
+  var RESULTS_POLL_MS = 1200;
+  var PROGRESS_ANNOUNCE_MS = 450;
   function bridge13() {
     return getLegacyBridge();
   }
@@ -33255,12 +33665,25 @@
     } catch {
     }
   }
+  function restoreLastBatchId() {
+    try {
+      return window.sessionStorage.getItem(LAST_BATCH_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  }
   var resultsGrid = null;
-  var resultsTasks = [];
-  var resultsPollTimerId = null;
+  var resultsStatus = null;
+  var resultsError = false;
+  var resultsLoaded = false;
+  var resultsRequest = null;
+  var resultsPollTimerId;
+  var progressTimerId;
+  var pendingProgress = "";
+  var pendingUploadSides = /* @__PURE__ */ new Set();
   var initialized3 = false;
   function imageSourceKey(source) {
-    if (source.kind === "upload") return `upload:${source.file?.name || ""}:${source.file?.size || 0}:${source.file?.lastModified || 0}`;
+    if (source.kind === "upload") return `upload:${source.id}`;
     if (source.kind === "asset") return `asset:${source.id || ""}`;
     return `${source.kind}:${source.id || ""}`;
   }
@@ -33274,6 +33697,9 @@
     styleUploader?.addSources([uploaderAssetSource(item)]);
     return (uploaderSources.get("style") || []).length > before;
   }
+  async function addBatchImageFiles(files) {
+    if (!await styleUploader?.addFiles(files)) throw new Error(translate("referenceCollector.alreadyStaged"));
+  }
   function enhanceTemplateDrawer(elements, context) {
     const button = elements.drawerGroupButton;
     if (!button) return;
@@ -33281,16 +33707,25 @@
     const items = galleryItems().filter((item) => item.category === context.activeCategory);
     button.textContent = context.activeCategory ? formatTranslation("batch.selectCategoryGroup", { category: category?.name || context.activeCategory, count: items.length }) : translate("batch.selectCategoryGroupEmpty");
     button.disabled = !context.activeCategory || !items.length;
-    button.addEventListener("click", () => {
+    button.onclick = () => {
       const added = templateUploader?.addGalleryCategoryGroup(context.activeCategory) || 0;
       if (added > 0) {
         setStatus9(formatTranslation("batch.categoryGroupAdded", { count: added }), "ok");
       }
-    });
+    };
   }
   function makeUploader(side, root) {
     return createImageUploader({
       root,
+      drawerHost: document.getElementById("batchGalleryHost"),
+      onDrawerOpen: () => {
+        (side === "style" ? templateUploader : styleUploader)?.closeDrawer(false);
+      },
+      onUploadPending: (pending) => {
+        if (pending) pendingUploadSides.add(side);
+        else pendingUploadSides.delete(side);
+        renderBatchOrchestrator();
+      },
       galleryItems,
       categoryLabel: categoryLabel2,
       maxImages: 10,
@@ -33308,17 +33743,6 @@
     });
   }
   var uploaderSources = /* @__PURE__ */ new Map();
-  function batchResultsAggregate(tasks) {
-    const aggregate = { total: tasks.length, completed: 0, failed: 0, running: 0, queued: 0 };
-    for (const task of tasks) {
-      const status = String(task?.status || "");
-      if (status === "completed") aggregate.completed += 1;
-      else if (status === "failed" || status === "partial_failed") aggregate.failed += 1;
-      else if (status === "running" || status === "cancelling") aggregate.running += 1;
-      else aggregate.queued += 1;
-    }
-    return aggregate;
-  }
   function resultsRoot() {
     return document.querySelector("#batchResultsGrid");
   }
@@ -33329,8 +33753,6 @@
     root.innerHTML = "";
     resultsGrid = createResultsGrid({
       root,
-      aggregate: batchResultsAggregate,
-      onStatus: (message, type) => setStatus9(message, type),
       onStageOutput: (url, name) => {
         void stageOutputIntoUploader(url, name);
       }
@@ -33338,84 +33760,99 @@
     return resultsGrid;
   }
   async function stageOutputIntoUploader(url, name) {
-    if (!styleUploader) return;
     try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const blob = await response.blob();
-      const file = new File([blob], name || "batch-output.png", { type: blob.type || "image/png" });
-      const input = document.querySelector("#batchStyleUploader [data-uploader-input]");
-      if (!input) return;
-      const transfer = new DataTransfer();
-      transfer.items.add(file);
-      input.files = transfer.files;
-      input.dispatchEvent(new Event("change", { bubbles: true }));
+      const file = await legacyMethod14("imageFileFromUrl", url, name);
+      await addBatchImageFiles([file]);
       setStatus9(formatTranslation("referenceCollector.added", { count: 1 }), "ok");
-    } catch {
-      setStatus9(translate("referenceCollector.addFailed"), "error");
+    } catch (error) {
+      setStatus9(error instanceof Error ? error.message : translate("referenceCollector.addFailed"), "error");
     }
   }
-  function effectiveBatchId() {
-    const current = slice().batchLastBatchId;
-    if (current) return current;
-    const tasks = bridge13().state.tasks;
-    if (!Array.isArray(tasks)) return null;
-    const batched = tasks.find((task) => String(task?.batch_id || ""));
-    const fallback = batched ? String(batched.batch_id) : null;
-    if (fallback) slice().batchLastBatchId = fallback;
-    return fallback;
-  }
-  function batchTasksForResults() {
-    const batchId = effectiveBatchId();
-    if (!batchId) return [];
-    const tasks = bridge13().state.tasks;
-    if (!Array.isArray(tasks)) return [];
-    return tasks.filter((task) => String(task?.batch_id || "") === batchId);
-  }
-  function syncBatchResults() {
-    syncResultsGrid();
+  function renderBatchResults() {
+    const status = resultsStatus;
+    const terminal = batchGroupTerminal(status);
+    let progress = "";
+    if (status) {
+      const state24 = terminal ? batchTerminalText(status) : formatTranslation("queue.runningWaiting", { running: status.running, waiting: status.queued });
+      progress = `${state24} \xB7 ${batchProgressText(status)}`;
+    } else if (resultsError) {
+      progress = translate("batch.resultsFailed");
+    } else if (!resultsLoaded) {
+      progress = translate("batch.loading");
+    }
+    const statusElement = document.getElementById("batchResultsStatus");
+    statusElement.hidden = !progress;
+    if (statusElement.textContent !== progress) statusElement.textContent = progress;
+    const announcement = document.getElementById("batchProgressAnnouncement");
+    const announcementText = status && (!terminal || status.failed || status.cancelled) ? progress : "";
+    if (announcementText !== pendingProgress) {
+      pendingProgress = announcementText;
+      clearTimeout(progressTimerId);
+      progressTimerId = void 0;
+      if (announcementText && announcement.textContent !== announcementText) {
+        progressTimerId = window.setTimeout(() => {
+          announcement.textContent = announcementText;
+          progressTimerId = void 0;
+        }, PROGRESS_ANNOUNCE_MS);
+      } else if (!announcementText) {
+        announcement.textContent = "";
+      }
+    }
+    const imageCount = ensureResultsGrid()?.update(status?.tasks ?? []) ?? 0;
+    const root = resultsRoot();
+    if (root) {
+      root.hidden = !imageCount && (!resultsLoaded || resultsError || Boolean(status && (!terminal || status.failed || status.cancelled)));
+    }
     renderLastBatchIndicator();
   }
-  function syncResultsGrid(tasks) {
-    const grid = ensureResultsGrid();
-    if (!grid) return;
-    resultsTasks = tasks ?? batchTasksForResults();
-    grid.update(resultsTasks);
-    syncResultsPolling();
-  }
-  function syncResultsPolling() {
-    const aggregate = batchResultsAggregate(resultsTasks);
-    const active = Boolean(slice().batchLastBatchId) && (aggregate.running > 0 || aggregate.queued > 0);
-    if (active && resultsPollTimerId === null) {
-      resultsPollTimerId = window.setInterval(() => {
-        void pollResultsTasks();
-      }, 2500);
-    } else if (!active && resultsPollTimerId !== null) {
-      window.clearInterval(resultsPollTimerId);
-      resultsPollTimerId = null;
-    }
-  }
   async function pollResultsTasks() {
+    if (resultsRequest) return;
+    clearTimeout(resultsPollTimerId);
+    resultsPollTimerId = void 0;
     const batchId = slice().batchLastBatchId;
-    if (!batchId) return;
+    const request = new AbortController();
+    resultsRequest = request;
     try {
-      const response = await fetch(`/api/batch/${encodeURIComponent(batchId)}`);
-      if (!response.ok) return;
+      const path = batchId ? `/api/batch/${encodeURIComponent(batchId)}` : "/api/batch";
+      let response = await fetch(path, { signal: request.signal });
+      if (response.status === 404 && batchId && !new URLSearchParams(window.location.search).has("batch_id")) {
+        response = await fetch("/api/batch", { signal: request.signal });
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const summary = await response.json();
-      const entries = Array.isArray(summary.tasks) ? summary.tasks : [];
-      const byId = new Map(batchTasksForResults().map((task) => [String(task.task_id), task]));
-      const merged = entries.map((entry) => {
-        const existing = byId.get(String(entry.task_id || ""));
-        if (existing) return existing;
-        return {
-          task_id: String(entry.task_id || ""),
-          status: String(entry.status || "queued"),
-          batch_id: batchId
-        };
-      });
-      syncResultsGrid(merged);
+      if (request.signal.aborted) return;
+      resultsStatus = summary;
+      slice().batchLastBatchId = summary?.batch_id ?? null;
+      resultsError = false;
     } catch {
+      if (request.signal.aborted) return;
+      resultsError = !resultsStatus;
+    } finally {
+      if (resultsRequest === request) resultsRequest = null;
     }
+    resultsLoaded = true;
+    renderBatchResults();
+    if (resultsStatus && !batchGroupTerminal(resultsStatus)) {
+      resultsPollTimerId = window.setTimeout(() => void pollResultsTasks(), RESULTS_POLL_MS);
+    }
+  }
+  function showSubmittedBatch(batchId) {
+    resultsRequest?.abort();
+    resultsRequest = null;
+    slice().batchLastBatchId = batchId;
+    persistLastBatchId(batchId);
+    if (new URLSearchParams(window.location.search).has("batch_id")) {
+      window.history.replaceState(window.history.state, "", `/batch?batch_id=${encodeURIComponent(batchId)}`);
+    }
+    resultsStatus = null;
+    resultsError = false;
+    resultsLoaded = false;
+    renderBatchResults();
+    void pollResultsTasks();
+  }
+  function clearUploaders() {
+    styleUploader?.clear();
+    templateUploader?.clear();
   }
   function renderModelSelector() {
     legacyMethod14("renderModelSelectors");
@@ -33443,21 +33880,22 @@
     }
     const preview = document.querySelector("#batchRatioPreview");
     if (preview) {
-      preview.textContent = total ? batchCombinationPreviewText(styleCount, templateCount) : translate("batch.ratioEmpty");
+      const text = total ? batchCombinationPreviewText(styleCount, templateCount) : translate("batch.ratioEmpty");
+      if (preview.textContent !== text) preview.textContent = text;
     }
     const submitButton = document.querySelector("#batchSubmitButton");
     if (submitButton) {
-      submitButton.disabled = !total || state24.batchSubmitting || !state24.authAvailable;
+      const busy = state24.batchSubmitting || pendingUploadSides.size > 0;
+      submitButton.disabled = !total || busy || !state24.authAvailable;
+      submitButton.setAttribute("aria-busy", String(busy));
     }
-    renderLastBatchIndicator();
-    syncResultsGrid();
   }
   function refreshBatchUploaderGalleries() {
     styleUploader?.refreshGallery();
     templateUploader?.refreshGallery();
   }
   function renderLastBatchIndicator() {
-    const batchId = effectiveBatchId();
+    const batchId = slice().batchLastBatchId;
     const link = document.querySelector("#batchHistoryLink");
     if (!link) return;
     link.hidden = !batchId;
@@ -33494,7 +33932,7 @@
   }
   async function submitBatch() {
     const state24 = bridge13().state;
-    if (state24.batchSubmitting) return;
+    if (state24.batchSubmitting || pendingUploadSides.size) return;
     const prompt = (promptInput()?.value || "").trim();
     if (!prompt) {
       setStatus9(translate("status.emptyPrompt"), "error");
@@ -33535,26 +33973,20 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
       if (!response.ok) {
-        const detail = data.detail;
-        throw new Error(
-          typeof detail === "string" ? detail : detail && typeof detail === "object" && "message" in detail ? String(detail.message) : translate("batch.submitFailed")
-        );
+        const detail = typeof data?.detail === "string" ? data.detail : data?.detail?.message;
+        throw new Error(detail || translate("batch.submitFailed"));
       }
-      slice().batchLastBatchId = String(data.batch_id);
-      persistLastBatchId(String(data.batch_id));
+      if (typeof data?.batch_id !== "string" || typeof data?.total !== "number") {
+        throw new Error(translate("batch.submitFailed"));
+      }
       setStatus9(formatTranslation("batch.submitted", { total: data.total }), "ok");
-      clearBatchSelection2(slice());
-      uploaderSources.clear();
-      styleUploader?.destroy();
-      templateUploader?.destroy();
-      styleUploader = null;
-      templateUploader = null;
-      await window.refreshQueue?.();
-      if (Array.isArray(data.tasks)) {
-        syncResultsGrid(data.tasks);
-      }
+      styleUploader?.closeDrawer(false);
+      templateUploader?.closeDrawer(false);
+      clearUploaders();
+      showSubmittedBatch(data.batch_id);
+      void window.refreshQueue?.();
     } catch (error) {
       setStatus9(error instanceof Error ? error.message : translate("batch.submitFailed"), "error");
     } finally {
@@ -33563,6 +33995,7 @@
     }
   }
   function requestBatchSubmit() {
+    if (slice().batchSubmitting || pendingUploadSides.size) return;
     const total = batchCombinationCount(slice());
     const submitButton = document.querySelector("#batchSubmitButton");
     if (total > BATCH_CONFIRM_THRESHOLD && submitButton) {
@@ -33571,6 +34004,7 @@
         message: formatTranslation("batch.confirmMessage", { total }),
         confirmText: translate("batch.submit"),
         danger: false,
+        focusCancel: true,
         onConfirm: () => void submitBatch()
       });
       return;
@@ -33585,19 +34019,12 @@
       void pollResultsTasks();
       void window.refreshQueue?.();
     });
-    document.querySelector("#batchClearSelectionButton")?.addEventListener("click", () => {
-      clearBatchSelection2(slice());
-      uploaderSources.clear();
-      styleUploader?.destroy();
-      templateUploader?.destroy();
-      styleUploader = null;
-      templateUploader = null;
-      renderBatchOrchestrator();
-    });
+    document.querySelector("#batchClearSelectionButton")?.addEventListener("click", clearUploaders);
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
       renderModelSelector();
       renderParameterGrid();
       renderBatchOrchestrator();
+      renderBatchResults();
     });
     const observer = new MutationObserver(() => renderParameterGrid());
     const familyOptions = document.querySelector("#modelFamilyOptions");
@@ -33605,6 +34032,13 @@
     renderModelSelector();
     renderParameterGrid();
     renderBatchOrchestrator();
+    slice().batchLastBatchId = new URLSearchParams(window.location.search).get("batch_id") || restoreLastBatchId();
+    renderBatchResults();
+    void pollResultsTasks();
+    window.addEventListener("focus", () => void pollResultsTasks());
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) void pollResultsTasks();
+    });
   }
 
   // codex_image/webui/frontend/src/history-task-reveal-model.ts
@@ -34334,8 +34768,8 @@
     return thumbnailUrls.length ? thumbnailUrls : taskInputUrls(task);
   }
   function outputFileUrl2(filename) {
-    const clean = String(filename || "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
-    return clean ? `/outputs/${clean}` : "";
+    const clean2 = String(filename || "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
+    return clean2 ? `/outputs/${clean2}` : "";
   }
   function taskThumbnailRoute(task, index) {
     const outputIndex = positiveInt2(index);
@@ -34347,10 +34781,10 @@
     const deletedIndexes = taskDeletedOutputIndexes2(task);
     const urls = [];
     const pushUrl = (url, index) => {
-      const clean = String(url || "").trim();
+      const clean2 = String(url || "").trim();
       const outputIndex = positiveInt2(index);
-      if (!clean || outputIndex !== null && deletedIndexes.has(outputIndex) || urls.includes(clean)) return;
-      urls.push(clean);
+      if (!clean2 || outputIndex !== null && deletedIndexes.has(outputIndex) || urls.includes(clean2)) return;
+      urls.push(clean2);
     };
     if (Array.isArray(task.thumbnail_urls) && task.thumbnail_urls.length) {
       task.thumbnail_urls.forEach((url, fallbackIndex) => {
@@ -35911,13 +36345,13 @@
     }
   }
   async function createPromptTemplateCategory(name) {
-    const clean = String(name || "").trim();
-    if (!clean) return;
+    const clean2 = String(name || "").trim();
+    if (!clean2) return;
     try {
       const response = await fetch(PROMPT_TEMPLATE_CATEGORIES_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: clean })
+        body: JSON.stringify({ name: clean2 })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || translate("templates.categoryAddFailed"));
@@ -35929,13 +36363,13 @@
     }
   }
   async function updatePromptTemplateCategory(categoryId, name) {
-    const clean = String(name || "").trim();
-    if (!categoryId || !clean) return;
+    const clean2 = String(name || "").trim();
+    if (!categoryId || !clean2) return;
     try {
       const response = await fetch(`${PROMPT_TEMPLATE_CATEGORIES_ENDPOINT}/${encodeURIComponent(String(categoryId))}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: clean })
+        body: JSON.stringify({ name: clean2 })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || translate("templates.categorySaveFailed"));
@@ -36032,8 +36466,8 @@
     return (state12.promptTemplates || []).find((template) => template.id === id) || null;
   }
   function promptTemplatePreview(text, length = 80) {
-    const clean = String(text || "").replace(/\s+/g, " ").trim();
-    return clean.length > length ? `${clean.slice(0, length)}...` : clean;
+    const clean2 = String(text || "").replace(/\s+/g, " ").trim();
+    return clean2.length > length ? `${clean2.slice(0, length)}...` : clean2;
   }
   function bindPromptTemplateEvents() {
     els18.promptTemplateButton?.addEventListener("click", openPromptTemplateDrawer);
@@ -36491,8 +36925,8 @@
     return state13.promptSnippets.filter((snippet) => snippet.tag.toLowerCase().includes(normalized) || snippet.title.toLowerCase().includes(normalized) || snippet.content.toLowerCase().includes(normalized));
   }
   function promptSnippetPreview(text) {
-    const clean = String(text || "").replace(/\s+/g, " ").trim();
-    return clean.length > 42 ? `${clean.slice(0, 42)}...` : clean;
+    const clean2 = String(text || "").replace(/\s+/g, " ").trim();
+    return clean2.length > 42 ? `${clean2.slice(0, 42)}...` : clean2;
   }
   function positionPromptSnippetSuggestAtCaret(match) {
     const suggest = promptSnippetSuggestElement();
@@ -36885,8 +37319,8 @@
     setCaretAfterNode(text);
   }
   function suggestPromptSnippetTag(text) {
-    const clean = String(text || "").replace(/[~～@#，。,.]/g, " ").replace(/\s+/g, "").trim();
-    return clean.slice(0, 8) || translate("snippets.defaultTag");
+    const clean2 = String(text || "").replace(/[~～@#，。,.]/g, " ").replace(/\s+/g, "").trim();
+    return clean2.slice(0, 8) || translate("snippets.defaultTag");
   }
   function positionPromptSnippetPopoverAtSelectionButton() {
     const popover = promptSnippetPopoverElement();
@@ -43616,9 +44050,9 @@
     }
   }
   function ensureImageFilenameExtension(filename, type) {
-    const clean = String(filename || "").replace(/[\\/:*?"<>|]+/g, "-").trim() || "reference.png";
-    if (/\.(png|jpe?g|webp|gif)$/i.test(clean)) return clean;
-    return `${clean}.${imageExtensionFromType(type)}`;
+    const clean2 = String(filename || "").replace(/[\\/:*?"<>|]+/g, "-").trim() || "reference.png";
+    if (/\.(png|jpe?g|webp|gif)$/i.test(clean2)) return clean2;
+    return `${clean2}.${imageExtensionFromType(type)}`;
   }
   async function imageFileFromUrl(url, fallbackName) {
     const response = await fetch(url);
@@ -43679,6 +44113,7 @@
     addReferenceAssetInput: (item) => {
       addBatchRecentAsset(item);
     },
+    addImageFiles: addBatchImageFiles,
     markTaskViewed: () => {
     },
     //
@@ -43829,20 +44264,6 @@
     window.location.assign(`/history?anchor_task_id=${encodeURIComponent(id)}`);
   };
   initLightboxFeature();
-  {
-    const realApplyTasksSnapshot = methods.applyTasksSnapshot;
-    const realApplyTaskUpdate = methods.applyTaskUpdate;
-    methods.applyTasksSnapshot = async (tasks, options) => {
-      const result = await realApplyTasksSnapshot(tasks, options);
-      syncBatchResults();
-      return result;
-    };
-    methods.applyTaskUpdate = async (task) => {
-      const result = await realApplyTaskUpdate(task);
-      syncBatchResults();
-      return result;
-    };
-  }
   initI18nFeature();
   initThemedSelectFeature();
   initShellUiFeature();
@@ -43874,6 +44295,7 @@
   initPromptSnippetsFeature();
   methods.bindShellUiEvents?.();
   methods.bindFormControlEvents?.();
+  methods.bindTaskListControlEvents?.();
   bindSharedTopNavSettingsEvents(bridge28.els, methods);
   methods.restoreThemePreference?.();
   methods.restoreApiSettings?.();

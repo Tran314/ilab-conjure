@@ -423,6 +423,12 @@
     "batch.finished": "Batch finished: {total} tasks",
     "batch.finishedWithFailures": "Batch finished with {failed}/{total} failures",
     "batch.retryGroup": "Retry whole batch",
+    "batch.retrying": "Retrying\u2026",
+    "batch.retryRequestFailed": "Could not retry the batch",
+    "batch.cancelledCount": "{count} cancelled",
+    "batch.resultsFailed": "Could not load batch preview",
+    "batch.gallerySelected": "Selected {name}",
+    "batch.galleryDeselected": "Deselected {name}",
     "batch.superseded": "Superseded by new batch {batch_id}",
     "batch.viewReplacement": "View new batch",
     "batch.viewInHistory": "View in history",
@@ -1886,6 +1892,12 @@
     "batch.finished": "Stapel abgeschlossen: {total} Aufgaben",
     "batch.finishedWithFailures": "Stapel abgeschlossen, {failed}/{total} fehlgeschlagen",
     "batch.retryGroup": "Gesamten Stapel wiederholen",
+    "batch.retrying": "Wiederholung wird gestartet\u2026",
+    "batch.retryRequestFailed": "Stapel konnte nicht erneut gestartet werden",
+    "batch.cancelledCount": "{count} abgebrochen",
+    "batch.resultsFailed": "Stapelvorschau konnte nicht geladen werden",
+    "batch.gallerySelected": "{name} ausgew\xE4hlt",
+    "batch.galleryDeselected": "Auswahl von {name} aufgehoben",
     "batch.superseded": "Durch neuen Stapel {batch_id} ersetzt",
     "batch.viewReplacement": "Neuen Stapel ansehen",
     "batch.viewInHistory": "Im Verlauf anzeigen",
@@ -3349,6 +3361,12 @@
     "batch.finished": "Lote completado: {total} tareas",
     "batch.finishedWithFailures": "Lote completado con {failed}/{total} fallidas",
     "batch.retryGroup": "Reintentar todo el lote",
+    "batch.retrying": "Reintentando\u2026",
+    "batch.retryRequestFailed": "No se pudo reintentar el lote",
+    "batch.cancelledCount": "{count} canceladas",
+    "batch.resultsFailed": "No se pudo cargar la vista previa del lote",
+    "batch.gallerySelected": "Se seleccion\xF3 {name}",
+    "batch.galleryDeselected": "Se deseleccion\xF3 {name}",
     "batch.superseded": "Reemplazado por el nuevo lote {batch_id}",
     "batch.viewReplacement": "Ver nuevo lote",
     "batch.viewInHistory": "Ver en el historial",
@@ -4812,6 +4830,12 @@
     "batch.finished": "Lot termin\xE9 : {total} t\xE2ches",
     "batch.finishedWithFailures": "Lot termin\xE9 avec {failed}/{total} \xE9checs",
     "batch.retryGroup": "R\xE9essayer tout le lot",
+    "batch.retrying": "Nouvelle tentative\u2026",
+    "batch.retryRequestFailed": "Impossible de relancer le lot",
+    "batch.cancelledCount": "{count} annul\xE9es",
+    "batch.resultsFailed": "Impossible de charger l\u2019aper\xE7u du lot",
+    "batch.gallerySelected": "{name} s\xE9lectionn\xE9e",
+    "batch.galleryDeselected": "{name} d\xE9s\xE9lectionn\xE9e",
     "batch.superseded": "Remplac\xE9 par le nouveau lot {batch_id}",
     "batch.viewReplacement": "Voir le nouveau lot",
     "batch.viewInHistory": "Voir dans l'historique",
@@ -6275,6 +6299,12 @@
     "batch.finished": "\u30D0\u30C3\u30C1\u5B8C\u4E86: {total} \u4EF6\u306E\u30BF\u30B9\u30AF",
     "batch.finishedWithFailures": "\u30D0\u30C3\u30C1\u5B8C\u4E86\u3001{failed}/{total} \u4EF6\u5931\u6557",
     "batch.retryGroup": "\u30D0\u30C3\u30C1\u5168\u4F53\u3092\u518D\u8A66\u884C",
+    "batch.retrying": "\u518D\u8A66\u884C\u3057\u3066\u3044\u307E\u3059\u2026",
+    "batch.retryRequestFailed": "\u30D0\u30C3\u30C1\u3092\u518D\u8A66\u884C\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F",
+    "batch.cancelledCount": "{count} \u4EF6\u30AD\u30E3\u30F3\u30BB\u30EB",
+    "batch.resultsFailed": "\u30D0\u30C3\u30C1\u306E\u30D7\u30EC\u30D3\u30E5\u30FC\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F",
+    "batch.gallerySelected": "{name} \u3092\u9078\u629E\u3057\u307E\u3057\u305F",
+    "batch.galleryDeselected": "{name} \u306E\u9078\u629E\u3092\u89E3\u9664\u3057\u307E\u3057\u305F",
     "batch.superseded": "\u65B0\u3057\u3044\u30D0\u30C3\u30C1 {batch_id} \u306B\u7F6E\u304D\u63DB\u3048\u6E08\u307F",
     "batch.viewReplacement": "\u65B0\u3057\u3044\u30D0\u30C3\u30C1\u3092\u8868\u793A",
     "batch.viewInHistory": "\u5C65\u6B74\u3067\u8868\u793A",
@@ -7738,6 +7768,12 @@
     "batch.finished": "\uBC30\uCE58 \uC644\uB8CC: {total}\uAC1C \uC791\uC5C5",
     "batch.finishedWithFailures": "\uBC30\uCE58 \uC644\uB8CC, {failed}/{total}\uAC1C \uC2E4\uD328",
     "batch.retryGroup": "\uC804\uCCB4 \uBC30\uCE58 \uC7AC\uC2DC\uB3C4",
+    "batch.retrying": "\uC7AC\uC2DC\uB3C4 \uC911\u2026",
+    "batch.retryRequestFailed": "\uBC30\uCE58\uB97C \uC7AC\uC2DC\uB3C4\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+    "batch.cancelledCount": "{count}\uAC1C \uCDE8\uC18C\uB428",
+    "batch.resultsFailed": "\uBC30\uCE58 \uBBF8\uB9AC\uBCF4\uAE30\uB97C \uBD88\uB7EC\uC62C \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+    "batch.gallerySelected": "{name} \uC120\uD0DD\uB428",
+    "batch.galleryDeselected": "{name} \uC120\uD0DD \uD574\uC81C\uB428",
     "batch.superseded": "\uC0C8 \uBC30\uCE58 {batch_id}(\uC73C)\uB85C \uB300\uCCB4\uB428",
     "batch.viewReplacement": "\uC0C8 \uBC30\uCE58 \uBCF4\uAE30",
     "batch.viewInHistory": "\uAE30\uB85D\uC5D0\uC11C \uBCF4\uAE30",
@@ -9201,6 +9237,12 @@
     "batch.finished": "Lote conclu\xEDdo: {total} tarefas",
     "batch.finishedWithFailures": "Lote conclu\xEDdo com {failed}/{total} falhas",
     "batch.retryGroup": "Repetir todo o lote",
+    "batch.retrying": "Tentando novamente\u2026",
+    "batch.retryRequestFailed": "N\xE3o foi poss\xEDvel repetir o lote",
+    "batch.cancelledCount": "{count} canceladas",
+    "batch.resultsFailed": "N\xE3o foi poss\xEDvel carregar a pr\xE9via do lote",
+    "batch.gallerySelected": "{name} selecionada",
+    "batch.galleryDeselected": "{name} desmarcada",
     "batch.superseded": "Substitu\xEDdo pelo novo lote {batch_id}",
     "batch.viewReplacement": "Ver novo lote",
     "batch.viewInHistory": "Ver no hist\xF3rico",
@@ -10664,6 +10706,12 @@
     "batch.finished": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D: {total} \u0437\u0430\u0434\u0430\u0447",
     "batch.finishedWithFailures": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D, \u043E\u0448\u0438\u0431\u043E\u043A: {failed}/{total}",
     "batch.retryGroup": "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0432\u0435\u0441\u044C \u043F\u0430\u043A\u0435\u0442",
+    "batch.retrying": "\u041F\u043E\u0432\u0442\u043E\u0440\u043D\u0430\u044F \u043F\u043E\u043F\u044B\u0442\u043A\u0430\u2026",
+    "batch.retryRequestFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u043F\u0430\u043A\u0435\u0442",
+    "batch.cancelledCount": "\u041E\u0442\u043C\u0435\u043D\u0435\u043D\u043E: {count}",
+    "batch.resultsFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u043F\u0430\u043A\u0435\u0442\u0430",
+    "batch.gallerySelected": "\u0412\u044B\u0431\u0440\u0430\u043D\u043E: {name}",
+    "batch.galleryDeselected": "\u0412\u044B\u0431\u043E\u0440 \u0441\u043D\u044F\u0442: {name}",
     "batch.superseded": "\u0417\u0430\u043C\u0435\u043D\u0451\u043D \u043D\u043E\u0432\u044B\u043C \u043F\u0430\u043A\u0435\u0442\u043E\u043C {batch_id}",
     "batch.viewReplacement": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u043F\u0430\u043A\u0435\u0442",
     "batch.viewInHistory": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0432 \u0438\u0441\u0442\u043E\u0440\u0438\u0438",
@@ -12127,6 +12175,12 @@
     "batch.finished": "Batch completato: {total} attivit\xE0",
     "batch.finishedWithFailures": "Batch completato con {failed}/{total} errori",
     "batch.retryGroup": "Riprova intero batch",
+    "batch.retrying": "Nuovo tentativo in corso\u2026",
+    "batch.retryRequestFailed": "Impossibile riprovare il batch",
+    "batch.cancelledCount": "{count} annullate",
+    "batch.resultsFailed": "Impossibile caricare l\u2019anteprima del batch",
+    "batch.gallerySelected": "{name} selezionata",
+    "batch.galleryDeselected": "{name} deselezionata",
     "batch.superseded": "Sostituito dal nuovo batch {batch_id}",
     "batch.viewReplacement": "Vedi nuovo batch",
     "batch.viewInHistory": "Vedi nella cronologia",
@@ -13590,6 +13644,12 @@
     "batch.finished": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923: {total} \u0915\u093E\u0930\u094D\u092F",
     "batch.finishedWithFailures": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923, {failed}/{total} \u0935\u093F\u092B\u0932",
     "batch.retryGroup": "\u092A\u0942\u0930\u093E \u092C\u0948\u091A \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902",
+    "batch.retrying": "\u092B\u093F\u0930 \u0938\u0947 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u093F\u092F\u093E \u091C\u093E \u0930\u0939\u093E \u0939\u0948\u2026",
+    "batch.retryRequestFailed": "\u092C\u0948\u091A \u092B\u093F\u0930 \u0938\u0947 \u0936\u0941\u0930\u0942 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E",
+    "batch.cancelledCount": "{count} \u0930\u0926\u094D\u0926",
+    "batch.resultsFailed": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0935\u093E\u0935\u0932\u094B\u0915\u0928 \u0932\u094B\u0921 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E",
+    "batch.gallerySelected": "{name} \u091A\u0941\u0928\u0940 \u0917\u0908",
+    "batch.galleryDeselected": "{name} \u0915\u093E \u091A\u092F\u0928 \u0939\u091F\u093E\u092F\u093E \u0917\u092F\u093E",
     "batch.superseded": "\u0928\u090F \u092C\u0948\u091A {batch_id} \u0926\u094D\u0935\u093E\u0930\u093E \u092A\u094D\u0930\u0924\u093F\u0938\u094D\u0925\u093E\u092A\u093F\u0924",
     "batch.viewReplacement": "\u0928\u092F\u093E \u092C\u0948\u091A \u0926\u0947\u0916\u0947\u0902",
     "batch.viewInHistory": "\u0907\u0924\u093F\u0939\u093E\u0938 \u092E\u0947\u0902 \u0926\u0947\u0916\u0947\u0902",
@@ -15053,6 +15113,12 @@
     "batch.finished": "Ho\xE0n t\u1EA5t l\xF4: {total} t\xE1c v\u1EE5",
     "batch.finishedWithFailures": "Ho\xE0n t\u1EA5t l\xF4, {failed}/{total} th\u1EA5t b\u1EA1i",
     "batch.retryGroup": "Th\u1EED l\u1EA1i to\xE0n b\u1ED9 l\xF4",
+    "batch.retrying": "\u0110ang th\u1EED l\u1EA1i\u2026",
+    "batch.retryRequestFailed": "Kh\xF4ng th\u1EC3 th\u1EED l\u1EA1i l\xF4",
+    "batch.cancelledCount": "\u0110\xE3 h\u1EE7y {count}",
+    "batch.resultsFailed": "Kh\xF4ng th\u1EC3 t\u1EA3i b\u1EA3n xem tr\u01B0\u1EDBc c\u1EE7a l\xF4",
+    "batch.gallerySelected": "\u0110\xE3 ch\u1ECDn {name}",
+    "batch.galleryDeselected": "\u0110\xE3 b\u1ECF ch\u1ECDn {name}",
     "batch.superseded": "\u0110\xE3 \u0111\u01B0\u1EE3c thay b\u1EB1ng l\xF4 m\u1EDBi {batch_id}",
     "batch.viewReplacement": "Xem l\xF4 m\u1EDBi",
     "batch.viewInHistory": "Xem trong l\u1ECBch s\u1EED",
@@ -16516,6 +16582,12 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u4E2A\u4EFB\u52A1",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u4E2A\u4EFB\u52A1\u5931\u8D25",
     "batch.retryGroup": "\u6574\u7EC4\u91CD\u8BD5",
+    "batch.retrying": "\u6B63\u5728\u91CD\u8BD5\u2026",
+    "batch.retryRequestFailed": "\u6279\u6B21\u91CD\u8BD5\u5931\u8D25",
+    "batch.cancelledCount": "\u5DF2\u53D6\u6D88 {count} \u4E2A",
+    "batch.resultsFailed": "\u65E0\u6CD5\u52A0\u8F7D\u6279\u6B21\u9884\u89C8",
+    "batch.gallerySelected": "\u5DF2\u9009\u4E2D {name}",
+    "batch.galleryDeselected": "\u5DF2\u53D6\u6D88\u9009\u62E9 {name}",
     "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
     "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u5386\u53F2\u5E93\u4E2D\u67E5\u770B",
@@ -17979,6 +18051,12 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
     "batch.retryGroup": "\u6574\u7D44\u91CD\u8A66",
+    "batch.retrying": "\u6B63\u5728\u91CD\u8A66\u2026",
+    "batch.retryRequestFailed": "\u6279\u6B21\u91CD\u8A66\u5931\u6557",
+    "batch.cancelledCount": "\u5DF2\u53D6\u6D88 {count} \u500B",
+    "batch.resultsFailed": "\u7121\u6CD5\u8F09\u5165\u6279\u6B21\u9810\u89BD",
+    "batch.gallerySelected": "\u5DF2\u9078\u53D6 {name}",
+    "batch.galleryDeselected": "\u5DF2\u53D6\u6D88\u9078\u53D6 {name}",
     "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
     "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
@@ -19442,6 +19520,12 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
     "batch.retryGroup": "\u6574\u7D44\u91CD\u8A66",
+    "batch.retrying": "\u6B63\u5728\u91CD\u8A66\u2026",
+    "batch.retryRequestFailed": "\u6279\u6B21\u91CD\u8A66\u5931\u6557",
+    "batch.cancelledCount": "\u5DF2\u53D6\u6D88 {count} \u500B",
+    "batch.resultsFailed": "\u7121\u6CD5\u8F09\u5165\u6279\u6B21\u9810\u89BD",
+    "batch.gallerySelected": "\u5DF2\u9078\u53D6 {name}",
+    "batch.galleryDeselected": "\u5DF2\u53D6\u6D88\u9078\u53D6 {name}",
     "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
     "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
@@ -21813,7 +21897,7 @@
     return [
       conciseTitle,
       formatDate(task.created_at),
-      localizedTaskStatus(task.status || "")
+      task.cancelled_at ? translate("queue.runningCancelled") : localizedTaskStatus(task.status || "")
     ].filter(Boolean).join(" \xB7 ");
   }
   function historyTaskStackDepth(imageCount) {
@@ -21996,6 +22080,7 @@
   // codex_image/webui/frontend/src/history-thumbnail-state.ts
   function historyEmptyImageLabel(task) {
     if (task.generated_count > 0) return translate("history.media.unavailable");
+    if (task.cancelled_at) return translate("queue.runningCancelled");
     if (["queued", "running", "submitting", "cancelling"].includes(task.status)) return localizedTaskStatus(task.status);
     return translate(task.status === "failed" ? "history.media.failed" : "history.media.empty");
   }
@@ -22040,7 +22125,7 @@
     const stackLayers = historyTaskStackLayers(stackDepth);
     const thumb = thumbnailUrl ? `<img data-history-thumbnail class="transparency-grid" src="${escapeHtml3(thumbnailUrl)}" alt="" loading="lazy" decoding="async" draggable="false">` : "";
     const counts = `${task.generated_count || 0}/${task.total_count || 0}`;
-    const batchBadge = task.batch_id ? `<span class="history-batch-badge" data-history-batch-id="${escapeHtml3(task.batch_id)}" title="${escapeHtml3(formatTranslation("history.batchBadgeTitle", { batch: task.batch_id }))}">${escapeHtml3(translate("history.batchBadge"))}${task.batch_size ? ` ${task.batch_index}/${task.batch_size}` : ""}</span>` : "";
+    const batchBadge = task.batch_id ? `<span class="history-batch-badge" data-history-batch-id="${escapeHtml3(task.batch_id)}" title="${escapeHtml3(formatTranslation("history.batchBadgeTitle", { batch: task.batch_id }))}">${escapeHtml3(translate("history.batchBadge"))}${task.batch_size && Number.isInteger(task.batch_index) ? ` ${task.batch_index + 1}/${task.batch_size}` : ""}</span>` : "";
     const selected = selection2.selectedTaskIds.has(task.task_id) || selection2.selectedTaskId === task.task_id;
     const active = selection2.selectedTaskId === task.task_id;
     const accessibleLabel = historyTaskAccessibleLabel(task);
@@ -22061,7 +22146,7 @@
     );
     const metaItems = [
       { kind: "date", value: formatDate(task.created_at) },
-      { kind: "status", value: task.status },
+      { kind: "status", value: task.cancelled_at ? translate("queue.runningCancelled") : task.status },
       { kind: "size", value: formatHistorySizeLabel(task.size && task.size !== "auto" ? task.size : task.ratio || "") },
       { kind: "prompt-mode", value: promptMode },
       { kind: "quality", value: quality },
@@ -22109,143 +22194,176 @@
     if (!status) return false;
     return status.running === 0 && status.queued === 0 && status.total > 0;
   }
+  function batchProgressText(status) {
+    const { completed, failed, total } = status;
+    const progress = formatTranslation("batch.progress", { completed, failed, total });
+    return status.cancelled ? `${progress} \xB7 ${formatTranslation("batch.cancelledCount", { count: status.cancelled })}` : progress;
+  }
+  function batchTerminalText(status) {
+    const { failed, total } = status;
+    return failed ? formatTranslation("batch.finishedWithFailures", { failed, total }) : formatTranslation("batch.finished", { total });
+  }
 
   // codex_image/webui/frontend/src/history-batch-progress.ts
   var POLL_INTERVAL_MS = 2500;
   function createHistoryBatchProgressController(options) {
     let banner = null;
     let timerId = null;
-    let disposed = false;
+    let currentId = "";
     let status = null;
+    let pollRequest = null;
+    let pending = false;
+    let feedback2 = "";
     function stopPolling() {
-      if (timerId !== null) {
-        window.clearTimeout(timerId);
-        timerId = null;
-      }
+      if (timerId !== null) window.clearTimeout(timerId);
+      timerId = null;
+      pollRequest?.abort();
+      pollRequest = null;
     }
-    function removeBanner() {
+    function reset() {
+      stopPolling();
+      status = null;
+      pending = false;
+      feedback2 = "";
       banner?.remove();
       banner = null;
     }
     function ensureBanner() {
       if (banner) return banner;
-      const reference = options.insertBefore ?? null;
+      const reference = options.insertBefore;
       if (!reference?.parentElement) return null;
       banner = document.createElement("div");
-      banner.className = "history-batch-progress hidden";
-      banner.setAttribute("role", "status");
-      banner.setAttribute("aria-live", "polite");
+      banner.className = "history-batch-progress";
+      banner.innerHTML = `
+      <span class="history-batch-progress-label"></span>
+      <code class="history-batch-progress-id"></code>
+      <span class="history-batch-progress-value" role="status" aria-atomic="true"></span>
+      <a class="ghost-button text-sm" data-history-batch-preview></a>
+      <a class="ghost-button text-sm" data-history-batch-replacement hidden></a>
+      <button class="ghost-button text-sm" type="button" data-history-batch-retry hidden></button>
+      <button class="ghost-button text-sm" type="button" data-history-batch-retry-group hidden></button>
+      <span class="history-batch-progress-feedback" role="status" aria-atomic="true"></span>
+    `;
+      banner.querySelector("[data-history-batch-retry]").onclick = (event) => {
+        void retry("retry-failed", event.currentTarget);
+      };
+      banner.querySelector("[data-history-batch-retry-group]").onclick = (event) => {
+        void retry("retry-batch", event.currentTarget);
+      };
       reference.parentElement.insertBefore(banner, reference);
       return banner;
     }
     function render2() {
       const host = ensureBanner();
       if (!host) return;
-      const batchId = options.batchId();
-      if (!batchId) {
-        removeBanner();
-        return;
-      }
-      host.classList.remove("hidden");
-      const progressText = status ? formatTranslation("batch.progress", {
-        completed: status.completed,
-        failed: status.failed,
-        total: status.total
-      }) : translate("batch.loading");
-      const supersededBy = String(status?.superseded_by || "");
-      const retryable = Boolean(
-        status && !supersededBy && batchGroupTerminal(status) && status.retryable_failed_tasks.length
-      );
-      const batchRetryable = Boolean(
-        status && !supersededBy && batchGroupTerminal(status) && status.failed
-      );
-      const terminal = status && batchGroupTerminal(status);
-      const terminalText = supersededBy ? formatTranslation("batch.superseded", { batch_id: supersededBy }) : !terminal ? "" : status?.failed ? formatTranslation("batch.finishedWithFailures", { failed: status.failed, total: status.total }) : formatTranslation("batch.finished", { total: status?.total ?? 0 });
-      host.innerHTML = `
-      <span class="history-batch-progress-label">${escapeHtml2(translate("history.batchBadge"))}</span>
-      <code class="history-batch-progress-id">${escapeHtml2(batchId)}</code>
-      <span class="history-batch-progress-value">${escapeHtml2(progressText)}</span>
-      ${terminalText ? `<span class="history-batch-progress-done">${escapeHtml2(terminalText)}</span>` : ""}
-      ${supersededBy ? `<a class="ghost-button text-sm" href="/history?batch_id=${encodeURIComponent(supersededBy)}">${escapeHtml2(translate("batch.viewReplacement"))}</a>` : ""}
-      ${retryable ? `<button class="ghost-button text-sm" type="button" data-history-batch-retry>${escapeHtml2(translate("batch.retryFailed"))}</button>` : ""}
-      ${batchRetryable ? `<button class="ghost-button text-sm" type="button" data-history-batch-retry-group>${escapeHtml2(translate("batch.retryGroup"))}</button>` : ""}
-    `;
-      host.querySelector("[data-history-batch-retry]")?.addEventListener("click", () => {
-        void retryFailed(batchId);
-      });
-      host.querySelector("[data-history-batch-retry-group]")?.addEventListener("click", () => {
-        void retryBatchGroup(batchId);
-      });
-    }
-    async function retryBatchGroup(batchId) {
-      try {
-        const response = await fetch(`/api/batch/${encodeURIComponent(batchId)}/retry-batch`, { method: "POST" });
-        if (!response.ok) throw new Error(`retry-batch ${response.status}`);
-        const data = await response.json();
-        const nextId = String(data?.batch_id || "");
-        if (nextId) {
-          window.location.href = `/history?batch_id=${encodeURIComponent(nextId)}`;
-          return;
-        }
-        stopPolling();
-        status = null;
-        render2();
-        void poll();
-      } catch {
-      }
+      const writeText = (selector, text) => {
+        const element = host.querySelector(selector);
+        if (element.textContent !== text) element.textContent = text;
+      };
+      const supersededBy = status?.superseded_by || "";
+      const terminal = status && batchGroupTerminal(status) ? status : null;
+      const terminalText = supersededBy ? formatTranslation("batch.superseded", { batch_id: supersededBy }) : terminal ? batchTerminalText(terminal) : "";
+      const progressText = status ? batchProgressText(status) : translate("batch.loading");
+      writeText(".history-batch-progress-label", translate("history.batchBadge"));
+      writeText(".history-batch-progress-id", currentId);
+      writeText(".history-batch-progress-value", [progressText, terminalText].filter(Boolean).join(" \xB7 "));
+      writeText(".history-batch-progress-feedback", pending ? translate("batch.retrying") : feedback2);
+      const preview = host.querySelector("[data-history-batch-preview]");
+      preview.href = `/batch?batch_id=${encodeURIComponent(currentId)}`;
+      preview.textContent = translate("preview.title");
+      const replacement = host.querySelector("[data-history-batch-replacement]");
+      replacement.hidden = !supersededBy;
+      replacement.href = `/history?batch_id=${encodeURIComponent(supersededBy)}`;
+      replacement.textContent = translate("batch.viewReplacement");
+      const failed = host.querySelector("[data-history-batch-retry]");
+      const whole = host.querySelector("[data-history-batch-retry-group]");
+      failed.hidden = !terminal?.retryable_failed_tasks.length || Boolean(supersededBy);
+      whole.hidden = !terminal?.failed || Boolean(supersededBy);
+      failed.disabled = whole.disabled = pending;
+      writeText("[data-history-batch-retry]", translate("batch.retryFailed"));
+      writeText("[data-history-batch-retry-group]", translate("batch.retryGroup"));
     }
     async function poll() {
-      const batchId = options.batchId();
-      if (!batchId || disposed) return;
+      const batchId = currentId;
+      if (!batchId || pollRequest) return;
+      const request = new AbortController();
+      pollRequest = request;
       try {
-        const response = await fetch(`/api/batch/${encodeURIComponent(batchId)}`);
-        if (response.status === 404) {
-          stopPolling();
-          return;
-        }
-        if (!response.ok) throw new Error(`batch status ${response.status}`);
-        status = await response.json();
-        render2();
-        if (batchGroupTerminal(status)) {
-          stopPolling();
-          options.onSettled?.();
-          return;
+        const response = await fetch(`/api/batch/${encodeURIComponent(batchId)}`, { signal: request.signal });
+        if (request.signal.aborted || response.status === 404) return;
+        if (response.ok) {
+          const next = await response.json();
+          if (request.signal.aborted) return;
+          status = next;
+          render2();
+          if (batchGroupTerminal(next)) {
+            options.onSettled?.();
+            return;
+          }
         }
       } catch {
+      } finally {
+        if (pollRequest === request) pollRequest = null;
       }
-      if (!disposed) {
-        timerId = window.setTimeout(() => void poll(), POLL_INTERVAL_MS);
+      if (!request.signal.aborted) {
+        timerId = window.setTimeout(() => {
+          timerId = null;
+          void poll();
+        }, POLL_INTERVAL_MS);
       }
     }
-    async function retryFailed(batchId) {
+    async function retry(action, trigger) {
+      if (pending) return;
+      const batchId = currentId;
+      const requestBanner = banner;
+      const isCurrent = () => requestBanner === banner;
+      pending = true;
+      feedback2 = "";
+      render2();
+      let navigating = false;
       try {
-        const response = await fetch(`/api/batch/${encodeURIComponent(batchId)}/retry-failed`, { method: "POST" });
-        if (!response.ok) throw new Error(`retry ${response.status}`);
-        stopPolling();
-        status = null;
-        render2();
-        void poll();
-      } catch {
+        const response = await fetch(`/api/batch/${encodeURIComponent(batchId)}/${action}`, { method: "POST" });
+        const data = await response.json().catch(() => null);
+        if (!isCurrent()) return;
+        if (!response.ok) {
+          const detail = typeof data?.detail === "string" ? data.detail : data?.detail?.message;
+          throw new Error(detail || `HTTP ${response.status}`);
+        }
+        if (action === "retry-batch") {
+          if (!data?.batch_id) throw new Error(translate("batch.retryRequestFailed"));
+          window.location.assign(`/history?batch_id=${encodeURIComponent(data.batch_id)}`);
+          navigating = true;
+        } else {
+          stopPolling();
+          await poll();
+        }
+      } catch (error) {
+        if (isCurrent()) {
+          const reason = error instanceof Error ? error.message : "";
+          feedback2 = [translate("batch.retryRequestFailed"), reason].filter(Boolean).join(" \xB7 ");
+        }
+      } finally {
+        if (isCurrent() && !navigating) {
+          pending = false;
+          render2();
+          if (!trigger.hidden && document.activeElement === document.body) trigger.focus({ preventScroll: true });
+        }
       }
     }
     return {
       sync() {
         const batchId = options.batchId();
-        if (!batchId) {
-          stopPolling();
-          status = null;
-          removeBanner();
-          return;
-        }
-        render2();
-        if (timerId === null && !(status && batchGroupTerminal(status))) {
+        if (batchId === currentId) return;
+        reset();
+        currentId = batchId;
+        if (batchId) {
+          render2();
           void poll();
         }
       },
       dispose() {
-        disposed = true;
-        stopPolling();
-        removeBanner();
+        reset();
+        currentId = "";
       }
     };
   }
@@ -23317,6 +23435,16 @@
     return isHistoryLightboxActive();
   }
 
+  // codex_image/webui/frontend/src/task-cancellation.ts
+  var USER_CANCELLATION_ERROR = "Task cancelled by user.";
+  function taskWasCancelled(task) {
+    const error = String(task?.error || task?.last_error || "").trim();
+    return Boolean(task?.cancelled_at || error === USER_CANCELLATION_ERROR);
+  }
+  function taskCancellationPending(task) {
+    return Boolean(task?.cancel_requested && !taskWasCancelled(task));
+  }
+
   // codex_image/webui/frontend/src/state-sync.ts
   var syncStates = /* @__PURE__ */ new WeakMap();
   function taskUpdateIsOlder(previous, incoming) {
@@ -23559,6 +23687,7 @@
       detailTask = task;
       els11.detail.dataset.historyDetailMode = "task";
       const taskId = String(task.task_id || deps.selection.snapshot().selectedTaskId || "");
+      const cancelled = taskWasCancelled(task);
       const urls = taskOutputRecords(task);
       const selectedCount = taskSelectedOutputIndexes(task).size;
       const images = historyDetailImagesHtml(taskId, urls, selectedCount);
@@ -23612,7 +23741,7 @@
     </div>
     <div class="history-detail-meta">
       <span>${escapeHtml3(formatDate(task.created_at || ""))}</span>
-      <span>${escapeHtml3(localizedTaskStatus(task.status || ""))}</span>
+      <span>${escapeHtml3(cancelled ? translate("queue.runningCancelled") : localizedTaskStatus(task.status || ""))}</span>
       <span>${escapeHtml3(task.params?.size || task.output_size || "")}</span>
       <span>${escapeHtml3(facetDisplayValue("prompt_mode", task.params?.prompt_fidelity || ""))}</span>
       <span>${escapeHtml3(facetDisplayValue("quality", task.params?.quality || task.quality || ""))}</span>
@@ -23630,7 +23759,7 @@
         <button class="ghost-button text-sm danger-button" type="button" data-history-delete-task="${escapeHtml3(taskId)}" ${deleteBlocked ? "disabled" : ""}>${escapeHtml3(confirmingDeleteTask ? translate("history.confirmDelete") : translate("taskContext.delete"))}</button>
       </div>
     </div>
-    ${["failed", "partial_failed"].includes(task.status) ? `<div class="history-recovery"><p>${escapeHtml3(taskRecoveryMessage(task))}</p><details><summary>${escapeHtml3(translate("ux.errorDetails"))}</summary><p>${escapeHtml3(String(task.error || task.last_error || ""))}</p></details><button type="button" class="ghost-button text-sm" data-history-reuse-task="${escapeHtml3(taskId)}">${escapeHtml3(translate("ux.openRecovery"))}</button></div>` : ""}
+    ${!cancelled && ["failed", "partial_failed"].includes(task.status) ? `<div class="history-recovery"><p>${escapeHtml3(taskRecoveryMessage(task))}</p><details><summary>${escapeHtml3(translate("ux.errorDetails"))}</summary><p>${escapeHtml3(String(task.error || task.last_error || ""))}</p></details><button type="button" class="ghost-button text-sm" data-history-reuse-task="${escapeHtml3(taskId)}">${escapeHtml3(translate("ux.openRecovery"))}</button></div>` : ""}
     <div class="history-detail-images${imageLayoutClass}">${images || `<div class="history-detail-empty">${escapeHtml3(translate("history.noPreview"))}</div>`}</div>
     ${inputReferences}
     ${referenceFiles}
@@ -27580,16 +27709,6 @@
   }
   function setUiClockTimerId(state6, timerId) {
     state6.uiClockTimerId = timerId;
-  }
-
-  // codex_image/webui/frontend/src/task-cancellation.ts
-  var USER_CANCELLATION_ERROR = "Task cancelled by user.";
-  function taskWasCancelled(task) {
-    const error = String(task?.error || task?.last_error || "").trim();
-    return Boolean(task?.cancelled_at || error === USER_CANCELLATION_ERROR);
-  }
-  function taskCancellationPending(task) {
-    return Boolean(task?.cancel_requested && !taskWasCancelled(task));
   }
 
   // codex_image/webui/frontend/src/runtime-feedback.ts
@@ -32639,7 +32758,6 @@
     confirmPopoverEl = document.createElement("div");
     confirmPopoverEl.className = "confirm-popover hidden";
     confirmPopoverEl.setAttribute("role", "dialog");
-    confirmPopoverEl.setAttribute("aria-label", translate("action.confirm"));
     document.body.appendChild(confirmPopoverEl);
     return confirmPopoverEl;
   }
@@ -32654,13 +32772,13 @@
     closeGalleryEditPopover();
     confirmPopoverState.anchor = anchor;
     confirmPopoverState.onConfirm = typeof options.onConfirm === "function" ? options.onConfirm : null;
-    const message = options.message ? `<p class="confirm-popover-message">${escapeHtml4(options.message)}</p>` : "";
-    const detail = options.detail ? `<div class="confirm-popover-detail">${escapeHtml4(options.detail)}</div>` : "";
+    const message = options.message ? `<p class="confirm-popover-message" id="confirmPopoverMessage">${escapeHtml4(options.message)}</p>` : "";
+    const detail = options.detail ? `<div class="confirm-popover-detail" id="confirmPopoverDetail">${escapeHtml4(options.detail)}</div>` : "";
     const confirmText = options.confirmText || translate("action.confirm");
     const cancelText = options.cancelText || translate("action.cancel");
     const confirmClass = options.danger === false ? "ghost-button text-sm confirm-popover-confirm" : "ghost-button text-sm danger-button confirm-popover-confirm";
     popover.innerHTML = `
-    <div class="confirm-popover-title">${escapeHtml4(options.title || translate("action.confirmQuestion"))}</div>
+    <div class="confirm-popover-title" id="confirmPopoverTitle">${escapeHtml4(options.title || translate("action.confirmQuestion"))}</div>
     ${message}
     ${detail}
     <div class="confirm-popover-actions">
@@ -32668,6 +32786,10 @@
       <button class="${confirmClass}" type="button" data-confirm-popover-confirm>${escapeHtml4(confirmText)}</button>
     </div>
   `;
+    popover.setAttribute("aria-labelledby", "confirmPopoverTitle");
+    const descriptionIds = [options.message && "confirmPopoverMessage", options.detail && "confirmPopoverDetail"].filter(Boolean);
+    if (descriptionIds.length) popover.setAttribute("aria-describedby", descriptionIds.join(" "));
+    else popover.removeAttribute("aria-describedby");
     popover.querySelector("[data-confirm-popover-cancel]")?.addEventListener("click", () => {
       closeConfirmPopover();
       if (typeof options.onCancel === "function") options.onCancel();

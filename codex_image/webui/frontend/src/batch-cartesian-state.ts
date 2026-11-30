@@ -5,6 +5,7 @@
 // task-list-state / notification-state pattern. Batch group progress is a
 // concern of the unified history page; this slice only keeps the lightweight
 // selection/submission state of the batch orchestration page.
+import { formatTranslation } from "./i18n";
 
 export interface BatchTaskEntry {
   task_id: string;
@@ -20,6 +21,7 @@ export interface BatchGroupStatus {
   completed: number;
   failed: number;
   running: number;
+  cancelled: number;
   queued: number;
   status: string;
   status_counts: Record<string, number>;
@@ -95,4 +97,19 @@ export function setBatchSubmitting(state: BatchCartesianStateSlice, submitting: 
 export function batchGroupTerminal(status: BatchGroupStatus | null): boolean {
   if (!status) return false;
   return status.running === 0 && status.queued === 0 && status.total > 0;
+}
+
+export function batchProgressText(status: BatchGroupStatus): string {
+  const { completed, failed, total } = status;
+  const progress = formatTranslation("batch.progress", { completed, failed, total });
+  return status.cancelled
+    ? `${progress} · ${formatTranslation("batch.cancelledCount", { count: status.cancelled })}`
+    : progress;
+}
+
+export function batchTerminalText(status: BatchGroupStatus): string {
+  const { failed, total } = status;
+  return failed
+    ? formatTranslation("batch.finishedWithFailures", { failed, total })
+    : formatTranslation("batch.finished", { total });
 }

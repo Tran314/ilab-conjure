@@ -7230,20 +7230,10 @@ select.themed-select-native {
   gap: 20px;
 }
 
-/* Dashboard structure mirrors the main page: results preview column on the
-   left, controls column (composer width) on the right. */
+/* Keep each column usable when the history sidebar is resized. */
 .batch-dashboard {
-  display: grid;
-  grid-template-columns: minmax(460px, 1fr) minmax(520px, 760px);
-  gap: 24px;
-  align-items: start;
+  min-width: 0;
   width: 100%;
-}
-
-@media (max-width: 1100px) {
-  .batch-dashboard {
-    grid-template-columns: 1fr;
-  }
 }
 
 .batch-col {
@@ -7263,10 +7253,55 @@ select.themed-select-native {
   overflow: hidden;
 }
 
-.batch-results-grid {
+.batch-results-panel .batch-results-grid {
   flex: 1;
   min-height: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  place-items: stretch;
   overflow-y: auto;
+}
+
+.batch-results-panel .batch-results-grid:has(> .preview-card:only-child) {
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.batch-results-grid[hidden],
+.history-batch-progress [hidden] {
+  display: none;
+}
+
+.batch-results-status {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.batch-result-preview,
+.batch-uploader-preview {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.batch-result-preview {
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+}
+
+.batch-results-grid .batch-result-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.batch-result-preview:focus-visible,
+.batch-uploader-preview:focus-visible {
+  outline: 2px solid var(--primary-strong);
+  outline-offset: -3px;
 }
 
 .batch-history-link[hidden] {
@@ -7309,15 +7344,50 @@ select.themed-select-native {
   flex: 0 1 auto;
 }
 
-.batch-panes {
+.batch-page .model-family-segments.segmented-indicator-host .model-family-segment.active {
+  color: var(--primary-strong);
+}
+
+.batch-controls-col .radio-group:not(#ratioGroup, .model-family-segments) {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.batch-controls-col .radio-group:not(#ratioGroup, .model-family-segments) > .radio-btn {
+  flex-shrink: 0;
+  padding-inline: 6px;
+}
+
+.batch-materials {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
-@media (max-width: 860px) {
-  .batch-panes {
-    grid-template-columns: 1fr;
+.batch-gallery-host:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+.batch-materials:has(.batch-gallery-host > :not([hidden])) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.batch-materials > .batch-panes {
+  grid-column: 1 / -1;
+}
+
+.batch-panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+
+@container (max-width: 550px) {
+  .batch-materials > :is(.batch-gallery-host, .batch-compose) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -7363,8 +7433,8 @@ select.themed-select-native {
 
 .image-uploader-workspace {
   --image-input-main-height: 150px;
-  --image-upload-source-compact-width: 118px;
-  --image-input-thumb-size: 116px;
+  --image-upload-source-compact-width: 64px;
+  --image-input-thumb-size: 96px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -7373,6 +7443,22 @@ select.themed-select-native {
 
 .image-uploader-main {
   height: var(--image-input-main-height);
+}
+
+.batch-uploader .image-thumb-list {
+  scrollbar-width: auto;
+}
+
+.batch-uploader .image-thumb-list::-webkit-scrollbar {
+  display: block;
+}
+
+.batch-uploader .thumb img {
+  object-fit: contain;
+}
+
+.batch-uploader .thumb-badge {
+  pointer-events: none;
 }
 
 .image-uploader-actions {
@@ -7385,13 +7471,19 @@ select.themed-select-native {
   min-height: 32px;
 }
 
-/* Per-instance gallery drawer: the shared resource-sheet visual language
-   (right-side sheet over a backdrop, same as the main page gallery drawer). */
 .image-uploader-drawer {
-  width: min(560px, calc(100vw - 24px));
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.image-uploader-drawer[hidden] {
+  display: none;
 }
 
 .image-uploader-drawer-heading {
@@ -7408,6 +7500,7 @@ select.themed-select-native {
   overflow-y: auto;
   padding: 2px;
   min-height: 0;
+  max-height: 300px;
 }
 
 .image-uploader-drawer-card {
@@ -7432,6 +7525,7 @@ select.themed-select-native {
 }
 
 .image-uploader-drawer-card-name {
+  max-width: 100%;
   font-size: 11px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -7574,27 +7668,76 @@ select.themed-select-native {
 }
 
 .batch-shell .batch-dashboard {
+  container: batch-dashboard / inline-size;
   flex: 1;
   min-width: 0;
   padding-left: 24px;
 }
 
-/* Reorder the dashboard columns: controls (composer) center, results right. */
-.batch-dashboard .batch-controls-col {
-  order: 1;
+.batch-dashboard-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
 }
 
-.batch-dashboard .batch-results-col {
-  order: 2;
+@container batch-dashboard (max-width: 950px) {
+  .batch-dashboard-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
   .batch-shell {
     flex-direction: column;
+    gap: 20px;
   }
 
   .batch-shell .batch-dashboard {
     padding-left: 0;
+  }
+
+  .batch-page .batch-shell .batch-sidebar {
+    display: flex;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    flex: 0 0 auto;
+    align-items: stretch;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .batch-sidebar .sidebar-search,
+  .batch-sidebar .task-history-shell,
+  .batch-sidebar .task-active-list:not(.hidden),
+  .batch-sidebar .task-history-library-slot {
+    display: flex;
+  }
+
+  .batch-sidebar .task-history-shell {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .batch-sidebar .batch-toolbar:not(.hidden),
+  .batch-sidebar .sidebar-content {
+    display: block;
+  }
+
+  .batch-sidebar .sidebar-header {
+    padding-block: 8px;
+  }
+
+  .batch-sidebar :is(.sidebar-content, .task-active-list) {
+    max-height: 240px;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 550px) {
+  .batch-main {
+    padding-inline: 12px;
   }
 }
 

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -338,6 +341,93 @@ class BatchGenerationTests(unittest.TestCase):
             status = client.get(f"/api/batch/{batch_id}")
             self.assertEqual(status.status_code, 200)
             self.assertEqual(status.json()["superseded_by"], new_batch_id)
+
+    def test_concurrent_mixed_batch_retries_keep_one_replacement_per_original(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            (gallery_id,) = self._seed_assets(app, 1)
+            encoded = base64.b64encode(_png_bytes(8)).decode()
+            upload = {"kind": "upload", "data_url": f"data:image/png;base64,{encoded}", "name": "style.png"}
+            client = TestClient(app)
+            submitted = self._submit(
+                client, [], [gallery_id],
+                reference_images=[upload, {**upload, "name": "duplicate.png"}, {"kind": "gallery", "id": gallery_id}],
+            )
+            self.assertEqual(submitted.status_code, 200, submitted.text)
+            original = submitted.json()
+            self.assertEqual(original["total"], 2)
+            original_ids = [task["task_id"] for task in original["tasks"]]
+            app.state.storage.mutate_metadata(original_ids[0], lambda task: task.update(status="completed"))
+            app.state.storage.mutate_metadata(original_ids[1], lambda task: task.update(status="failed"))
+            app.state.queue_storage.write_state({"waiting": [], "running": {}})
+            retry_url = f"/api/batch/{original['batch_id']}/retry-batch"
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                replies = list(pool.map(client.post, [retry_url] * 4))
+            self.assertEqual([reply.status_code for reply in replies], [200] * 4)
+            replacement_ids = {reply.json()["batch_id"] for reply in replies}
+            self.assertEqual(len(replacement_ids), 1)
+            replacement_id = replacement_ids.pop()
+            replacement = client.get(f"/api/batch/{replacement_id}").json()
+            self.assertEqual(replacement["total"], 2)
+            replacement_tasks = [task["task_id"] for task in replacement["tasks"]]
+            self.assertEqual(app.state.queue_storage.read_state()["waiting"], replacement_tasks)
+            for old_task, new_id in zip(original["tasks"], replacement_tasks, strict=True):
+                new_task = client.get(f"/api/tasks/{new_id}").json()["task"]
+                self.assertEqual(new_task["reference_image_order"], old_task["reference_image_order"])
+                app.state.storage.mutate_metadata(new_id, lambda task: task.update(status="failed"))
+                app.state.storage.mutate_metadata(old_task["task_id"], lambda task: task.pop("batch_superseded_by", None))
+            app.state.queue_storage.write_state({"waiting": [], "running": {}})
+            repeated = client.post(retry_url).json()
+            self.assertEqual(repeated["batch_id"], replacement_id, "reverse lineage survives a missing forward link")
+            next_retry = client.post(f"/api/batch/{replacement_id}/retry-batch")
+            self.assertEqual(next_retry.status_code, 200, next_retry.text)
+            self.assertNotIn(next_retry.json()["batch_id"], {original["batch_id"], replacement_id})
+            self.assertEqual(next_retry.json()["replaces_batch_id"], replacement_id)
+            self.assertEqual(client.post(retry_url).json()["batch_id"], replacement_id)
+
+    def test_batch_submission_error_does_not_queue_a_subset(self) -> None:
+        from codex_image.webui.routes import batch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 3)
+            client = TestClient(app, raise_server_exceptions=False)
+            persist = batch.persist_generation_submission
+            calls = 0
+
+            def fail_second(*args, **kwargs):
+                nonlocal calls
+                calls += 1
+                if calls == 2:
+                    raise OSError("fixture metadata write failed")
+                return persist(*args, **kwargs)
+
+            with patch.object(batch, "persist_generation_submission", side_effect=fail_second):
+                failed = self._submit(client, ids[:2], ids[2:])
+            self.assertEqual(failed.status_code, 500)
+            self.assertEqual(app.state.queue_storage.read_state()["waiting"], [])
+            self.assertIsNone(client.get("/api/batch").json())
+            recovered = self._submit(client, ids[:2], ids[2:])
+            self.assertEqual(recovered.status_code, 200, recovered.text)
+            self.assertEqual(recovered.json()["total"], 2)
+
+    def test_retry_failed_excludes_user_cancellations(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 3)
+            client = TestClient(app)
+            original = self._submit(client, ids[:2], ids[2:]).json()
+            cancelled, failed = [task["task_id"] for task in original["tasks"]]
+            response = client.post("/api/queue/cancel-batch", json={"task_ids": [cancelled]})
+            self.assertEqual(response.status_code, 200, response.text)
+            app.state.storage.mutate_metadata(failed, lambda task: task.update(status="failed", error="fixture failure"))
+            app.state.queue_storage.remove_waiting(failed)
+            path = f"/api/batch/{original['batch_id']}"
+            status = client.get(path).json()
+            self.assertEqual(status["status_counts"], {"cancelled": 1, "failed": 1})
+            self.assertEqual(status["cancelled"], 1)
+            self.assertEqual(status["failed"], 1)
+            self.assertEqual(client.post(f"{path}/retry-failed").json()["retried_task_ids"], [failed])
 
     def test_batch_retry_batch_404_on_unknown_batch(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

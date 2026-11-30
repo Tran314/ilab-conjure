@@ -18,7 +18,8 @@ _HISTORY_SELECT_SQL = (
     "terminal_at, status, mode, size, quality, prompt_mode, "
     "ratio, orientation, backend, provider, archived_at, "
     "generated_count, failed_count, total_count, thumbnail_url, "
-    "prompt_preview, batch_id, batch_index, batch_size from task_index"
+    "prompt_preview, batch_id, batch_index, batch_size, "
+    "json_extract(summary_json, '$.cancelled_at') as cancelled_at from task_index"
 )
 
 
@@ -646,6 +647,7 @@ def _history_row_response(row: sqlite3.Row) -> dict[str, Any]:
         "completed_at": str(row["completed_at"]),
         "terminal_at": str(row["terminal_at"]),
         "status": str(row["status"]),
+        "cancelled_at": str(row["cancelled_at"] or ""),
         "mode": str(row["mode"]),
         "size": str(row["size"]),
         "quality": str(row["quality"]),

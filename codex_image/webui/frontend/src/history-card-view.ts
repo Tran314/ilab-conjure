@@ -16,7 +16,7 @@ export function historyTaskCardHtml(task: HistoryTask, selection: { selectedTask
     : "";
   const counts = `${task.generated_count || 0}/${task.total_count || 0}`;
   const batchBadge = task.batch_id
-    ? `<span class="history-batch-badge" data-history-batch-id="${escapeHtml(task.batch_id)}" title="${escapeHtml(formatTranslation("history.batchBadgeTitle", { batch: task.batch_id }))}">${escapeHtml(translate("history.batchBadge"))}${task.batch_size ? ` ${task.batch_index}/${task.batch_size}` : ""}</span>`
+    ? `<span class="history-batch-badge" data-history-batch-id="${escapeHtml(task.batch_id)}" title="${escapeHtml(formatTranslation("history.batchBadgeTitle", { batch: task.batch_id }))}">${escapeHtml(translate("history.batchBadge"))}${task.batch_size && Number.isInteger(task.batch_index) ? ` ${task.batch_index + 1}/${task.batch_size}` : ""}</span>`
     : "";
   const selected = selection.selectedTaskIds.has(task.task_id)
     || selection.selectedTaskId === task.task_id;
@@ -41,7 +41,7 @@ export function historyTaskCardHtml(task: HistoryTask, selection: { selectedTask
   );
   const metaItems = [
     { kind: "date", value: formatDate(task.created_at) },
-    { kind: "status", value: task.status },
+    { kind: "status", value: task.cancelled_at ? translate("queue.runningCancelled") : task.status },
     { kind: "size", value: formatHistorySizeLabel(task.size && task.size !== "auto" ? task.size : task.ratio || "") },
     { kind: "prompt-mode", value: promptMode },
     { kind: "quality", value: quality },

@@ -891,6 +891,7 @@ def write_queued_metadata(
     prompt_constraints: list[str] | None = None,
     requested_backend: str | None = None,
     max_attempts: int = 2,
+    submission_metadata: dict[str, Any] | None = None,
 ) -> TaskMetadata:
     file_references = _reference_files_for_metadata(reference_files)
     metadata = TaskMetadata({
@@ -938,6 +939,8 @@ def write_queued_metadata(
     apply_api_images_concurrency_metadata(metadata, params)
     if prompt_constraints:
         metadata["prompt_constraints"] = list(prompt_constraints)
+    if submission_metadata:
+        metadata.update(submission_metadata)
     storage.write_metadata(task_id, metadata)
     return metadata
 

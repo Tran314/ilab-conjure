@@ -11,8 +11,8 @@
 // upload/gallery controls.
 import { formatTranslation, translate, LOCALE_CHANGE_EVENT } from "./i18n";
 import { uploadThumbnailUrl } from "./upload-thumbnails";
+import { sha256Hex } from "./sha256";
 import { escapeHtml } from "./webui-utils";
-import { getLegacyBridge } from "./state";
 
 export interface ImageUploaderSource {
   kind: "upload" | "gallery" | "asset";
@@ -30,6 +30,9 @@ export interface ImageUploaderSource {
 
 export interface CreateImageUploaderOptions {
   root: HTMLElement;
+  drawerHost: HTMLElement;
+  onDrawerOpen?: () => void;
+  onUploadPending?: (pending: boolean) => void;
   // Gallery item source — the shared `/api/gallery` state (`state.galleryItems`).
   galleryItems: () => any[];
   categoryLabel: (categoryId: string) => string;
@@ -40,11 +43,6 @@ export interface CreateImageUploaderOptions {
   categories?: () => Array<{ id: string; name: string }>;
   // Cap on selectable images (batch cartesian side limits: 10 per side).
   maxImages?: number;
-  // Inject externally produced sources (e.g. a recent-asset dock): appended
-  // with gallery/asset id dedupe under the same per-side cap as the built-in
-  // pickers. Optional; the batch page wires the history image picker into
-  // the style side through this.
-  onAddSources?: (incoming: ImageUploaderSource[]) => void;
   // Optional drawer customization: keeps this component generic while pages
   // add entries such as the batch template side's whole-category selection.
   // Receives the rendered drawer elements plus the current category context.
@@ -52,10 +50,10 @@ export interface CreateImageUploaderOptions {
 }
 
 export interface ImageUploaderHandle {
-  sources(): ImageUploaderSource[];
-  render(): void;
+  clear(): void;
+  closeDrawer(restoreFocus?: boolean): void;
   refreshGallery(): void;
-  destroy(): void;
+  addFiles(files: Iterable<File> | ArrayLike<File>): Promise<number>;
   // Batch-only extensions: external additions (recent assets) and the
   // whole-category convenience pick reusing the same dedupe/cap pipeline.
   addSources(incoming: ImageUploaderSource[]): void;
@@ -69,10 +67,9 @@ export interface UploaderDrawerContext {
 
 export interface UploaderDrawerElements {
   drawer: HTMLElement;
-  drawerBackdrop: HTMLElement;
   drawerTabs: HTMLElement;
   drawerGrid: HTMLElement;
-  drawerGroupButton?: HTMLButtonElement;
+  drawerGroupButton: HTMLButtonElement | undefined;
 }
 
 const svgUse = (icon: string) =>
@@ -113,9 +110,10 @@ export function uploaderAssetSource(item: Record<string, unknown>): ImageUploade
   };
 }
 
-function uploaderUploadSource(file: File): ImageUploaderSource {
+function uploaderUploadSource(file: File, id: string): ImageUploaderSource {
   return {
     kind: "upload",
+    id,
     file,
     originalFile: file,
     name: file.name,
@@ -142,7 +140,11 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
   let sources: ImageUploaderSource[] = [];
   let drawerOpen = false;
   let activeCategory = "";
-  let destroyed = false;
+  let pendingUploads = 0;
+  let uploadEpoch = 0;
+  let categoryMarkup = "";
+  let galleryMarkup = "";
+  const drawerId = `${root.id}Gallery`;
 
   const setStatus = (message: string, type?: string) => {
     options.onStatus?.(message, type);
@@ -171,7 +173,7 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
         </div>
       </div>
       <div class="image-input-actions image-uploader-actions">
-        <button class="ghost-button icon-text-button text-sm" type="button" data-uploader-gallery>
+        <button class="ghost-button icon-text-button text-sm" type="button" data-uploader-gallery aria-controls="${drawerId}" aria-expanded="false">
           <span class="button-icon">${svgUse("gallery")}</span>
           <span data-i18n="gallery.quick">${escapeHtml(translate("gallery.quick"))}</span>
         </button>
@@ -181,11 +183,9 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
         </button>
       </div>
     </div>
-    <div class="resource-sheet-backdrop hidden" data-uploader-drawer-backdrop></div>
-    <div class="resource-sheet image-uploader-drawer gallery-drawer-sheet" role="dialog" aria-modal="true" aria-hidden="true" data-uploader-drawer
-      aria-label="${escapeHtml(translate("gallery.title"))}" data-i18n-attr="aria-label:gallery.title">
+    <section id="${drawerId}" class="image-uploader-drawer" aria-labelledby="${drawerId}Title" data-uploader-drawer hidden>
       <div class="resource-sheet-heading image-uploader-drawer-heading">
-        <strong data-i18n="gallery.title">${escapeHtml(translate("gallery.title"))}</strong>
+        <strong id="${drawerId}Title"></strong>
         <button class="ghost-button drawer-close-button" type="button" data-uploader-drawer-close
           aria-label="${escapeHtml(translate("close.gallery"))}" title="${escapeHtml(translate("action.close"))}"
           data-i18n-attr="aria-label:close.gallery;title:action.close">
@@ -195,7 +195,7 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
       <div class="gallery-drawer-category-tabs" data-uploader-drawer-tabs></div>
       <div class="image-uploader-drawer-grid" data-uploader-drawer-grid></div>
       <div class="image-uploader-drawer-footer" data-uploader-drawer-footer hidden></div>
-    </div>
+    </section>
   `;
 
   const grid = root.querySelector<HTMLElement>("[data-uploader-grid]")!;
@@ -203,13 +203,23 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
   const input = root.querySelector<HTMLInputElement>("[data-uploader-input]")!;
   const thumbItems = root.querySelector<HTMLElement>("[data-uploader-thumb-items]")!;
   const drawer = root.querySelector<HTMLElement>("[data-uploader-drawer]")!;
-  const drawerBackdrop = root.querySelector<HTMLElement>("[data-uploader-drawer-backdrop]")!;
+  const galleryTrigger = root.querySelector<HTMLButtonElement>("[data-uploader-gallery]")!;
+  const drawerTitle = drawer.querySelector<HTMLElement>("strong")!;
+  const drawerClose = drawer.querySelector<HTMLButtonElement>("[data-uploader-drawer-close]")!;
   const drawerTabs = root.querySelector<HTMLElement>("[data-uploader-drawer-tabs]")!;
   const drawerGrid = root.querySelector<HTMLElement>("[data-uploader-drawer-grid]")!;
 
   const drawerFooter = root.querySelector<HTMLElement>("[data-uploader-drawer-footer]")!;
+  options.drawerHost.append(drawer);
 
-  let drawerGroupButton: HTMLButtonElement | null = null;
+  let drawerGroupButton: HTMLButtonElement | undefined;
+  if (options.drawerEnhancer) {
+    drawerGroupButton = document.createElement("button");
+    drawerGroupButton.type = "button";
+    drawerGroupButton.className = "ghost-button text-sm image-uploader-drawer-group-button";
+    drawerFooter.append(drawerGroupButton);
+    drawerFooter.hidden = false;
+  }
 
   const notifyChange = () => {
     render();
@@ -244,23 +254,50 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
     }
   }
 
-  function addFiles(files: Iterable<File> | ArrayLike<File>, options_: { successMessage?: (count: number) => string } = {}): boolean {
-    const imageFiles = Array.from(files || []).filter(isImageFile) as File[];
-    if (!imageFiles.length) return false;
-    const room = Math.max(0, maxImages - sources.length);
-    const accepted = imageFiles.slice(0, room);
-    if (!accepted.length) {
-      setStatus(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
-      return false;
+  async function addFiles(
+    files: Iterable<File> | ArrayLike<File>,
+    options_: { successMessage?: (count: number) => string } = {},
+  ): Promise<number> {
+    const imageFiles = Array.from(files).filter(isImageFile);
+    if (!imageFiles.length) return 0;
+    const epoch = uploadEpoch;
+    pendingUploads += 1;
+    if (pendingUploads === 1) options.onUploadPending?.(true);
+    let added = 0;
+    let duplicates = false;
+    let full = false;
+    try {
+      for (const file of imageFiles) {
+        const id = await sha256Hex(await file.arrayBuffer());
+        if (epoch !== uploadEpoch) return 0;
+        if (sources.some((source) => source.id === id)) {
+          duplicates = true;
+          continue;
+        }
+        if (sources.length >= maxImages) {
+          full = true;
+          break;
+        }
+        sources.push(uploaderUploadSource(file, id));
+        added += 1;
+      }
+      if (full) {
+        setStatus(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
+      } else if (added || duplicates) {
+        const feedback = [
+          added && options_.successMessage?.(added),
+          duplicates && translate("referenceCollector.alreadyStaged"),
+        ].filter(Boolean).join(" · ");
+        if (feedback) setStatus(feedback, "ok");
+      }
+    } catch {
+      if (epoch === uploadEpoch) setStatus(translate("referenceCollector.addFailed"), "error");
+    } finally {
+      if (added && epoch === uploadEpoch) notifyChange();
+      pendingUploads -= 1;
+      if (!pendingUploads) options.onUploadPending?.(false);
     }
-    sources.push(...accepted.map(uploaderUploadSource));
-    if (accepted.length < imageFiles.length) {
-      setStatus(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
-    } else if (options_.successMessage) {
-      setStatus(options_.successMessage(accepted.length), "ok");
-    }
-    notifyChange();
-    return true;
+    return added;
   }
 
   function toggleGalleryItem(item: any): void {
@@ -268,6 +305,7 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
     if (existingIndex >= 0) {
       sources.splice(existingIndex, 1);
       notifyChange();
+      setStatus(formatTranslation("batch.galleryDeselected", { name: item.name }), "ok");
       return;
     }
     if (sources.length >= maxImages) {
@@ -276,6 +314,7 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
     }
     sources.push(uploaderGallerySource(item, options.categoryLabel));
     notifyChange();
+    setStatus(formatTranslation("batch.gallerySelected", { name: item.name }), "ok");
   }
 
   // External additions (recent-asset dock, whole-category picks): dedupe by
@@ -296,7 +335,10 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
       if (id) existingIds.add(id);
       appended += 1;
     }
-    if (!appended && !skippedLimit) return;
+    if (!appended && !skippedLimit) {
+      setStatus(translate("referenceCollector.alreadyStaged"), "ok");
+      return;
+    }
     if (skippedLimit) {
       setStatus(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
     }
@@ -323,13 +365,13 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
   }
 
   function clearAll(): void {
+    uploadEpoch += 1;
     sources.forEach(revokeUploadPreview);
     sources = [];
     notifyChange();
   }
 
   function render(): void {
-    if (destroyed) return;
     const hasInputs = Boolean(sources.length);
     grid.classList.toggle("has-inputs", hasInputs);
     thumbItems.innerHTML = "";
@@ -360,7 +402,17 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
       } else if (source.previewUrl) {
         image.src = source.previewUrl;
       }
-      image.alt = source.name || translate("inputSource.uploadFallback");
+      image.alt = "";
+      const preview = document.createElement("button");
+      preview.type = "button";
+      preview.className = "batch-uploader-preview";
+      preview.setAttribute("aria-label", `${translate("history.openPreview")} · ${source.name}`);
+      const originalUrl = source.image_url || source.previewUrl;
+      preview.disabled = !originalUrl || Boolean(source.missing);
+      preview.addEventListener("click", () => {
+        if (originalUrl) window.openLightbox?.(originalUrl);
+      });
+      preview.append(image);
       wrapper.title = source.name || "";
       const badge = document.createElement("span");
       badge.className = "thumb-badge";
@@ -372,94 +424,102 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "thumb-remove";
-      remove.setAttribute("aria-label", translate("imageInput.removeImage"));
+      remove.setAttribute("aria-label", `${translate("imageInput.removeImage")} · ${source.name}`);
       remove.title = translate("imageInput.removeImage");
       remove.innerHTML = `<span class="thumb-remove-icon" aria-hidden="true">${svgUse("close")}</span>`;
       remove.addEventListener("click", (event) => {
         event.stopPropagation();
         removeAt(index);
+        const buttons = thumbItems.querySelectorAll<HTMLButtonElement>(".thumb-remove");
+        (buttons[Math.min(index, buttons.length - 1)] || dropzone).focus();
       });
-      wrapper.append(image, badge, remove);
+      wrapper.append(preview, badge, remove);
       thumbItems.append(wrapper);
     });
     if (drawerOpen) renderDrawer();
   }
 
   function renderDrawer(): void {
+    drawerTitle.textContent = `${translate("gallery.title")} · ${root.getAttribute("aria-label") || ""}`;
     const cats = categories();
-    if (!activeCategory || !cats.some((category) => category.id === activeCategory)) {
-      activeCategory = cats[0]?.id || "";
-    }
-    drawerTabs.innerHTML = cats.map((category) => `
-      <button class="quick-gallery-category${category.id === activeCategory ? " active" : ""}" type="button"
-        data-uploader-category="${escapeHtml(category.id)}">${escapeHtml(category.name)}</button>
+    if (!cats.some((category) => category.id === activeCategory)) activeCategory = cats[0]?.id || "";
+
+    const tabs = cats.map((category) => `
+      <button class="quick-gallery-category" type="button" data-uploader-category="${escapeHtml(category.id)}">${escapeHtml(category.name)}</button>
     `).join("");
-    drawerTabs.querySelectorAll<HTMLElement>("[data-uploader-category]").forEach((button) => {
-      button.addEventListener("click", () => {
-        activeCategory = button.dataset.uploaderCategory || "";
-        renderDrawer();
-      });
-    });
-
-    // Drawer customization hook (e.g. the batch template pane's whole-category
-    // group-select button): the enhancer mounts controls into the footer and
-    // may replace the shared group button for its own wiring.
-    drawerFooter.innerHTML = "";
-    drawerFooter.hidden = !options.drawerEnhancer;
-    drawerGroupButton = null;
-    if (options.drawerEnhancer) {
-      drawerGroupButton = document.createElement("button");
-      drawerGroupButton.type = "button";
-      drawerGroupButton.className = "ghost-button text-sm image-uploader-drawer-group-button";
-      drawerFooter.appendChild(drawerGroupButton);
-      options.drawerEnhancer(
-        { drawer, drawerBackdrop, drawerTabs, drawerGrid, drawerGroupButton },
-        { categories: cats, activeCategory },
-      );
+    if (tabs !== categoryMarkup) {
+      const restoreFocus = drawerTabs.contains(document.activeElement);
+      drawerTabs.innerHTML = tabs;
+      categoryMarkup = tabs;
+      if (restoreFocus) {
+        const active = [...drawerTabs.querySelectorAll<HTMLButtonElement>("[data-uploader-category]")]
+          .find((button) => button.dataset.uploaderCategory === activeCategory);
+        (active || drawerClose).focus({ preventScroll: true });
+      }
+    }
+    for (const button of drawerTabs.querySelectorAll<HTMLButtonElement>("[data-uploader-category]")) {
+      const selected = button.dataset.uploaderCategory === activeCategory;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", String(selected));
     }
 
-
+    options.drawerEnhancer?.({ drawer, drawerTabs, drawerGrid, drawerGroupButton }, { categories: cats, activeCategory });
     const items = itemsInCategory(activeCategory);
-    if (!items.length) {
-      drawerGrid.innerHTML = `<div class="image-uploader-drawer-empty">${escapeHtml(formatTranslation("quickGallery.empty", { category: options.categoryLabel(activeCategory) || activeCategory }))}</div>`;
-      return;
-    }
-    drawerGrid.innerHTML = items.map((item) => `
-      <button type="button" class="image-uploader-drawer-card${isSelectedGalleryId(item.id) ? " selected" : ""}" data-uploader-item="${escapeHtml(item.id)}">
-        <img src="${escapeHtml(item.image_url || "")}" alt="${escapeHtml(item.name || "")}" loading="lazy" />
+    const cards = items.length ? items.map((item) => `
+      <button type="button" class="image-uploader-drawer-card" data-uploader-item="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.name || "")}">
+        <img src="${escapeHtml(item.image_url || "")}" alt="" loading="lazy" />
         <span class="image-uploader-drawer-card-name">${escapeHtml(item.name || "")}</span>
       </button>
-    `).join("");
-    drawerGrid.querySelectorAll<HTMLElement>("[data-uploader-item]").forEach((card) => {
-      card.addEventListener("click", () => {
-        const item = galleryItems().find((candidate) => candidate.id === card.dataset.uploaderItem);
-        if (!item) return;
-        toggleGalleryItem(item);
-        card.classList.toggle("selected", isSelectedGalleryId(item.id));
-      });
-    });
+    `).join("") : `<div class="image-uploader-drawer-empty">${escapeHtml(formatTranslation("quickGallery.empty", { category: options.categoryLabel(activeCategory) || activeCategory }))}</div>`;
+    const focused = drawerGrid.contains(document.activeElement) ? document.activeElement as HTMLButtonElement : null;
+    if (cards !== galleryMarkup) {
+      drawerGrid.innerHTML = cards;
+      drawerGrid.scrollTop = 0;
+      galleryMarkup = cards;
+    }
+    let focusTarget: HTMLButtonElement | undefined;
+    for (const card of drawerGrid.querySelectorAll<HTMLButtonElement>("[data-uploader-item]")) {
+      const selected = isSelectedGalleryId(card.dataset.uploaderItem || "");
+      card.classList.toggle("selected", selected);
+      if (card.getAttribute("aria-pressed") !== String(selected)) card.setAttribute("aria-pressed", String(selected));
+      if (focused?.dataset.uploaderItem === card.dataset.uploaderItem) focusTarget = card;
+    }
+    if (focused && !focused.isConnected) (focusTarget || drawerClose).focus({ preventScroll: true });
   }
-
 
   function openDrawer(): void {
+    options.onDrawerOpen?.();
     drawerOpen = true;
     renderDrawer();
-    drawer.classList.add("open");
-    drawer.setAttribute("aria-hidden", "false");
-    drawerBackdrop.classList.remove("hidden");
+    drawer.hidden = false;
+    galleryTrigger.setAttribute("aria-expanded", "true");
+    drawerClose.focus();
   }
 
-  function closeDrawer(): void {
+  function closeDrawer(restoreFocus = true): void {
     if (!drawerOpen) return;
     drawerOpen = false;
-    drawer.classList.remove("open");
-    drawer.setAttribute("aria-hidden", "true");
-    drawerBackdrop.classList.add("hidden");
+    drawer.hidden = true;
+    galleryTrigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus) galleryTrigger.focus();
   }
+
+  drawerTabs.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest<HTMLElement>("[data-uploader-category]");
+    if (!button) return;
+    activeCategory = button.dataset.uploaderCategory || "";
+    renderDrawer();
+  });
+  drawerGrid.addEventListener("click", (event) => {
+    const card = (event.target as Element).closest<HTMLElement>("[data-uploader-item]");
+    if (!card) return;
+    const item = galleryItems().find((candidate) => candidate.id === card.dataset.uploaderItem);
+    if (item) toggleGalleryItem(item);
+  });
 
   // --- Event wiring: click / keyboard / drag-drop / paste ---
   input.addEventListener("change", () => {
-    addFiles(input.files || [], {
+    void addFiles(input.files || [], {
       successMessage: (count) => formatTranslation("inputSource.pastedCount", { count }),
     });
     input.value = "";
@@ -522,7 +582,7 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
       setStatus(translate("inputSource.dropImagesOnly"), "error");
       return;
     }
-    addFiles(files, {
+    void addFiles(files, {
       successMessage: (count) => formatTranslation("inputSource.droppedCount", { count }),
     });
   });
@@ -547,22 +607,21 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
     const target = event.target as Node | null;
     if (!target || !root.contains(target)) return;
     event.preventDefault();
-    addFiles(files, {
+    void addFiles(files, {
       successMessage: (count) => formatTranslation("inputSource.pastedCount", { count }),
     });
   };
   document.addEventListener("paste", handlePaste);
 
   root.querySelector<HTMLElement>("[data-uploader-clear]")!.addEventListener("click", clearAll);
-  root.querySelector<HTMLElement>("[data-uploader-gallery]")!.addEventListener("click", () => {
+  galleryTrigger.addEventListener("click", () => {
     if (drawerOpen) closeDrawer(); else openDrawer();
   });
-  root.querySelector<HTMLElement>("[data-uploader-drawer-close]")!.addEventListener("click", closeDrawer);
-  drawerBackdrop.addEventListener("click", closeDrawer);
+  drawerClose.addEventListener("click", () => closeDrawer());
 
   const handleKeydown = (event: KeyboardEvent) => {
-    if (event.key === "Escape" && drawerOpen) {
-      event.stopPropagation();
+    if (event.key === "Escape" && drawerOpen && !event.defaultPrevented) {
+      event.preventDefault();
       closeDrawer();
     }
   };
@@ -574,21 +633,13 @@ export function createImageUploader(options: CreateImageUploaderOptions): ImageU
   render();
 
   return {
-    sources: () => sources.slice(),
-    render,
+    clear: clearAll,
+    closeDrawer,
+    addFiles,
     refreshGallery: () => {
       if (drawerOpen) renderDrawer();
     },
     addSources,
     addGalleryCategoryGroup,
-    destroy: () => {
-      destroyed = true;
-      sources.forEach(revokeUploadPreview);
-      sources = [];
-      document.removeEventListener("paste", handlePaste);
-      document.removeEventListener("keydown", handleKeydown);
-      document.removeEventListener(LOCALE_CHANGE_EVENT, relocalize);
-      root.innerHTML = "";
-    },
   };
 }

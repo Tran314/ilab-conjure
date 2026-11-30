@@ -39,6 +39,7 @@ class QueueStorageProtocol(Protocol):
     def write_state(self, state: QueueState) -> None: ...
 
     def enqueue(self, task_id: str) -> None: ...
+    def enqueue_many(self, task_ids: list[str]) -> None: ...
 
     def remove_waiting(self, task_id: str) -> None: ...
 
@@ -111,6 +112,9 @@ class LegacyJSONQueueMigrator:
         raise TypeError("LegacyJSONQueueMigrator is read-only; use SQLiteQueueStorage")
 
     def enqueue(self, task_id: str) -> None:
+        raise TypeError("LegacyJSONQueueMigrator is read-only; use SQLiteQueueStorage")
+
+    def enqueue_many(self, task_ids: list[str]) -> None:
         raise TypeError("LegacyJSONQueueMigrator is read-only; use SQLiteQueueStorage")
 
     def remove_waiting(self, task_id: str) -> None:
@@ -223,14 +227,19 @@ class SQLiteQueueStorage(StoreLockMixin):
             self._run_write_transaction(replace_state)
 
     def enqueue(self, task_id: str) -> None:
+        self.enqueue_many([task_id])
+
+    def enqueue_many(self, task_ids: list[str]) -> None:
         def append_waiting(connection: sqlite3.Connection) -> None:
-            connection.execute("delete from queue_waiting where task_id = ?", (task_id,))
+            connection.executemany(
+                "delete from queue_waiting where task_id = ?", ((task_id,) for task_id in task_ids),
+            )
             row = connection.execute(
                 "select coalesce(max(position), -1) + 1 from queue_waiting"
             ).fetchone()
-            connection.execute(
+            connection.executemany(
                 "insert into queue_waiting(task_id, position) values(?, ?)",
-                (task_id, int(row[0] if row else 0)),
+                ((task_id, position) for position, task_id in enumerate(task_ids, start=int(row[0]))),
             )
             self._touch(connection)
 

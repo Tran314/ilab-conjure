@@ -139,6 +139,12 @@
     "batch.finished": "Batch finished: {total} tasks",
     "batch.finishedWithFailures": "Batch finished with {failed}/{total} failures",
     "batch.retryGroup": "Retry whole batch",
+    "batch.retrying": "Retrying\u2026",
+    "batch.retryRequestFailed": "Could not retry the batch",
+    "batch.cancelledCount": "{count} cancelled",
+    "batch.resultsFailed": "Could not load batch preview",
+    "batch.gallerySelected": "Selected {name}",
+    "batch.galleryDeselected": "Deselected {name}",
     "batch.superseded": "Superseded by new batch {batch_id}",
     "batch.viewReplacement": "View new batch",
     "batch.viewInHistory": "View in history",
@@ -1602,6 +1608,12 @@
     "batch.finished": "Stapel abgeschlossen: {total} Aufgaben",
     "batch.finishedWithFailures": "Stapel abgeschlossen, {failed}/{total} fehlgeschlagen",
     "batch.retryGroup": "Gesamten Stapel wiederholen",
+    "batch.retrying": "Wiederholung wird gestartet\u2026",
+    "batch.retryRequestFailed": "Stapel konnte nicht erneut gestartet werden",
+    "batch.cancelledCount": "{count} abgebrochen",
+    "batch.resultsFailed": "Stapelvorschau konnte nicht geladen werden",
+    "batch.gallerySelected": "{name} ausgew\xE4hlt",
+    "batch.galleryDeselected": "Auswahl von {name} aufgehoben",
     "batch.superseded": "Durch neuen Stapel {batch_id} ersetzt",
     "batch.viewReplacement": "Neuen Stapel ansehen",
     "batch.viewInHistory": "Im Verlauf anzeigen",
@@ -3065,6 +3077,12 @@
     "batch.finished": "Lote completado: {total} tareas",
     "batch.finishedWithFailures": "Lote completado con {failed}/{total} fallidas",
     "batch.retryGroup": "Reintentar todo el lote",
+    "batch.retrying": "Reintentando\u2026",
+    "batch.retryRequestFailed": "No se pudo reintentar el lote",
+    "batch.cancelledCount": "{count} canceladas",
+    "batch.resultsFailed": "No se pudo cargar la vista previa del lote",
+    "batch.gallerySelected": "Se seleccion\xF3 {name}",
+    "batch.galleryDeselected": "Se deseleccion\xF3 {name}",
     "batch.superseded": "Reemplazado por el nuevo lote {batch_id}",
     "batch.viewReplacement": "Ver nuevo lote",
     "batch.viewInHistory": "Ver en el historial",
@@ -4528,6 +4546,12 @@
     "batch.finished": "Lot termin\xE9 : {total} t\xE2ches",
     "batch.finishedWithFailures": "Lot termin\xE9 avec {failed}/{total} \xE9checs",
     "batch.retryGroup": "R\xE9essayer tout le lot",
+    "batch.retrying": "Nouvelle tentative\u2026",
+    "batch.retryRequestFailed": "Impossible de relancer le lot",
+    "batch.cancelledCount": "{count} annul\xE9es",
+    "batch.resultsFailed": "Impossible de charger l\u2019aper\xE7u du lot",
+    "batch.gallerySelected": "{name} s\xE9lectionn\xE9e",
+    "batch.galleryDeselected": "{name} d\xE9s\xE9lectionn\xE9e",
     "batch.superseded": "Remplac\xE9 par le nouveau lot {batch_id}",
     "batch.viewReplacement": "Voir le nouveau lot",
     "batch.viewInHistory": "Voir dans l'historique",
@@ -5991,6 +6015,12 @@
     "batch.finished": "\u30D0\u30C3\u30C1\u5B8C\u4E86: {total} \u4EF6\u306E\u30BF\u30B9\u30AF",
     "batch.finishedWithFailures": "\u30D0\u30C3\u30C1\u5B8C\u4E86\u3001{failed}/{total} \u4EF6\u5931\u6557",
     "batch.retryGroup": "\u30D0\u30C3\u30C1\u5168\u4F53\u3092\u518D\u8A66\u884C",
+    "batch.retrying": "\u518D\u8A66\u884C\u3057\u3066\u3044\u307E\u3059\u2026",
+    "batch.retryRequestFailed": "\u30D0\u30C3\u30C1\u3092\u518D\u8A66\u884C\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F",
+    "batch.cancelledCount": "{count} \u4EF6\u30AD\u30E3\u30F3\u30BB\u30EB",
+    "batch.resultsFailed": "\u30D0\u30C3\u30C1\u306E\u30D7\u30EC\u30D3\u30E5\u30FC\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F",
+    "batch.gallerySelected": "{name} \u3092\u9078\u629E\u3057\u307E\u3057\u305F",
+    "batch.galleryDeselected": "{name} \u306E\u9078\u629E\u3092\u89E3\u9664\u3057\u307E\u3057\u305F",
     "batch.superseded": "\u65B0\u3057\u3044\u30D0\u30C3\u30C1 {batch_id} \u306B\u7F6E\u304D\u63DB\u3048\u6E08\u307F",
     "batch.viewReplacement": "\u65B0\u3057\u3044\u30D0\u30C3\u30C1\u3092\u8868\u793A",
     "batch.viewInHistory": "\u5C65\u6B74\u3067\u8868\u793A",
@@ -7454,6 +7484,12 @@
     "batch.finished": "\uBC30\uCE58 \uC644\uB8CC: {total}\uAC1C \uC791\uC5C5",
     "batch.finishedWithFailures": "\uBC30\uCE58 \uC644\uB8CC, {failed}/{total}\uAC1C \uC2E4\uD328",
     "batch.retryGroup": "\uC804\uCCB4 \uBC30\uCE58 \uC7AC\uC2DC\uB3C4",
+    "batch.retrying": "\uC7AC\uC2DC\uB3C4 \uC911\u2026",
+    "batch.retryRequestFailed": "\uBC30\uCE58\uB97C \uC7AC\uC2DC\uB3C4\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+    "batch.cancelledCount": "{count}\uAC1C \uCDE8\uC18C\uB428",
+    "batch.resultsFailed": "\uBC30\uCE58 \uBBF8\uB9AC\uBCF4\uAE30\uB97C \uBD88\uB7EC\uC62C \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+    "batch.gallerySelected": "{name} \uC120\uD0DD\uB428",
+    "batch.galleryDeselected": "{name} \uC120\uD0DD \uD574\uC81C\uB428",
     "batch.superseded": "\uC0C8 \uBC30\uCE58 {batch_id}(\uC73C)\uB85C \uB300\uCCB4\uB428",
     "batch.viewReplacement": "\uC0C8 \uBC30\uCE58 \uBCF4\uAE30",
     "batch.viewInHistory": "\uAE30\uB85D\uC5D0\uC11C \uBCF4\uAE30",
@@ -8917,6 +8953,12 @@
     "batch.finished": "Lote conclu\xEDdo: {total} tarefas",
     "batch.finishedWithFailures": "Lote conclu\xEDdo com {failed}/{total} falhas",
     "batch.retryGroup": "Repetir todo o lote",
+    "batch.retrying": "Tentando novamente\u2026",
+    "batch.retryRequestFailed": "N\xE3o foi poss\xEDvel repetir o lote",
+    "batch.cancelledCount": "{count} canceladas",
+    "batch.resultsFailed": "N\xE3o foi poss\xEDvel carregar a pr\xE9via do lote",
+    "batch.gallerySelected": "{name} selecionada",
+    "batch.galleryDeselected": "{name} desmarcada",
     "batch.superseded": "Substitu\xEDdo pelo novo lote {batch_id}",
     "batch.viewReplacement": "Ver novo lote",
     "batch.viewInHistory": "Ver no hist\xF3rico",
@@ -10380,6 +10422,12 @@
     "batch.finished": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D: {total} \u0437\u0430\u0434\u0430\u0447",
     "batch.finishedWithFailures": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D, \u043E\u0448\u0438\u0431\u043E\u043A: {failed}/{total}",
     "batch.retryGroup": "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0432\u0435\u0441\u044C \u043F\u0430\u043A\u0435\u0442",
+    "batch.retrying": "\u041F\u043E\u0432\u0442\u043E\u0440\u043D\u0430\u044F \u043F\u043E\u043F\u044B\u0442\u043A\u0430\u2026",
+    "batch.retryRequestFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u043F\u0430\u043A\u0435\u0442",
+    "batch.cancelledCount": "\u041E\u0442\u043C\u0435\u043D\u0435\u043D\u043E: {count}",
+    "batch.resultsFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u043F\u0430\u043A\u0435\u0442\u0430",
+    "batch.gallerySelected": "\u0412\u044B\u0431\u0440\u0430\u043D\u043E: {name}",
+    "batch.galleryDeselected": "\u0412\u044B\u0431\u043E\u0440 \u0441\u043D\u044F\u0442: {name}",
     "batch.superseded": "\u0417\u0430\u043C\u0435\u043D\u0451\u043D \u043D\u043E\u0432\u044B\u043C \u043F\u0430\u043A\u0435\u0442\u043E\u043C {batch_id}",
     "batch.viewReplacement": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u043F\u0430\u043A\u0435\u0442",
     "batch.viewInHistory": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0432 \u0438\u0441\u0442\u043E\u0440\u0438\u0438",
@@ -11843,6 +11891,12 @@
     "batch.finished": "Batch completato: {total} attivit\xE0",
     "batch.finishedWithFailures": "Batch completato con {failed}/{total} errori",
     "batch.retryGroup": "Riprova intero batch",
+    "batch.retrying": "Nuovo tentativo in corso\u2026",
+    "batch.retryRequestFailed": "Impossibile riprovare il batch",
+    "batch.cancelledCount": "{count} annullate",
+    "batch.resultsFailed": "Impossibile caricare l\u2019anteprima del batch",
+    "batch.gallerySelected": "{name} selezionata",
+    "batch.galleryDeselected": "{name} deselezionata",
     "batch.superseded": "Sostituito dal nuovo batch {batch_id}",
     "batch.viewReplacement": "Vedi nuovo batch",
     "batch.viewInHistory": "Vedi nella cronologia",
@@ -13306,6 +13360,12 @@
     "batch.finished": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923: {total} \u0915\u093E\u0930\u094D\u092F",
     "batch.finishedWithFailures": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923, {failed}/{total} \u0935\u093F\u092B\u0932",
     "batch.retryGroup": "\u092A\u0942\u0930\u093E \u092C\u0948\u091A \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902",
+    "batch.retrying": "\u092B\u093F\u0930 \u0938\u0947 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u093F\u092F\u093E \u091C\u093E \u0930\u0939\u093E \u0939\u0948\u2026",
+    "batch.retryRequestFailed": "\u092C\u0948\u091A \u092B\u093F\u0930 \u0938\u0947 \u0936\u0941\u0930\u0942 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E",
+    "batch.cancelledCount": "{count} \u0930\u0926\u094D\u0926",
+    "batch.resultsFailed": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0935\u093E\u0935\u0932\u094B\u0915\u0928 \u0932\u094B\u0921 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E",
+    "batch.gallerySelected": "{name} \u091A\u0941\u0928\u0940 \u0917\u0908",
+    "batch.galleryDeselected": "{name} \u0915\u093E \u091A\u092F\u0928 \u0939\u091F\u093E\u092F\u093E \u0917\u092F\u093E",
     "batch.superseded": "\u0928\u090F \u092C\u0948\u091A {batch_id} \u0926\u094D\u0935\u093E\u0930\u093E \u092A\u094D\u0930\u0924\u093F\u0938\u094D\u0925\u093E\u092A\u093F\u0924",
     "batch.viewReplacement": "\u0928\u092F\u093E \u092C\u0948\u091A \u0926\u0947\u0916\u0947\u0902",
     "batch.viewInHistory": "\u0907\u0924\u093F\u0939\u093E\u0938 \u092E\u0947\u0902 \u0926\u0947\u0916\u0947\u0902",
@@ -14769,6 +14829,12 @@
     "batch.finished": "Ho\xE0n t\u1EA5t l\xF4: {total} t\xE1c v\u1EE5",
     "batch.finishedWithFailures": "Ho\xE0n t\u1EA5t l\xF4, {failed}/{total} th\u1EA5t b\u1EA1i",
     "batch.retryGroup": "Th\u1EED l\u1EA1i to\xE0n b\u1ED9 l\xF4",
+    "batch.retrying": "\u0110ang th\u1EED l\u1EA1i\u2026",
+    "batch.retryRequestFailed": "Kh\xF4ng th\u1EC3 th\u1EED l\u1EA1i l\xF4",
+    "batch.cancelledCount": "\u0110\xE3 h\u1EE7y {count}",
+    "batch.resultsFailed": "Kh\xF4ng th\u1EC3 t\u1EA3i b\u1EA3n xem tr\u01B0\u1EDBc c\u1EE7a l\xF4",
+    "batch.gallerySelected": "\u0110\xE3 ch\u1ECDn {name}",
+    "batch.galleryDeselected": "\u0110\xE3 b\u1ECF ch\u1ECDn {name}",
     "batch.superseded": "\u0110\xE3 \u0111\u01B0\u1EE3c thay b\u1EB1ng l\xF4 m\u1EDBi {batch_id}",
     "batch.viewReplacement": "Xem l\xF4 m\u1EDBi",
     "batch.viewInHistory": "Xem trong l\u1ECBch s\u1EED",
@@ -16232,6 +16298,12 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u4E2A\u4EFB\u52A1",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u4E2A\u4EFB\u52A1\u5931\u8D25",
     "batch.retryGroup": "\u6574\u7EC4\u91CD\u8BD5",
+    "batch.retrying": "\u6B63\u5728\u91CD\u8BD5\u2026",
+    "batch.retryRequestFailed": "\u6279\u6B21\u91CD\u8BD5\u5931\u8D25",
+    "batch.cancelledCount": "\u5DF2\u53D6\u6D88 {count} \u4E2A",
+    "batch.resultsFailed": "\u65E0\u6CD5\u52A0\u8F7D\u6279\u6B21\u9884\u89C8",
+    "batch.gallerySelected": "\u5DF2\u9009\u4E2D {name}",
+    "batch.galleryDeselected": "\u5DF2\u53D6\u6D88\u9009\u62E9 {name}",
     "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
     "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u5386\u53F2\u5E93\u4E2D\u67E5\u770B",
@@ -17695,6 +17767,12 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
     "batch.retryGroup": "\u6574\u7D44\u91CD\u8A66",
+    "batch.retrying": "\u6B63\u5728\u91CD\u8A66\u2026",
+    "batch.retryRequestFailed": "\u6279\u6B21\u91CD\u8A66\u5931\u6557",
+    "batch.cancelledCount": "\u5DF2\u53D6\u6D88 {count} \u500B",
+    "batch.resultsFailed": "\u7121\u6CD5\u8F09\u5165\u6279\u6B21\u9810\u89BD",
+    "batch.gallerySelected": "\u5DF2\u9078\u53D6 {name}",
+    "batch.galleryDeselected": "\u5DF2\u53D6\u6D88\u9078\u53D6 {name}",
     "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
     "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
@@ -19158,6 +19236,12 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
     "batch.retryGroup": "\u6574\u7D44\u91CD\u8A66",
+    "batch.retrying": "\u6B63\u5728\u91CD\u8A66\u2026",
+    "batch.retryRequestFailed": "\u6279\u6B21\u91CD\u8A66\u5931\u6557",
+    "batch.cancelledCount": "\u5DF2\u53D6\u6D88 {count} \u500B",
+    "batch.resultsFailed": "\u7121\u6CD5\u8F09\u5165\u6279\u6B21\u9810\u89BD",
+    "batch.gallerySelected": "\u5DF2\u9078\u53D6 {name}",
+    "batch.galleryDeselected": "\u5DF2\u53D6\u6D88\u9078\u53D6 {name}",
     "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
     "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
@@ -62355,7 +62439,6 @@ ${hint}` : hint);
     confirmPopoverEl = document.createElement("div");
     confirmPopoverEl.className = "confirm-popover hidden";
     confirmPopoverEl.setAttribute("role", "dialog");
-    confirmPopoverEl.setAttribute("aria-label", translate("action.confirm"));
     document.body.appendChild(confirmPopoverEl);
     return confirmPopoverEl;
   }
@@ -62370,13 +62453,13 @@ ${hint}` : hint);
     closeGalleryEditPopover4();
     confirmPopoverState.anchor = anchor;
     confirmPopoverState.onConfirm = typeof options.onConfirm === "function" ? options.onConfirm : null;
-    const message = options.message ? `<p class="confirm-popover-message">${escapeHtml19(options.message)}</p>` : "";
-    const detail = options.detail ? `<div class="confirm-popover-detail">${escapeHtml19(options.detail)}</div>` : "";
+    const message = options.message ? `<p class="confirm-popover-message" id="confirmPopoverMessage">${escapeHtml19(options.message)}</p>` : "";
+    const detail = options.detail ? `<div class="confirm-popover-detail" id="confirmPopoverDetail">${escapeHtml19(options.detail)}</div>` : "";
     const confirmText = options.confirmText || translate("action.confirm");
     const cancelText = options.cancelText || translate("action.cancel");
     const confirmClass = options.danger === false ? "ghost-button text-sm confirm-popover-confirm" : "ghost-button text-sm danger-button confirm-popover-confirm";
     popover.innerHTML = `
-    <div class="confirm-popover-title">${escapeHtml19(options.title || translate("action.confirmQuestion"))}</div>
+    <div class="confirm-popover-title" id="confirmPopoverTitle">${escapeHtml19(options.title || translate("action.confirmQuestion"))}</div>
     ${message}
     ${detail}
     <div class="confirm-popover-actions">
@@ -62384,6 +62467,10 @@ ${hint}` : hint);
       <button class="${confirmClass}" type="button" data-confirm-popover-confirm>${escapeHtml19(confirmText)}</button>
     </div>
   `;
+    popover.setAttribute("aria-labelledby", "confirmPopoverTitle");
+    const descriptionIds = [options.message && "confirmPopoverMessage", options.detail && "confirmPopoverDetail"].filter(Boolean);
+    if (descriptionIds.length) popover.setAttribute("aria-describedby", descriptionIds.join(" "));
+    else popover.removeAttribute("aria-describedby");
     popover.querySelector("[data-confirm-popover-cancel]")?.addEventListener("click", () => {
       closeConfirmPopover4();
       if (typeof options.onCancel === "function") options.onCancel();

@@ -14,6 +14,8 @@ from __future__ import annotations
 import base64
 import binascii
 import json
+from contextlib import ExitStack, suppress
+from threading import Lock
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
@@ -32,6 +34,7 @@ from codex_image.webui.context import WebUIContext
 from codex_image.webui.routes.generation import (
     codex_mode_for_binding,
     commit_reference_assets,
+    enqueue_generation_tasks,
     persist_generation_submission,
     prepare_generation_submission,
     request_auth_source,
@@ -47,10 +50,6 @@ from codex_image.webui.plan_executor import (
 )
 from codex_image.webui.reference_image_order import ordered_reference_data_urls
 from codex_image.webui.storage_utils import utc_now
-from codex_image.webui.cancellation import USER_CANCELLATION_ERROR
-from codex_image.webui.task_enrichment import (
-    with_file_urls as _with_file_urls,
-)
 from codex_image.webui.task_outputs import retryable_failed_output_indexes as _retryable_failed_output_indexes
 
 
@@ -99,11 +98,12 @@ class BatchGenerateRequest(BaseModel):
 
 
 def _batch_tasks(ctx: WebUIContext, batch_id: str) -> list[dict[str, Any]]:
-    return [
-        summary
-        for summary in ctx.storage.task_index.list_summaries()
-        if str(summary.get("batch_id") or "") == batch_id
-    ]
+    return ctx.storage.task_index.list_summaries(batch_id=batch_id)
+
+
+def _discard_unqueued_task(ctx: WebUIContext, task_id: str) -> None:
+    with suppress(FileNotFoundError):
+        ctx.storage.delete_task(task_id)
 
 
 def _decode_batch_upload(data_url: str, *, filename: str | None) -> Any:
@@ -277,26 +277,24 @@ def _submit_batch_generate(
         and payload.parameters_json is not None
     )
 
-    # Commit uploads into the reference asset store once for the whole
-    # batch — content-addressed ids dedupe cross-side reuse, and the
-    # protect_submission lock mirrors the single-task generate path so
-    # concurrent deletion cannot race the commit.
-    upload_images = list(uploads_by_id.values())
-    with ctx.reference_asset_storage.protect_submission(uploads_by_id.keys()):
-        committed_by_id: dict[str, dict[str, Any]] = {}
-        if upload_images:
+    # Persist every combination before publishing any of them to the queue.
+    # Keep both stored and newly committed assets protected until indexed.
+    asset_ids = [image_id for image_id, kind in kinds.items() if kind == "asset"]
+    with ctx.reference_asset_storage.protect_submission(asset_ids), ExitStack() as rollback:
+        committed_by_id = {}
+        if uploads_by_id:
             committed_uploads = commit_reference_assets(
                 ctx,
-                uploads=upload_images,
+                uploads=list(uploads_by_id.values()),
                 predicted_assets=list(predicted_by_id.values()),
             )
-            committed_by_id = {str(item.get("id") or item.get("sha256") or ""): item for item in committed_uploads}
-
+            committed_by_id = {str(item["id"]): item for item in committed_uploads}
+        assets_by_id = {**stored_by_id, **committed_by_id}
         for index, pair in enumerate(pairs):
             pair_ids = [pair[0], pair[1]]
             image_order = batch_reference_image_order(pair, kinds)
             pair_assets = [
-                committed_by_id.get(image_id) or predicted_by_id[image_id]
+                assets_by_id[image_id]
                 for image_id in pair_ids
                 if kinds[image_id] == "asset"
             ]
@@ -320,7 +318,7 @@ def _submit_batch_generate(
                         ctx.gallery_storage.image_path(image_id),
                         mime_type=str(stored_by_id[image_id].get("mime_type") or ""),
                     )
-                asset_meta = committed_by_id.get(image_id) or stored_by_id.get(image_id) or {}
+                asset_meta = assets_by_id[image_id]
                 return _file_to_data_url(
                     ctx.reference_asset_storage.image_path(image_id),
                     mime_type=str(asset_meta.get("mime_type") or ""),
@@ -370,7 +368,8 @@ def _submit_batch_generate(
                 reference_file_inputs=[],
             )
             task = ctx.storage.create_task("generate")
-            persist_generation_submission(
+            rollback.callback(_discard_unqueued_task, ctx, task.task_id)
+            submission = persist_generation_submission(
                 ctx,
                 prepared=prepared_submission,
                 operation="generate",
@@ -388,25 +387,18 @@ def _submit_batch_generate(
                 reference_assets=list(pair_assets),
                 file_references=[],
                 reference_image_order=image_order,
+                submission_metadata={
+                    "batch_id": batch_id,
+                    "batch_index": index,
+                    "batch_size": total,
+                    **(extra_task_metadata or {}),
+                },
+                defer_enqueue=True,
             )
-
-            def stamp_batch_metadata(metadata: dict[str, Any], *, index: int = index, total: int = total) -> None:
-                metadata["batch_id"] = batch_id
-                metadata["batch_index"] = index
-                metadata["batch_size"] = total
-                if extra_task_metadata:
-                    metadata.update(extra_task_metadata)
-
-            metadata = ctx.storage.mutate_metadata(task.task_id, stamp_batch_metadata)
-            submitted.append(
-                _with_file_urls(
-                    metadata,
-                    ctx.active_task_ids,
-                    ctx.gallery_storage,
-                    ctx.reference_asset_storage,
-                    ctx.reference_file_storage,
-                )
-            )
+            submitted.append(submission["task"])
+        enqueue_generation_tasks(ctx, [task["task_id"] for task in submitted], auth_source)
+        rollback.pop_all()
+    h["wake_queue_worker"]()
     return {
         "batch_id": batch_id,
         "total": total,
@@ -415,6 +407,13 @@ def _submit_batch_generate(
 
 
 def register_batch_routes(app: FastAPI, ctx: WebUIContext) -> None:
+    retry_lock = Lock()
+
+    @app.get("/api/batch")
+    def latest_batch() -> dict[str, Any] | None:
+        batch_id = ctx.storage.task_index.latest_batch_id()
+        return summarize_batch(_batch_tasks(ctx, batch_id), batch_id=batch_id) if batch_id else None
+
     @app.post("/api/batch-generate")
     def batch_generate(payload: BatchGenerateRequest) -> dict[str, Any]:
         return _submit_batch_generate(ctx, payload)
@@ -436,6 +435,8 @@ def register_batch_routes(app: FastAPI, ctx: WebUIContext) -> None:
         retried: list[str] = []
         skipped: list[dict[str, Any]] = []
         for summary in tasks:
+            if summary.get("cancelled_at") or summary.get("cancel_requested"):
+                continue
             if str(summary.get("status") or "") not in {"failed", "partial_failed"}:
                 continue
             task_id = str(summary.get("task_id") or "")
@@ -450,7 +451,15 @@ def register_batch_routes(app: FastAPI, ctx: WebUIContext) -> None:
                     skipped.append({"task_id": task_id, "reason": "not_retryable"})
                     continue
 
+                eligible = False
+
                 def _retry(metadata: dict[str, Any]) -> None:
+                    nonlocal eligible
+                    if metadata.get("cancelled_at") or metadata.get("cancel_requested"):
+                        return
+                    if metadata.get("status") not in {"failed", "partial_failed"}:
+                        return
+                    eligible = True
                     now = utc_now()
                     retry_slots = _retryable_failed_output_indexes(metadata)
                     metadata["status"] = "queued"
@@ -464,15 +473,12 @@ def register_batch_routes(app: FastAPI, ctx: WebUIContext) -> None:
                     metadata["retry_failed_slots"] = retry_slots
                     metadata["retry_requested_at"] = now
                     metadata["error"] = ""
-                    if metadata.get("last_error") == USER_CANCELLATION_ERROR:
-                        metadata.pop("last_error", None)
                     metadata.pop("generation_error", None)
-                    # reset_cancellation semantics: cancellation flags are stale
-                    # once the user explicitly retries the combination.
-                    for key in ("cancel_requested", "cancel_requested_at", "cancelled_at"):
-                        metadata.pop(key, None)
 
                 ctx.storage.mutate_metadata(task_id, _retry)
+                if not eligible:
+                    skipped.append({"task_id": task_id, "reason": "not_retryable"})
+                    continue
                 if ctx.queue_manager is not None:
                     ctx.queue_manager.attempts.pop(task_id, None)
                     ctx.queue_manager.failed_channels.pop(task_id, None)
@@ -494,128 +500,110 @@ def register_batch_routes(app: FastAPI, ctx: WebUIContext) -> None:
 
     @app.post("/api/batch/{batch_id}/retry-batch")
     def batch_retry_batch(batch_id: str) -> dict[str, Any]:
-        """Retry a failed batch as a fresh batch group.
+        # One WebUI process owns this data directory. Keep the lock through the
+        # durable queue commit and the lineage update for concurrent requests.
+        with retry_lock:
+            return _retry_whole_batch(ctx, batch_id)
 
-        A whole-group retry does not requeue the old tasks in place — it reads
-        each old task's stored generation snapshot + ordered image references,
-        rebuilds the same cartesian submission, and enqueues every combination
-        as a NEW task under a NEW batch_id. Old tasks keep their results and
-        are stamped ``batch_superseded_by`` so history can trace the lineage.
-        """
-        tasks = _batch_tasks(ctx, batch_id)
-        if not tasks:
-            raise HTTPException(status_code=404, detail="Batch not found")
 
-        metas: list[dict[str, Any]] = []
-        for summary in tasks:
-            task_id = str(summary.get("task_id") or "")
-            if not task_id:
-                continue
-            try:
-                metas.append(dict(ctx.storage.read_metadata(task_id)))
-            except (FileNotFoundError, ValueError, OSError):
-                continue
-        if not metas:
-            raise HTTPException(status_code=404, detail="Batch not found")
+def _retry_whole_batch(ctx: WebUIContext, batch_id: str) -> dict[str, Any]:
+    tasks = _batch_tasks(ctx, batch_id)
+    if not tasks:
+        raise HTTPException(status_code=404, detail="Batch not found")
 
-        ordered = sorted(
-            metas,
-            key=lambda item: (
-                item.get("batch_index") if isinstance(item.get("batch_index"), int) else 1 << 30,
-                str(item.get("task_id") or ""),
-            ),
-        )
-        first = ordered[0]
-        snapshot = first.get("generation_snapshot") if isinstance(first.get("generation_snapshot"), dict) else {}
-        requested_parameters = snapshot.get("requested_parameters")
-        params = first.get("params") if isinstance(first.get("params"), dict) else {}
+    replacement = next((str(task["batch_superseded_by"]) for task in tasks if task.get("batch_superseded_by")), "")
+    if not replacement:
+        # A prior request may have queued the replacement before updating the original.
+        replacement = ctx.storage.task_index.replacement_batch_id(batch_id)
+    if replacement:
+        replacements = sorted(_batch_tasks(ctx, replacement), key=lambda task: task.get("batch_index") or 0)
+        return {
+            "batch_id": replacement,
+            "total": len(replacements),
+            "tasks": replacements,
+            "replaces_batch_id": batch_id,
+        }
 
-        style_inputs: list[BatchImageInput] = []
-        template_inputs: list[BatchImageInput] = []
-        style_seen: set[str] = set()
-        template_seen: set[str] = set()
-        for meta in ordered:
-            order = meta.get("reference_image_order")
-            if not isinstance(order, list) or len(order) < 2:
-                continue
-            style_ref, template_ref = order[0], order[1]
-            if (
-                isinstance(style_ref, dict)
-                and style_ref.get("kind") in {"gallery", "asset"}
-                and str(style_ref.get("id") or "") not in style_seen
-            ):
-                style_seen.add(str(style_ref["id"]))
-                style_inputs.append(BatchImageInput(kind=str(style_ref["kind"]), id=str(style_ref["id"])))
-            if (
-                isinstance(template_ref, dict)
-                and template_ref.get("kind") in {"gallery", "asset"}
-                and str(template_ref.get("id") or "") not in template_seen
-            ):
-                template_seen.add(str(template_ref["id"]))
-                template_inputs.append(BatchImageInput(kind=str(template_ref["kind"]), id=str(template_ref["id"])))
-        if not style_inputs or not template_inputs:
-            raise HTTPException(
-                status_code=422,
-                detail={
-                    "code": "batch_retry_missing_references",
-                    "message": "Batch tasks no longer carry reusable image references.",
-                },
-            )
+    if any(task.get("status") in {"queued", "submitting", "running", "cancelling"} for task in tasks):
+        raise HTTPException(status_code=409, detail="Wait for this batch to finish before retrying it.")
 
-        provider_id = str(snapshot.get("provider_id") or "").strip()
-        payload = BatchGenerateRequest(
-            reference_images=style_inputs,
-            template_images=template_inputs,
-            prompt=str(first.get("prompt") or "x"),
-            prompt_for_model=str(first.get("prompt_for_model") or "") or None,
-            ui_language=str(first.get("prompt_locale") or "zh-CN"),
-            canonical_model_id=str(snapshot.get("canonical_model_id") or "") or None,
-            provider_id=provider_id or None,
-            binding_id=str(snapshot.get("binding_id") or "") or None,
-            parameters_json=(
-                json.dumps(requested_parameters, ensure_ascii=False)
-                if isinstance(requested_parameters, dict) and requested_parameters
-                else None
-            ),
-            model=str(params.get("model") or "") or None,
-            prompt_fidelity=str(params.get("prompt_fidelity") or "") or None,
-            size=str(params.get("size") or "") or None,
-            resolution=str(params.get("resolution") or "") or None,
-            ratio=str(params.get("ratio") or "") or None,
-            orientation=str(params.get("orientation") or "") or None,
-            quality=str(params.get("quality") or "") or None,
-            background=str(params.get("background") or "") or None,
-            output_format=str(params.get("output_format") or "") or None,
-            moderation=str(params.get("moderation") or "") or None,
-            output_compression=(
-                str(params.get("output_compression"))
-                if params.get("output_compression") is not None
-                else None
-            ),
-            n=int(params.get("n") or 1),
-            api_mode=str(params.get("api_mode") or "") or None,
-            codex_mode=str(params.get("codex_mode") or "") or None,
-            api_provider_id=str(params.get("api_provider_id") or "") or None,
+    ordered = sorted(tasks, key=lambda task: task.get("batch_index") or 0)
+    try:
+        first = ctx.storage.read_metadata(str(ordered[0]["task_id"]))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Batch inputs no longer exist") from exc
+    snapshot = first.get("generation_snapshot") if isinstance(first.get("generation_snapshot"), dict) else {}
+    requested_parameters = snapshot.get("requested_parameters")
+    params = first.get("params") if isinstance(first.get("params"), dict) else {}
+
+    sides: tuple[dict[str, BatchImageInput], dict[str, BatchImageInput]] = ({}, {})
+    for task in ordered:
+        order = task.get("reference_image_order")
+        if not isinstance(order, list) or len(order) < 2:
+            continue
+        for side, ref in zip(sides, order):
+            if isinstance(ref, dict) and ref.get("kind") in {"gallery", "asset"} and ref.get("id"):
+                image_id = str(ref["id"])
+                if image_id not in side:
+                    side[image_id] = BatchImageInput(kind=ref["kind"], id=image_id)
+    style, template = sides
+    expected_size = first.get("batch_size")
+    if not style or not template or (expected_size and len(style) * len(template) != expected_size):
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "batch_retry_missing_references",
+                "message": "Batch tasks no longer carry all of the original image references.",
+            },
         )
 
-        result = _submit_batch_generate(
-            ctx,
-            payload,
-            extra_task_metadata={"batch_replaces_id": batch_id},
-        )
-        new_batch_id = str(result.get("batch_id") or "")
+    provider_id = str(snapshot.get("provider_id") or "").strip()
+    payload = BatchGenerateRequest(
+        reference_images=list(style.values()),
+        template_images=list(template.values()),
+        prompt=str(first.get("prompt") or "x"),
+        prompt_for_model=str(first.get("prompt_for_model") or "") or None,
+        ui_language=str(first.get("prompt_locale") or "zh-CN"),
+        canonical_model_id=str(snapshot.get("canonical_model_id") or "") or None,
+        provider_id=provider_id or None,
+        binding_id=str(snapshot.get("binding_id") or "") or None,
+        parameters_json=(
+            json.dumps(requested_parameters, ensure_ascii=False)
+            if isinstance(requested_parameters, dict)
+            else None
+        ),
+        model=str(params.get("model") or "") or None,
+        prompt_fidelity=str(params.get("prompt_fidelity") or "") or None,
+        size=str(params.get("size") or "") or None,
+        resolution=str(params.get("resolution") or "") or None,
+        ratio=str(params.get("ratio") or "") or None,
+        orientation=str(params.get("orientation") or "") or None,
+        quality=str(params.get("quality") or "") or None,
+        background=str(params.get("background") or "") or None,
+        output_format=str(params.get("output_format") or "") or None,
+        moderation=str(params.get("moderation") or "") or None,
+        output_compression=(
+            str(params.get("output_compression"))
+            if params.get("output_compression") is not None
+            else None
+        ),
+        n=int(params.get("n") or 1),
+        api_mode=str(params.get("api_mode") or "") or None,
+        codex_mode=str(params.get("codex_mode") or "") or None,
+        api_provider_id=str(params.get("api_provider_id") or "") or None,
+    )
 
-        def _supersede(metadata: dict[str, Any]) -> None:
-            metadata["batch_superseded_by"] = new_batch_id
-            metadata["updated_at"] = utc_now()
+    try:
+        result = _submit_batch_generate(ctx, payload, extra_task_metadata={"batch_replaces_id": batch_id})
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="A batch input no longer exists") from exc
 
-        for meta in metas:
-            task_id = str(meta.get("task_id") or "")
-            if not task_id:
-                continue
-            try:
-                ctx.storage.mutate_metadata(task_id, _supersede)
-            except (FileNotFoundError, ValueError, OSError):
-                continue
-        result["replaces_batch_id"] = batch_id
-        return result
+    def supersede(metadata: dict[str, Any]) -> None:
+        metadata["batch_superseded_by"] = result["batch_id"]
+        metadata["updated_at"] = utc_now()
+
+    for task in tasks:
+        with suppress(FileNotFoundError, ValueError, OSError):
+            ctx.storage.mutate_metadata(str(task["task_id"]), supersede)
+    result["replaces_batch_id"] = batch_id
+    return result

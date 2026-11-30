@@ -65,7 +65,6 @@ function ensureConfirmPopover() {
   confirmPopoverEl = document.createElement("div");
   confirmPopoverEl.className = "confirm-popover hidden";
   confirmPopoverEl.setAttribute("role", "dialog");
-  confirmPopoverEl.setAttribute("aria-label", translate("action.confirm"));
   document.body.appendChild(confirmPopoverEl);
   return confirmPopoverEl;
 }
@@ -82,15 +81,15 @@ function openConfirmPopover(anchor, options = {}) {
   closeGalleryEditPopover();
   confirmPopoverState.anchor = anchor;
   confirmPopoverState.onConfirm = typeof options.onConfirm === "function" ? options.onConfirm : null;
-  const message = options.message ? `<p class="confirm-popover-message">${escapeHtml(options.message)}</p>` : "";
-  const detail = options.detail ? `<div class="confirm-popover-detail">${escapeHtml(options.detail)}</div>` : "";
+  const message = options.message ? `<p class="confirm-popover-message" id="confirmPopoverMessage">${escapeHtml(options.message)}</p>` : "";
+  const detail = options.detail ? `<div class="confirm-popover-detail" id="confirmPopoverDetail">${escapeHtml(options.detail)}</div>` : "";
   const confirmText = options.confirmText || translate("action.confirm");
   const cancelText = options.cancelText || translate("action.cancel");
   const confirmClass = options.danger === false
     ? "ghost-button text-sm confirm-popover-confirm"
     : "ghost-button text-sm danger-button confirm-popover-confirm";
   popover.innerHTML = `
-    <div class="confirm-popover-title">${escapeHtml(options.title || translate("action.confirmQuestion"))}</div>
+    <div class="confirm-popover-title" id="confirmPopoverTitle">${escapeHtml(options.title || translate("action.confirmQuestion"))}</div>
     ${message}
     ${detail}
     <div class="confirm-popover-actions">
@@ -98,6 +97,10 @@ function openConfirmPopover(anchor, options = {}) {
       <button class="${confirmClass}" type="button" data-confirm-popover-confirm>${escapeHtml(confirmText)}</button>
     </div>
   `;
+  popover.setAttribute("aria-labelledby", "confirmPopoverTitle");
+  const descriptionIds = [options.message && "confirmPopoverMessage", options.detail && "confirmPopoverDetail"].filter(Boolean);
+  if (descriptionIds.length) popover.setAttribute("aria-describedby", descriptionIds.join(" "));
+  else popover.removeAttribute("aria-describedby");
   popover.querySelector("[data-confirm-popover-cancel]")?.addEventListener("click", () => {
     closeConfirmPopover();
     if (typeof options.onCancel === "function") options.onCancel();

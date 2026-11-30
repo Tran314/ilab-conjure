@@ -13,6 +13,8 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
+from codex_image.webui.task_enrichment import task_output_projection
+
 MAX_BATCH_REFERENCE_ASSETS = 10
 MAX_BATCH_TEMPLATE_ASSETS = 10
 MAX_BATCH_TASKS = 100
@@ -80,6 +82,7 @@ def summarize_batch(tasks: list[dict[str, Any]], *, batch_id: str) -> dict[str, 
     status_counts: dict[str, int] = {}
     completed = 0
     failed = 0
+    cancelled = 0
     running = 0
     queued = 0
     retryable_failed: list[dict[str, Any]] = []
@@ -91,13 +94,15 @@ def summarize_batch(tasks: list[dict[str, Any]], *, batch_id: str) -> dict[str, 
             str(item.get("task_id") or ""),
         ),
     ):
-        status = str(metadata.get("status") or "unknown")
+        status = "cancelled" if metadata.get("cancelled_at") else str(metadata.get("status") or "unknown")
         status_counts[status] = status_counts.get(status, 0) + 1
         if status == "completed":
             completed += 1
         elif status in {"failed", "partial_failed"}:
             failed += 1
-        elif status == "running":
+        elif status == "cancelled":
+            cancelled += 1
+        elif status in {"running", "cancelling"}:
             running += 1
         elif status in {"queued", "submitting"}:
             queued += 1
@@ -108,6 +113,7 @@ def summarize_batch(tasks: list[dict[str, Any]], *, batch_id: str) -> dict[str, 
             "reference_asset_id": None,
             "template_asset_id": None,
         }
+        entry.update(task_output_projection(metadata, entry["task_id"]))
         order = metadata.get("reference_image_order")
         if isinstance(order, list):
             asset_ids = [
@@ -124,11 +130,11 @@ def summarize_batch(tasks: list[dict[str, Any]], *, batch_id: str) -> dict[str, 
     total = len(entries)
     if running or queued:
         batch_status = "running"
-    elif failed and completed:
-        batch_status = "partial_failed"
-    elif failed and total == failed:
-        batch_status = "failed"
-    elif total and completed + failed == total:
+    elif failed:
+        batch_status = "failed" if total == failed else "partial_failed"
+    elif cancelled:
+        batch_status = "cancelled" if total == cancelled else "partial_cancelled"
+    elif total and completed == total:
         batch_status = "completed"
     elif total:
         batch_status = "running"
@@ -150,6 +156,7 @@ def summarize_batch(tasks: list[dict[str, Any]], *, batch_id: str) -> dict[str, 
         "total": total,
         "completed": completed,
         "failed": failed,
+        "cancelled": cancelled,
         "running": running,
         "queued": queued,
         "status": batch_status,

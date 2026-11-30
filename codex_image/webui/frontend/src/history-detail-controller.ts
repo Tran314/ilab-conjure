@@ -9,6 +9,7 @@ import { detailTitle, errorMessage, escapeHtml, facetDisplayValue, formatDate, h
 import type { createHistorySelectionModel } from "./history-selection-model";
 import { formatTranslation, translate } from "./i18n";
 import { localizedTaskStatus, taskRecoveryMessage } from "./task-recovery";
+import { taskWasCancelled } from "./task-cancellation";
 import { submittedPromptForTask } from "./transparency-status";
 import { taskUpdateIsOlder } from "./state-sync";
 import type { WebUITask } from "./types";
@@ -251,6 +252,7 @@ export function createHistoryDetailController(deps: {
     detailTask = task;
     els.detail.dataset.historyDetailMode = "task";
     const taskId = String(task.task_id || deps.selection.snapshot().selectedTaskId || "");
+    const cancelled = taskWasCancelled(task);
     const urls = taskOutputRecords(task);
     const selectedCount = taskSelectedOutputIndexes(task).size;
     const images = historyDetailImagesHtml(taskId, urls, selectedCount);
@@ -306,7 +308,7 @@ export function createHistoryDetailController(deps: {
     </div>
     <div class="history-detail-meta">
       <span>${escapeHtml(formatDate(task.created_at || ""))}</span>
-      <span>${escapeHtml(localizedTaskStatus(task.status || ""))}</span>
+      <span>${escapeHtml(cancelled ? translate("queue.runningCancelled") : localizedTaskStatus(task.status || ""))}</span>
       <span>${escapeHtml(task.params?.size || task.output_size || "")}</span>
       <span>${escapeHtml(facetDisplayValue("prompt_mode", task.params?.prompt_fidelity || ""))}</span>
       <span>${escapeHtml(facetDisplayValue("quality", task.params?.quality || task.quality || ""))}</span>
@@ -333,7 +335,7 @@ export function createHistoryDetailController(deps: {
         <button class="ghost-button text-sm danger-button" type="button" data-history-delete-task="${escapeHtml(taskId)}" ${deleteBlocked ? "disabled" : ""}>${escapeHtml(confirmingDeleteTask ? translate("history.confirmDelete") : translate("taskContext.delete"))}</button>
       </div>
     </div>
-    ${["failed", "partial_failed"].includes(task.status) ? `<div class="history-recovery"><p>${escapeHtml(taskRecoveryMessage(task))}</p><details><summary>${escapeHtml(translate("ux.errorDetails"))}</summary><p>${escapeHtml(String(task.error || task.last_error || ""))}</p></details><button type="button" class="ghost-button text-sm" data-history-reuse-task="${escapeHtml(taskId)}">${escapeHtml(translate("ux.openRecovery"))}</button></div>` : ""}
+    ${!cancelled && ["failed", "partial_failed"].includes(task.status) ? `<div class="history-recovery"><p>${escapeHtml(taskRecoveryMessage(task))}</p><details><summary>${escapeHtml(translate("ux.errorDetails"))}</summary><p>${escapeHtml(String(task.error || task.last_error || ""))}</p></details><button type="button" class="ghost-button text-sm" data-history-reuse-task="${escapeHtml(taskId)}">${escapeHtml(translate("ux.openRecovery"))}</button></div>` : ""}
     <div class="history-detail-images${imageLayoutClass}">${images || `<div class="history-detail-empty">${escapeHtml(translate("history.noPreview"))}</div>`}</div>
     ${inputReferences}
     ${referenceFiles}
