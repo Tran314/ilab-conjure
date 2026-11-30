@@ -1240,10 +1240,10 @@ fn default_data_dir_for_app(app_dir: &Path) -> PathBuf {
     if is_standard_app_dir(app_dir) {
         return standard_app_data_dir();
     }
+    // Portable packages share the standard per-user data directory so data
+    // survives bundle swaps and matches the previous standard install.
     if app_dir.file_name().and_then(|name| name.to_str()) == Some("app") {
-        if let Some(data_dir) = app_dir.parent().map(|parent| parent.join("data")) {
-            return data_dir;
-        }
+        return standard_app_data_dir();
     }
     app_dir.join("output")
 }
@@ -1370,6 +1370,29 @@ pub fn maybe_offer_legacy_portable_migration(
             "selected legacy data directory does not contain WebUI data: {}",
             source.display()
         ));
+    }
+    migrate_legacy_portable_data(&source, &config.data_dir)
+}
+
+/// One-shot copy of a pre-change in-bundle `data/` into the appdata default,
+/// reusing the same migration contract as the standard first-launch flow so
+/// copied settings get their saved paths rebased on next launch.
+pub fn migrate_bundled_portable_data(config: &LauncherConfig) -> Result<()> {
+    if is_standard_app_dir(&config.app_dir) {
+        return Ok(());
+    }
+    if config.app_dir.file_name().and_then(|name| name.to_str()) != Some("app") {
+        return Ok(());
+    }
+    let Some(bundle_dir) = config.app_dir.parent() else {
+        return Ok(());
+    };
+    let source = bundle_dir.join("data");
+    if !looks_like_legacy_portable_data(&source) {
+        return Ok(());
+    }
+    if migration_marker_path(&config.data_dir).exists() || target_has_webui_data(&config.data_dir) {
+        return Ok(());
     }
     migrate_legacy_portable_data(&source, &config.data_dir)
 }

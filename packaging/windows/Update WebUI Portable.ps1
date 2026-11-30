@@ -10,7 +10,17 @@ $LatestUpdateManifestUrl = "https://github.com/Tran314/ilab-conjure/releases/lat
 $PlatformKey = "windows-x86_64"
 $AssetPattern = "^ilab-gpt-conjure_windows_portable_x64_.+\.zip$"
 $BundleDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$DataDir = Join-Path $BundleDir "data"
+if ($env:ILAB_CONJURE_DATA_DIR) {
+  $DataDir = $env:ILAB_CONJURE_DATA_DIR
+} else {
+  # Same default as the standard app and Start WebUI Portable.bat: user data
+  # lives in the legacy roaming directory, not inside this bundle.
+  $RoamingAppData = $env:APPDATA
+  if (-not $RoamingAppData) {
+    $RoamingAppData = Join-Path $env:USERPROFILE "AppData\Roaming"
+  }
+  $DataDir = Join-Path $RoamingAppData "iLab GPT CONJURE"
+}
 $VersionFile = Join-Path $BundleDir "portable-version.txt"
 $UpdateNoticeFile = Join-Path $DataDir "update-notice.json"
 $PostUpdateOnboardingFile = Join-Path $DataDir "post-update-onboarding.json"

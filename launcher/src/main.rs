@@ -2,7 +2,8 @@
 
 use anyhow::{Context, Result};
 use ilab_conjure_launcher::{
-    localized_menu_labels, maybe_offer_legacy_portable_migration, rabbit_icon_rgba,
+    localized_menu_labels, maybe_offer_legacy_portable_migration, migrate_bundled_portable_data,
+    rabbit_icon_rgba,
     resolve_launcher_locale, verify_update_manifest_file, AppLocale, LauncherConfig, UpdateOutcome,
     WebUiService, APP_NAME, WEBUI_URL,
 };
@@ -82,6 +83,7 @@ fn run() -> Result<()> {
         &config,
         resolve_launcher_locale(&config.webui_settings_path()),
     )?;
+    migrate_bundled_portable_data(&config)?;
     let mut service = WebUiService::new(config.clone());
 
     let event_loop = EventLoop::<UserEvent>::with_user_event()

@@ -610,13 +610,51 @@ fn reads_locale_preference_from_webui_settings_json() {
 }
 
 #[test]
-fn portable_app_dir_defaults_to_bundle_data_directory() {
+fn portable_app_dir_defaults_to_platform_user_data_directory() {
     let app_dir = PathBuf::from("/bundle/app");
 
     assert_eq!(
         default_data_dir_for_app(&app_dir),
+        standard_app_data_dir()
+    );
+    assert_ne!(
+        default_data_dir_for_app(&app_dir),
         PathBuf::from("/bundle/data")
     );
+}
+
+#[test]
+fn bundled_portable_data_is_copied_into_the_appdata_default_once() {
+    let root = env::temp_dir().join(format!(
+        "ilab-conjure-portable-migration-test-{}",
+        std::process::id()
+    ));
+    let _ = fs::remove_dir_all(&root);
+    let app_dir = root.join("app");
+    let source = root.join("data");
+    fs::create_dir_all(&app_dir).unwrap();
+    fs::create_dir_all(source.join("webui-inputs").join("gallery")).unwrap();
+    fs::write(source.join("webui-settings.json"), "{}\n").unwrap();
+    let target = root.join("appdata-target");
+    let config = LauncherConfig::from_dirs(app_dir, target.clone(), DEFAULT_PORT).unwrap();
+
+    migrate_bundled_portable_data(&config).unwrap();
+
+    // Data was copied, not moved, and marked as a copy migration.
+    assert!(source.join("webui-settings.json").exists());
+    assert!(target.join("webui-settings.json").exists());
+    assert!(target
+        .join("webui-inputs")
+        .join("gallery")
+        .exists());
+    assert!(migration_marker_path(&target).exists());
+
+    // Re-running does not touch existing appdata content.
+    fs::write(source.join("webui-api-settings.json"), "{\"new\":1}\n").unwrap();
+    migrate_bundled_portable_data(&config).unwrap();
+    assert!(!target.join("webui-api-settings.json").exists());
+
+    let _ = fs::remove_dir_all(&root);
 }
 
 #[test]
