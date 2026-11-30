@@ -131,7 +131,6 @@ jobs:
           gh api --method GET \
             "/repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
             -f head_sha="$CHECKOUT_REF" \
-            -f status=completed \
             -f per_page=100 > "$runs_file"
           python - "$runs_file" "$CHECKOUT_REF" <<'PY'
           import json
@@ -140,7 +139,9 @@ jobs:
           payload = json.loads(open(sys.argv[1], encoding="utf-8").read())
           target = sys.argv[2]
           passed = any(
-              run.get("head_sha") == target and run.get("conclusion") == "success"
+              run.get("head_sha") == target
+              and run.get("status") == "completed"
+              and run.get("conclusion") == "success"
               for run in payload.get("workflow_runs", [])
           )
           if not passed:
