@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import json
+import runpy
 from pathlib import Path
+from unittest.mock import patch
 import os
 import subprocess
 import sys
@@ -165,7 +168,8 @@ class PortablePackagingTests(unittest.TestCase):
         self.assertIn(r"python\Lib\site-packages\certifi\cacert.pem", launcher_text)
         self.assertIn("portable_webui_app:app", launcher_text)
         self.assertIn("api/health", launcher_text)
-        self.assertIn("data", launcher_text)
+        self.assertIn("DATA_DIR", launcher_text)
+        self.assertIn("APPDATA", launcher_text)
         self.assertIn("ILAB_CONJURE_BUNDLE_DIR", launcher_text)
         self.assertIn("urllib.request.urlopen", launcher_text)
         self.assertNotIn("powershell", launcher_text.lower())
@@ -619,6 +623,87 @@ hdiutil() { printf 'dmg\n' >> "$TRACE"; touch "$DMG_PATH"; }
         self.assertIn("environment: release", text)
         # Release-note content, complete asset lists and signing failures are exercised
         # by test_release_pipeline instead of coupling this contract to inline awk.
+
+    def test_windows_portable_defaults_to_appdata_data_dir(self) -> None:
+        app_module = Path("packaging/windows/portable_webui_app.py")
+        text = app_module.read_text(encoding="utf-8")
+        self.assertIn("APPDATA", text)
+        self.assertIn('"iLab GPT CONJURE"', text)
+        self.assertIn("ILAB_CONJURE_DATA_DIR", text)
+        # In-bundle data may only appear as the migration source, never as the default.
+        self.assertNotIn('os.environ.get("ILAB_CONJURE_DATA_DIR") or BUNDLE_DIR', text)
+
+        launcher = Path("packaging/windows/Start WebUI Portable.bat").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("%APPDATA%\\iLab GPT CONJURE", launcher)
+        self.assertNotIn("%BUNDLE_DIR%data", launcher)
+
+        updater = Path("packaging/windows/Update WebUI Portable.ps1").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("ILAB_CONJURE_DATA_DIR", updater)
+        self.assertIn("APPDATA", updater)
+        self.assertNotIn('Join-Path $BundleDir "data"', updater)
+
+        build = Path("packaging/windows/build-portable.ps1").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn('$DataDir = Join-Path $BundleRoot "data"', build)
+        self.assertNotIn('Join-Path $BundleRoot "data"', build)
+
+        readme = Path("packaging/windows/README-portable.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("%APPDATA%\\iLab GPT CONJURE", readme)
+
+    def test_windows_portable_entrypoint_resolves_appdata_and_migrates_bundled_data(
+        self,
+    ) -> None:
+        entrypoint = Path("packaging/windows/portable_webui_app.py").resolve()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bundle = root / "bundle"
+            app_dir = bundle / "app"
+            app_dir.mkdir(parents=True)
+            module_path = app_dir / "portable_webui_app.py"
+            module_path.write_bytes(entrypoint.read_bytes())
+
+            legacy = bundle / "data"
+            (legacy / "webui-inputs" / "gallery").mkdir(parents=True)
+            (legacy / "webui-settings.json").write_text("{}", encoding="utf-8")
+            roaming = root / "Roaming"
+            env = {
+                "APPDATA": str(roaming),
+                "ILAB_CONJURE_DATA_DIR": "",
+            }
+            with (
+                patch.dict(os.environ, env),
+                patch("codex_image.webui.app.create_app", side_effect=lambda **kw: kw),
+            ):
+                namespace = runpy.run_path(str(module_path))
+
+            expected = (roaming / "iLab GPT CONJURE").resolve()
+            self.assertEqual(namespace["DATA_DIR"], expected)
+            # Old in-bundle data was copied, not moved, and marked as a copy.
+            self.assertTrue((legacy / "webui-settings.json").exists())
+            self.assertTrue((expected / "webui-settings.json").exists())
+            self.assertTrue((expected / "webui-inputs" / "gallery").exists())
+            marker = json.loads(
+                (expected / ".migration/portable-data-copied-v1.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(marker["mode"], "copy")
+
+            # Existing appdata content is never overwritten on later launches.
+            (legacy / "webui-api-settings.json").write_text("{}", encoding="utf-8")
+            with (
+                patch.dict(os.environ, env),
+                patch("codex_image.webui.app.create_app", side_effect=lambda **kw: kw),
+            ):
+                runpy.run_path(str(module_path))
+            self.assertFalse((expected / "webui-api-settings.json").exists())
 
 
 if __name__ == "__main__":

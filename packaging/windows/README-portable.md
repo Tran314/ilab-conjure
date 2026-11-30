@@ -20,9 +20,9 @@ notification area. Its menu can open the WebUI, check published updates, show
 project info, restart the service, or quit. It does not contact GitHub
 automatically; the check action only runs when you choose it from the menu. It
 can start the bundled updater after you confirm an available update. The updater
-downloads and verifies the matching zip, preserves `data/`, replaces
-package-managed files, and restarts the tray launcher. You can also quit the
-launcher and run `Update WebUI Portable.bat` manually.
+downloads and verifies the matching zip, replaces package-managed files, and
+restarts the tray launcher. User data stays in `%APPDATA%\iLab GPT CONJURE`.
+You can also quit the launcher and run `Update WebUI Portable.bat` manually.
 
 ## Directory layout
 
@@ -33,8 +33,9 @@ launcher and run `Update WebUI Portable.bat` manually.
 - `app/`: iLab CONJURE runtime source, prebuilt static WebUI assets, and
   installed WebUI Python dependencies.
 - `python/`: embedded CPython runtime and installed WebUI dependencies.
-- `data/`: local settings, gallery files, inputs, outputs, queue database, and
-  logs created while using the app.
+- User data lives outside the package in `%APPDATA%\iLab GPT CONJURE` (the
+  same folder the standard app uses): local settings, gallery files, inputs,
+  outputs, queue database, and logs.
 
 Frontend TypeScript/CSS source, source maps, and frontend build metadata are
 omitted from this runtime package to reduce its download size. Complete source
@@ -65,15 +66,15 @@ The updater reads the published signed `latest.json` manifest, verifies its
 Ed25519 signature with the launcher public key, then prints the current version,
 latest version, selected release asset, manifest SHA256, and download URL before
 making changes. It downloads the latest Windows x64 portable package from
-GitHub Releases, verifies the manifest SHA256, replaces only the package-managed
-app, launcher, and bundled Python files inside this portable folder, and
-preserves the existing `data/` directory. A backup of replaced files is saved
-under `.backup/`.
+GitHub Releases, verifies the manifest SHA256, replaces only the
+package-managed app, launcher, and bundled Python files inside this portable
+folder, and preserves user data. A backup of replaced files is saved under
+`.backup/`.
 
 If your local PowerShell policy blocks the updater, run it from a trusted local
 PowerShell session according to your organization or device policy.
 
-Do not move `data/` out of the package unless you are intentionally migrating
-settings, gallery assets, history, outputs, and local task databases. For a
-manual upgrade, extract the new package next to the old one and copy the old
-`data/` directory into the new package.
+Data created by older portable packages that still have an in-bundle `data\`
+folder is copied into `%APPDATA%\iLab GPT CONJURE` on first launch of a new
+package; existing appdata content is never overwritten. For a manual upgrade,
+extract the new package and delete the old one; no data copy is needed.

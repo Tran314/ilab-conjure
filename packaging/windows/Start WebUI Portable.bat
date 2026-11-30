@@ -3,7 +3,12 @@ setlocal
 
 set "BUNDLE_DIR=%~dp0"
 set "APP_DIR=%BUNDLE_DIR%app"
-set "DATA_DIR=%BUNDLE_DIR%data"
+if defined APPDATA (
+  set "DATA_DIR=%APPDATA%\iLab GPT CONJURE"
+) else (
+  set "DATA_DIR=%USERPROFILE%\AppData\Roaming\iLab GPT CONJURE"
+)
+if defined ILAB_CONJURE_DATA_DIR set "DATA_DIR=%ILAB_CONJURE_DATA_DIR%"
 set "PYTHON_BIN=%BUNDLE_DIR%python\python.exe"
 set "PORT=8787"
 set "URL=http://127.0.0.1:%PORT%/"

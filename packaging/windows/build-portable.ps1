@@ -34,7 +34,6 @@ $BundleName = "${ProjectName}_windows_portable_x64"
 $BundleRoot = Join-Path $BuildRoot $BundleName
 $AppDir = Join-Path $BundleRoot "app"
 $PythonDir = Join-Path $BundleRoot "python"
-$DataDir = Join-Path $BundleRoot "data"
 $CacheDir = Join-Path $BuildRoot "_cache"
 $ZipPath = Join-Path $BuildRoot "${BundleName}_${SafeVersion}.zip"
 $HashPath = "${ZipPath}.sha256.txt"
@@ -114,8 +113,9 @@ if (Test-Path $HashPath) {
   Remove-Item -Force $HashPath
 }
 
-New-Item -ItemType Directory -Force -Path $AppDir, $PythonDir, $DataDir | Out-Null
-New-Item -ItemType Directory -Force -Path (Join-Path $DataDir "logs") | Out-Null
+New-Item -ItemType Directory -Force -Path $AppDir, $PythonDir | Out-Null
+# No in-bundle data\ directory: portable packages now share the standard
+# appdata location (%APPDATA%\iLab GPT CONJURE).
 
 foreach ($Item in $AppItems) {
   Copy-AppItem -RelativePath $Item
@@ -272,6 +272,7 @@ $Manifest = [ordered]@{
   sha256 = $Hash.Hash.ToLowerInvariant()
   python_version = $PythonVersion
 }
+$Manifest["data_dir"] = "%APPDATA%\iLab GPT CONJURE"
 $Manifest | ConvertTo-Json | Set-Content -Path $ManifestPath -Encoding UTF8
 
 Write-Host "Built $ZipPath"
