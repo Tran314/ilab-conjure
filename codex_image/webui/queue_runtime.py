@@ -790,49 +790,47 @@ def _task_request_context(
     """Per-call upstream request context for one queued task.
 
     API tasks hold the provider's shared semaphore for each upstream call.
-    Batch tasks additionally hold their batch-wide serialization gate so the
-    whole batch opens upstream connections one at a time — the single-task
-    cadence — instead of a simultaneous burst across provider channels.
+    Batch tasks additionally hold their batch-wide gate, sized to the same
+    provider concurrency — the single-task cadence — so a batch never opens
+    more simultaneous upstream connections than one task would.
     """
     if channel.auth_source != "api":
         return None
-    batch_gate = _batch_upstream_gate(ctx, str(metadata.get("batch_id") or ""))
-    if batch_gate is None:
+    batch_id = str(metadata.get("batch_id") or "").strip()
+    if not batch_id:
         return lambda params: _api_provider_request_context(ctx, params)
 
     def request_context(params: dict[str, Any]) -> AsyncContextManager[None]:
         return _combined_request_context(
             _api_provider_request_context(ctx, params),
-            batch_gate,
+            _batch_upstream_gate(ctx, batch_id, _normalize_api_images_concurrency(params.get("api_images_concurrency"))),
         )
 
     return request_context
 
 
-def _batch_upstream_gate(ctx: WebUIContext, batch_id: str) -> "asyncio.Semaphore | None":
-    """Per-batch serialization gate for upstream requests.
+def _batch_upstream_gate(ctx: WebUIContext, batch_id: str, limit: int) -> asyncio.Semaphore:
+    """Per-batch upstream gate, capped at the provider's configured concurrency.
 
-    Batch tasks fan out across provider channels, so their upstream POSTs open
-    many connections at once — relays/CDNs answer that burst by closing the
-    connection without a response (RemoteProtocolError). Serializing each
-    batch's upstream calls to one-at-a-time matches the single-task cadence
-    (one connection per generation) without touching the single-task path or
-    replaying a possibly-accepted POST.
+    Batch tasks fan out across provider channels, so without a gate their
+    upstream POSTs open provider_concurrency × N connections at once —
+    relays/CDNs answer that burst by closing the connection without a
+    response (RemoteProtocolError). Capping the batch at the same limit the
+    single-task path already uses keeps bursts to a proven-safe level
+    without dropping below single-task throughput. `limit` is re-normalized
+    per call so provider config changes take effect.
     """
-    clean = str(batch_id or "").strip()
-    if not clean:
-        return None
-    record = ctx.batch_upstream_gates.get(clean)
-    if not isinstance(record, dict):
+    record = ctx.batch_upstream_gates.get(batch_id)
+    if not isinstance(record, dict) or record.get("limit") != limit:
         # Bound the map: each finished batch leaves an inert semaphore behind.
         # Once many accumulate, drop the oldest (dicts are insertion-ordered).
-        if len(ctx.batch_upstream_gates) >= 256:
+        if not isinstance(record, dict) and len(ctx.batch_upstream_gates) >= 256:
             ctx.batch_upstream_gates.pop(next(iter(ctx.batch_upstream_gates)), None)
-        record = {"semaphore": asyncio.Semaphore(1)}
-        ctx.batch_upstream_gates[clean] = record
+        record = {"limit": limit, "semaphore": asyncio.Semaphore(limit)}
+        ctx.batch_upstream_gates[batch_id] = record
     else:
         # Refresh recency so a still-draining batch isn't evicted under load.
-        ctx.batch_upstream_gates[clean] = ctx.batch_upstream_gates.pop(clean)
+        ctx.batch_upstream_gates[batch_id] = ctx.batch_upstream_gates.pop(batch_id)
     return record["semaphore"]
 
 

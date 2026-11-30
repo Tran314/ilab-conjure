@@ -2604,10 +2604,10 @@ raise SystemExit(1)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(returned["status"], "running")
 
-    def test_batch_tasks_serialize_upstream_requests_and_single_tasks_do_not(self) -> None:
-        """A batch's tasks share one upstream gate; single tasks only hold the
-        provider semaphore. This is the RemoteProtocolError fix: a batch's
-        N tasks no longer open a simultaneous connection burst upstream."""
+    def test_batch_tasks_share_upstream_gate_at_provider_concurrency(self) -> None:
+        """A batch's tasks share one upstream gate sized to the provider's
+        configured api_images_concurrency — the single-task cadence — not a
+        hardcoded 1. Single tasks only hold the provider semaphore."""
         from codex_image.webui.app import create_app
         from codex_image.webui.queue import QueueChannel
         from codex_image.webui.queue_runtime import _task_request_context
@@ -2634,25 +2634,31 @@ raise SystemExit(1)
             single_mgr = single_ctx({"api_provider_id": "p", "api_images_concurrency": 4})
             self.assertIsInstance(single_mgr, asyncio.Semaphore)
 
-            # --- batch task: combined gate serializes concurrent calls to 1 ---
+            # --- batch task: shared gate peaks at provider concurrency (4), not 1 ---
             batch_ctx = _task_request_context(ctx, channel, {"batch_id": "b1"})
-            active = 0
-            peak = 0
-            entered = []
 
-            async def call(i):
-                nonlocal active, peak
-                mgr = batch_ctx({"api_provider_id": "p", "api_images_concurrency": 4})
-                async with mgr:
-                    active += 1
-                    peak = max(peak, active)
-                    entered.append(i)
-                    await asyncio.sleep(0.01)
-                    active -= 1
+            async def measure(concurrency: int, callers: int) -> int:
+                active = 0
+                peak = 0
 
-            async def burst():
-                await asyncio.gather(*(call(i) for i in range(4)))
+                async def call():
+                    nonlocal active, peak
+                    mgr = batch_ctx({"api_provider_id": "p", "api_images_concurrency": concurrency})
+                    async with mgr:
+                        active += 1
+                        peak = max(peak, active)
+                        await asyncio.sleep(0.01)
+                        active -= 1
 
-            run_sync(burst)
-            self.assertEqual(peak, 1, "batch upstream calls were not serialized")
-            self.assertEqual(len(entered), 4)
+                await asyncio.gather(*(call() for _ in range(callers)))
+                return peak
+
+            # 8 callers, provider limit 4 → peak 4 (parallel, capped at provider concurrency)
+            self.assertEqual(run_sync(lambda: measure(4, 8)), 4,
+                             "batch upstream calls did not reach provider concurrency")
+            # provider limit 2 → peak 2 (follows config, not hardcoded)
+            self.assertEqual(run_sync(lambda: measure(2, 8)), 2,
+                             "batch gate did not follow provider concurrency=2")
+            # provider limit 1 → peak 1 (config can still force serialization)
+            self.assertEqual(run_sync(lambda: measure(1, 4)), 1,
+                             "batch gate ignored provider concurrency=1")
