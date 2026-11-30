@@ -24,15 +24,23 @@ async function run() {
   const input = (selector: string, value: string) => { const e = find<HTMLInputElement>(selector); e.value = value; e.dispatchEvent(new w.Event("input", {bubbles: true})); e.dispatchEvent(new w.Event("change", {bubbles: true})); };
   const params = () => methods.currentCanonicalParameters();
   const button = find<HTMLButtonElement>("#outputCompressionButton"), popup = find("#compressionPopover");
+  const advanced = find<HTMLDetailsElement>("#outputAdvancedSettings");
+  const advancedToggle = advanced.querySelector("summary")!;
   for (const theme of ["light", "dark"]) {
     find(`[data-theme-option="${theme}"]`).click();
     for (const [width, height] of [[1512, 773], [1280, 699], [375, 812]]) {
       frame.style.width = `${width}px`; frame.style.height = `${height}px`; await pause(250);
       if (d.body.classList.contains("mobile-ui")) { find(".mobile-parameters-button").click(); await pause(); }
       const name = `${theme} ${width}x${height}`;
+      check(`${name}: advanced settings start collapsed`, !advanced.open);
+      advancedToggle.click();
+      await pause();
       input("#outputFormat", "gif"); input("#frameCount", "12"); input("#frameDuration", "100");
       input("#quality", "max"); input("#complexity", "low");
-      button.scrollIntoView({ block: "center" }); await pause(); button.click(); await pause();
+      button.scrollIntoView({ block: "center", behavior: "instant" });
+      button.focus({ preventScroll: true });
+      button.click();
+      await pause();
       const box = popup.getBoundingClientRect();
       check(`${name}: GIF options inside popover`, !popup.classList.contains("hidden") && popup.contains(find("#frameCount")) && d.activeElement === find("#frameCount"));
       check(`${name}: popover contained`, box.left >= 0 && box.right <= w.innerWidth && box.top >= 0 && box.bottom <= w.innerHeight, { left: box.left, right: box.right, top: box.top, bottom: box.bottom });
@@ -43,9 +51,10 @@ async function run() {
       check(`${name}: quality spans row`, Math.abs(quality.width - row.width) < 1);
       check(`${name}: no panel horizontal overflow`, find("#outputFileSettings").scrollWidth <= find("#outputFileSettings").clientWidth + 1);
       find("#frameCount").dispatchEvent(new w.KeyboardEvent("keydown", {key: "Escape", bubbles: true}));
-      check(`${name}: Escape returns focus`, popup.classList.contains("hidden") && d.activeElement === button);
+      check(`${name}: Escape returns focus`, popup.classList.contains("hidden") && d.activeElement === button && advanced.open);
       input("#outputFormat", "png"); check(`${name}: animation fields omitted for PNG`, !("gpt.frame_count" in params()));
       input("#outputFormat", "gif"); check(`${name}: GIF values retained`, params()["gpt.frame_count"] === 12 && params()["gpt.frame_duration_ms"] === 100);
+      advancedToggle.click();
       if (d.body.classList.contains("mobile-ui")) find("#mobileParameters .drawer-close-button").click();
     }
   }

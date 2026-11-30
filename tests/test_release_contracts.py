@@ -222,7 +222,7 @@ class ReleaseContractTests(unittest.TestCase):
             "cargo fmt --all -- --check",
             "cargo clippy --all-targets --locked -- -D warnings",
             "cargo test --all-targets --locked",
-            "macos-latest",
+            "macos-15",
             "windows-latest",
             "python scripts/check-release-contracts.py",
         ):

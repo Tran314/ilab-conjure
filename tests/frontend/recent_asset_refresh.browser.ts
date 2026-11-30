@@ -62,6 +62,10 @@ async function run(): Promise<void> {
     });
   };
   const visibleImages = () => visibleButtons().map(button => button.querySelector("img")!);
+  const references = doc.querySelector<HTMLButtonElement>("#compactReferencesButton")!;
+  check("empty reference panel starts collapsed", references.getAttribute("aria-expanded") === "false");
+  references.click();
+  check("reference panel expands from its entry button", references.getAttribute("aria-expanded") === "true");
   await until(() => !runButton.disabled && Boolean(win.__codexImageWebUI?.state.generationCatalog) && buttons().length >= 3
     && images().slice(0, 3).every(loaded), "first three thumbnails loaded");
   const { methods } = win.__codexImageWebUI!;

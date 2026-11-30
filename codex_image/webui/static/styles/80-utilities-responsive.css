@@ -1059,6 +1059,7 @@ button:disabled {
 @media (prefers-reduced-motion: no-preference) {
   .prompt-panel { animation: workbench-enter 180ms ease-out; }
   @keyframes workbench-enter { from { opacity: .65; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
 /* Size parameters first, then share the remaining workspace between both inputs. */
 @media (max-height: 900px) and (min-width: 900px) and (pointer: fine) {
   @container workspace (min-width: 900px) {
@@ -1126,6 +1127,7 @@ button:disabled {
       text-align: center;
     }
     .controls-col .prompt-template-row { margin-top: 4px; }
+    .controls-col .prompt-submit-row { margin-top: 4px; }
     .controls-col .output-panel {
       flex: 0 0 auto;
       display: flex;
@@ -1153,6 +1155,8 @@ button:disabled {
       border-top: 0;
       padding-top: 0;
     }
+    .output-panel .output-advanced { border-top: 0; }
+    .output-panel .output-advanced > summary { min-height: 32px; padding-block: 4px; }
 
     .output-panel {
       --laptop-label-width: max-content;

@@ -115,7 +115,7 @@ async function run() {
       }
       const summary = find("#executionSummary"), count = find("#charCount"), restore = find("#restoreComposerDraft");
       check(`${name}: metadata follows density without duplication`, d.querySelectorAll("#executionSummary").length === 1
-        && summary.parentElement === find(compactComposer ? "#compactExecutionSummary" : ".prompt-heading-actions")
+        && summary.parentElement === find(compactComposer ? "#compactExecutionSummary" : ".prompt-submit-row")
         && count.parentElement === find(compactComposer ? "#compactPromptMeta" : ".prompt-heading-main")
         && restore.parentElement === find(compactComposer ? "#compactPromptMeta" : ".prompt-heading-actions"));
       if (compactComposer) {
@@ -144,16 +144,13 @@ async function run() {
           && parseFloat(w.getComputedStyle(find(".output-file-settings")).borderTopWidth) === 0
           && parseFloat(w.getComputedStyle(find(".mode-settings-slot")).paddingBottom) === 0
           && parseFloat(w.getComputedStyle(find(".output-file-settings")).paddingTop) === 0);
-        const modeBounds = rect(".mode-settings-slot"), sizeBounds = rect(".output-size-settings"), fileBounds = rect(".output-file-settings");
-        if (modeBounds.height > 0 && sizeBounds.height > 0 && fileBounds.height > 0) {
+        const sizeBounds = rect(".output-size-settings"), fileBounds = rect(".output-file-settings");
+        if (sizeBounds.height > 0 && fileBounds.height > 0) {
           const gap = parseFloat(w.getComputedStyle(find(".settings-grid")).rowGap);
-          check(`${name}: compact group spacing is balanced`,
-            Math.abs((sizeBounds.top - modeBounds.bottom) - (fileBounds.top - sizeBounds.bottom)) <= 1);
           check(`${name}: compact group spacing does not absorb unused height`,
             gap >= 8 && gap <= 16
-            && Math.abs(sizeBounds.top - modeBounds.bottom - gap) <= 1
             && Math.abs(fileBounds.top - sizeBounds.bottom - gap) <= 1,
-            {gap, first: sizeBounds.top - modeBounds.bottom, second: fileBounds.top - sizeBounds.bottom});
+            { gap, actual: fileBounds.top - sizeBounds.bottom });
           check(`${name}: unused height is not moved below the last parameter`,
             rect(".output-panel").bottom - fileBounds.bottom <= parseFloat(w.getComputedStyle(find(".output-panel")).paddingBottom) + 2);
         }
@@ -357,6 +354,8 @@ async function run() {
     methods.renderImageStrip!();
     state.recentAssets = [{id:'qa-compact-recent',filename:'QA preview',image_url:state.galleryItems[0].image_url}];
     methods.renderRecentAssets!();
+    const advanced = d.querySelector<HTMLDetailsElement>("#outputAdvancedSettings")!;
+    const advancedToggle = advanced.querySelector("summary")!;
     for (const locale of ['zh-CN','en']) {
       w.__codexImageI18n.setLocale(locale);
       for (const theme of ['light','dark']) {
@@ -366,18 +365,23 @@ async function run() {
           for (const [width, height, sidebar] of [[1512,699,280],[1512,699,347],[1440,900,347],[1536,864,347],[1366,768,347],[1280,720,347],[1024,768,347],[1920,1080,347]]) {
             await size(width,height,sidebar);
             const name=`${locale} ${theme} ${binding.id} ${width}x${height} sidebar ${sidebar}`;
+            check(`${name}: model, prompt processing and format are grouped in collapsed advanced settings`, !advanced.open
+              && ["#mainModel", "#promptFidelityGroup", "#outputFormatField"].every(selector => advanced.contains(find(selector))));
             measurements.push({...geometry(name,locale==='zh-CN'||height>=900),panels:['.image-panel','.prompt-panel','#promptEditor','.output-panel'].map(selector=>({selector,height:rect(selector).height}))});
             const thumbBounds=rect('.image-thumb-list');
             check(`${name}: reference thumbnails are not vertically clipped`,[...d.querySelectorAll<HTMLElement>('#imageThumbItems .thumb')].every(thumb=>{const r=thumb.getBoundingClientRect();return r.top>=thumbBounds.top-1&&r.bottom<=thumbBounds.bottom+1;}));
             const recentBounds=rect('#recentAssetDock'),footerBounds=rect('.image-input-footer');
             check(`${name}: recent uploads fit their footer`,recentBounds.height>0&&recentBounds.top>=footerBounds.top-1&&recentBounds.bottom<=footerBounds.bottom+1,
               {recentBounds:recentBounds.toJSON(),footerBounds:footerBounds.toJSON(),items:state.recentAssets.length});
+            advancedToggle.click();
+            await pause();
             if (rect('#mainModel').height>0) check(`${name}: main model and prompt processing align`,Math.abs(rect('#mainModel').top-rect('#promptFidelityGroup').top)<1&&Math.abs(rect('#mainModel').height-rect('#promptFidelityGroup').height)<1);
             check(`${name}: redundant size-mode label is absent`, !d.querySelector('.custom-size-control > .field-label'));
             for (const format of ['png','jpeg']) {
               find(`#outputFormatGroup [data-val="${format}"]`).click(); await pause();
-              check(`${name} ${format}: file options fit`,['#outputFormatField','.moderation-field'].every(selector=>find(selector).scrollWidth<=find(selector).clientWidth+1));
+              check(`${name} ${format}: expanded file options fit`, advanced.open && ['#outputFormatField','.moderation-field'].every(selector=>find(selector).clientWidth>0&&find(selector).scrollWidth<=find(selector).clientWidth+1));
             }
+            advancedToggle.click();
             find('[data-custom-size-mode="custom"]').click();await pause();
             const card=find('#customSize'),firstImage=find('#customRatioFromImageButton') as HTMLButtonElement;
             check(`${name}: custom inputs fit`,card.scrollWidth<=card.clientWidth+1&&card.scrollHeight<=card.clientHeight+1,{height:card.clientHeight,content:card.scrollHeight});
