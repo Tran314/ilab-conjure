@@ -131,8 +131,6 @@ class ReleaseContractTests(unittest.TestCase):
             "Start WebUI.command",
             "Start WebUI Debug.command",
             "Start WebUI.bat",
-            "packaging/macos/build-app.sh",
-            "packaging/macos/build-portable.sh",
             "packaging/windows/build-app.ps1",
             "packaging/windows/build-portable.ps1",
         ):
@@ -222,7 +220,6 @@ class ReleaseContractTests(unittest.TestCase):
             "cargo fmt --all -- --check",
             "cargo clippy --all-targets --locked -- -D warnings",
             "cargo test --all-targets --locked",
-            "macos-15",
             "windows-latest",
             "python scripts/check-release-contracts.py",
         ):

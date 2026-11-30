@@ -46,7 +46,7 @@ iLab CONJURE 是本地优先的 AI 图片生成工作台，支持 GPT Image、Ge
 - **输出控制：** 调整尺寸、比例、质量、数量和格式；支持模型提供的透明背景、联网搜索及参数锁定。
 - **任务与历史：** 并发队列、多图输出、失败重试，以及历史搜索、收藏、标签、批量整理和 ZIP 导出。
 - **界面与设置：** 响应式紧凑布局、深浅主题、14 种语言选项，以及代理、存储、通知和配置备份恢复。
-- **本地运行：** 提供 macOS、Windows 应用包与 portable 包，支持托盘／菜单栏启动和 CLI。
+- **本地运行：** 提供 Windows x64 标准版和便携版，支持托盘启动和 CLI。
 
 <details>
 <summary>模型与通道说明</summary>
@@ -71,31 +71,12 @@ GPT Image 的透明背景适用于 PNG／WebP，可按通道使用原生参数�
 
 正式版本与下载入口见 [下载 / Releases](RELEASES.md) 或 [GitHub 最新正式版](https://github.com/Tran314/ilab-conjure/releases/latest)。
 
-| 平台 | 安装与启动 |
-| --- | --- |
-| macOS | 按芯片选择 arm64 或 x64 DMG，将 App 拖入 Applications 后打开。 |
-| Windows | 下载 x64 App ZIP，解压到普通用户目录，运行 `iLab GPT CONJURE.exe`。 |
-| Portable | 下载对应平台 ZIP，解压后运行 `Start iLab GPT CONJURE.app` 或 `.exe`。 |
+正式包支持 Windows 10/11 x64，内置 Python、依赖和前端资源。
 
-应用包内置 Python、依赖和前端资源，日常使用无需 Node.js。标准版数据保存在 macOS 的 `~/Library/Application Support/iLab GPT CONJURE` 或 Windows 的 `%APPDATA%\iLab GPT CONJURE`；portable 数据保存在同级 `data/`。
+- **标准 ZIP**适合新用户。解压到普通用户目录后运行 `iLab GPT CONJURE.exe`。升级时退出旧实例，下载新版并手动替换程序文件。
+- **便携 ZIP**解压后运行 `Start iLab GPT CONJURE.exe`。可从托盘确认安装更新，也可退出启动器后运行 `Update WebUI Portable.bat`。更新器校验 Ed25519 签名和 ZIP 的 SHA‑256，保留用户数据，并将替换的文件备份到 `.backup/`。
 
-**更新：** macOS 标准版和 portable 可从托盘／菜单栏检查更新，确认后校验签名与文件哈希并安装；Windows 标准 ZIP 手动替换。更新前退出旧实例，保留数据目录。安装依赖失败时检查网络或重新下载完整包，无需删除图库、配置或任务记录。
-
-<details>
-<summary>旧版迁移与 macOS 打开提示</summary>
-
-项目自 v0.7.0 从 `iLab GPT CONJURE` 更名为 `iLab CONJURE`；部分安装包、程序和数据目录仍沿用旧名。标准版首次启动可在确认后复制相邻 portable 数据，不删除旧目录，也不自动覆盖已有标准版数据。
-
-v0.6.1 及更早的 macOS 标准版需手动安装一次支持更新助手的版本；v0.5.4 及更早 portable 用户建议下载完整包升级。Portable 更新保留 `data/`，被替换文件备份到 `.backup/`；终端调试和手动更新可使用包内 `Start WebUI Portable`、`Update WebUI Portable` 脚本。
-
-macOS 构建使用临时签名（ad-hoc），未使用 Developer ID 签名或经过公证。确认下载来源可信后，可右键 App →“打开”，并在系统提示中确认。Portable 解压目录也可使用：
-
-```bash
-xattr -dr com.apple.quarantine /path/to/ilab-gpt-conjure_macos_portable_arm64
-# Intel Mac 使用对应的 macos_portable_x64 目录
-```
-
-</details>
+两种包默认使用 `%APPDATA%\iLab GPT CONJURE`。标准版首次启动可在确认后复制相邻的旧 `data/`。便携版还能在首次启动时选择旧包目录。保留旧目录，直到核对历史、图片与设置。 [便携版升级说明](packaging/windows/README-portable.md#upgrading)
 
 ## 环境要求
 
@@ -141,7 +122,7 @@ with tempfile.TemporaryDirectory() as folder:
 
 ## 启动 WebUI
 
-macOS 双击 `Start WebUI.command`，Windows 双击 `Start WebUI.bat`，然后访问 **http://127.0.0.1:8787/**。也可手动启动：
+从源码启动可运行 `Start WebUI.bat`（Windows）或 `Start WebUI.command`（macOS），然后访问 **http://127.0.0.1:8787/**。也可手动启动：
 
 ```bash
 .venv/bin/python -m codex_image.webui.server codex_image.webui.app:app --port 8787 --no-access-log
@@ -160,67 +141,9 @@ http://127.0.0.1:8787/
 手动启动时请省略 `--host`，让设置决定监听地址；显式的 `--host 127.0.0.1`
 会保持仅本机监听。LAN 地址使用 HTTP，部分需要安全上下文的浏览器功能可能不可用。
 
-## 应用包下载
+## 应用包构建
 
-正式安装包和校验文件见 [GitHub 最新正式版](https://github.com/Tran314/ilab-conjure/releases/latest)。升级说明见 [下载 / Releases](RELEASES.md)。
-
-新用户建议优先下载标准包。macOS 下载对应 Apple Silicon 或 Intel 的 DMG，将 `iLab GPT CONJURE.app` 拖到 Applications。Windows 下载 x64 标准 ZIP，解压到普通用户目录后运行 `iLab GPT CONJURE.exe`。
-
-标准包的用户数据会写入 macOS 的
-`~/Library/Application Support/iLab GPT CONJURE` 或 Windows 的
-`%APPDATA%\iLab GPT CONJURE`。首次启动时，标准包可以检测相邻旧 portable
-`data/`，并在用户确认后复制旧数据；旧目录不会被移动或删除，目标标准数据目录
-已有 WebUI 数据时不会自动覆盖。
-
-包含标准更新助手的 macOS App 可从菜单栏“检查更新”执行后续一键更新。用户确认后，独立 helper 会下载并校验 signed manifest 对应的 DMG，退出当前 App，带回滚保护地覆盖并重新启动；这不是后台静默安装。`v0.6.1` 及更早标准 App 需要手动覆盖安装首个支持版本一次。Windows 标准 ZIP 仍下载后手动替换。
-
-`v0.5.4` 及更早 portable 用户首次升级到 `0.5.5` 时，建议手动下载完整标准包或完整 portable 包；旧 updater 只保证升级 WebUI/依赖，不保证安装新的小兔子启动器、标准 `.app` / `.exe` 入口和迁移助手。
-
-portable 包继续提供给老用户、调试用户，以及希望像 ComfyUI 一样“解压即用”的用户：
-
-1. 从下载页选择对应平台的 portable zip。
-2. 解压到普通用户目录。
-3. Windows 双击 `Start iLab GPT CONJURE.exe`；macOS 双击
-   `Start iLab GPT CONJURE.app`。旧的 `Start WebUI Portable.bat` /
-   `Start WebUI Portable.command` 仍保留，用于终端调试。
-4. 如果浏览器没有自动打开，手动访问 `http://127.0.0.1:8787/`。
-
-一键包包含 CPython、WebUI 依赖、预构建的静态资源、运行所需的应用源码和许可证。macOS 将用户数据保存在包内 `data/`。Windows 默认使用 `%APPDATA%\iLab GPT CONJURE`，可以从旧便携包导入。参见 [Windows 便携升级说明](packaging/windows/README-portable.md#upgrading)。
-
-一键包启动脚本不会运行 `npm install`，也不会重建前端资源。只有你主动修改
-TypeScript 或 CSS 并从源码重新生成 `codex_image/webui/static/app.js` 时，才需要
-本机安装 Node.js。
-
-一键包启动器不会后台自动访问 GitHub。更新已经解压的一键包时，可在托盘 / 菜单栏
-菜单选择检查更新，并在发现新版本后确认 `安装更新`；也可以退出启动器后手动运行
-Windows 的 `Update WebUI Portable.bat` 或 macOS 的 `Update WebUI Portable.command`。
-更新脚本会读取带签名的 `latest.json`
-manifest 并用启动器内置公钥校验 Ed25519 签名。更新前会显示所选资产和 manifest SHA‑256，
-校验下载 ZIP 的 SHA‑256，保留用户数据，并把被替换的程序文件备份到 `.backup/`。
-
-Apple Silicon Mac 下载 `macos_portable_arm64`，Intel Mac 下载
-`macos_portable_x64`。
-
-标准 macOS DMG 和 portable ZIP 使用 ad-hoc 签名，尚未采用 Developer ID 签名或 notarization。
-如果 macOS 拦截下载后的 App，可以右键或 Control-click App，选择 Open，并在系统安全提示里
-再次确认 Open。portable zip 还可以对解压目录执行：
-
-```bash
-xattr -dr com.apple.quarantine /path/to/ilab-gpt-conjure_macos_portable_arm64
-# 或：
-xattr -dr com.apple.quarantine /path/to/ilab-gpt-conjure_macos_portable_x64
-```
-
-不要把一键包里的 Python、依赖、API key、OAuth 文件、本地输入图、生成结果、
-SQLite 数据库或日志提交回 Git。
-
-应用包打包和 CI 明确分离：`Portable Release` workflow 只会在 `CI` workflow 于
-`main` push 上成功完成后运行，并生成标准包、portable 包和 SHA256 文件作为
-workflow artifact。如果该提交带有 `v*` tag，release job 还会使用
-`ILAB_CONJURE_UPDATE_SIGNING_PRIVATE_KEY_B64` secret 生成 signed `latest.json`，
-并把所有安装包、SHA256 文件与更新 manifest 上传到对应
-GitHub Release。对于已经通过 CI 的 tag，也可以手动运行同一个 workflow，并填写
-`ref` 与 `release_tag`。
+`Portable Release` 在 `main` 推送的 CI 成功后运行，构建并验证两个 Windows x64 ZIP 和各自的 SHA‑256 校验文件。带正式标签的提交会生成 Ed25519 签名的 `latest.json`，并在完整核对资产后发布。也可为已通过 CI 的提交手动运行该工作流，使用 `ref` 选择提交，使用 `release_tag` 选择已存在的正式标签。
   <a href="https://ifdian.net/a/ilabconjure"><img alt="爱发电 · 赞助支持" src="https://img.shields.io/badge/%E7%88%B1%E5%8F%91%E7%94%B5-%E8%B5%9E%E5%8A%A9%E6%94%AF%E6%8C%81-946ce6?style=flat-square"></a>
 
 ## WebUI 使用说明

@@ -45,7 +45,7 @@ Start with an [app package](#app-packages), or [install from source](#install). 
 - **Output controls:** Size, ratio, quality, count, and format, plus parameter locking and model-supported transparency or web search.
 - **Tasks and history:** Concurrent queues, multi-image results, retries, search, favorites, tags, batch management, and ZIP export.
 - **Interface and settings:** Compact responsive layouts, light/dark themes, 14 language options, proxies, storage, notifications, and configuration backup.
-- **Local tools:** macOS and Windows standard/portable packages, tray or menu-bar launchers, and a CLI.
+- **Local tools:** Windows x64 standard and portable packages, a system tray launcher, and a CLI.
 
 <details>
 <summary>Models and channels</summary>
@@ -70,31 +70,12 @@ Keep credentials, prompts, images, task databases, and logs out of Git. See [SEC
 
 Find published versions in [Downloads / Releases](RELEASES.md) or the [latest official GitHub release](https://github.com/Tran314/ilab-conjure/releases/latest).
 
-| Platform | Install and launch |
-| --- | --- |
-| macOS | Choose the arm64 or x64 DMG for your Mac, drag the app into Applications, and open it. |
-| Windows | Extract the x64 App ZIP into a normal user directory and run `iLab GPT CONJURE.exe`. |
-| Portable | Extract the platform ZIP and run `Start iLab GPT CONJURE.app` or `.exe`. |
+The official packages support Windows 10/11 x64 and include Python, dependencies, and prebuilt frontend assets.
 
-Packages include Python, dependencies, and frontend assets; normal use does not require Node.js. Standard app data lives in `~/Library/Application Support/iLab GPT CONJURE` on macOS or `%APPDATA%\iLab GPT CONJURE` on Windows. Portable data stays in the adjacent `data/` folder.
+- **Standard ZIP** is recommended for new users. Extract it to a normal user directory and run `iLab GPT CONJURE.exe`. To upgrade, quit the old instance, download the new ZIP, and replace the app files.
+- **Portable ZIP** starts with `Start iLab GPT CONJURE.exe`. Confirm an update from the tray or quit the launcher and run `Update WebUI Portable.bat`. The updater verifies the Ed25519 signature and ZIP SHA‑256, preserves user data, and backs up replaced files to `.backup/`.
 
-**Updates:** macOS standard and portable launchers offer user-confirmed updates with signature and file-hash checks. Windows standard ZIP updates are manual. Quit the old instance before replacing files and preserve data folders. If dependency installation fails, check the network or download a complete package; do not reset gallery, settings, or task data.
-
-<details>
-<summary>Legacy migration and macOS opening tips</summary>
-
-The project was renamed from `iLab GPT CONJURE` to `iLab CONJURE` in v0.7.0. Some package, executable, and data-folder names retain the old name. On first launch, the standard app can copy adjacent portable data after confirmation, without deleting the original or automatically overwriting existing standard data.
-
-macOS standard v0.6.1 and earlier require one manual installation of an updater-enabled version. Portable v0.5.4 and earlier users should download a complete package. Portable updates preserve `data/` and back up replaced files to `.backup/`. The bundled `Start WebUI Portable` and `Update WebUI Portable` scripts remain available for terminal troubleshooting and manual updates.
-
-macOS builds use ad-hoc signing, without Developer ID signing or notarization. After checking the download source, right-click the app, choose Open, and confirm the system prompt. For an extracted portable folder, you can also use:
-
-```bash
-xattr -dr com.apple.quarantine /path/to/ilab-gpt-conjure_macos_portable_arm64
-# Use the corresponding macos_portable_x64 folder on Intel Macs
-```
-
-</details>
+Both packages use `%APPDATA%\iLab GPT CONJURE` by default. On first launch, the standard package can copy adjacent legacy `data/` after confirmation. The portable package also lets you select an older package folder. Keep the old folder until you have checked your history, images, and settings. [Portable upgrade instructions](packaging/windows/README-portable.md#upgrading)
 
 ## Requirements
 
@@ -140,7 +121,7 @@ with tempfile.TemporaryDirectory() as folder:
 
 ## Start the WebUI
 
-Open `Start WebUI.command` on macOS or `Start WebUI.bat` on Windows, then visit **http://127.0.0.1:8787/**. To start manually:
+To start from source, open `Start WebUI.bat` on Windows or `Start WebUI.command` on macOS, then visit **http://127.0.0.1:8787/**. You can also start it manually:
 
 ```bash
 .venv/bin/python -m codex_image.webui.server codex_image.webui.app:app --port 8787 --no-access-log
@@ -162,81 +143,9 @@ starting manually so the setting controls the listener; an explicit
 `--host 127.0.0.1` keeps it local. LAN URLs use HTTP, so some browser features that
 require a secure context may be unavailable.
 
-## App packages
+## Package builds
 
-Download standard packages and checksums from the latest official GitHub release. See the release notes for upgrade instructions. [GitHub Releases](https://github.com/Tran314/ilab-conjure/releases/latest) · [Release notes](RELEASES.md)
-
-On macOS, download the DMG for Apple Silicon or Intel and drag `iLab GPT CONJURE.app` to Applications. On Windows, extract the standard x64 ZIP to a normal user directory and run `iLab GPT CONJURE.exe`.
-
-Standard packages store user data in `~/Library/Application Support/iLab GPT
-CONJURE` on macOS and `%APPDATA%\iLab GPT CONJURE` on Windows. On first launch,
-the app can detect adjacent legacy portable data and asks before copying it. The
-old `data/` folder is not moved or deleted, and existing standard data is never
-overwritten automatically.
-
-Standard macOS apps that include the updater can install later releases from the
-menu-bar Check for Updates dialog. After confirmation, an external helper
-downloads and SHA256-verifies the signed-manifest DMG, quits the current app,
-replaces it with rollback protection, and relaunches. This is not a silent
-background install. v0.6.1 and earlier standard apps must manually install the
-first updater-enabled DMG once. Windows standard ZIP updates remain manual.
-
-v0.5.4 and earlier portable users should manually download a full standard package or a full portable package for the first 0.5.5 upgrade. The old updater only guarantees WebUI/dependency updates and may not install the new rabbit launcher, standard `.app` / `.exe` entry, or migration assistant.
-
-Portable packages remain available for old users, debugging, and users who want
-a ComfyUI-style unzip-and-run experience:
-
-1. Download the portable zip for your platform from the release page.
-2. Extract it into a normal user directory.
-3. Run `Start iLab GPT CONJURE.exe` on Windows, or double-click
-   `Start iLab GPT CONJURE.app` on macOS. The legacy
-   `Start WebUI Portable.bat` / `Start WebUI Portable.command` scripts remain
-   available for terminal-based troubleshooting.
-4. Open `http://127.0.0.1:8787/` if the browser does not open automatically.
-
-Portable packages include CPython, WebUI dependencies, prebuilt static assets, application runtime source, and licenses. macOS stores user data in the package's `data/` directory. Windows defaults to `%APPDATA%\iLab GPT CONJURE` and can import data from older portable packages. [Windows portable upgrade instructions](packaging/windows/README-portable.md#upgrading)
-
-Portable startup launchers do not run `npm install` or rebuild frontend assets.
-Node.js is only needed if you intentionally edit TypeScript or CSS and rebuild
-the static WebUI assets from source.
-
-Portable startup launchers do not contact GitHub automatically. To update an
-extracted portable package, choose Check for Updates from the tray/menu-bar menu
-and confirm Install Update, or quit the launcher and run
-`Update WebUI Portable.bat` on Windows / `Update WebUI Portable.command` on
-macOS manually.
-The updater reads the published signed `latest.json` manifest, verifies its
-Ed25519 signature with the launcher public key, downloads the latest matching
-GitHub Release asset, displays the selected asset and manifest SHA‑256, and
-verifies the downloaded ZIP against that SHA‑256. It preserves user data and
-saves replaced application files under `.backup/`.
-
-Choose `macos_portable_arm64` for Apple Silicon Macs and
-`macos_portable_x64` for Intel Macs.
-
-The macOS DMG and portable ZIP use ad-hoc signing without Developer ID or notarization.
-If macOS blocks the app after download, right-click or Control-click the
-app, choose Open, then confirm Open again in the macOS security prompt. For
-portable zips, you can also remove quarantine from the extracted folder:
-
-```bash
-xattr -dr com.apple.quarantine /path/to/ilab-gpt-conjure_macos_portable_arm64
-# or:
-xattr -dr com.apple.quarantine /path/to/ilab-gpt-conjure_macos_portable_x64
-```
-
-Do not commit portable package contents back to Git. API keys, OAuth files,
-local inputs, generated outputs, SQLite databases, and logs must stay local.
-
-Release packaging is intentionally separate from CI: the `Portable Release`
-workflow runs only after the `CI` workflow has completed successfully on a push
-to `main`, then builds standard packages, portable packages, and SHA256 files as
-workflow artifacts. If the commit is tagged with a `v*` tag, the release job
-also builds signed `latest.json` using the
-`ILAB_CONJURE_UPDATE_SIGNING_PRIVATE_KEY_B64` secret and uploads all packages,
-SHA256 files, and the update manifest to that GitHub Release. For a tagged
-commit that already passed CI, the same workflow can also be run manually with
-`ref` and `release_tag`.
+`Portable Release` runs after CI passes on a push to `main`. It builds and smoke-tests both Windows x64 ZIPs and their SHA‑256 files. For a tagged release commit, it signs `latest.json` with Ed25519 and publishes the complete asset set after verification. To run it manually for a commit that passed CI, supply `ref` and, when publishing, an existing `release_tag`.
 
 ## WebUI usage
 

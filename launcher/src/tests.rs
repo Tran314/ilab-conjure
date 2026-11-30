@@ -24,7 +24,7 @@ fn auth_initialization_loads_dependencies_from_the_packaged_app() {
         std::process::id()
     ));
     for (layout, bundled_dependencies) in [
-        ("standard/iLab CONJURE.app/Contents/Resources/app", true),
+        ("standard/resources/app", true),
         ("portable/app", true),
         ("source", false),
     ] {
@@ -336,7 +336,7 @@ fn update_check_selects_matching_manifest_platform_entry() {
         standard_signature: None,
         platforms: [
             (
-                "unsupported-platform".to_string(),
+                "other-platform".to_string(),
                 UpdatePlatform {
                     asset: "other.zip".to_string(),
                     url: "https://example.test/other.zip".to_string(),
@@ -360,11 +360,11 @@ fn update_check_selects_matching_manifest_platform_entry() {
         standard_platforms: [(
             key.to_string(),
             UpdatePlatform {
-                asset: "current.dmg".to_string(),
-                url: "https://example.test/current.dmg".to_string(),
+                asset: "standard.zip".to_string(),
+                url: "https://example.test/standard.zip".to_string(),
                 sha256: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
                     .to_string(),
-                package: "standard-dmg".to_string(),
+                package: "standard-zip".to_string(),
             },
         )]
         .into(),
@@ -383,15 +383,9 @@ fn update_check_selects_matching_manifest_platform_entry() {
         Some("https://example.test/current.zip".to_string())
     );
     assert_eq!(
-        check.download_sha256,
-        Some("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb".to_string())
-    );
-    assert_eq!(check.package, Some("portable-zip".to_string()));
-    assert_eq!(
         standard_check.download_url,
-        Some("https://example.test/current.dmg".to_string())
+        Some("https://example.test/standard.zip".to_string())
     );
-    assert_eq!(standard_check.package, Some("standard-dmg".to_string()));
 }
 
 #[test]
@@ -481,10 +475,6 @@ fn update_install_action_requires_bundled_updater() {
         latest_version: "v0.6.0".to_string(),
         release_url: "https://example.test/release".to_string(),
         download_url: Some("https://example.test/current.zip".to_string()),
-        download_sha256: Some(
-            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb".to_string(),
-        ),
-        package: Some("portable-zip".to_string()),
         availability: UpdateAvailability::UpdateAvailable,
     };
 
@@ -495,10 +485,6 @@ fn update_install_action_requires_bundled_updater() {
     assert!(update_check_has_install_action(
         &check,
         UpdateInstallAction::PortableUpdater
-    ));
-    assert!(update_check_has_install_action(
-        &check,
-        UpdateInstallAction::StandardMacUpdater
     ));
     assert!(update_check_has_install_action(
         &check,
@@ -516,13 +502,6 @@ fn portable_updater_path_resolves_from_bundle_root() {
     fs::create_dir_all(&app_dir).unwrap();
     let config = LauncherConfig::from_dirs(app_dir, root.join("data"), DEFAULT_PORT).unwrap();
 
-    #[cfg(target_os = "macos")]
-    {
-        let updater = root.join("Update WebUI Portable.command");
-        fs::write(&updater, "#!/bin/zsh\n").unwrap();
-        assert_eq!(portable_updater_path(&config), Some(updater));
-    }
-
     #[cfg(target_os = "windows")]
     {
         let updater = root.join("Update WebUI Portable.bat");
@@ -530,7 +509,7 @@ fn portable_updater_path_resolves_from_bundle_root() {
         assert_eq!(portable_updater_path(&config), Some(updater));
     }
 
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    #[cfg(not(windows))]
     {
         assert_eq!(portable_updater_path(&config), None);
     }
@@ -544,14 +523,14 @@ fn standard_app_uses_standard_webui_shim_and_no_portable_updater() {
         "ilab-conjure-launcher-standard-test-{}",
         std::process::id()
     ));
-    let app_dir = root
-        .join("iLab GPT CONJURE.app")
-        .join("Contents")
-        .join("Resources")
-        .join("app");
+    let app_dir = root.join("resources/app");
     fs::create_dir_all(&app_dir).unwrap();
     fs::write(app_dir.join("standard_webui_app.py"), "app = object()\n").unwrap();
-    fs::write(root.join("Update WebUI Portable.command"), "#!/bin/zsh\n").unwrap();
+    fs::write(
+        app_dir.parent().unwrap().join("Update WebUI Portable.bat"),
+        "@echo off\n",
+    )
+    .unwrap();
     let config = LauncherConfig::from_dirs(app_dir, root.join("data"), DEFAULT_PORT).unwrap();
 
     assert_eq!(config.uvicorn_app(), "standard_webui_app:app");
@@ -561,29 +540,9 @@ fn standard_app_uses_standard_webui_shim_and_no_portable_updater() {
         current_version: "v0.6.1".to_string(),
         latest_version: "v0.6.2".to_string(),
         release_url: "https://example.test/release".to_string(),
-        download_url: Some("https://example.test/update.dmg".to_string()),
-        download_sha256: Some("a".repeat(64)),
-        package: Some("standard-dmg".to_string()),
+        download_url: Some("https://example.test/update.zip".to_string()),
         availability: UpdateAvailability::UpdateAvailable,
     };
-    assert_eq!(
-        update_install_action_for_config(&config, &check),
-        UpdateInstallAction::DownloadPackage
-    );
-
-    let helper = root
-        .join("iLab GPT CONJURE.app")
-        .join("Contents")
-        .join("Helpers")
-        .join(standard_update::STANDARD_UPDATER_EXECUTABLE);
-    fs::create_dir_all(helper.parent().unwrap()).unwrap();
-    fs::write(&helper, "helper").unwrap();
-    #[cfg(target_os = "macos")]
-    assert_eq!(
-        update_install_action_for_config(&config, &check),
-        UpdateInstallAction::StandardMacUpdater
-    );
-    #[cfg(not(target_os = "macos"))]
     assert_eq!(
         update_install_action_for_config(&config, &check),
         UpdateInstallAction::DownloadPackage
@@ -653,27 +612,7 @@ fn bundled_portable_data_is_copied_into_the_appdata_default_once() {
 }
 
 #[test]
-fn app_bundle_executable_can_find_portable_app_directory() {
-    let mut candidates = Vec::new();
-    push_app_dir_candidates(
-        &mut candidates,
-        Path::new("/bundle/Start iLab GPT CONJURE.app/Contents/MacOS"),
-    );
-
-    assert!(candidates.contains(&PathBuf::from("/bundle/app")));
-}
-
-#[test]
 fn standard_app_executable_can_find_embedded_resources_app_directory() {
-    let mut mac_candidates = Vec::new();
-    push_app_dir_candidates(
-        &mut mac_candidates,
-        Path::new("/Applications/iLab GPT CONJURE.app/Contents/MacOS"),
-    );
-    assert!(mac_candidates.contains(&PathBuf::from(
-        "/Applications/iLab GPT CONJURE.app/Contents/Resources/app"
-    )));
-
     let mut windows_candidates = Vec::new();
     push_app_dir_candidates(
         &mut windows_candidates,
@@ -684,11 +623,11 @@ fn standard_app_executable_can_find_embedded_resources_app_directory() {
 
 #[test]
 fn standard_app_uses_platform_user_data_directory_instead_of_embedded_resources() {
-    let app_dir = PathBuf::from("/Applications/iLab GPT CONJURE.app/Contents/Resources/app");
+    let app_dir = PathBuf::from("C:/Tools/iLab GPT CONJURE/resources/app");
     let data_dir = default_data_dir_for_app(&app_dir);
 
     assert!(data_dir.ends_with(Path::new("iLab GPT CONJURE")));
-    assert!(!data_dir.starts_with("/Applications/iLab GPT CONJURE.app"));
+    assert!(!data_dir.starts_with("C:/Tools/iLab GPT CONJURE"));
     assert_ne!(data_dir, app_dir.join("output"));
 }
 

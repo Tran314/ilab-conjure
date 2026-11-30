@@ -202,8 +202,7 @@ Remove-Item Env:ILAB_CONJURE_APP_DIR -ErrorAction SilentlyContinue
 Remove-Item Env:ILAB_CONJURE_DATA_DIR -ErrorAction SilentlyContinue
 & $PythonExe (Join-Path $ScriptDir "..\cleanup-runtime.py") `
   --app-dir $AppDir `
-  --runtime-dir $PythonDir `
-  --platform windows
+  --runtime-dir $PythonDir
 if ($LASTEXITCODE -ne 0) { throw "Packaged runtime cleanup failed." }
 & $PythonExe (Join-Path $AppDir "codex_image\runtime_security.py") --runtime
 if ($LASTEXITCODE -ne 0) { throw "Packaged runtime security check failed." }

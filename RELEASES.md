@@ -4,7 +4,7 @@
 
 ## 版本说明
 
-`v0.9.11` 汇总了 `v0.9.9` 之后的便携迁移与 WebUI 修复。
+`v0.9.11` 汇总了 `v0.9.9` 之后的便携迁移与 WebUI 修复。从此版本起，正式发行包仅提供 Windows 10/11 x64 标准 ZIP 和便携 ZIP。
 
 - **从旧 Windows 便携包恢复数据。** 更新原目录时，启动器会检查相邻的 `data/`。解压到新目录时，可在首次启动提示中选择旧包或其 `data/`。设置、图库、任务历史和输出随数据复制，原目录和目标已有用户数据保留。
 - **批量任务预览随结果更新。** 可在运行中、刷新后或重新打开预览时查看已生成的图片。重试会沿用原批次保存的参考图，并在历史中保留原结果。预览可取消当前批次，历史会单独统计取消的任务。
@@ -82,47 +82,9 @@
 
 ## 推荐下载
 
-- macOS Apple Silicon 和 Intel 分别下载 `macos-arm64` 和 `macos-x64` DMG。
-- Windows 10/11 x64 下载标准 ZIP，解压后运行 `iLab GPT CONJURE.exe`。
+- **标准 ZIP**适合新用户。解压后运行 `iLab GPT CONJURE.exe`。升级时退出旧实例，校验新版 ZIP 后手动替换程序文件。
+- **便携 ZIP**解压后运行 `Start iLab GPT CONJURE.exe`。也可运行 `Start WebUI Portable.bat` 进行终端调试。 [便携版升级说明](packaging/windows/README-portable.md#upgrading)
 
-标准包数据目录：
+两种包默认将设置、图库、输入图、输出图、任务数据库和日志保存在 `%APPDATA%\iLab GPT CONJURE`。如果浏览器未自动打开，请访问 `http://127.0.0.1:8787/`。
 
-- macOS：`~/Library/Application Support/iLab GPT CONJURE/`
-- Windows：`%APPDATA%\iLab GPT CONJURE\`
-
-包含更新助手的 macOS 标准 App 会校验 signed `latest.json` 与 DMG SHA256，并在用户确认后自动覆盖、失败回滚和重新启动；`v0.6.1` 及更早的 macOS 标准 App 需要先手动安装当前版本一次，Windows 标准 ZIP 仍手动替换。
-
-## 免安装一键包
-
-- Windows 10/11 x64 下载 `windows_portable_x64` ZIP。
-- macOS Apple Silicon 和 Intel 分别下载 `macos_portable_arm64` 和 `macos_portable_x64` ZIP。
-
-使用方式：
-
-1. 下载对应平台的 zip。
-2. 解压到普通用户目录，不要放在系统保护目录。
-3. Windows 双击 `Start iLab GPT CONJURE.exe`；macOS 双击
-   `Start iLab GPT CONJURE.app`。旧的 `Start WebUI Portable.bat` /
-   `Start WebUI Portable.command` 仍保留，用于终端调试。
-4. 如果浏览器没有自动打开，访问 `http://127.0.0.1:8787/`。
-
-一键包启动器不会后台自动访问 GitHub。更新已经解压的一键包时，可在托盘 / 菜单栏
-菜单选择检查更新，并在发现新版本后确认 `安装更新`；也可以退出启动器后手动运行
-Windows 的 `Update WebUI Portable.bat` 或 macOS 的 `Update WebUI Portable.command`。
-更新脚本会读取带签名的 `latest.json`
-manifest，先用启动器内置公钥校验 Ed25519 签名，再从最新正式版下载本平台的资产。
-更新前会显示所选资产和 manifest SHA‑256，校验 ZIP 的 SHA‑256，保留用户数据，
-并把被替换的程序文件备份到 `.backup/`。
-
-macOS 标准 DMG 和 portable ZIP 使用 ad-hoc 签名，尚未采用 Developer ID 签名或 notarization。
-如果 macOS 拦截启动，可以右键或 Control-click App，选择 Open，并在系统安全提示中再次确认。
-portable zip 也可以对解压目录执行：
-
-```bash
-xattr -dr com.apple.quarantine /path/to/ilab-gpt-conjure_macos_portable_arm64
-# 或：
-xattr -dr com.apple.quarantine /path/to/ilab-gpt-conjure_macos_portable_x64
-```
-
-便携包会保存本地设置、公用图库、输入图、输出图、任务数据库和日志。macOS 使用包内 `data/`，Windows 使用 `%APPDATA%\iLab GPT CONJURE`。
-不要把这些本地数据、API key 或 OAuth 文件提交到 Git。
+便携启动器可从托盘检查更新，发现新版后选择 **安装更新**。也可退出启动器并运行 `Update WebUI Portable.bat`。更新脚本从最新正式版读取 `latest.json`，用内置公钥验证 Ed25519 签名，并校验下载 ZIP 的 SHA‑256。更新会保留用户数据，将替换的程序文件备份到 `.backup/`。

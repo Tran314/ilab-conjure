@@ -144,8 +144,8 @@ Same job/session/chunked-upload pattern implemented twice with divergent details
 
 | Component | Role |
 |---|---|
-| `launcher/` | Rust tray app: spawns Python WebUI, signed Ed25519 update manifest verification, portable/standard updater handoff. **Fork signature-update system — do not treat as deletable** |
-| `packaging/macos`, `packaging/windows` | portable + standard build scripts, per-platform `*_webui_app.py` entry shims |
+| `launcher/` | Windows tray app that starts the Python WebUI, verifies Ed25519 update manifests, and starts the portable updater. |
+| `packaging/windows` | Windows x64 standard and portable ZIP build scripts and packaged WebUI entry points. |
 | `scripts/` | release-contract checker, CSS build, data migration, provider fixture runner |
 | `tests/` | 112 entries: unittest-style Python tests incl. contract tests (`test_webui_refactor_contract.py`, `test_codex_provider_contract.py`), plus `tests/frontend/*.test.ts` run by `frontend_runner.py` |
 | Root `package.json` | esbuild + tsc; `check:webui` = css + typecheck + bundle |

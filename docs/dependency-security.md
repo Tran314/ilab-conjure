@@ -30,17 +30,14 @@ configuration, not the contents of previously published or installed packages.
 
 ## Runtime and build baseline
 
-- macOS standard/portable and Windows x64 standard/portable build scripts default
-  to **Python 3.14.10** and **pip 26.2.2**, following the
+- Windows x64 standard and portable builds default to **Python 3.14.10** and **pip 26.2.2**, following the
   [Python security notice](https://discuss.python.org/t/information-for-python-users-regarding-emudhra-emsign-ca-certificate-security-incident/109576).
   Python 3.11.18 is source-only and cannot replace 3.11.9 in installer URLs.
-  The selected macOS universal installer and Windows x64 embedded ZIP are real
-  python.org artifacts. Scripts verify their pinned SHA256 before extraction,
-  including cached downloads. Overriding the version requires a verified hash
-  (`--python-sha256` on macOS, `-PythonSha256` on Windows).
-- pip is bootstrapped from a pinned, hash-checked wheel, not a mutable bootstrap
-  script. Runtime packages continue to require hashes. macOS launch/update paths
-  use the framework's `Versions/Current` link instead of a hard-coded minor.
+  The scripts verify the pinned SHA‑256 of the python.org Windows x64 embedded ZIP before
+  extraction, including cached downloads. Overriding the version requires a verified hash
+  (`-PythonSha256`).
+- The builds bootstrap pip from a pinned, hash-checked wheel. Runtime packages
+  continue to require hashes.
 - Source startup, CLI, WebUI server and native launcher paths check the Python
   security baseline before starting work, including Python 3.15.2 for the 3.15
   branch. Manual WebUI and CLI startup also reject missing, prerelease or older

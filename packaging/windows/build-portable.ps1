@@ -245,8 +245,7 @@ $ImportSmokeCode = @(
 if ($LASTEXITCODE -ne 0) { throw "Packaged application import check failed." }
 & Invoke-PackagedPython (ConvertTo-WindowsPythonPath (Join-Path $ScriptDir "..\cleanup-runtime.py")) `
   --app-dir (ConvertTo-WindowsPythonPath $AppDir) `
-  --runtime-dir (ConvertTo-WindowsPythonPath $PythonDir) `
-  --platform windows
+  --runtime-dir (ConvertTo-WindowsPythonPath $PythonDir)
 if ($LASTEXITCODE -ne 0) { throw "Packaged runtime cleanup failed." }
 & Invoke-PackagedPython (ConvertTo-WindowsPythonPath (Join-Path $AppDir "codex_image\runtime_security.py")) --runtime
 if ($LASTEXITCODE -ne 0) { throw "Packaged runtime security check failed." }

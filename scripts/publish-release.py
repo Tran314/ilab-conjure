@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import importlib.util
 import json
@@ -9,6 +10,11 @@ import os
 from pathlib import Path
 import re
 import subprocess
+
+
+UPDATE_SIGNING_PUBLIC_KEY_PATH = (Path(__file__).resolve().parents[1]
+                                  / 'launcher/assets/update-signing-public-key.b64')
+ED25519_SPKI_PREFIX = bytes.fromhex('302a300506032b6570032100')
 
 
 def extract_notes(text: str, version: str) -> str:
@@ -115,18 +121,23 @@ def prepare(*, directory: Path, repo: str, tag: str, notes_source: Path, notes: 
     for key in ('platforms', 'standard_platforms'):
         for entry in manifest[key].values():
             name = entry['asset']
-            if not name.endswith((f'_{version}.zip', f'-{version}.dmg')):
-                raise ValueError(f'Asset version mismatch: {name}')
             matches = list(directory.rglob(name))
             if len(matches) != 1:
                 raise ValueError(f'Ambiguous asset: {name}')
             packages.extend([matches[0], matches[0].with_name(name + '.sha256.txt')])
     archives = {p for p in directory.rglob('*') if p.suffix in ('.zip', '.dmg')}
-    if archives != {p for p in packages if p.suffix in ('.zip', '.dmg')}:
+    if archives != {p for p in packages if p.suffix == '.zip'}:
         raise ValueError('Unexpected archive in release artifacts')
     secret = os.environ.get('ILAB_CONJURE_UPDATE_SIGNING_PRIVATE_KEY_B64', '')
     if not secret:
         raise ValueError('Release signing key is missing')
+    public_key = subprocess.run(
+        ['openssl', 'pkey', '-pubout', '-outform', 'DER'],
+        input=base64.b64decode(secret), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True,
+    ).stdout
+    trusted_key = base64.b64decode(UPDATE_SIGNING_PUBLIC_KEY_PATH.read_text(encoding='ascii'))
+    if public_key != ED25519_SPKI_PREFIX + trusted_key:
+        raise ValueError('Release signing key does not match the launcher trust root')
     manifest['signature'] = module.sign_manifest(manifest, secret)
     manifest['standard_signature'] = module.sign_standard_manifest(manifest, secret)
     manifest_path = directory / 'latest.json'

@@ -13,7 +13,7 @@ on:
         required: true
         default: main
       release_tag:
-        description: Optional v* tag to create or update with portable assets
+        description: Optional existing vMAJOR.MINOR.PATCH tag to publish
         required: false
         default: ""
 
@@ -173,7 +173,7 @@ jobs:
           python-version: "3.14.10"
 
       - name: Verify final archive and isolated server
-        run: python scripts/check-package-smoke.py --directory "dist" --kind portable --arch "x64" --version "${{ needs.resolve-release.outputs.version }}"
+        run: python scripts/check-package-smoke.py --directory "dist" --kind portable --version "${{ needs.resolve-release.outputs.version }}"
 
       - name: Upload Windows portable artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
@@ -207,7 +207,7 @@ jobs:
           python-version: "3.14.10"
 
       - name: Verify final archive and isolated server
-        run: python scripts/check-package-smoke.py --directory "dist" --kind standard --arch "x64" --version "${{ needs.resolve-release.outputs.version }}"
+        run: python scripts/check-package-smoke.py --directory "dist" --kind standard --version "${{ needs.resolve-release.outputs.version }}"
 
       - name: Upload Windows standard app artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
@@ -217,110 +217,6 @@ jobs:
             dist/*.zip
             dist/*.sha256.txt
             dist/windows-app-build.json
-          if-no-files-found: error
-
-  macos-portable:
-    name: macOS ${{ matrix.arch }} portable package
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 40
-    needs: [resolve-release, verify-ci]
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: arm64
-            runner: macos-15
-            artifact: ilab-gpt-conjure-macos-portable-arm64
-          - arch: x64
-            runner: macos-15-intel
-            artifact: ilab-gpt-conjure-macos-portable-x64
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.resolve-release.outputs.checkout-ref }}
-          fetch-depth: 0
-
-      - name: Build macOS portable package
-        shell: bash
-        run: ./packaging/macos/build-portable.sh --output-dir "dist/${{ matrix.arch }}" --version "${{ needs.resolve-release.outputs.version }}"
-
-      - name: Verify macOS package architecture
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -f "dist/${{ matrix.arch }}/macos-portable-build.json"
-          grep -q '"architecture": "${{ matrix.arch }}"' "dist/${{ matrix.arch }}/macos-portable-build.json"
-          ls "dist/${{ matrix.arch }}"/ilab-gpt-conjure_macos_portable_${{ matrix.arch }}_*.zip
-
-      - name: Set up package verifier
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-        with:
-          python-version: "3.14.10"
-
-      - name: Verify final archive and isolated server
-        run: python scripts/check-package-smoke.py --directory "dist/${{ matrix.arch }}" --kind portable --arch "${{ matrix.arch }}" --version "${{ needs.resolve-release.outputs.version }}"
-
-      - name: Upload macOS portable artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        with:
-          name: ${{ matrix.artifact }}
-          path: |
-            dist/${{ matrix.arch }}/*.zip
-            dist/${{ matrix.arch }}/*.sha256.txt
-            dist/${{ matrix.arch }}/macos-portable-build.json
-          if-no-files-found: error
-
-  macos-dmg:
-    name: macOS ${{ matrix.arch }} standard DMG
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 40
-    needs: [resolve-release, verify-ci]
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: arm64
-            runner: macos-15
-            artifact: ilab-gpt-conjure-macos-dmg-arm64
-          - arch: x64
-            runner: macos-15-intel
-            artifact: ilab-gpt-conjure-macos-dmg-x64
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.resolve-release.outputs.checkout-ref }}
-          fetch-depth: 0
-
-      - name: Build macOS standard app DMG
-        shell: bash
-        run: ./packaging/macos/build-app.sh --output-dir "dist/${{ matrix.arch }}" --version "${{ needs.resolve-release.outputs.version }}"
-
-      - name: Verify macOS DMG architecture
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -f "dist/${{ matrix.arch }}/macos-app-build.json"
-          grep -q '"architecture": "${{ matrix.arch }}"' "dist/${{ matrix.arch }}/macos-app-build.json"
-          ls "dist/${{ matrix.arch }}"/iLab-GPT-CONJURE-macos-${{ matrix.arch }}-*.dmg
-
-      - name: Set up package verifier
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-        with:
-          python-version: "3.14.10"
-
-      - name: Verify final archive and isolated server
-        run: python scripts/check-package-smoke.py --directory "dist/${{ matrix.arch }}" --kind standard --arch "${{ matrix.arch }}" --version "${{ needs.resolve-release.outputs.version }}"
-
-      - name: Upload macOS DMG artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        with:
-          name: ${{ matrix.artifact }}
-          path: |
-            dist/${{ matrix.arch }}/*.dmg
-            dist/${{ matrix.arch }}/*.sha256.txt
-            dist/${{ matrix.arch }}/macos-app-build.json
           if-no-files-found: error
 
   github-release-assets:
@@ -335,8 +231,6 @@ jobs:
       - resolve-release
       - windows-portable
       - windows-app-x64
-      - macos-portable
-      - macos-dmg
     if: ${{ needs.resolve-release.outputs.tag != '' }}
     steps:
       - name: Check out release notes

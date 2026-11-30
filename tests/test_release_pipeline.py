@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import hashlib
 import importlib.util
 import json
@@ -38,15 +39,12 @@ class ReleasePipelineTests(unittest.TestCase):
 
     def assets(self, root):
         names = ['ilab-gpt-conjure_windows_portable_x64_1.0.0.zip',
-                 'ilab-gpt-conjure_macos_portable_arm64_1.0.0.zip',
-                 'ilab-gpt-conjure_macos_portable_x64_1.0.0.zip',
-                 'iLab-GPT-CONJURE-windows-x64_1.0.0.zip',
-                 'iLab-GPT-CONJURE-macos-arm64-1.0.0.dmg',
-                 'iLab-GPT-CONJURE-macos-x64-1.0.0.dmg']
+                 'iLab-GPT-CONJURE-windows-x64_1.0.0.zip']
         for name in names:
             path = root / name
             path.write_bytes(b'synthetic archive')
-            path.with_name(name + '.sha256.txt').write_text(hashlib.sha256(path.read_bytes()).hexdigest())
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            path.with_name(name + '.sha256.txt').write_text(f'{digest}  {name}\n')
         return names
 
     def test_prepare_checks_all_packages_and_signs_before_external_writes(self):
@@ -63,9 +61,21 @@ class ReleasePipelineTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'signing key'):
                     release.prepare(**args)
                 external.assert_not_called()
-            with patch.dict(os.environ, {'ILAB_CONJURE_UPDATE_SIGNING_PRIVATE_KEY_B64': UpdateManifestTests.TEST_PRIVATE_KEY_PEM_B64}):
+            secret = UpdateManifestTests.TEST_PRIVATE_KEY_PEM_B64
+            key_der = subprocess.run(
+                ['openssl', 'pkey', '-pubout', '-outform', 'DER'],
+                input=base64.b64decode(secret), stdout=subprocess.PIPE, check=True,
+            ).stdout
+            trust_root = root / 'test-public-key.b64'
+            with patch.dict(os.environ, {'ILAB_CONJURE_UPDATE_SIGNING_PRIVATE_KEY_B64': secret}), \
+                    patch.object(release, 'UPDATE_SIGNING_PUBLIC_KEY_PATH', trust_root):
+                trust_root.write_bytes(base64.b64encode(bytes(32)))
+                with self.assertRaisesRegex(ValueError, 'does not match the launcher trust root'):
+                    release.prepare(**args)
+                self.assertFalse((root / 'latest.json').exists())
+                trust_root.write_bytes(base64.b64encode(key_der[-32:]))
                 files = release.prepare(**args)
-                self.assertEqual(len(files), 13)
+                self.assertEqual(len(files), 5)
                 manifest = json.loads((root / 'latest.json').read_text())
                 self.assertIn('signature', manifest)
                 self.assertIn('standard_signature', manifest)
@@ -159,7 +169,7 @@ class ReleasePipelineTests(unittest.TestCase):
                 with zipfile.ZipFile(path, 'w') as archive:
                     archive.writestr(member, 'synthetic')
                 sidecar = path.with_name(path.name + '.sha256.txt')
-                sidecar.write_text(smoke.file_hash(path))
+                sidecar.write_text(f'{smoke.file_hash(path)}  {path.name}\n')
                 if valid:
                     smoke.verify_archive(path)
                 else:
@@ -186,7 +196,7 @@ class ReleasePipelineTests(unittest.TestCase):
             opener.open.side_effect = [BytesIO(b'{"ok":true}'), BytesIO(b'<html>ok</html>'),
                                        BytesIO(b'{"current_version":"0.9.8"}')]
             inventory = json.dumps({'python': '3.14.10', 'arch': 'AMD64', 'app': '1.0.0'})
-            with patch.object(smoke.sys, 'platform', 'win32'), \
+            with patch.object(smoke, 'verify_windows_executable'), \
                     patch.object(smoke.subprocess, 'check_output', return_value=inventory), \
                     patch.object(smoke.subprocess, 'run'), \
                     patch.object(smoke.subprocess, 'Popen', return_value=process) as start, \
@@ -194,7 +204,7 @@ class ReleasePipelineTests(unittest.TestCase):
                     patch.dict(os.environ, {'ILAB_CONJURE_BUNDLE_DIR': 'outside-fixture'}):
                 with self.assertRaisesRegex(ValueError, 'application version mismatch'):
                     smoke.smoke(root / 'package', root, kind='standard', version='1.0.0',
-                                arch='x64', python_version='3.14.10')
+                                python_version='3.14.10')
             process.terminate.assert_called_once()
             process.wait.assert_called_once()
             env = start.call_args.kwargs['env']
@@ -202,13 +212,6 @@ class ReleasePipelineTests(unittest.TestCase):
             self.assertEqual(env['CODEX_HOME'], str(root / 'codex'))
             self.assertNotIn('ILAB_CONJURE_BUNDLE_DIR', env)
 
-    def test_mounted_dmg_is_detached_even_when_validation_fails(self):
-        with tempfile.TemporaryDirectory() as temporary, patch.object(smoke.subprocess, 'run') as command:
-            with self.assertRaisesRegex(ValueError, 'probe failed'):
-                with smoke.unpack(Path('synthetic.dmg'), Path(temporary)):
-                    raise ValueError('probe failed')
-            self.assertEqual(command.call_args_list[0].args[0][:2], ['hdiutil', 'attach'])
-            self.assertEqual(command.call_args_list[-1].args[0][:2], ['hdiutil', 'detach'])
 
 
 if __name__ == '__main__':

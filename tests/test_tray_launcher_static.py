@@ -10,8 +10,6 @@ class TrayLauncherStaticTests(unittest.TestCase):
         manifest = launcher_root / "Cargo.toml"
         main_source = launcher_root / "src" / "main.rs"
         lib_source = launcher_root / "src" / "lib.rs"
-        standard_update_source = launcher_root / "src" / "standard_update.rs"
-        standard_updater_main = launcher_root / "src" / "bin" / "standard_updater.rs"
         build_script = launcher_root / "build.rs"
         readme = launcher_root / "README.md"
         icon_svg = launcher_root / "assets" / "rabbit-logo.svg"
@@ -21,8 +19,6 @@ class TrayLauncherStaticTests(unittest.TestCase):
             manifest,
             main_source,
             lib_source,
-            standard_update_source,
-            standard_updater_main,
             build_script,
             readme,
             icon_svg,
@@ -46,8 +42,6 @@ class TrayLauncherStaticTests(unittest.TestCase):
             (
                 source,
                 lib_source.read_text(encoding="utf-8"),
-                standard_update_source.read_text(encoding="utf-8"),
-                standard_updater_main.read_text(encoding="utf-8"),
             )
         )
         self.assertIn('#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]', source)
@@ -77,7 +71,6 @@ class TrayLauncherStaticTests(unittest.TestCase):
         self.assertIn("service.show_about", source)
         self.assertIn("read_locale_preference", locale_source)
         self.assertIn("detect_system_locale", locale_source)
-        self.assertIn("AppleLanguages", locale_source)
         self.assertIn("CurrentUICulture", locale_source)
         self.assertIn("AboutAction::CheckUpdates", combined_source)
         self.assertIn("UpdateAvailability::UpdateAvailable", manifest_source)
@@ -112,24 +105,9 @@ class TrayLauncherStaticTests(unittest.TestCase):
         self.assertIn("UpdateOutcome::LaunchedUpdater", combined_source)
         self.assertIn("portable_updater_path", combined_source)
         self.assertIn("launch_portable_updater", combined_source)
-        self.assertIn("StandardMacUpdater", combined_source)
-        self.assertIn("standard_update_helper_path", combined_source)
-        self.assertIn("launch_standard_updater", combined_source)
-        self.assertIn("run_standard_updater", combined_source)
-        self.assertIn("--expected-sha256", combined_source)
-        self.assertIn("--expected-version", combined_source)
-        self.assertIn("--locale", combined_source)
-        self.assertIn("verify_sha256_file", combined_source)
-        self.assertIn("hdiutil", combined_source)
-        self.assertIn("/usr/bin/codesign", combined_source)
-        self.assertIn("/usr/bin/lipo", combined_source)
-        self.assertIn("com.ilab.gpt-conjure", combined_source)
-        self.assertIn("replace_staged_app_transaction", combined_source)
-        self.assertIn("with administrator privileges", combined_source)
-        self.assertIn('open\").arg("-n"', combined_source)
         self.assertIn("ILAB_CONJURE_APP_DIR", combined_source)
-        self.assertIn("--auto", combined_source)
-        self.assertIn("--restart-launcher", combined_source)
+        self.assertIn("-AutoInstall", combined_source)
+        self.assertIn("-RestartLauncher", combined_source)
         self.assertNotIn("failed to open update download", combined_source)
         self.assertNotIn(
             'open::that(RELEASES_URL).context("failed to open GitHub Releases")',
@@ -167,12 +145,10 @@ class TrayLauncherStaticTests(unittest.TestCase):
 
         readme_text = readme.read_text(encoding="utf-8")
         self.assertIn("system tray", readme_text.lower())
-        self.assertIn("menu bar", readme_text.lower())
         self.assertIn("does not replace the Python WebUI backend", readme_text)
         self.assertIn("rabbit-logo.ico", readme_text)
         self.assertIn("File Explorer", readme_text)
         self.assertIn("signed `latest.json` manifest", readme_text)
         self.assertIn("Install Update", readme_text)
         self.assertIn("updater handoff", readme_text)
-        self.assertIn("standard macOS app", readme_text)
-        self.assertIn("rollback", readme_text.lower())
+        self.assertIn("Windows standard ZIP", readme_text)

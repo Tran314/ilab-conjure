@@ -4,7 +4,6 @@ import json
 import os
 import platform
 import re
-import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -172,15 +171,9 @@ def _read_post_update_onboarding(data_dir: Path | None, current_version: str, *,
 
 
 def _updater_script(bundle_dir: Path | None) -> Path | None:
-    if not bundle_dir:
+    if not bundle_dir or platform.system() != "Windows":
         return None
-    system = platform.system().lower()
-    if system == "darwin":
-        candidate = bundle_dir / "Update WebUI Portable.command"
-    elif system == "windows":
-        candidate = bundle_dir / "Update WebUI Portable.bat"
-    else:
-        candidate = bundle_dir / "Update WebUI Portable.command"
+    candidate = bundle_dir / "Update WebUI Portable.bat"
     return candidate if candidate.exists() else None
 
 
@@ -251,14 +244,5 @@ def open_portable_updater(output_root: Path) -> dict[str, Any]:
     updater = _updater_script(bundle_dir)
     if not bundle_dir or not updater:
         raise FileNotFoundError("Portable updater script is not available")
-    system = platform.system().lower()
-    if system == "darwin":
-        subprocess.Popen(["open", str(updater)])
-    elif system == "windows":
-        if hasattr(os, "startfile"):
-            os.startfile(str(updater))  # type: ignore[attr-defined]
-        else:
-            subprocess.Popen(["cmd", "/c", "start", "", str(updater)])
-    else:
-        subprocess.Popen([str(updater)])
+    os.startfile(str(updater))
     return app_version_payload(output_root) | {"started": True}

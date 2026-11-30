@@ -11,16 +11,10 @@ from pathlib import Path
 from urllib.parse import quote
 
 
-PLATFORM_PATTERNS = {
-    "darwin-aarch64": "ilab-gpt-conjure_macos_portable_arm64_",
-    "darwin-x86_64": "ilab-gpt-conjure_macos_portable_x64_",
-    "windows-x86_64": "ilab-gpt-conjure_windows_portable_x64_",
-}
-
-STANDARD_PLATFORM_PATTERNS = {
-    "darwin-aarch64": ("iLab-GPT-CONJURE-macos-arm64-", ".dmg", "standard-dmg"),
-    "darwin-x86_64": ("iLab-GPT-CONJURE-macos-x64-", ".dmg", "standard-dmg"),
-    "windows-x86_64": ("iLab-GPT-CONJURE-windows-x64_", ".zip", "standard-zip"),
+WINDOWS_PLATFORM = "windows-x86_64"
+WINDOWS_ASSET_NAMES = {
+    "platforms": ("ilab-gpt-conjure_windows_portable_x64_{version}.zip", "portable-zip"),
+    "standard_platforms": ("iLab-GPT-CONJURE-windows-x64_{version}.zip", "standard-zip"),
 }
 
 
@@ -28,21 +22,14 @@ def read_sha256(asset_path: Path) -> str:
     sidecar = asset_path.with_name(f"{asset_path.name}.sha256.txt")
     if not sidecar.exists():
         raise SystemExit(f"missing SHA256 sidecar for {asset_path.name}")
-    sidecar_hash = sidecar.read_text(encoding="utf-8").split()[0].lower()
-    actual_hash = hashlib.sha256(asset_path.read_bytes()).hexdigest()
-    if sidecar_hash != actual_hash:
+    recorded = sidecar.read_text(encoding="utf-8").split()
+    with asset_path.open("rb") as stream:
+        actual_hash = hashlib.file_digest(stream, "sha256").hexdigest()
+    if recorded != [actual_hash, asset_path.name]:
         raise SystemExit(
-            f"SHA256 mismatch for {asset_path.name}: sidecar {sidecar_hash}, actual {actual_hash}"
+            f"SHA256 mismatch or incorrect sidecar filename for {asset_path.name}"
         )
     return actual_hash
-
-
-def read_optional_signature(asset_path: Path) -> str | None:
-    signature_path = asset_path.with_name(f"{asset_path.name}.sig")
-    if not signature_path.exists():
-        return None
-    signature = signature_path.read_text(encoding="utf-8").strip()
-    return signature or None
 
 
 def release_download_url(repo: str, tag: str, asset_name: str) -> str:
@@ -60,55 +47,26 @@ def build_manifest(
     repo: str,
     notes: str,
 ) -> dict[str, object]:
-    zip_assets = sorted(path for path in assets_dir.rglob("*.zip") if path.is_file())
-    dmg_assets = sorted(path for path in assets_dir.rglob("*.dmg") if path.is_file())
-    platforms: dict[str, dict[str, str]] = {}
-    standard_platforms: dict[str, dict[str, str]] = {}
-
-    for platform, prefix in PLATFORM_PATTERNS.items():
-        matches = [path for path in zip_assets if path.name.startswith(prefix)]
+    entries = {}
+    for group, (template, package) in WINDOWS_ASSET_NAMES.items():
+        name = template.format(version=version)
+        matches = [path for path in assets_dir.rglob(name) if path.is_file()]
         if len(matches) != 1:
-            raise SystemExit(
-                f"expected exactly one {platform} asset with prefix {prefix}, found {len(matches)}"
-            )
+            raise SystemExit(f"expected exactly one {name}, found {len(matches)}")
         asset_path = matches[0]
-        entry = {
-            "asset": asset_path.name,
-            "url": release_download_url(repo, tag, asset_path.name),
-            "sha256": read_sha256(asset_path),
-            "package": "portable-zip",
-        }
-        signature = read_optional_signature(asset_path)
-        if signature:
-            entry["signature"] = signature
-        platforms[platform] = entry
-
-    for platform, (prefix, suffix, package) in STANDARD_PLATFORM_PATTERNS.items():
-        asset_pool = dmg_assets if suffix == ".dmg" else zip_assets
-        matches = [
-            path
-            for path in asset_pool
-            if path.name.startswith(prefix) and path.name.endswith(suffix)
-        ]
-        if len(matches) != 1:
-            raise SystemExit(
-                f"expected exactly one standard {platform} asset with prefix {prefix}, found {len(matches)}"
-            )
-        asset_path = matches[0]
-        standard_platforms[platform] = {
-            "asset": asset_path.name,
-            "url": release_download_url(repo, tag, asset_path.name),
+        entries[group] = {WINDOWS_PLATFORM: {
+            "asset": name,
+            "url": release_download_url(repo, tag, name),
             "sha256": read_sha256(asset_path),
             "package": package,
-        }
+        }}
 
     return {
         "schema_version": 1,
         "version": version,
         "release_url": f"https://github.com/{repo}/releases/tag/{quote(tag)}",
         "notes": notes,
-        "platforms": platforms,
-        "standard_platforms": standard_platforms,
+        **entries,
     }
 
 

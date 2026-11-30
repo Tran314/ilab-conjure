@@ -11,7 +11,6 @@ use std::{
 };
 
 mod locale;
-pub mod standard_update;
 pub use locale::{
     detect_system_locale, localized_about_labels, localized_menu_labels, localized_update_labels,
     read_locale_preference, resolve_launcher_locale, AboutLabels, AppLocale, MenuLabels,
@@ -65,7 +64,6 @@ enum AboutAction {
 enum UpdateInstallAction {
     None,
     PortableUpdater,
-    StandardMacUpdater,
     DownloadPackage,
 }
 
@@ -221,9 +219,7 @@ fn update_install_button_label(
     install_action: UpdateInstallAction,
 ) -> &'static str {
     match install_action {
-        UpdateInstallAction::PortableUpdater | UpdateInstallAction::StandardMacUpdater => {
-            labels.install_update
-        }
+        UpdateInstallAction::PortableUpdater => labels.install_update,
         UpdateInstallAction::DownloadPackage => labels.download_update,
         UpdateInstallAction::None => labels.install_update,
     }
@@ -232,7 +228,6 @@ fn update_install_button_label(
 fn update_install_note(labels: &UpdateLabels, install_action: UpdateInstallAction) -> &'static str {
     match install_action {
         UpdateInstallAction::PortableUpdater => labels.install_note,
-        UpdateInstallAction::StandardMacUpdater => labels.standard_install_note,
         UpdateInstallAction::DownloadPackage => labels.download_note,
         UpdateInstallAction::None => labels.install_note,
     }
@@ -243,27 +238,11 @@ fn portable_updater_path(config: &LauncherConfig) -> Option<PathBuf> {
         return None;
     }
     let bundle_dir = config.app_dir.parent()?;
-    let candidate = if cfg!(target_os = "macos") {
-        bundle_dir.join("Update WebUI Portable.command")
-    } else if cfg!(target_os = "windows") {
-        bundle_dir.join("Update WebUI Portable.bat")
-    } else {
+    if !cfg!(windows) {
         return None;
-    };
-    candidate.exists().then_some(candidate)
-}
-
-#[cfg(target_os = "macos")]
-fn spawn_portable_updater(updater: &Path) -> Result<()> {
-    let mut command = command_with_no_window(Path::new("zsh"));
-    command.arg(updater).arg("--auto").arg("--restart-launcher");
-    if let Some(bundle_dir) = updater.parent() {
-        command.current_dir(bundle_dir);
     }
-    command
-        .spawn()
-        .context("failed to start portable updater")?;
-    Ok(())
+    let candidate = bundle_dir.join("Update WebUI Portable.bat");
+    candidate.exists().then_some(candidate)
 }
 
 #[cfg(target_os = "windows")]
@@ -289,23 +268,17 @@ fn spawn_portable_updater(updater: &Path) -> Result<()> {
     Ok(())
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[cfg(not(windows))]
 fn spawn_portable_updater(_updater: &Path) -> Result<()> {
-    Err(anyhow!(
-        "portable updater is only available on macOS and Windows"
-    ))
+    Err(anyhow!("portable updater is only available on Windows"))
 }
 
 fn show_platform_about_window(info: &AboutInfo, labels: &AboutLabels) -> Result<AboutAction> {
-    #[cfg(target_os = "macos")]
-    {
-        show_macos_about_window(info, labels)
-    }
     #[cfg(target_os = "windows")]
     {
         show_windows_about_window(info, labels)
     }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    #[cfg(not(windows))]
     {
         eprintln!(
             "{}\n{}: {}\n{}: {}",
@@ -313,49 +286,6 @@ fn show_platform_about_window(info: &AboutInfo, labels: &AboutLabels) -> Result<
         );
         Ok(AboutAction::Close)
     }
-}
-
-#[cfg(target_os = "macos")]
-fn show_macos_about_window(info: &AboutInfo, labels: &AboutLabels) -> Result<AboutAction> {
-    let message = format!(
-        "{}: {}\n{}: {}",
-        labels.version, info.version_label, labels.open_source, info.project_url
-    );
-    let script = format!(
-        "set dialogResult to display dialog {} with title {} buttons {{{}, {}, {}}} default button {}\nbutton returned of dialogResult",
-        apple_script_string(&message),
-        apple_script_string(labels.title),
-        apple_script_string(labels.close),
-        apple_script_string(labels.open_project),
-        apple_script_string(labels.check_updates),
-        apple_script_string(labels.check_updates),
-    );
-    let output = Command::new("osascript")
-        .arg("-e")
-        .arg(script)
-        .output()
-        .context("failed to show About window")?;
-    if !output.status.success() {
-        return Err(anyhow!("About window failed with status {}", output.status));
-    }
-    let button = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    Ok(about_action_from_button(&button, labels))
-}
-
-#[cfg(target_os = "macos")]
-fn apple_script_string(value: &str) -> String {
-    let mut result = String::from("\"");
-    for ch in value.chars() {
-        match ch {
-            '"' => result.push_str("\\\""),
-            '\\' => result.push_str("\\\\"),
-            '\n' => result.push_str("\" & return & \""),
-            '\r' => {}
-            _ => result.push(ch),
-        }
-    }
-    result.push('"');
-    result
 }
 
 #[cfg(target_os = "windows")]
@@ -449,17 +379,6 @@ fn powershell_string(value: &str) -> String {
     format!("'{}'", value.replace('\'', "''"))
 }
 
-#[cfg(target_os = "macos")]
-fn about_action_from_button(button: &str, labels: &AboutLabels) -> AboutAction {
-    if button == labels.check_updates {
-        AboutAction::CheckUpdates
-    } else if button == labels.open_project {
-        AboutAction::OpenProject
-    } else {
-        AboutAction::Close
-    }
-}
-
 fn fetch_update_manifest() -> Result<UpdateManifest> {
     let payload = fetch_update_manifest_payload()?;
     let manifest = parse_update_manifest_payload(&payload)?;
@@ -511,15 +430,11 @@ fn show_platform_update_window(
     labels: &UpdateLabels,
     install_action: UpdateInstallAction,
 ) -> Result<UpdateDialogAction> {
-    #[cfg(target_os = "macos")]
-    {
-        show_macos_update_window(check, labels, install_action)
-    }
     #[cfg(target_os = "windows")]
     {
         show_windows_update_window(check, labels, install_action)
     }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    #[cfg(not(windows))]
     {
         eprintln!("{}", update_message(check, labels, install_action));
         Ok(UpdateDialogAction::Close)
@@ -549,50 +464,6 @@ fn update_message(
         message.push_str(update_install_note(labels, install_action));
     }
     message
-}
-
-#[cfg(target_os = "macos")]
-fn show_macos_update_window(
-    check: &UpdateCheck,
-    labels: &UpdateLabels,
-    install_action: UpdateInstallAction,
-) -> Result<UpdateDialogAction> {
-    let has_install = update_check_has_install_action(check, install_action);
-    let install_label = update_install_button_label(labels, install_action);
-    let mut buttons = vec![labels.close, labels.open_release];
-    if has_install {
-        buttons.push(install_label);
-    }
-    let buttons_script = buttons
-        .iter()
-        .map(|button| apple_script_string(button))
-        .collect::<Vec<_>>()
-        .join(", ");
-    let default_button = if has_install {
-        install_label
-    } else {
-        labels.open_release
-    };
-    let script = format!(
-        "set dialogResult to display dialog {} with title {} buttons {{{}}} default button {}\nbutton returned of dialogResult",
-        apple_script_string(&update_message(check, labels, install_action)),
-        apple_script_string(labels.title),
-        buttons_script,
-        apple_script_string(default_button),
-    );
-    let output = Command::new("osascript")
-        .arg("-e")
-        .arg(script)
-        .output()
-        .context("failed to show update window")?;
-    if !output.status.success() {
-        return Err(anyhow!(
-            "update window failed with status {}",
-            output.status
-        ));
-    }
-    let button = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    Ok(update_action_from_button(&button, labels))
 }
 
 #[cfg(target_os = "windows")]
@@ -682,17 +553,6 @@ Write-Output $form.Tag
     })
 }
 
-#[cfg(target_os = "macos")]
-fn update_action_from_button(button: &str, labels: &UpdateLabels) -> UpdateDialogAction {
-    if button == labels.install_update || button == labels.download_update {
-        UpdateDialogAction::InstallUpdate
-    } else if button == labels.open_release {
-        UpdateDialogAction::OpenRelease
-    } else {
-        UpdateDialogAction::Close
-    }
-}
-
 fn update_package_kind_for_app(app_dir: &Path) -> UpdatePackageKind {
     if is_standard_app_dir(app_dir) {
         UpdatePackageKind::Standard
@@ -714,13 +574,6 @@ fn update_install_action_for_config(
         return UpdateInstallAction::PortableUpdater;
     }
     if is_standard_app_dir(&config.app_dir) {
-        if cfg!(target_os = "macos")
-            && check.package.as_deref() == Some("standard-dmg")
-            && check.download_sha256.is_some()
-            && standard_update::standard_update_helper_path(&config.app_dir).is_some()
-        {
-            return UpdateInstallAction::StandardMacUpdater;
-        }
         return UpdateInstallAction::DownloadPackage;
     }
     UpdateInstallAction::None
@@ -831,10 +684,6 @@ impl WebUiService {
                     self.launch_portable_updater()?;
                     Ok(UpdateOutcome::LaunchedUpdater)
                 }
-                UpdateInstallAction::StandardMacUpdater => {
-                    self.launch_standard_updater(&check, locale)?;
-                    Ok(UpdateOutcome::LaunchedUpdater)
-                }
                 UpdateInstallAction::DownloadPackage => {
                     let url = check
                         .download_url
@@ -882,29 +731,6 @@ impl WebUiService {
             updater.display()
         ))?;
         spawn_portable_updater(&updater)
-    }
-
-    fn launch_standard_updater(&self, check: &UpdateCheck, locale: AppLocale) -> Result<()> {
-        let helper = standard_update::standard_update_helper_path(&self.config.app_dir)
-            .ok_or_else(|| anyhow!("standard updater helper is not available"))?;
-        let target_app = standard_update::standard_app_bundle_path(&self.config.app_dir)
-            .ok_or_else(|| anyhow!("standard App bundle path could not be resolved"))?;
-        let request = standard_update::StandardUpdateRequest {
-            url: check
-                .download_url
-                .clone()
-                .ok_or_else(|| anyhow!("standard update download URL is not available"))?,
-            expected_sha256: check
-                .download_sha256
-                .clone()
-                .ok_or_else(|| anyhow!("standard update SHA256 is not available"))?,
-            expected_version: check.latest_version.clone(),
-            target_app,
-            parent_pid: std::process::id(),
-            log_path: self.config.data_dir.join("standard-update.log"),
-            locale: locale.tag().to_string(),
-        };
-        standard_update::launch_standard_updater(&helper, &request)
     }
 
     pub fn log_line(&self, message: &str) -> Result<()> {
@@ -1084,12 +910,6 @@ fn push_app_dir_candidates(candidates: &mut Vec<PathBuf>, anchor: &Path) {
         candidates.push(ancestor.to_path_buf());
         candidates.push(ancestor.join("app"));
         candidates.push(ancestor.join("resources").join("app"));
-        candidates.push(ancestor.join("Contents").join("Resources").join("app"));
-        if ancestor.file_name().and_then(|name| name.to_str()) == Some("MacOS") {
-            if let Some(contents_dir) = ancestor.parent() {
-                candidates.push(contents_dir.join("Resources").join("app"));
-            }
-        }
     }
 }
 
@@ -1254,75 +1074,18 @@ fn default_data_dir_for_app(app_dir: &Path) -> PathBuf {
 }
 
 fn bundled_python_candidates(app_dir: &Path) -> Vec<PathBuf> {
-    let mut candidates = Vec::new();
-    if cfg!(windows) {
-        if let Some(resources_dir) = app_dir.parent() {
-            candidates.push(resources_dir.join("python").join("python.exe"));
-        }
-        if let Some(bundle_dir) = app_dir.parent() {
-            candidates.push(bundle_dir.join("python").join("python.exe"));
-        }
-    } else {
-        if let Some(resources_dir) = app_dir.parent() {
-            candidates.push(
-                resources_dir
-                    .join("python")
-                    .join("Python.framework")
-                    .join("Versions")
-                    .join("Current")
-                    .join("bin")
-                    .join("python3"),
-            );
-        }
-        if let Some(bundle_dir) = app_dir.parent() {
-            candidates.push(
-                bundle_dir
-                    .join("python")
-                    .join("Python.framework")
-                    .join("Versions")
-                    .join("Current")
-                    .join("bin")
-                    .join("python3"),
-            );
-        }
+    match app_dir.parent() {
+        Some(bundle_dir) if cfg!(windows) => vec![bundle_dir.join("python").join("python.exe")],
+        _ => Vec::new(),
     }
-    candidates
 }
 
 fn is_standard_app_dir(app_dir: &Path) -> bool {
-    if app_dir.file_name().and_then(|name| name.to_str()) != Some("app") {
-        return false;
-    }
-    let Some(resources_dir) = app_dir.parent() else {
-        return false;
-    };
-    if resources_dir.file_name().and_then(|name| name.to_str()) == Some("resources") {
-        return true;
-    }
-    if resources_dir.file_name().and_then(|name| name.to_str()) != Some("Resources") {
-        return false;
-    }
-    let Some(contents_dir) = resources_dir.parent() else {
-        return false;
-    };
-    if contents_dir.file_name().and_then(|name| name.to_str()) != Some("Contents") {
-        return false;
-    }
-    contents_dir
-        .parent()
-        .and_then(|bundle| bundle.extension())
-        .and_then(|extension| extension.to_str())
-        == Some("app")
+    app_dir.ends_with(Path::new("resources/app"))
 }
 
 fn standard_app_data_dir() -> PathBuf {
-    if cfg!(target_os = "macos") {
-        home_dir()
-            .unwrap_or_else(|| PathBuf::from("."))
-            .join("Library")
-            .join("Application Support")
-            .join(LEGACY_DATA_DIR_NAME)
-    } else if cfg!(windows) {
+    if cfg!(windows) {
         env::var_os("APPDATA")
             .map(PathBuf::from)
             .or_else(|| home_dir().map(|home| home.join("AppData").join("Roaming")))
@@ -1363,9 +1126,12 @@ pub fn maybe_offer_legacy_portable_migration(
     if migration_marker_path(&config.data_dir).exists() || target_has_webui_data(&config.data_dir) {
         return Ok(());
     }
-    let detected = legacy_portable_data_candidates(&config.app_dir)
-        .into_iter()
-        .find(|candidate| looks_like_legacy_portable_data(candidate));
+    let detected = config
+        .app_dir
+        .parent()
+        .and_then(Path::parent)
+        .map(|root| root.join("data"))
+        .filter(|candidate| looks_like_legacy_portable_data(candidate));
     let Some(source) = prompt_legacy_migration_source(detected.as_deref(), locale)? else {
         return Ok(());
     };
@@ -1471,39 +1237,6 @@ pub fn migrate_bundled_portable_data(config: &LauncherConfig) -> Result<()> {
     migrate_legacy_portable_data(&source, &config.data_dir)
 }
 
-fn legacy_portable_data_candidates(app_dir: &Path) -> Vec<PathBuf> {
-    let mut candidates = Vec::new();
-    if let Some(root) = standard_package_root(app_dir) {
-        candidates.push(root.join("data"));
-    }
-    if let Some(app_bundle) = macos_app_bundle_root(app_dir) {
-        if let Some(parent) = app_bundle.parent() {
-            candidates.push(parent.join("data"));
-        }
-    }
-    candidates
-}
-
-fn standard_package_root(app_dir: &Path) -> Option<PathBuf> {
-    let resources_dir = app_dir.parent()?;
-    if resources_dir.file_name().and_then(|name| name.to_str()) == Some("resources") {
-        return resources_dir.parent().map(Path::to_path_buf);
-    }
-    macos_app_bundle_root(app_dir).and_then(|bundle| bundle.parent().map(Path::to_path_buf))
-}
-
-fn macos_app_bundle_root(app_dir: &Path) -> Option<PathBuf> {
-    let resources_dir = app_dir.parent()?;
-    if resources_dir.file_name().and_then(|name| name.to_str()) != Some("Resources") {
-        return None;
-    }
-    let contents_dir = resources_dir.parent()?;
-    if contents_dir.file_name().and_then(|name| name.to_str()) != Some("Contents") {
-        return None;
-    }
-    contents_dir.parent().map(Path::to_path_buf)
-}
-
 fn normalize_legacy_data_dir(path: &Path) -> PathBuf {
     let data_child = path.join("data");
     if looks_like_legacy_portable_data(&data_child) {
@@ -1603,6 +1336,7 @@ fn copy_dir_recursive(source: &Path, target: &Path) -> Result<()> {
     Ok(())
 }
 
+#[cfg(any(windows, test))]
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct MigrationPromptPlan {
     title: &'static str,
@@ -1612,6 +1346,7 @@ struct MigrationPromptPlan {
     detected_button: Option<&'static str>,
 }
 
+#[cfg(any(windows, test))]
 fn migration_prompt_plan(
     detected_data_dir: Option<&Path>,
     locale: AppLocale,
@@ -1653,79 +1388,6 @@ fn migration_prompt_plan(
                 detected_button: detected_data_dir.map(|_| "Copy Detected Data"),
             }
         }
-    }
-}
-
-#[cfg(target_os = "macos")]
-fn prompt_legacy_migration_source(
-    detected_data_dir: Option<&Path>,
-    locale: AppLocale,
-) -> Result<Option<PathBuf>> {
-    let plan = migration_prompt_plan(detected_data_dir, locale);
-    let script = if let Some(detected_button) = plan.detected_button {
-        format!(
-            "set dialogResult to display dialog {} with title {} buttons {{{}, {}, {}}} default button {}\nbutton returned of dialogResult",
-            apple_script_string(&plan.message),
-            apple_script_string(plan.title),
-            apple_script_string(plan.skip_button),
-            apple_script_string(plan.choose_button),
-            apple_script_string(detected_button),
-            apple_script_string(detected_button),
-        )
-    } else {
-        format!(
-            "set dialogResult to display dialog {} with title {} buttons {{{}, {}}} default button {}\nbutton returned of dialogResult",
-            apple_script_string(&plan.message),
-            apple_script_string(plan.title),
-            apple_script_string(plan.skip_button),
-            apple_script_string(plan.choose_button),
-            apple_script_string(plan.choose_button),
-        )
-    };
-    let output = Command::new("osascript")
-        .arg("-e")
-        .arg(script)
-        .output()
-        .context("failed to show migration prompt")?;
-    if !output.status.success() {
-        return Ok(None);
-    }
-    let button = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    if plan.detected_button.is_some_and(|label| button == label) {
-        let Some(detected_data_dir) = detected_data_dir else {
-            return Ok(None);
-        };
-        return Ok(Some(detected_data_dir.to_path_buf()));
-    }
-    if button == plan.choose_button {
-        return choose_legacy_data_dir(locale);
-    }
-    Ok(None)
-}
-
-#[cfg(target_os = "macos")]
-fn choose_legacy_data_dir(locale: AppLocale) -> Result<Option<PathBuf>> {
-    let prompt = match locale {
-        AppLocale::ZhCn | AppLocale::ZhTw | AppLocale::ZhHk => "选择旧版本目录或其中的 data 目录",
-        _ => "Choose the old portable folder or its data folder",
-    };
-    let script = format!(
-        "POSIX path of (choose folder with prompt {})",
-        apple_script_string(prompt)
-    );
-    let output = Command::new("osascript")
-        .arg("-e")
-        .arg(script)
-        .output()
-        .context("failed to show folder chooser")?;
-    if !output.status.success() {
-        return Ok(None);
-    }
-    let value = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    if value.is_empty() {
-        Ok(None)
-    } else {
-        Ok(Some(PathBuf::from(value)))
     }
 }
 
@@ -1809,7 +1471,7 @@ if ($dialog.ShowDialog() -eq 'OK') {{
     }
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[cfg(not(windows))]
 fn prompt_legacy_migration_source(
     _detected_data_dir: Option<&Path>,
     _locale: AppLocale,

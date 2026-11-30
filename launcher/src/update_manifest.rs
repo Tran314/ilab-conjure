@@ -50,8 +50,6 @@ pub(super) struct UpdateCheck {
     pub(super) latest_version: String,
     pub(super) release_url: String,
     pub(super) download_url: Option<String>,
-    pub(super) download_sha256: Option<String>,
-    pub(super) package: Option<String>,
     pub(super) availability: UpdateAvailability,
 }
 
@@ -222,8 +220,6 @@ pub(super) fn update_check_from_manifest(
         latest_version,
         release_url: manifest.release_url.clone(),
         download_url: platform.map(|entry| entry.url.clone()),
-        download_sha256: platform.map(|entry| entry.sha256.clone()),
-        package: platform.map(|entry| entry.package.clone()),
         availability,
     }
 }
@@ -389,24 +385,9 @@ pub(super) fn is_semver_like(value: &str) -> bool {
 }
 
 pub(super) fn current_update_platform_key() -> &'static str {
-    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-    {
-        "darwin-aarch64"
-    }
-    #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
-    {
-        "darwin-x86_64"
-    }
-    #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
-    {
+    if cfg!(all(windows, target_arch = "x86_64")) {
         "windows-x86_64"
-    }
-    #[cfg(not(any(
-        all(target_os = "macos", target_arch = "aarch64"),
-        all(target_os = "macos", target_arch = "x86_64"),
-        all(target_os = "windows", target_arch = "x86_64")
-    )))]
-    {
+    } else {
         "unsupported-platform"
     }
 }

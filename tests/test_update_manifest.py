@@ -25,21 +25,9 @@ class UpdateManifestTests(unittest.TestCase):
 
             assets = {
                 "ilab-gpt-conjure_windows_portable_x64_0.6.0.zip": b"windows",
-                "ilab-gpt-conjure_macos_portable_arm64_0.6.0.zip": b"mac arm",
-                "ilab-gpt-conjure_macos_portable_x64_0.6.0.zip": b"mac intel",
                 "iLab-GPT-CONJURE-windows-x64_0.6.0.zip": b"windows app",
             }
             for name, payload in assets.items():
-                path = assets_dir / name
-                path.write_bytes(payload)
-                digest = hashlib.sha256(payload).hexdigest()
-                (assets_dir / f"{name}.sha256.txt").write_text(
-                    f"{digest}  {name}\n", encoding="utf-8"
-                )
-            for name, payload in {
-                "iLab-GPT-CONJURE-macos-arm64-0.6.0.dmg": b"mac app arm",
-                "iLab-GPT-CONJURE-macos-x64-0.6.0.dmg": b"mac app intel",
-            }.items():
                 path = assets_dir / name
                 path.write_bytes(payload)
                 digest = hashlib.sha256(payload).hexdigest()
@@ -75,11 +63,11 @@ class UpdateManifestTests(unittest.TestCase):
             )
             self.assertEqual(
                 set(manifest["platforms"]),
-                {"darwin-aarch64", "darwin-x86_64", "windows-x86_64"},
+                {"windows-x86_64"},
             )
             self.assertEqual(
                 set(manifest["standard_platforms"]),
-                {"darwin-aarch64", "darwin-x86_64", "windows-x86_64"},
+                {"windows-x86_64"},
             )
             windows = manifest["platforms"]["windows-x86_64"]
             self.assertEqual(
@@ -93,12 +81,6 @@ class UpdateManifestTests(unittest.TestCase):
             self.assertEqual(
                 windows_app["url"],
                 "https://github.com/kadevin/ilab-conjure/releases/download/v0.6.0/iLab-GPT-CONJURE-windows-x64_0.6.0.zip",
-            )
-            mac_app = manifest["standard_platforms"]["darwin-aarch64"]
-            self.assertEqual(mac_app["package"], "standard-dmg")
-            self.assertEqual(
-                mac_app["url"],
-                "https://github.com/kadevin/ilab-conjure/releases/download/v0.6.0/iLab-GPT-CONJURE-macos-arm64-0.6.0.dmg",
             )
 
     def test_build_update_manifest_can_sign_with_ed25519_private_key(self) -> None:
@@ -114,11 +96,7 @@ class UpdateManifestTests(unittest.TestCase):
 
             assets = {
                 "ilab-gpt-conjure_windows_portable_x64_0.6.0.zip": b"windows",
-                "ilab-gpt-conjure_macos_portable_arm64_0.6.0.zip": b"mac arm",
-                "ilab-gpt-conjure_macos_portable_x64_0.6.0.zip": b"mac intel",
                 "iLab-GPT-CONJURE-windows-x64_0.6.0.zip": b"windows app",
-                "iLab-GPT-CONJURE-macos-arm64-0.6.0.dmg": b"mac app arm",
-                "iLab-GPT-CONJURE-macos-x64-0.6.0.dmg": b"mac app intel",
             }
             for name, payload in assets.items():
                 path = assets_dir / name
@@ -210,11 +188,7 @@ class UpdateManifestTests(unittest.TestCase):
             assets_dir.mkdir()
             for name in (
                 "ilab-gpt-conjure_windows_portable_x64_0.6.0.zip",
-                "ilab-gpt-conjure_macos_portable_arm64_0.6.0.zip",
-                "ilab-gpt-conjure_macos_portable_x64_0.6.0.zip",
                 "iLab-GPT-CONJURE-windows-x64_0.6.0.zip",
-                "iLab-GPT-CONJURE-macos-arm64-0.6.0.dmg",
-                "iLab-GPT-CONJURE-macos-x64-0.6.0.dmg",
             ):
                 path = assets_dir / name
                 path.write_bytes(b"payload")

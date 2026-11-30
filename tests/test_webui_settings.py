@@ -4,7 +4,6 @@ import asyncio
 import base64
 import json
 import os
-import platform
 import ssl
 import struct
 import tempfile
@@ -234,7 +233,7 @@ class WebUISettingsTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            app_dir = root / "iLab GPT CONJURE.app" / "Contents" / "Resources" / "app"
+            app_dir = root / "resources" / "app"
             resources_dir = app_dir.parent
             data_dir = root / "data"
             output_root = data_dir / "webui-outputs"
@@ -249,8 +248,8 @@ class WebUISettingsTests(unittest.TestCase):
                         "latest_version": "0.5.6",
                         "checked_at": "2026-07-08T00:00:00Z",
                         "release_url": "https://github.com/kadevin/ilab-conjure/releases/tag/v0.5.6",
-                        "download_url": "https://example.test/iLab-GPT-CONJURE-macos-arm64-0.5.6.dmg",
-                        "standard_download_url": "https://example.test/iLab-GPT-CONJURE-macos-arm64-0.5.6.dmg",
+                        "download_url": "https://example.test/iLab-GPT-CONJURE-windows-x64_0.5.6.zip",
+                        "standard_download_url": "https://example.test/iLab-GPT-CONJURE-windows-x64_0.5.6.zip",
                     }
                 ),
                 encoding="utf-8",
@@ -278,7 +277,7 @@ class WebUISettingsTests(unittest.TestCase):
         self.assertFalse(payload["updater_available"])
         self.assertEqual(
             payload["standard_download_url"],
-            "https://example.test/iLab-GPT-CONJURE-macos-arm64-0.5.6.dmg",
+            "https://example.test/iLab-GPT-CONJURE-windows-x64_0.5.6.zip",
         )
 
     def test_app_version_reports_portable_update_notice(self) -> None:
@@ -293,7 +292,6 @@ class WebUISettingsTests(unittest.TestCase):
             data_dir.mkdir()
             output_root.mkdir()
             (bundle_dir / "portable-version.txt").write_text("0.3.6\n", encoding="utf-8")
-            (bundle_dir / "Update WebUI Portable.command").write_text("#!/bin/zsh\n", encoding="utf-8")
             (bundle_dir / "Update WebUI Portable.bat").write_text("@echo off\n", encoding="utf-8")
             (data_dir / "update-notice.json").write_text(
                 json.dumps(
@@ -314,7 +312,7 @@ class WebUISettingsTests(unittest.TestCase):
                     "ILAB_CONJURE_BUNDLE_DIR": str(bundle_dir),
                     "ILAB_CONJURE_DATA_DIR": str(data_dir),
                 },
-            ):
+            ), patch("codex_image.webui.app_version.platform.system", return_value="Windows"):
                 app = create_app(output_root=output_root, auto_start_queue=False)
                 response = TestClient(app).get("/api/app-version")
 
@@ -327,12 +325,7 @@ class WebUISettingsTests(unittest.TestCase):
         self.assertEqual(payload["latest_version"], "0.3.7")
         self.assertTrue(payload["update_available"])
         self.assertTrue(payload["updater_available"])
-        expected_updater = (
-            "Update WebUI Portable.bat"
-            if platform.system().lower() == "windows"
-            else "Update WebUI Portable.command"
-        )
-        self.assertEqual(payload["updater_label"], expected_updater)
+        self.assertEqual(payload["updater_label"], "Update WebUI Portable.bat")
         self.assertIsNone(payload["post_update_onboarding"])
 
     def test_app_version_reports_portable_standard_app_transition_notice(self) -> None:

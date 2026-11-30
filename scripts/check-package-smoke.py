@@ -2,14 +2,12 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
 import hashlib
 import json
 import os
 from pathlib import Path
 import socket
 import subprocess
-import sys
 import tempfile
 import time
 import urllib.request
@@ -22,39 +20,28 @@ def file_hash(path: Path) -> str:
 
 
 def verify_archive(path: Path) -> None:
-    expected = path.with_name(path.name + '.sha256.txt').read_text().split()[0]
-    if file_hash(path) != expected:
+    expected = path.with_name(path.name + '.sha256.txt').read_text().split()
+    if expected != [file_hash(path), path.name]:
         raise ValueError(f'Archive checksum mismatch: {path.name}')
-    if path.suffix == '.zip':
-        with zipfile.ZipFile(path) as archive:
-            for name in archive.namelist():
-                if name.startswith(('/', '\\')) or '..' in name.replace('\\', '/').split('/') or ':' in name:
-                    raise ValueError('Unsafe archive member')
-            if archive.testzip():
-                raise ValueError('Corrupt ZIP member')
+    with zipfile.ZipFile(path) as archive:
+        for name in archive.namelist():
+            if name.startswith(('/', '\\')) or '..' in name.replace('\\', '/').split('/') or ':' in name:
+                raise ValueError('Unsafe archive member')
+        if archive.testzip():
+            raise ValueError('Corrupt ZIP member')
 
 
-@contextmanager
-def unpack(path: Path, work: Path):
-    destination = work / 'unpacked'
-    destination.mkdir()
-    if path.suffix == '.dmg':
-        subprocess.run(['hdiutil', 'attach', str(path), '-readonly', '-nobrowse',
-                        '-mountpoint', str(destination)], check=True, stdout=subprocess.DEVNULL)
-        try:
-            yield destination
-        finally:
-            subprocess.run(['hdiutil', 'detach', str(destination)], check=True, stdout=subprocess.DEVNULL)
-    else:
-        if sys.platform == 'darwin':
-            subprocess.run(['ditto', '-x', '-k', str(path), str(destination)], check=True)
-        else:
-            with zipfile.ZipFile(path) as archive:
-                archive.extractall(destination)
-        yield destination
+def verify_windows_executable(path: Path) -> None:
+    with path.open('rb') as stream:
+        header = stream.read(64)
+        if len(header) == 64 and header[:2] == b'MZ':
+            stream.seek(int.from_bytes(header[60:64], 'little'))
+            if stream.read(6) == b'PE\x00\x00\x64\x86':
+                return
+    raise ValueError(f'Expected Windows x64 PE: {path.name}')
 
 
-def smoke(root: Path, work: Path, *, kind: str, version: str, arch: str, python_version: str) -> dict:
+def smoke(root: Path, work: Path, *, kind: str, version: str, python_version: str) -> dict:
     module = 'standard_webui_app' if kind == 'standard' else 'portable_webui_app'
     entries = list(root.rglob(module + '.py'))
     if len(entries) != 1:
@@ -64,10 +51,10 @@ def smoke(root: Path, work: Path, *, kind: str, version: str, arch: str, python_
     marker = app.parent / ('app-version.txt' if kind == 'standard' else 'portable-version.txt')
     if marker.read_text().strip() != version:
         raise ValueError('Packaged version marker mismatch')
-    python = (runtime / 'python.exe' if sys.platform == 'win32' else
-              runtime / 'Python.framework/Versions/Current/bin/python3')
-    if not python.is_file():
-        raise ValueError('Packaged interpreter is missing')
+    python = runtime / 'python.exe'
+    launcher = 'iLab GPT CONJURE.exe' if kind == 'standard' else 'Start iLab GPT CONJURE.exe'
+    verify_windows_executable(python)
+    verify_windows_executable(root / launcher)
     env = dict(os.environ)
     for key in ('PYTHONHOME', 'PYTHONPATH', 'SSL_CERT_FILE', 'SSL_CERT_DIR', 'REQUESTS_CA_BUNDLE'):
         env.pop(key, None)
@@ -98,7 +85,7 @@ print(json.dumps({'python': platform.python_version(), 'arch': platform.machine(
                   'Pillow': version('Pillow'), 'certifi': version('certifi')}))
 """
     inventory = json.loads(subprocess.check_output([str(python), '-c', probe], cwd=app, env=env, text=True))
-    expected_arch = {'arm64': {'arm64', 'aarch64'}, 'x64': {'x86_64', 'amd64'}}[arch]
+    expected_arch = {'x86_64', 'amd64'}
     if inventory['python'] != python_version or inventory['arch'].lower() not in expected_arch:
         raise ValueError(f'Unexpected packaged interpreter: {inventory}')
     if not version.startswith('dev-') and inventory['app'] != version:
@@ -153,20 +140,21 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--directory', type=Path, required=True)
     parser.add_argument('--kind', choices=['standard', 'portable'], required=True)
-    parser.add_argument('--arch', choices=['arm64', 'x64'], required=True)
     parser.add_argument('--version', required=True)
     parser.add_argument('--python-version', default='3.14.10')
     args = parser.parse_args()
-    archives = sorted(p for p in args.directory.iterdir() if p.suffix in ('.zip', '.dmg'))
+    archives = sorted(args.directory.glob('*.zip'))
     if len(archives) != 1:
         raise SystemExit('Expected exactly one final archive')
     archive = archives[0].resolve()
     verify_archive(archive)
     with tempfile.TemporaryDirectory(prefix='conjure-package-smoke-') as temporary:
         work = Path(temporary)
-        with unpack(archive, work) as root:
-            inventory = smoke(root, work, kind=args.kind, version=args.version, arch=args.arch,
-                              python_version=args.python_version)
+        root = work / 'unpacked'
+        with zipfile.ZipFile(archive) as package:
+            package.extractall(root)
+        inventory = smoke(root, work, kind=args.kind, version=args.version,
+                          python_version=args.python_version)
     print(json.dumps({'archive': archive.name, 'passed': True, 'runtime': inventory}))
 
 

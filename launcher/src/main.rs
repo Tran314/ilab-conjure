@@ -290,17 +290,6 @@ fn create_tray_state(config: &LauncherConfig) -> Result<TrayState> {
 }
 
 fn show_startup_error(message: &str) {
-    #[cfg(target_os = "macos")]
-    {
-        let _ = std::process::Command::new("osascript")
-            .arg("-e")
-            .arg(format!(
-                "display dialog {:?} with title {:?} buttons {{\"OK\"}} default button \"OK\"",
-                message, APP_NAME
-            ))
-            .status();
-    }
-
     #[cfg(target_os = "windows")]
     {
         let _ = std::process::Command::new("powershell")
@@ -314,7 +303,7 @@ fn show_startup_error(message: &str) {
             .status();
     }
 
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    #[cfg(not(windows))]
     {
         eprintln!("{APP_NAME}: {message}");
     }

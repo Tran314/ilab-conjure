@@ -1,7 +1,5 @@
 #[cfg(target_os = "windows")]
 use crate::command_with_no_window;
-#[cfg(target_os = "macos")]
-use std::process::Command;
 use std::{env, fs, path::Path};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -288,7 +286,6 @@ pub struct UpdateLabels {
     pub check_failed: &'static str,
     pub install_update: &'static str,
     pub install_note: &'static str,
-    pub standard_install_note: &'static str,
     pub download_update: &'static str,
     pub download_note: &'static str,
     pub open_release: &'static str,
@@ -307,7 +304,6 @@ pub fn localized_update_labels(locale: AppLocale) -> UpdateLabels {
             check_failed: "无法检查更新",
             install_update: "安装更新",
             install_note: "点击“安装更新”会退出启动器，由更新器替换程序文件并保留 data/。",
-            standard_install_note: "点击“安装更新”会退出当前 App，自动覆盖安装新版并重新启动；任务、图片和设置保持不变。",
             download_update: "下载新版",
             download_note: "点击“下载新版”会打开标准安装包下载。下载完成后退出当前 App，再用新版包覆盖安装。",
             open_release: "打开发行页",
@@ -323,7 +319,6 @@ pub fn localized_update_labels(locale: AppLocale) -> UpdateLabels {
             check_failed: "無法檢查更新",
             install_update: "安裝更新",
             install_note: "點擊「安裝更新」會結束啟動器，由更新器替換程式檔案並保留 data/。",
-            standard_install_note: "點擊「安裝更新」會結束目前 App，自動覆蓋安裝新版並重新啟動；任務、圖片和設定保持不變。",
             download_update: "下載新版",
             download_note: "點擊「下載新版」會開啟標準安裝包下載。下載完成後結束目前 App，再用新版包覆蓋安裝。",
             open_release: "開啟發行頁",
@@ -341,7 +336,6 @@ pub fn localized_update_labels(locale: AppLocale) -> UpdateLabels {
             install_update: "Install Update",
             install_note:
                 "Install Update will quit the launcher, replace app files, and preserve data/.",
-            standard_install_note: "Install Update will quit this app, replace it with the verified update, and relaunch it. Tasks, images, and settings are preserved.",
             download_update: "Download Update",
             download_note:
                 "Download Update opens the standard app package. After it downloads, quit this app and install the new package over the old one.",
@@ -389,28 +383,6 @@ fn system_language_candidates() -> Vec<String> {
     candidates
 }
 
-#[cfg(target_os = "macos")]
-fn platform_language_candidates() -> Vec<String> {
-    let Ok(output) = Command::new("defaults")
-        .args(["read", "-g", "AppleLanguages"])
-        .output()
-    else {
-        return Vec::new();
-    };
-    if !output.status.success() {
-        return Vec::new();
-    }
-    String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .map(|line| {
-            line.trim()
-                .trim_matches(|c| matches!(c, '"' | ',' | '(' | ')' | ' ' | '\t'))
-                .to_string()
-        })
-        .filter(|candidate| !candidate.is_empty())
-        .collect()
-}
-
 #[cfg(target_os = "windows")]
 fn platform_language_candidates() -> Vec<String> {
     let Ok(output) = command_with_no_window(Path::new("powershell"))
@@ -434,7 +406,7 @@ fn platform_language_candidates() -> Vec<String> {
         .collect()
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[cfg(not(windows))]
 fn platform_language_candidates() -> Vec<String> {
     Vec::new()
 }
