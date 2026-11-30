@@ -70,7 +70,7 @@ export function historyTaskAccessibleLabel(task: HistoryTask): string {
   return [
     conciseTitle,
     formatDate(task.created_at),
-    localizedTaskStatus(task.status || ""),
+    task.cancelled_at ? translate("queue.runningCancelled") : localizedTaskStatus(task.status || ""),
   ].filter(Boolean).join(" · ");
 }
 

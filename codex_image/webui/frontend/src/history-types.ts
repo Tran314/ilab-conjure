@@ -27,6 +27,7 @@ export type HistoryTask = HistoryOrganization & {
   updated_at: string;
   completed_at: string;
   status: string;
+  cancelled_at?: string;
   mode: string;
   size: string;
   quality: string;

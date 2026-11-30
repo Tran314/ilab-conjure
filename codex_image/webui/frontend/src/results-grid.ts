@@ -1,44 +1,24 @@
-// Scoped generation-results grid — the output-card rendering of the main
-// composer's preview panel (task-preview.ts) factored into an instance-based
-// component so the batch page can mount a results surface without the
-// composer singleton. Cards, overlay actions and grid layout classes are
-// byte-identical to the composer preview markup, so the shared
-// 71-preview-results.css styles apply unchanged. Per-batch chrome lives here:
-// running/queued progress and failure summaries are aggregate (one card for
-// the whole batch) because batch tasks are homogeneous combinations — the
-// composer per-task status cards stay in task-preview.ts.
-import { formatTranslation, translate, LOCALE_CHANGE_EVENT } from "./i18n";
+import { translate, LOCALE_CHANGE_EVENT } from "./i18n";
 import { escapeHtml } from "./webui-utils";
 
 export interface ResultsGridTask {
   task_id: string;
   status: string;
-  prompt?: string;
   outputs?: Array<Record<string, unknown>>;
-  [key: string]: unknown;
-}
-
-export interface ResultsGridAggregate {
-  total: number;
-  completed: number;
-  failed: number;
-  running: number;
-  queued: number;
+  output_urls?: string[];
+  output_url?: string;
+  deleted_output_indexes?: number[];
 }
 
 export interface CreateResultsGridOptions {
   root: HTMLElement;
-  // Aggregate counters across every task feeding the grid.
-  aggregate(tasks: ResultsGridTask[]): ResultsGridAggregate;
   // Optional overlay action: stage an output image as a reference input.
   // The batch page wires this into its uploader instances.
   onStageOutput?: (url: string, name: string) => void;
-  onStatus?: (message: string, type?: string) => void;
 }
 
 export interface ResultsGridHandle {
-  update(tasks: ResultsGridTask[]): void;
-  destroy(): void;
+  update(tasks: ResultsGridTask[]): number;
 }
 
 function positiveInt(value: unknown): number | null {
@@ -53,8 +33,8 @@ function taskOutputRecordIsDeleted(record: unknown): boolean {
 }
 
 function taskOutputIndexFromUrl(url: unknown): number | null {
-  const match = /-image-(\d+)(?=\.[a-z0-9]+(?:[?#].*)?$|$)/i.exec(String(url || ""));
-  return positiveInt(match?.[1] ?? null);
+  const match = /(?:\/outputs\/(\d+)\/image\b|-image-(\d+)(?=\.[a-z0-9]+(?:[?#].*)?$|$))/i.exec(String(url || ""));
+  return positiveInt(match?.[1] || match?.[2]);
 }
 
 function taskDeletedOutputIndexes(task: ResultsGridTask): Set<number> {
@@ -74,7 +54,7 @@ function taskDeletedOutputIndexes(task: ResultsGridTask): Set<number> {
   return indexes;
 }
 
-export function taskOutputUrls(task: ResultsGridTask): string[] {
+function taskOutputUrls(task: ResultsGridTask): Array<{ index: number; url: string }> {
   if (!task) return [];
   const deletedIndexes = taskDeletedOutputIndexes(task);
   const urlsByIndex = new Map<number, string>();
@@ -102,7 +82,7 @@ export function taskOutputUrls(task: ResultsGridTask): string[] {
   addUrl(task.output_url, singleIndex);
   return [...urlsByIndex.entries()]
     .sort(([left], [right]) => left - right)
-    .map(([, url]) => url);
+    .map(([index, url]) => ({ index, url }));
 }
 
 function outputFilenameFromUrl(url: unknown): string {
@@ -129,52 +109,8 @@ export function createResultsGrid(options: CreateResultsGridOptions): ResultsGri
   const root = options.root;
   root.classList.add("preview-grid");
   let tasks: ResultsGridTask[] = [];
-  let destroyed = false;
 
-  function syncOrientation(): void {
-    const images = [...root.querySelectorAll<HTMLImageElement>("[data-lightbox-url]")];
-    const loaded = images.filter((image) => image.naturalWidth > 0 && image.naturalHeight > 0);
-    if (!loaded.length) return;
-    const portrait = loaded.filter((image) => image.naturalHeight > image.naturalWidth).length;
-    const landscape = loaded.filter((image) => image.naturalWidth > image.naturalHeight).length;
-    const orientation = portrait > landscape ? "portrait" : landscape > portrait ? "landscape" : "square";
-    root.classList.remove("preview-orientation-unknown", "preview-orientation-portrait", "preview-orientation-landscape", "preview-orientation-square");
-    root.classList.add(`preview-orientation-${orientation}`);
-  }
-
-  function clearLayoutClasses(): void {
-    root.classList.remove("multi-output");
-    [...root.classList].forEach((className) => {
-      if (className.startsWith("preview-count-") || className.startsWith("preview-orientation-")) {
-        root.classList.remove(className);
-      }
-    });
-  }
-
-  interface FlatOutput {
-    task: ResultsGridTask;
-    url: string;
-    outputIndex: number;
-  }
-
-  function flatOutputs(): FlatOutput[] {
-    const flat: FlatOutput[] = [];
-    for (const task of tasks) {
-      taskOutputUrls(task).forEach((url, index) => {
-        flat.push({ task, url, outputIndex: positiveInt(taskOutputIndexFromUrl(url)) || index + 1 });
-      });
-    }
-    return flat;
-  }
-
-  function cardKey(entry: FlatOutput): string {
-    return `${entry.task.task_id}-slot-${entry.outputIndex}`;
-  }
-
-  function ensureCard(key: string): HTMLElement {
-    const existing = [...root.querySelectorAll<HTMLElement>(".preview-card[data-preview-card-key]")]
-      .find((card) => card.dataset.previewCardKey === key);
-    if (existing) return existing;
+  function createCard(key: string): HTMLElement {
     const card = document.createElement("div");
     card.className = "preview-card";
     card.setAttribute("data-preview-card-key", key);
@@ -184,7 +120,7 @@ export function createResultsGrid(options: CreateResultsGridOptions): ResultsGri
     const stageReferenceLabel = translate("preview.stageReference");
     card.innerHTML = `
       <span class="preview-index hidden"></span>
-      <img alt="" data-lightbox-url="">
+      <button class="batch-result-preview" type="button" data-lightbox-url=""><img alt="" loading="lazy" /></button>
       <div class="preview-overlay">
         <div class="prompt-action-row">
           ${options.onStageOutput ? `<button type="button" class="collect-input-btn" data-collect-input-url="" aria-label="${escapeHtml(stageReferenceLabel)}" title="${escapeHtml(stageReferenceLabel)}">${escapeHtml(stageLabel)}</button>` : ""}
@@ -192,128 +128,49 @@ export function createResultsGrid(options: CreateResultsGridOptions): ResultsGri
         </div>
       </div>
     `;
-    card.querySelector("img")?.addEventListener("load", syncOrientation);
     return card;
   }
 
-  function updateCard(card: HTMLElement, entry: FlatOutput, totalOutputs: number, ordinal: number): void {
-    const image = card.querySelector<HTMLImageElement>("img[data-lightbox-url]");
-    if (image && image.getAttribute("src") !== entry.url) {
-      image.src = entry.url;
-      image.dataset.lightboxUrl = entry.url;
-    }
-    card.dataset.previewOutputUrl = entry.url;
-    card.dataset.previewTaskId = String(entry.task.task_id || "");
-    const label = card.querySelector<HTMLElement>(".preview-index");
-    if (label) {
-      if (totalOutputs > 1) {
-        label.textContent = `${ordinal} / ${totalOutputs}`;
-        label.classList.remove("hidden");
-      } else {
-        label.textContent = "";
-        label.classList.add("hidden");
-      }
-    }
-    const downloadName = outputFilenameFromUrl(entry.url)
-      || `${safeDownloadStem(entry.task.task_id)}-image-${entry.outputIndex}.png`;
-    const downloadLink = card.querySelector<HTMLAnchorElement>("[data-download-output-url]");
-    if (downloadLink) {
-      downloadLink.href = entry.url;
-      downloadLink.download = downloadName;
-    }
-    const collectButton = card.querySelector<HTMLElement>("[data-collect-input-url]");
-    if (collectButton) {
-      collectButton.dataset.collectInputUrl = entry.url;
-      collectButton.dataset.collectOutputName = downloadName;
-    }
-  }
-
-  function aggregateCardHtml(aggregate: ResultsGridAggregate, outputCount: number): string {
-    if (!tasks.length) return "";
-    if (aggregate.running || aggregate.queued) {
-      return `
-        <div class="preview-progress-card" data-preview-status-card="true">
-          <strong>${escapeHtml(formatTranslation("batch.progress", {
-            completed: aggregate.completed,
-            failed: aggregate.failed,
-            total: aggregate.total,
-          }))}</strong>
-        </div>
-      `;
-    }
-    if (aggregate.failed && !outputCount) {
-      return `
-        <div class="empty-preview error-preview" data-preview-status-card="true">
-          <strong>${escapeHtml(formatTranslation("batch.finishedWithFailures", {
-            failed: aggregate.failed,
-            total: aggregate.total,
-          }))}</strong>
-        </div>
-      `;
-    }
-    if (aggregate.failed) {
-      return `
-        <div class="preview-progress-card" data-preview-status-card="true">
-          <strong>${escapeHtml(formatTranslation("batch.finishedWithFailures", {
-            failed: aggregate.failed,
-            total: aggregate.total,
-          }))}</strong>
-        </div>
-      `;
-    }
-    return "";
-  }
-
-  function render(): void {
-    if (destroyed) return;
-    const aggregate = options.aggregate(tasks);
-    const flat = flatOutputs();
-    if (!tasks.length || (!flat.length && !aggregate.total)) {
-      clearLayoutClasses();
+  function render(): number {
+    const existing = new Map([...root.querySelectorAll<HTMLElement>("[data-preview-card-key]")]
+      .map((card) => [card.dataset.previewCardKey!, card]));
+    const entries = tasks.flatMap((task) => taskOutputUrls(task).map(({ index, url }) => ({ task, index, url })));
+    root.classList.toggle("multi-output", entries.length > 1);
+    if (!entries.length) {
       root.innerHTML = `<div class="empty-preview">${escapeHtml(translate("preview.empty"))}</div>`;
-      return;
+      return 0;
     }
-    const itemCount = flat.length + ((aggregate.running || aggregate.queued || aggregate.failed) ? 1 : 0);
-    clearLayoutClasses();
-    root.classList.toggle("multi-output", itemCount > 1);
-    root.classList.add(`preview-count-${Math.max(1, Math.min(flat.length || aggregate.total, 4))}`);
-    root.classList.add("preview-orientation-unknown");
+    root.querySelector(".empty-preview")?.remove();
+    for (const [position, { task, index, url }] of entries.entries()) {
+      const key = `${task.task_id}-slot-${index}`;
+      const card = existing.get(key) || createCard(key);
+      existing.delete(key);
+      if (root.children[position] !== card) root.insertBefore(card, root.children[position] || null);
+      const output = task.outputs?.find((record) => record?.url === url);
+      const preview = card.querySelector<HTMLButtonElement>("[data-lightbox-url]")!;
+      const image = preview.querySelector("img")!;
+      const thumbnail = String(output?.thumbnail_url || url);
+      if (image.getAttribute("src") !== thumbnail) image.src = thumbnail;
+      preview.dataset.lightboxUrl = url;
+      const count = entries.length > 1 ? `${position + 1} / ${entries.length}` : "";
+      preview.setAttribute("aria-label", [translate("history.openPreview"), count].filter(Boolean).join(" · "));
+      const label = card.querySelector<HTMLElement>(".preview-index")!;
+      if (label.textContent !== count) label.textContent = count;
+      label.classList.toggle("hidden", !count);
 
-    const desiredKeys = new Set(flat.map(cardKey));
-    [...root.children].forEach((child) => {
-      if (!(child instanceof HTMLElement)) return;
-      const key = child.dataset.previewCardKey;
-      if (key) {
-        if (!desiredKeys.has(key)) child.remove();
-        return;
-      }
-      if (child.dataset.previewStatusCard === "true") return;
-      child.remove();
-    });
-
-    flat.forEach((entry, index) => {
-      const card = ensureCard(cardKey(entry));
-      if (root.children[index] !== card) {
-        root.insertBefore(card, root.children[index] || null);
-      }
-      updateCard(card, entry, flat.length, index + 1);
-    });
-
-    const statusHtml = aggregateCardHtml(aggregate, flat.length);
-    const existingStatus = root.querySelector<HTMLElement>("[data-preview-status-card]");
-    if (!statusHtml) {
-      existingStatus?.remove();
-    } else {
-      const template = document.createElement("template");
-      template.innerHTML = statusHtml.trim();
-      const next = template.content.firstElementChild;
-      if (next instanceof HTMLElement) {
-        next.dataset.previewStatusCard = "true";
-        if (existingStatus) existingStatus.replaceWith(next);
-        else root.append(next);
+      const downloadName = outputFilenameFromUrl(output?.file || (url.endsWith("/image") ? "" : url))
+        || `${safeDownloadStem(task.task_id)}-image-${index}.png`;
+      const downloadLink = card.querySelector<HTMLAnchorElement>("[data-download-output-url]")!;
+      downloadLink.href = url;
+      downloadLink.download = downloadName;
+      const collectButton = card.querySelector<HTMLElement>("[data-collect-input-url]");
+      if (collectButton) {
+        collectButton.dataset.collectInputUrl = url;
+        collectButton.dataset.collectOutputName = downloadName;
       }
     }
-    window.requestAnimationFrame(syncOrientation);
+    for (const card of existing.values()) card.remove();
+    return entries.length;
   }
 
   function handleClick(event: Event): void {
@@ -325,15 +182,12 @@ export function createResultsGrid(options: CreateResultsGridOptions): ResultsGri
       options.onStageOutput(collectButton.dataset.collectInputUrl || "", collectButton.dataset.collectOutputName || "");
       return;
     }
-    const image = target.closest("[data-lightbox-url]") as HTMLImageElement | null;
-    if (!image) return;
-    const images = [...root.querySelectorAll<HTMLImageElement>("[data-lightbox-url]")];
-    const urls = images
-      .map((item) => item.dataset.lightboxUrl || item.currentSrc || item.src)
-      .filter((url): url is string => Boolean(url));
-    const currentUrl = image.dataset.lightboxUrl || image.currentSrc || image.src;
+    const preview = target.closest<HTMLButtonElement>("[data-lightbox-url]");
+    const currentUrl = preview?.dataset.lightboxUrl;
     if (!currentUrl) return;
-    window.openLightbox?.(currentUrl, urls, Math.max(0, images.indexOf(image)), {});
+    const urls = [...root.querySelectorAll<HTMLButtonElement>("[data-lightbox-url]")]
+      .map((button) => button.dataset.lightboxUrl || "");
+    window.openLightbox?.(currentUrl, urls);
   }
 
   root.addEventListener("click", handleClick);
@@ -341,15 +195,9 @@ export function createResultsGrid(options: CreateResultsGridOptions): ResultsGri
   document.addEventListener(LOCALE_CHANGE_EVENT, relocalize);
 
   return {
-    update(nextTasks: ResultsGridTask[]): void {
-      tasks = Array.isArray(nextTasks) ? nextTasks : [];
-      render();
-    },
-    destroy(): void {
-      destroyed = true;
-      root.removeEventListener("click", handleClick);
-      document.removeEventListener(LOCALE_CHANGE_EVENT, relocalize);
-      root.innerHTML = "";
+    update(nextTasks: ResultsGridTask[]): number {
+      tasks = nextTasks;
+      return render();
     },
   };
 }

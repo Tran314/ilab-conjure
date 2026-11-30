@@ -319,6 +319,24 @@ def _with_output_thumbnail_urls(enriched: dict[str, Any], metadata: TaskMetadata
         enriched["thumbnail_urls"] = [thumbnail_urls_by_index[index] for index in sorted(thumbnail_urls_by_index)]
 
 
+def task_output_projection(metadata: TaskMetadata, task_id: str) -> dict[str, Any]:
+    projection = {
+        key: metadata[key]
+        for key in ("outputs", "output_urls", "output_url", "deleted_output_indexes")
+        if key in metadata
+    }
+    if not projection.get("output_urls") and not projection.get("output_url"):
+        files = metadata.get("output_files") or [metadata.get("output_file")]
+        deleted = _task_deleted_output_indexes(metadata)
+        projection["output_urls"] = [
+            _output_static_url(filename)
+            for index, filename in enumerate(files, start=1)
+            if isinstance(filename, str) and filename and (_output_index_from_url(filename) or index) not in deleted
+        ]
+    _with_output_thumbnail_urls(projection, metadata, task_id)
+    return projection
+
+
 def _mark_orphaned_running_outputs_failed(enriched: dict[str, Any], message: str) -> None:
     total = _positive_int(enriched.get("total_count")) or _positive_int((enriched.get("params") or {}).get("n")) or 1
     completed_count = 0

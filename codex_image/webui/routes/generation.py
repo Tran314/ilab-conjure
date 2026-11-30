@@ -75,7 +75,6 @@ from codex_image.webui.storage_utils import utc_now
 
 from codex_image.webui.task_enrichment import dedupe_preserve_order as _dedupe_preserve_order, params as _params, with_file_urls as _with_file_urls
 from codex_image.webui.task_outputs import write_queued_metadata as _write_queued_metadata
-from codex_image.webui.task_metadata_schema import TaskMetadata
 
 REFERENCE_FILE_ERROR_MESSAGES = {
     "reference_file_empty": "Reference files cannot be empty.",
@@ -244,22 +243,16 @@ def _preview_form_generation(
         raise _generation_request_error(exc) from exc
 
 
-def _enqueue_generation(
-    ctx: WebUIContext,
-    *,
-    task_id: str,
-    metadata: TaskMetadata,
-    plan: Any,
-    auth_source: str,
-) -> None:
-    metadata["generation_snapshot"] = generation_snapshot(plan)
-    ctx.storage.write_metadata(task_id, metadata)
-    ctx.queue_storage.enqueue(task_id)
+def _configure_generation_queue(ctx: WebUIContext, auth_source: str) -> None:
     if ctx.queue_manager is not None:
         channels = ctx.route_helpers["queue_channels_for_source"](auth_source)
         ctx.queue_manager.channels = channels
         ctx.queue_manager.max_attempts = ctx.route_helpers["queue_max_attempts_for_channels"](channels)
-    ctx.route_helpers["wake_queue_worker"]()
+
+
+def enqueue_generation_tasks(ctx: WebUIContext, task_ids: list[str], auth_source: str) -> None:
+    _configure_generation_queue(ctx, auth_source)
+    ctx.queue_storage.enqueue_many(task_ids)
 
 
 def prepare_generation_submission(
@@ -501,6 +494,8 @@ def persist_generation_submission(
     file_references: list[dict[str, Any]],
     reference_image_order: list[dict[str, str]] | None,
     prompt_image_mentions: dict[str, Any] | None = None,
+    submission_metadata: dict[str, Any] | None = None,
+    defer_enqueue: bool = False,
 ) -> dict[str, Any]:
     h = ctx.route_helpers
     stored_request_payload = h["slim_request_payload"](
@@ -548,14 +543,12 @@ def persist_generation_submission(
         prompt_constraints=prepared.prompt_constraints,
         requested_backend=requested_backend,
         max_attempts=ctx.queue_manager.max_attempts if ctx.queue_manager is not None else 1,
+        submission_metadata={**(submission_metadata or {}), "generation_snapshot": generation_snapshot(prepared.plan)},
     )
-    _enqueue_generation(
-        ctx,
-        task_id=task_id,
-        metadata=metadata,
-        plan=prepared.plan,
-        auth_source=auth_source,
-    )
+    if not defer_enqueue:
+        ctx.queue_storage.enqueue(task_id)
+        _configure_generation_queue(ctx, auth_source)
+        h["wake_queue_worker"]()
     return {
         "task": _with_file_urls(
             metadata,

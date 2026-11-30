@@ -68,24 +68,28 @@ test("batch group terminal detection drives retry availability", () => {
     total: 4,
     completed: 1,
     failed: 1,
+    cancelled: 0,
     running: 1,
     queued: 1,
     status: "running",
     status_counts: { completed: 1, failed: 1, running: 1, queued: 1 },
     tasks: [],
     retryable_failed_tasks: [{ task_id: "task-x", batch_index: 2 }],
+    superseded_by: "",
   }), false);
   assert.equal(batchGroupTerminal({
     batch_id: "batch-1",
     total: 4,
     completed: 3,
     failed: 1,
+    cancelled: 0,
     running: 0,
     queued: 0,
     status: "partial_failed",
     status_counts: { completed: 3, failed: 1 },
     tasks: [],
     retryable_failed_tasks: [{ task_id: "task-x", batch_index: 2 }],
+    superseded_by: "",
   }), true);
 });
 

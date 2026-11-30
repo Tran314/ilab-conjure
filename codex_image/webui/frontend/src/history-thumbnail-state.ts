@@ -2,8 +2,9 @@ import { translate } from "./i18n";
 import type { HistoryTask } from "./history-types";
 import { localizedTaskStatus } from "./task-recovery";
 
-export function historyEmptyImageLabel(task: Pick<HistoryTask, "status" | "generated_count">): string {
+export function historyEmptyImageLabel(task: Pick<HistoryTask, "status" | "generated_count" | "cancelled_at">): string {
   if (task.generated_count > 0) return translate("history.media.unavailable");
+  if (task.cancelled_at) return translate("queue.runningCancelled");
   if (["queued", "running", "submitting", "cancelling"].includes(task.status)) return localizedTaskStatus(task.status);
   return translate(task.status === "failed" ? "history.media.failed" : "history.media.empty");
 }

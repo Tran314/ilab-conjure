@@ -263,6 +263,12 @@ In compact mode, transparency and compression are under the extra-options icon b
 
 Stopping a task interrupts local requests and waiting slots, but the provider may still generate and bill. Generated images and history are retained. Opening History Library in the same tab preserves inputs for your return; after reusing a task, Restore draft can recover the original inputs.
 
+### Batch generation
+
+On the Batch page, choose style and template images. Uploads with identical contents count once per side. You can edit the prompt while the gallery is open. Successful images appear in Preview as the batch runs. The batch banner in History also links to that batch's preview.
+
+Use Cancel tasks in Preview to stop the waiting or running tasks in the current batch, or select tasks in the history sidebar to cancel them. Batch history counts cancellations separately. Retry failed requeues failed combinations. Retry whole batch creates one replacement and keeps the original results.
+
 ### Network and downloads
 
 Choose system, direct, or custom HTTP(S) proxy routing. Request timeouts range from 1–30 minutes (default 10), and retry counts from 0–5 (default 2), applying to later tasks after saving. Image-download or DNS retries do not resubmit generation; requests already sent with an uncertain outcome are not automatically replayed.

@@ -461,13 +461,14 @@ class SQLiteTaskIndex:
             rows = connection.execute("select task_id from task_index").fetchall()
         return {str(row["task_id"]) for row in rows}
 
-    def list_summaries(self, *, limit: int | None = None) -> list[dict[str, Any]]:
+    def list_summaries(self, *, limit: int | None = None, batch_id: str | None = None) -> list[dict[str, Any]]:
+        where = " where batch_id = ?" if batch_id is not None else ""
+        sql = f"select summary_json from task_index{where} order by created_at desc, task_id desc"
+        params: tuple[Any, ...] = (batch_id,) if batch_id is not None else ()
+        if limit is not None:
+            sql += " limit ?"
+            params += (max(0, int(limit)),)
         with closing(self._connect()) as connection:
-            sql = "select summary_json from task_index order by created_at desc, task_id desc"
-            params: tuple[Any, ...] = ()
-            if limit is not None:
-                sql += " limit ?"
-                params = (max(0, int(limit)),)
             rows = connection.execute(sql, params).fetchall()
         summaries: list[dict[str, Any]] = []
         for row in rows:
@@ -479,6 +480,25 @@ class SQLiteTaskIndex:
                 summary["reference_file_count"] = _nonnegative_int(summary.get("reference_file_count"))
                 summaries.append(summary)
         return summaries
+
+    def latest_batch_id(self) -> str:
+        with closing(self._connect()) as connection:
+            row = connection.execute(
+                "select batch_id from task_index where batch_id <> '' order by created_at desc, task_id desc limit 1",
+            ).fetchone()
+        return str(row[0]) if row else ""
+
+    def replacement_batch_id(self, batch_id: str) -> str:
+        with closing(self._connect()) as connection:
+            row = connection.execute(
+                """
+                select batch_id from task_index
+                where batch_id <> '' and json_extract(summary_json, '$.batch_replaces_id') = ?
+                order by created_at asc, task_id asc limit 1
+                """,
+                (batch_id,),
+            ).fetchone()
+        return str(row[0]) if row else ""
 
     def generation_sidebar_groups(
         self,

@@ -17,6 +17,7 @@ if str(REPO_ROOT) not in sys.path:
 import uvicorn
 from fastapi import Request
 from fastapi.responses import JSONResponse, Response
+from starlette.datastructures import UploadFile
 
 from codex_image.webui.app import create_app
 
@@ -325,7 +326,9 @@ def _safe_request_record(request: Request, payload: dict[str, Any], status: int)
     }
 
 
-def build_fixture_app(root: Path, *, host: str, port: int, auto_start_queue: bool = True):
+def build_fixture_app(
+    root: Path, *, host: str, port: int, auto_start_queue: bool = True, batch_regression: bool = False,
+):
     browser_host = "127.0.0.1" if host in {"0.0.0.0", "::"} else host
     base_url = f"http://{browser_host}:{port}"
     root.mkdir(parents=True, exist_ok=True)
@@ -334,11 +337,11 @@ def build_fixture_app(root: Path, *, host: str, port: int, auto_start_queue: boo
         encoding="utf-8",
     )
     (root / "auth-settings.json").write_text(
-        json.dumps({"source": "codex"}, indent=2),
+        json.dumps({"source": "api" if batch_regression else "codex"}, indent=2),
         encoding="utf-8",
     )
     (root / "webui-settings.json").write_text(
-        json.dumps({"locale": "zh-CN"}, indent=2),
+        json.dumps({"locale": "en" if batch_regression else "zh-CN"}, indent=2),
         encoding="utf-8",
     )
     app = create_app(
@@ -440,7 +443,25 @@ def build_fixture_app(root: Path, *, host: str, port: int, auto_start_queue: boo
     async def openai_edit(request: Request):
         body = await request.body()
         payload = {"multipart_bytes": len(body)}
-        record(request, payload, 200)
+        status = 200
+        delay = 0.0
+        if batch_regression:
+            async with request.form() as form:
+                prompt = str(form.get("prompt") or "")
+                if "[fixture:slow]" in prompt:
+                    delay = 8.0
+                elif "[fixture:batch]" in prompt:
+                    first_image = next((part for _, part in form.multi_items() if isinstance(part, UploadFile)), None)
+                    if first_image is not None and await first_image.read() == PNG_BYTES:
+                        status = 400
+                        delay = 2.8
+                    else:
+                        delay = 0.2
+        record(request, payload, status)
+        if delay:
+            await asyncio.sleep(delay)
+        if status == 400:
+            return JSONResponse({"error": {"message": "fixture invalid style image"}}, status_code=400)
         return {
             "model": "fixture-edit-actual",
             "data": [{"b64_json": PNG_B64, "mime_type": "image/png"}],
@@ -501,6 +522,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run an isolated multi-provider WebUI fixture.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", default=8787, type=int)
+    parser.add_argument("--batch-regression", action="store_true")
     parser.add_argument(
         "--check",
         action="store_true",
@@ -519,6 +541,7 @@ def main() -> int:
             host=args.host,
             port=args.port,
             auto_start_queue=not args.check,
+            batch_regression=args.batch_regression,
         )
         print(f"Fixture WebUI: {base_url}", flush=True)
         if args.check:

@@ -25,7 +25,7 @@
       document.documentElement.dataset.themePreference = preference;
     })();
   </script>
-    <link rel="stylesheet" href="/static/styles.css?v=runtime-923" />
+    <link rel="stylesheet" href="/static/styles.css?v=runtime-924" />
 </head>
 <body>
   <main class="batch-page">
@@ -188,23 +188,7 @@
         <div id="sidebarResizeShield" class="sidebar-resize-shield" hidden></div>
 
       <div class="batch-dashboard">
-        <div class="batch-col batch-results-col">
-          <section class="panel preview-panel batch-results-panel" aria-label="生成结果" data-i18n-attr="aria-label:preview.title">
-            <div class="panel-heading preview-heading">
-              <h2 data-i18n="preview.title">预览结果</h2>
-              <div class="preview-heading-actions">
-                <a id="batchHistoryLink" class="ghost-button text-sm batch-history-link" href="/history" hidden></a>
-                <button id="batchResultsRefreshButton" class="ghost-button icon-button" type="button" aria-label="刷新" title="刷新" data-i18n-attr="aria-label:history.refresh;title:history.refresh">
-                  <svg class="button-icon" data-ui-icon="refresh" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#refresh"/></svg>
-                  <span data-i18n="history.refresh">刷新</span>
-                </button>
-              </div>
-            </div>
-            <div id="batchResultsGrid" class="preview-grid batch-results-grid">
-              <div class="empty-preview" data-i18n="preview.empty">暂无图片</div>
-            </div>
-          </section>
-        </div>
+      <div class="batch-dashboard-columns">
         <div class="batch-col batch-controls-col">
 
       <section class="panel" aria-label="模型" data-i18n-attr="aria-label:batch.modelSection">
@@ -510,6 +494,7 @@
         </div>
       </section>
 
+      <div class="batch-materials">
       <div class="batch-panes">
         <section class="panel batch-pane batch-pane-style">
           <div class="batch-pane-heading">
@@ -527,10 +512,12 @@
         </section>
       </div>
 
+      <div id="batchGalleryHost" class="batch-gallery-host"></div>
       <section class="panel batch-compose" aria-label="提示词" data-i18n-attr="aria-label:prompt.title">
         <label for="batchPromptInput" data-i18n="prompt.title">提示词</label>
         <textarea id="batchPromptInput" class="control" rows="4" data-i18n-attr="placeholder:batch.promptPlaceholder" placeholder="所有组合共用的提示词"></textarea>
       </section>
+      </div>
 
       <div class="batch-prompt-pickers">
         <div id="recentAssetDock" class="recent-asset-dock hidden" aria-label="最近上传图片" data-i18n-attr="aria-label:imageInput.recent">
@@ -575,6 +562,27 @@
       </div>
       <div id="statusText" class="status-text" aria-live="polite"></div>
         </div>
+        <div class="batch-col batch-results-col">
+          <section class="panel preview-panel batch-results-panel" aria-label="生成结果" data-i18n-attr="aria-label:preview.title">
+            <div class="panel-heading preview-heading">
+              <h2 data-i18n="preview.title">预览结果</h2>
+              <div class="preview-heading-actions">
+                <a id="batchHistoryLink" class="ghost-button text-sm batch-history-link" href="/history" hidden></a>
+                <button id="batchCancelCurrentButton" class="ghost-button text-sm danger-button" type="button" data-i18n="batch.cancelTasksShortcut" hidden>批量取消</button>
+                <button id="batchResultsRefreshButton" class="ghost-button icon-button" type="button" aria-label="刷新" title="刷新" data-i18n-attr="aria-label:history.refresh;title:history.refresh">
+                  <svg class="button-icon" data-ui-icon="refresh" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#refresh"/></svg>
+                  <span data-i18n="history.refresh">刷新</span>
+                </button>
+              </div>
+            </div>
+            <p id="batchResultsStatus" class="batch-results-status" hidden></p>
+            <div id="batchProgressAnnouncement" class="sr-only" role="status" aria-atomic="true"></div>
+            <div id="batchResultsGrid" class="preview-grid batch-results-grid">
+              <div class="empty-preview" data-i18n="preview.empty">暂无图片</div>
+            </div>
+          </section>
+        </div>
+      </div>
       </div>
       </div>
     </div>
@@ -871,7 +879,7 @@
     </div>
   </div>
   <div id="taskNotificationToastRegion" class="task-notification-toast-region" aria-live="polite"></div>
-  <script src="/static/batch.js?v=batch-2"></script>
+  <script src="/static/batch.js?v=batch-3"></script>
   <script>
     (() => {
       document.querySelectorAll(".radio-group").forEach((group) => {

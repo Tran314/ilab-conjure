@@ -41,6 +41,12 @@
     "batch.finished": "Batch finished: {total} tasks",
     "batch.finishedWithFailures": "Batch finished with {failed}/{total} failures",
     "batch.retryGroup": "Retry whole batch",
+    "batch.retrying": "Retrying\u2026",
+    "batch.retryRequestFailed": "Could not retry the batch",
+    "batch.cancelledCount": "{count} cancelled",
+    "batch.resultsFailed": "Could not load batch preview",
+    "batch.gallerySelected": "Selected {name}",
+    "batch.galleryDeselected": "Deselected {name}",
     "batch.superseded": "Superseded by new batch {batch_id}",
     "batch.viewReplacement": "View new batch",
     "batch.viewInHistory": "View in history",
@@ -1504,6 +1510,12 @@
     "batch.finished": "Stapel abgeschlossen: {total} Aufgaben",
     "batch.finishedWithFailures": "Stapel abgeschlossen, {failed}/{total} fehlgeschlagen",
     "batch.retryGroup": "Gesamten Stapel wiederholen",
+    "batch.retrying": "Wiederholung wird gestartet\u2026",
+    "batch.retryRequestFailed": "Stapel konnte nicht erneut gestartet werden",
+    "batch.cancelledCount": "{count} abgebrochen",
+    "batch.resultsFailed": "Stapelvorschau konnte nicht geladen werden",
+    "batch.gallerySelected": "{name} ausgew\xE4hlt",
+    "batch.galleryDeselected": "Auswahl von {name} aufgehoben",
     "batch.superseded": "Durch neuen Stapel {batch_id} ersetzt",
     "batch.viewReplacement": "Neuen Stapel ansehen",
     "batch.viewInHistory": "Im Verlauf anzeigen",
@@ -2967,6 +2979,12 @@
     "batch.finished": "Lote completado: {total} tareas",
     "batch.finishedWithFailures": "Lote completado con {failed}/{total} fallidas",
     "batch.retryGroup": "Reintentar todo el lote",
+    "batch.retrying": "Reintentando\u2026",
+    "batch.retryRequestFailed": "No se pudo reintentar el lote",
+    "batch.cancelledCount": "{count} canceladas",
+    "batch.resultsFailed": "No se pudo cargar la vista previa del lote",
+    "batch.gallerySelected": "Se seleccion\xF3 {name}",
+    "batch.galleryDeselected": "Se deseleccion\xF3 {name}",
     "batch.superseded": "Reemplazado por el nuevo lote {batch_id}",
     "batch.viewReplacement": "Ver nuevo lote",
     "batch.viewInHistory": "Ver en el historial",
@@ -4430,6 +4448,12 @@
     "batch.finished": "Lot termin\xE9 : {total} t\xE2ches",
     "batch.finishedWithFailures": "Lot termin\xE9 avec {failed}/{total} \xE9checs",
     "batch.retryGroup": "R\xE9essayer tout le lot",
+    "batch.retrying": "Nouvelle tentative\u2026",
+    "batch.retryRequestFailed": "Impossible de relancer le lot",
+    "batch.cancelledCount": "{count} annul\xE9es",
+    "batch.resultsFailed": "Impossible de charger l\u2019aper\xE7u du lot",
+    "batch.gallerySelected": "{name} s\xE9lectionn\xE9e",
+    "batch.galleryDeselected": "{name} d\xE9s\xE9lectionn\xE9e",
     "batch.superseded": "Remplac\xE9 par le nouveau lot {batch_id}",
     "batch.viewReplacement": "Voir le nouveau lot",
     "batch.viewInHistory": "Voir dans l'historique",
@@ -5893,6 +5917,12 @@
     "batch.finished": "\u30D0\u30C3\u30C1\u5B8C\u4E86: {total} \u4EF6\u306E\u30BF\u30B9\u30AF",
     "batch.finishedWithFailures": "\u30D0\u30C3\u30C1\u5B8C\u4E86\u3001{failed}/{total} \u4EF6\u5931\u6557",
     "batch.retryGroup": "\u30D0\u30C3\u30C1\u5168\u4F53\u3092\u518D\u8A66\u884C",
+    "batch.retrying": "\u518D\u8A66\u884C\u3057\u3066\u3044\u307E\u3059\u2026",
+    "batch.retryRequestFailed": "\u30D0\u30C3\u30C1\u3092\u518D\u8A66\u884C\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F",
+    "batch.cancelledCount": "{count} \u4EF6\u30AD\u30E3\u30F3\u30BB\u30EB",
+    "batch.resultsFailed": "\u30D0\u30C3\u30C1\u306E\u30D7\u30EC\u30D3\u30E5\u30FC\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F",
+    "batch.gallerySelected": "{name} \u3092\u9078\u629E\u3057\u307E\u3057\u305F",
+    "batch.galleryDeselected": "{name} \u306E\u9078\u629E\u3092\u89E3\u9664\u3057\u307E\u3057\u305F",
     "batch.superseded": "\u65B0\u3057\u3044\u30D0\u30C3\u30C1 {batch_id} \u306B\u7F6E\u304D\u63DB\u3048\u6E08\u307F",
     "batch.viewReplacement": "\u65B0\u3057\u3044\u30D0\u30C3\u30C1\u3092\u8868\u793A",
     "batch.viewInHistory": "\u5C65\u6B74\u3067\u8868\u793A",
@@ -7356,6 +7386,12 @@
     "batch.finished": "\uBC30\uCE58 \uC644\uB8CC: {total}\uAC1C \uC791\uC5C5",
     "batch.finishedWithFailures": "\uBC30\uCE58 \uC644\uB8CC, {failed}/{total}\uAC1C \uC2E4\uD328",
     "batch.retryGroup": "\uC804\uCCB4 \uBC30\uCE58 \uC7AC\uC2DC\uB3C4",
+    "batch.retrying": "\uC7AC\uC2DC\uB3C4 \uC911\u2026",
+    "batch.retryRequestFailed": "\uBC30\uCE58\uB97C \uC7AC\uC2DC\uB3C4\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+    "batch.cancelledCount": "{count}\uAC1C \uCDE8\uC18C\uB428",
+    "batch.resultsFailed": "\uBC30\uCE58 \uBBF8\uB9AC\uBCF4\uAE30\uB97C \uBD88\uB7EC\uC62C \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+    "batch.gallerySelected": "{name} \uC120\uD0DD\uB428",
+    "batch.galleryDeselected": "{name} \uC120\uD0DD \uD574\uC81C\uB428",
     "batch.superseded": "\uC0C8 \uBC30\uCE58 {batch_id}(\uC73C)\uB85C \uB300\uCCB4\uB428",
     "batch.viewReplacement": "\uC0C8 \uBC30\uCE58 \uBCF4\uAE30",
     "batch.viewInHistory": "\uAE30\uB85D\uC5D0\uC11C \uBCF4\uAE30",
@@ -8819,6 +8855,12 @@
     "batch.finished": "Lote conclu\xEDdo: {total} tarefas",
     "batch.finishedWithFailures": "Lote conclu\xEDdo com {failed}/{total} falhas",
     "batch.retryGroup": "Repetir todo o lote",
+    "batch.retrying": "Tentando novamente\u2026",
+    "batch.retryRequestFailed": "N\xE3o foi poss\xEDvel repetir o lote",
+    "batch.cancelledCount": "{count} canceladas",
+    "batch.resultsFailed": "N\xE3o foi poss\xEDvel carregar a pr\xE9via do lote",
+    "batch.gallerySelected": "{name} selecionada",
+    "batch.galleryDeselected": "{name} desmarcada",
     "batch.superseded": "Substitu\xEDdo pelo novo lote {batch_id}",
     "batch.viewReplacement": "Ver novo lote",
     "batch.viewInHistory": "Ver no hist\xF3rico",
@@ -10282,6 +10324,12 @@
     "batch.finished": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D: {total} \u0437\u0430\u0434\u0430\u0447",
     "batch.finishedWithFailures": "\u041F\u0430\u043A\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D, \u043E\u0448\u0438\u0431\u043E\u043A: {failed}/{total}",
     "batch.retryGroup": "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0432\u0435\u0441\u044C \u043F\u0430\u043A\u0435\u0442",
+    "batch.retrying": "\u041F\u043E\u0432\u0442\u043E\u0440\u043D\u0430\u044F \u043F\u043E\u043F\u044B\u0442\u043A\u0430\u2026",
+    "batch.retryRequestFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u043F\u0430\u043A\u0435\u0442",
+    "batch.cancelledCount": "\u041E\u0442\u043C\u0435\u043D\u0435\u043D\u043E: {count}",
+    "batch.resultsFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u043F\u0430\u043A\u0435\u0442\u0430",
+    "batch.gallerySelected": "\u0412\u044B\u0431\u0440\u0430\u043D\u043E: {name}",
+    "batch.galleryDeselected": "\u0412\u044B\u0431\u043E\u0440 \u0441\u043D\u044F\u0442: {name}",
     "batch.superseded": "\u0417\u0430\u043C\u0435\u043D\u0451\u043D \u043D\u043E\u0432\u044B\u043C \u043F\u0430\u043A\u0435\u0442\u043E\u043C {batch_id}",
     "batch.viewReplacement": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u043F\u0430\u043A\u0435\u0442",
     "batch.viewInHistory": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0432 \u0438\u0441\u0442\u043E\u0440\u0438\u0438",
@@ -11745,6 +11793,12 @@
     "batch.finished": "Batch completato: {total} attivit\xE0",
     "batch.finishedWithFailures": "Batch completato con {failed}/{total} errori",
     "batch.retryGroup": "Riprova intero batch",
+    "batch.retrying": "Nuovo tentativo in corso\u2026",
+    "batch.retryRequestFailed": "Impossibile riprovare il batch",
+    "batch.cancelledCount": "{count} annullate",
+    "batch.resultsFailed": "Impossibile caricare l\u2019anteprima del batch",
+    "batch.gallerySelected": "{name} selezionata",
+    "batch.galleryDeselected": "{name} deselezionata",
     "batch.superseded": "Sostituito dal nuovo batch {batch_id}",
     "batch.viewReplacement": "Vedi nuovo batch",
     "batch.viewInHistory": "Vedi nella cronologia",
@@ -13208,6 +13262,12 @@
     "batch.finished": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923: {total} \u0915\u093E\u0930\u094D\u092F",
     "batch.finishedWithFailures": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0923, {failed}/{total} \u0935\u093F\u092B\u0932",
     "batch.retryGroup": "\u092A\u0942\u0930\u093E \u092C\u0948\u091A \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902",
+    "batch.retrying": "\u092B\u093F\u0930 \u0938\u0947 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u093F\u092F\u093E \u091C\u093E \u0930\u0939\u093E \u0939\u0948\u2026",
+    "batch.retryRequestFailed": "\u092C\u0948\u091A \u092B\u093F\u0930 \u0938\u0947 \u0936\u0941\u0930\u0942 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E",
+    "batch.cancelledCount": "{count} \u0930\u0926\u094D\u0926",
+    "batch.resultsFailed": "\u092C\u0948\u091A \u092A\u0942\u0930\u094D\u0935\u093E\u0935\u0932\u094B\u0915\u0928 \u0932\u094B\u0921 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E",
+    "batch.gallerySelected": "{name} \u091A\u0941\u0928\u0940 \u0917\u0908",
+    "batch.galleryDeselected": "{name} \u0915\u093E \u091A\u092F\u0928 \u0939\u091F\u093E\u092F\u093E \u0917\u092F\u093E",
     "batch.superseded": "\u0928\u090F \u092C\u0948\u091A {batch_id} \u0926\u094D\u0935\u093E\u0930\u093E \u092A\u094D\u0930\u0924\u093F\u0938\u094D\u0925\u093E\u092A\u093F\u0924",
     "batch.viewReplacement": "\u0928\u092F\u093E \u092C\u0948\u091A \u0926\u0947\u0916\u0947\u0902",
     "batch.viewInHistory": "\u0907\u0924\u093F\u0939\u093E\u0938 \u092E\u0947\u0902 \u0926\u0947\u0916\u0947\u0902",
@@ -14671,6 +14731,12 @@
     "batch.finished": "Ho\xE0n t\u1EA5t l\xF4: {total} t\xE1c v\u1EE5",
     "batch.finishedWithFailures": "Ho\xE0n t\u1EA5t l\xF4, {failed}/{total} th\u1EA5t b\u1EA1i",
     "batch.retryGroup": "Th\u1EED l\u1EA1i to\xE0n b\u1ED9 l\xF4",
+    "batch.retrying": "\u0110ang th\u1EED l\u1EA1i\u2026",
+    "batch.retryRequestFailed": "Kh\xF4ng th\u1EC3 th\u1EED l\u1EA1i l\xF4",
+    "batch.cancelledCount": "\u0110\xE3 h\u1EE7y {count}",
+    "batch.resultsFailed": "Kh\xF4ng th\u1EC3 t\u1EA3i b\u1EA3n xem tr\u01B0\u1EDBc c\u1EE7a l\xF4",
+    "batch.gallerySelected": "\u0110\xE3 ch\u1ECDn {name}",
+    "batch.galleryDeselected": "\u0110\xE3 b\u1ECF ch\u1ECDn {name}",
     "batch.superseded": "\u0110\xE3 \u0111\u01B0\u1EE3c thay b\u1EB1ng l\xF4 m\u1EDBi {batch_id}",
     "batch.viewReplacement": "Xem l\xF4 m\u1EDBi",
     "batch.viewInHistory": "Xem trong l\u1ECBch s\u1EED",
@@ -16134,6 +16200,12 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u4E2A\u4EFB\u52A1",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u4E2A\u4EFB\u52A1\u5931\u8D25",
     "batch.retryGroup": "\u6574\u7EC4\u91CD\u8BD5",
+    "batch.retrying": "\u6B63\u5728\u91CD\u8BD5\u2026",
+    "batch.retryRequestFailed": "\u6279\u6B21\u91CD\u8BD5\u5931\u8D25",
+    "batch.cancelledCount": "\u5DF2\u53D6\u6D88 {count} \u4E2A",
+    "batch.resultsFailed": "\u65E0\u6CD5\u52A0\u8F7D\u6279\u6B21\u9884\u89C8",
+    "batch.gallerySelected": "\u5DF2\u9009\u4E2D {name}",
+    "batch.galleryDeselected": "\u5DF2\u53D6\u6D88\u9009\u62E9 {name}",
     "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
     "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u5386\u53F2\u5E93\u4E2D\u67E5\u770B",
@@ -17597,6 +17669,12 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
     "batch.retryGroup": "\u6574\u7D44\u91CD\u8A66",
+    "batch.retrying": "\u6B63\u5728\u91CD\u8A66\u2026",
+    "batch.retryRequestFailed": "\u6279\u6B21\u91CD\u8A66\u5931\u6557",
+    "batch.cancelledCount": "\u5DF2\u53D6\u6D88 {count} \u500B",
+    "batch.resultsFailed": "\u7121\u6CD5\u8F09\u5165\u6279\u6B21\u9810\u89BD",
+    "batch.gallerySelected": "\u5DF2\u9078\u53D6 {name}",
+    "batch.galleryDeselected": "\u5DF2\u53D6\u6D88\u9078\u53D6 {name}",
     "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
     "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
@@ -19060,6 +19138,12 @@
     "batch.finished": "\u6279\u91CF\u5B8C\u6210\uFF0C\u5171 {total} \u500B\u4EFB\u52D9",
     "batch.finishedWithFailures": "\u6279\u91CF\u5B8C\u6210\uFF0C{failed}/{total} \u500B\u4EFB\u52D9\u5931\u6557",
     "batch.retryGroup": "\u6574\u7D44\u91CD\u8A66",
+    "batch.retrying": "\u6B63\u5728\u91CD\u8A66\u2026",
+    "batch.retryRequestFailed": "\u6279\u6B21\u91CD\u8A66\u5931\u6557",
+    "batch.cancelledCount": "\u5DF2\u53D6\u6D88 {count} \u500B",
+    "batch.resultsFailed": "\u7121\u6CD5\u8F09\u5165\u6279\u6B21\u9810\u89BD",
+    "batch.gallerySelected": "\u5DF2\u9078\u53D6 {name}",
+    "batch.galleryDeselected": "\u5DF2\u53D6\u6D88\u9078\u53D6 {name}",
     "batch.superseded": "\u5DF2\u88AB\u65B0\u6279\u6B21 {batch_id} \u66FF\u4EE3",
     "batch.viewReplacement": "\u67E5\u770B\u65B0\u6279\u6B21",
     "batch.viewInHistory": "\u5728\u6B77\u53F2\u5EAB\u4E2D\u67E5\u770B",
@@ -23047,7 +23131,6 @@
     confirmPopoverEl = document.createElement("div");
     confirmPopoverEl.className = "confirm-popover hidden";
     confirmPopoverEl.setAttribute("role", "dialog");
-    confirmPopoverEl.setAttribute("aria-label", translate("action.confirm"));
     document.body.appendChild(confirmPopoverEl);
     return confirmPopoverEl;
   }
@@ -23062,13 +23145,13 @@
     closeGalleryEditPopover();
     confirmPopoverState.anchor = anchor;
     confirmPopoverState.onConfirm = typeof options.onConfirm === "function" ? options.onConfirm : null;
-    const message = options.message ? `<p class="confirm-popover-message">${escapeHtml2(options.message)}</p>` : "";
-    const detail = options.detail ? `<div class="confirm-popover-detail">${escapeHtml2(options.detail)}</div>` : "";
+    const message = options.message ? `<p class="confirm-popover-message" id="confirmPopoverMessage">${escapeHtml2(options.message)}</p>` : "";
+    const detail = options.detail ? `<div class="confirm-popover-detail" id="confirmPopoverDetail">${escapeHtml2(options.detail)}</div>` : "";
     const confirmText = options.confirmText || translate("action.confirm");
     const cancelText = options.cancelText || translate("action.cancel");
     const confirmClass = options.danger === false ? "ghost-button text-sm confirm-popover-confirm" : "ghost-button text-sm danger-button confirm-popover-confirm";
     popover.innerHTML = `
-    <div class="confirm-popover-title">${escapeHtml2(options.title || translate("action.confirmQuestion"))}</div>
+    <div class="confirm-popover-title" id="confirmPopoverTitle">${escapeHtml2(options.title || translate("action.confirmQuestion"))}</div>
     ${message}
     ${detail}
     <div class="confirm-popover-actions">
@@ -23076,6 +23159,10 @@
       <button class="${confirmClass}" type="button" data-confirm-popover-confirm>${escapeHtml2(confirmText)}</button>
     </div>
   `;
+    popover.setAttribute("aria-labelledby", "confirmPopoverTitle");
+    const descriptionIds = [options.message && "confirmPopoverMessage", options.detail && "confirmPopoverDetail"].filter(Boolean);
+    if (descriptionIds.length) popover.setAttribute("aria-describedby", descriptionIds.join(" "));
+    else popover.removeAttribute("aria-describedby");
     popover.querySelector("[data-confirm-popover-cancel]")?.addEventListener("click", () => {
       closeConfirmPopover();
       if (typeof options.onCancel === "function") options.onCancel();
@@ -29361,8 +29448,8 @@
   }
   function outputFileUrl(filename) {
     if (filename.startsWith("/outputs/")) return filename;
-    const clean = filename.split("/").filter(Boolean).map(encodeURIComponent).join("/");
-    return clean ? `/outputs/${clean}` : "";
+    const clean2 = filename.split("/").filter(Boolean).map(encodeURIComponent).join("/");
+    return clean2 ? `/outputs/${clean2}` : "";
   }
   function completedOutputCount(task) {
     if (Array.isArray(task.outputs)) {
@@ -32403,16 +32490,6 @@
   }
 
   // codex_image/webui/frontend/src/batch-cartesian-state.ts
-  function clearBatchSelection2(state24, side) {
-    if (!side || side === "style") {
-      state24.batchStyleIds = [];
-      state24.batchStyleSources = [];
-    }
-    if (!side || side === "template") {
-      state24.batchTemplateIds = [];
-      state24.batchTemplateSources = [];
-    }
-  }
   function setBatchSideSources(state24, side, sources) {
     if (side === "style") {
       state24.batchStyleSources = sources.slice();
@@ -32427,6 +32504,19 @@
   }
   function setBatchSubmitting(state24, submitting) {
     state24.batchSubmitting = submitting;
+  }
+  function batchGroupTerminal(status) {
+    if (!status) return false;
+    return status.running === 0 && status.queued === 0 && status.total > 0;
+  }
+  function batchProgressText(status) {
+    const { completed, failed, total } = status;
+    const progress = formatTranslation("batch.progress", { completed, failed, total });
+    return status.cancelled ? `${progress} \xB7 ${formatTranslation("batch.cancelledCount", { count: status.cancelled })}` : progress;
+  }
+  function batchTerminalText(status) {
+    const { failed, total } = status;
+    return failed ? formatTranslation("batch.finishedWithFailures", { failed, total }) : formatTranslation("batch.finished", { total });
   }
 
   // codex_image/webui/frontend/src/upload-thumbnails.ts
@@ -32481,6 +32571,387 @@
     return pending;
   }
 
+  // node_modules/@noble/hashes/_u64.js
+  var fromNumH = (n) => n / 2 ** 32 | 0;
+  var fromNumL = (n) => n >>> 0;
+  function setU64FromNum(view, byteOffset, n, isLE) {
+    const h = fromNumH(n);
+    const l = fromNumL(n);
+    view.setUint32(byteOffset, isLE ? l : h, isLE);
+    view.setUint32(byteOffset + 4, isLE ? h : l, isLE);
+  }
+
+  // node_modules/@noble/hashes/utils.js
+  function isBytes(a) {
+    return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array" && "BYTES_PER_ELEMENT" in a && a.BYTES_PER_ELEMENT === 1;
+  }
+  var atitle = (title) => title ? `"${title}" ` : "";
+  function anumber(n, title = "") {
+    if (typeof n !== "number")
+      throw new TypeError(atitle(title) + "expected number, got " + typeof n);
+    if (!Number.isSafeInteger(n) || n < 0)
+      throw new RangeError(atitle(title) + "expected integer >= 0, got " + n);
+    return n;
+  }
+  function abytes(value, length, title = "") {
+    if (isBytes(value) && (length === void 0 || value.length === length))
+      return value;
+    if (length !== void 0)
+      anumber(length, "length");
+    const bytes = isBytes(value);
+    const ofLen = length !== void 0 ? ` of length ${length}` : "";
+    const got = bytes ? `length=${value.length}` : `type=${typeof value}`;
+    const message = atitle(title) + "expected Uint8Array" + ofLen + ", got " + got;
+    if (!bytes)
+      throw new TypeError(message);
+    throw new RangeError(message);
+  }
+  var aobject = (value, label) => {
+    if (value === null || typeof value !== "object" || Array.isArray(value))
+      throw new TypeError((label === "object" ? "" : `"${label}" `) + "expected object, got type=" + typeof value);
+  };
+  var aopts = (value, label) => {
+    aobject(value, label);
+    const proto = Object.getPrototypeOf(value);
+    if (proto !== Object.prototype && proto !== null)
+      throw new TypeError(`"${label}" expected plain object`);
+    if (Object.hasOwn(value, "__proto__"))
+      throw new TypeError(`"${label}.__proto__" is not allowed`);
+  };
+  function aexists(instance, checkFinished = true) {
+    if (instance.destroyed)
+      throw new Error("hash was destroyed");
+    if (checkFinished && instance.finished)
+      throw new Error("digest() was already called");
+  }
+  function aoutput(out, instance) {
+    abytes(out, void 0, "output");
+    const min = instance.outputLen;
+    if (!(out.length >= min)) {
+      throw new RangeError('"output" expected length >= ' + min);
+    }
+  }
+  function clean(...arrays) {
+    for (let i = 0; i < arrays.length; i++) {
+      arrays[i].fill(0);
+    }
+  }
+  function createView(arr) {
+    return new DataView(arr.buffer, arr.byteOffset, arr.byteLength);
+  }
+  function rotr(word, shift) {
+    return word << 32 - shift | word >>> shift;
+  }
+  function checkOpts(defaults, opts, title = "opts") {
+    aopts(defaults, "defaults");
+    if (opts !== void 0)
+      aopts(opts, title);
+    const merged = Object.assign(/* @__PURE__ */ Object.create(null), defaults, opts);
+    return merged;
+  }
+  function createHasher(hashCons, info = {}) {
+    if (typeof hashCons !== "function")
+      throw new TypeError('"hashCons" expected function, got type=' + typeof hashCons);
+    info = checkOpts({}, info, "info");
+    const hashC = (msg, opts) => hashCons(opts).update(msg).digest();
+    const tmp = hashCons(void 0);
+    hashC.outputLen = tmp.outputLen;
+    hashC.blockLen = tmp.blockLen;
+    hashC.canXOF = tmp.canXOF;
+    hashC.create = (opts) => hashCons(opts);
+    Object.assign(hashC, info);
+    return Object.freeze(hashC);
+  }
+  var oidNist = (suffix) => ({
+    // Current NIST hashAlgs suffixes used here fit in one DER subidentifier octet.
+    // Larger suffix values would need base-128 OID encoding and a different length byte.
+    oid: Uint8Array.from([6, 9, 96, 134, 72, 1, 101, 3, 4, 2, suffix])
+  });
+
+  // node_modules/@noble/hashes/_md.js
+  function Chi(a, b, c) {
+    return a & b ^ ~a & c;
+  }
+  function Maj(a, b, c) {
+    return a & b ^ a & c ^ b & c;
+  }
+  var HashMD = class {
+    constructor(blockLen, outputLen, padOffset, isLE) {
+      __publicField(this, "blockLen");
+      __publicField(this, "outputLen");
+      __publicField(this, "canXOF", false);
+      __publicField(this, "padOffset");
+      __publicField(this, "isLE");
+      // For partial updates less than block size
+      __publicField(this, "buffer");
+      __publicField(this, "view");
+      __publicField(this, "finished", false);
+      __publicField(this, "length", 0);
+      __publicField(this, "pos", 0);
+      __publicField(this, "destroyed", false);
+      this.blockLen = blockLen;
+      this.outputLen = outputLen;
+      this.padOffset = padOffset;
+      this.isLE = isLE;
+      this.buffer = new Uint8Array(blockLen);
+      this.view = createView(this.buffer);
+    }
+    update(data) {
+      aexists(this);
+      abytes(data);
+      const { view, buffer, blockLen } = this;
+      const len = data.length;
+      let processed = false;
+      for (let pos = 0; pos < len; ) {
+        const take = Math.min(blockLen - this.pos, len - pos);
+        if (take === blockLen) {
+          const dataView = createView(data);
+          for (; blockLen <= len - pos; pos += blockLen)
+            this.process(dataView, pos);
+          processed = true;
+          continue;
+        }
+        buffer.set(pos === 0 && take === len ? data : data.subarray(pos, pos + take), this.pos);
+        this.pos += take;
+        pos += take;
+        if (this.pos === blockLen) {
+          this.process(view, 0);
+          this.pos = 0;
+          processed = true;
+        }
+      }
+      this.length += data.length;
+      if (processed)
+        this.roundClean();
+      return this;
+    }
+    digestInto(out) {
+      aexists(this);
+      aoutput(out, this);
+      this.finished = true;
+      const { buffer, view, blockLen, isLE } = this;
+      let { pos } = this;
+      buffer[pos++] = 128;
+      buffer.fill(0, pos);
+      if (this.padOffset > blockLen - pos) {
+        this.process(view, 0);
+        buffer.fill(0);
+      }
+      setU64FromNum(view, blockLen - 8, this.length * 8, isLE);
+      this.process(view, 0);
+      this.roundClean();
+      const oview = out === buffer ? view : createView(out);
+      const len = this.outputLen;
+      const outLen = len / 4;
+      const state24 = this.get();
+      if (len % 4 || outLen > state24.length)
+        throw new Error("invalid outputLen");
+      for (let i = 0; i < outLen; i++)
+        oview.setUint32(4 * i, state24[i], isLE);
+    }
+    digest() {
+      const { buffer, outputLen } = this;
+      this.digestInto(buffer);
+      const res = buffer.slice(0, outputLen);
+      this.destroy();
+      return res;
+    }
+    _cloneIntoMeta(to) {
+      const { buffer, length, finished, destroyed, pos } = this;
+      to.destroyed = destroyed;
+      to.finished = finished;
+      to.length = length;
+      to.pos = pos;
+      if (pos)
+        to.buffer.set(buffer);
+      return to;
+    }
+    clone() {
+      return this._cloneInto();
+    }
+  };
+  var SHA256_IV = /* @__PURE__ */ Uint32Array.from([
+    1779033703,
+    3144134277,
+    1013904242,
+    2773480762,
+    1359893119,
+    2600822924,
+    528734635,
+    1541459225
+  ]);
+
+  // node_modules/@noble/hashes/sha2.js
+  var SHA256_K = /* @__PURE__ */ Uint32Array.from([
+    1116352408,
+    1899447441,
+    3049323471,
+    3921009573,
+    961987163,
+    1508970993,
+    2453635748,
+    2870763221,
+    3624381080,
+    310598401,
+    607225278,
+    1426881987,
+    1925078388,
+    2162078206,
+    2614888103,
+    3248222580,
+    3835390401,
+    4022224774,
+    264347078,
+    604807628,
+    770255983,
+    1249150122,
+    1555081692,
+    1996064986,
+    2554220882,
+    2821834349,
+    2952996808,
+    3210313671,
+    3336571891,
+    3584528711,
+    113926993,
+    338241895,
+    666307205,
+    773529912,
+    1294757372,
+    1396182291,
+    1695183700,
+    1986661051,
+    2177026350,
+    2456956037,
+    2730485921,
+    2820302411,
+    3259730800,
+    3345764771,
+    3516065817,
+    3600352804,
+    4094571909,
+    275423344,
+    430227734,
+    506948616,
+    659060556,
+    883997877,
+    958139571,
+    1322822218,
+    1537002063,
+    1747873779,
+    1955562222,
+    2024104815,
+    2227730452,
+    2361852424,
+    2428436474,
+    2756734187,
+    3204031479,
+    3329325298
+  ]);
+  var SHA256_W = /* @__PURE__ */ new Uint32Array(64);
+  var SHA2_32B = class extends HashMD {
+    constructor(outputLen, IV) {
+      super(64, outputLen, 8, false);
+      // We cannot use array here since array allows indexing by variable
+      // which means optimizer/compiler cannot use registers.
+      // Numeric initializers matter: starting the fields as `undefined` changes
+      // V8's field representation and makes sha256 3x slower (measured).
+      __publicField(this, "A", 0);
+      __publicField(this, "B", 0);
+      __publicField(this, "C", 0);
+      __publicField(this, "D", 0);
+      __publicField(this, "E", 0);
+      __publicField(this, "F", 0);
+      __publicField(this, "G", 0);
+      __publicField(this, "H", 0);
+      this.A = IV[0] | 0;
+      this.B = IV[1] | 0;
+      this.C = IV[2] | 0;
+      this.D = IV[3] | 0;
+      this.E = IV[4] | 0;
+      this.F = IV[5] | 0;
+      this.G = IV[6] | 0;
+      this.H = IV[7] | 0;
+    }
+    get() {
+      const { A, B, C, D, E, F, G, H } = this;
+      return [A, B, C, D, E, F, G, H];
+    }
+    // prettier-ignore
+    set(A, B, C, D, E, F, G, H) {
+      this.A = A | 0;
+      this.B = B | 0;
+      this.C = C | 0;
+      this.D = D | 0;
+      this.E = E | 0;
+      this.F = F | 0;
+      this.G = G | 0;
+      this.H = H | 0;
+    }
+    _cloneInto(to) {
+      (to || (to = new this.constructor())).set(...this.get());
+      return this._cloneIntoMeta(to);
+    }
+    process(view, offset) {
+      for (let i = 0; i < 16; i++, offset += 4)
+        SHA256_W[i] = view.getUint32(offset, false);
+      for (let i = 16; i < 64; i++) {
+        const W15 = SHA256_W[i - 15];
+        const W2 = SHA256_W[i - 2];
+        const s0 = rotr(W15, 7) ^ rotr(W15, 18) ^ W15 >>> 3;
+        const s1 = rotr(W2, 17) ^ rotr(W2, 19) ^ W2 >>> 10;
+        SHA256_W[i] = s1 + SHA256_W[i - 7] + s0 + SHA256_W[i - 16] | 0;
+      }
+      let { A, B, C, D, E, F, G, H } = this;
+      for (let i = 0; i < 64; i++) {
+        const sigma1 = rotr(E, 6) ^ rotr(E, 11) ^ rotr(E, 25);
+        const T1 = H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i] | 0;
+        const sigma0 = rotr(A, 2) ^ rotr(A, 13) ^ rotr(A, 22);
+        const T2 = sigma0 + Maj(A, B, C) | 0;
+        H = G;
+        G = F;
+        F = E;
+        E = D + T1 | 0;
+        D = C;
+        C = B;
+        B = A;
+        A = T1 + T2 | 0;
+      }
+      A = A + this.A | 0;
+      B = B + this.B | 0;
+      C = C + this.C | 0;
+      D = D + this.D | 0;
+      E = E + this.E | 0;
+      F = F + this.F | 0;
+      G = G + this.G | 0;
+      H = H + this.H | 0;
+      this.set(A, B, C, D, E, F, G, H);
+    }
+    roundClean() {
+      clean(SHA256_W);
+    }
+    destroy() {
+      this.destroyed = true;
+      this.set(0, 0, 0, 0, 0, 0, 0, 0);
+      clean(this.buffer);
+    }
+  };
+  var _SHA256 = class extends SHA2_32B {
+    constructor() {
+      super(32, SHA256_IV);
+    }
+  };
+  var sha256 = /* @__PURE__ */ createHasher(
+    () => new _SHA256(),
+    /* @__PURE__ */ oidNist(1)
+  );
+
+  // codex_image/webui/frontend/src/sha256.ts
+  async function sha256Hex(bytes, cryptoProvider = globalThis.crypto) {
+    const digest = cryptoProvider?.subtle ? new Uint8Array(await cryptoProvider.subtle.digest("SHA-256", bytes)) : sha256(new Uint8Array(bytes));
+    return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+
   // codex_image/webui/frontend/src/image-uploader.ts
   var svgUse = (icon) => `<svg data-ui-icon="${icon}" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#${icon}"/></svg>`;
   function isImageFile(file) {
@@ -32513,9 +32984,10 @@
       missing: Boolean(item.missing)
     };
   }
-  function uploaderUploadSource(file) {
+  function uploaderUploadSource(file, id) {
     return {
       kind: "upload",
+      id,
       file,
       originalFile: file,
       name: file.name,
@@ -32540,7 +33012,11 @@
     let sources = [];
     let drawerOpen = false;
     let activeCategory = "";
-    let destroyed = false;
+    let pendingUploads = 0;
+    let uploadEpoch = 0;
+    let categoryMarkup = "";
+    let galleryMarkup = "";
+    const drawerId = `${root.id}Gallery`;
     const setStatus18 = (message, type) => {
       options.onStatus?.(message, type);
     };
@@ -32567,7 +33043,7 @@
         </div>
       </div>
       <div class="image-input-actions image-uploader-actions">
-        <button class="ghost-button icon-text-button text-sm" type="button" data-uploader-gallery>
+        <button class="ghost-button icon-text-button text-sm" type="button" data-uploader-gallery aria-controls="${drawerId}" aria-expanded="false">
           <span class="button-icon">${svgUse("gallery")}</span>
           <span data-i18n="gallery.quick">${escapeHtml(translate("gallery.quick"))}</span>
         </button>
@@ -32577,11 +33053,9 @@
         </button>
       </div>
     </div>
-    <div class="resource-sheet-backdrop hidden" data-uploader-drawer-backdrop></div>
-    <div class="resource-sheet image-uploader-drawer gallery-drawer-sheet" role="dialog" aria-modal="true" aria-hidden="true" data-uploader-drawer
-      aria-label="${escapeHtml(translate("gallery.title"))}" data-i18n-attr="aria-label:gallery.title">
+    <section id="${drawerId}" class="image-uploader-drawer" aria-labelledby="${drawerId}Title" data-uploader-drawer hidden>
       <div class="resource-sheet-heading image-uploader-drawer-heading">
-        <strong data-i18n="gallery.title">${escapeHtml(translate("gallery.title"))}</strong>
+        <strong id="${drawerId}Title"></strong>
         <button class="ghost-button drawer-close-button" type="button" data-uploader-drawer-close
           aria-label="${escapeHtml(translate("close.gallery"))}" title="${escapeHtml(translate("action.close"))}"
           data-i18n-attr="aria-label:close.gallery;title:action.close">
@@ -32591,18 +33065,28 @@
       <div class="gallery-drawer-category-tabs" data-uploader-drawer-tabs></div>
       <div class="image-uploader-drawer-grid" data-uploader-drawer-grid></div>
       <div class="image-uploader-drawer-footer" data-uploader-drawer-footer hidden></div>
-    </div>
+    </section>
   `;
     const grid = root.querySelector("[data-uploader-grid]");
     const dropzone = root.querySelector("[data-uploader-dropzone]");
     const input = root.querySelector("[data-uploader-input]");
     const thumbItems = root.querySelector("[data-uploader-thumb-items]");
     const drawer = root.querySelector("[data-uploader-drawer]");
-    const drawerBackdrop = root.querySelector("[data-uploader-drawer-backdrop]");
+    const galleryTrigger = root.querySelector("[data-uploader-gallery]");
+    const drawerTitle = drawer.querySelector("strong");
+    const drawerClose = drawer.querySelector("[data-uploader-drawer-close]");
     const drawerTabs = root.querySelector("[data-uploader-drawer-tabs]");
     const drawerGrid = root.querySelector("[data-uploader-drawer-grid]");
     const drawerFooter = root.querySelector("[data-uploader-drawer-footer]");
-    let drawerGroupButton = null;
+    options.drawerHost.append(drawer);
+    let drawerGroupButton;
+    if (options.drawerEnhancer) {
+      drawerGroupButton = document.createElement("button");
+      drawerGroupButton.type = "button";
+      drawerGroupButton.className = "ghost-button text-sm image-uploader-drawer-group-button";
+      drawerFooter.append(drawerGroupButton);
+      drawerFooter.hidden = false;
+    }
     const notifyChange = () => {
       render2();
       options.onChange(sources.slice());
@@ -32629,29 +33113,54 @@
         URL.revokeObjectURL(source.previewUrl);
       }
     }
-    function addFiles(files, options_ = {}) {
-      const imageFiles = Array.from(files || []).filter(isImageFile);
-      if (!imageFiles.length) return false;
-      const room = Math.max(0, maxImages - sources.length);
-      const accepted = imageFiles.slice(0, room);
-      if (!accepted.length) {
-        setStatus18(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
-        return false;
+    async function addFiles(files, options_ = {}) {
+      const imageFiles = Array.from(files).filter(isImageFile);
+      if (!imageFiles.length) return 0;
+      const epoch = uploadEpoch;
+      pendingUploads += 1;
+      if (pendingUploads === 1) options.onUploadPending?.(true);
+      let added = 0;
+      let duplicates = false;
+      let full = false;
+      try {
+        for (const file of imageFiles) {
+          const id = await sha256Hex(await file.arrayBuffer());
+          if (epoch !== uploadEpoch) return 0;
+          if (sources.some((source) => source.id === id)) {
+            duplicates = true;
+            continue;
+          }
+          if (sources.length >= maxImages) {
+            full = true;
+            break;
+          }
+          sources.push(uploaderUploadSource(file, id));
+          added += 1;
+        }
+        if (full) {
+          setStatus18(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
+        } else if (added || duplicates) {
+          const feedback2 = [
+            added && options_.successMessage?.(added),
+            duplicates && translate("referenceCollector.alreadyStaged")
+          ].filter(Boolean).join(" \xB7 ");
+          if (feedback2) setStatus18(feedback2, "ok");
+        }
+      } catch {
+        if (epoch === uploadEpoch) setStatus18(translate("referenceCollector.addFailed"), "error");
+      } finally {
+        if (added && epoch === uploadEpoch) notifyChange();
+        pendingUploads -= 1;
+        if (!pendingUploads) options.onUploadPending?.(false);
       }
-      sources.push(...accepted.map(uploaderUploadSource));
-      if (accepted.length < imageFiles.length) {
-        setStatus18(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
-      } else if (options_.successMessage) {
-        setStatus18(options_.successMessage(accepted.length), "ok");
-      }
-      notifyChange();
-      return true;
+      return added;
     }
     function toggleGalleryItem(item) {
       const existingIndex = sources.findIndex((source) => source.kind === "gallery" && source.id === item.id);
       if (existingIndex >= 0) {
         sources.splice(existingIndex, 1);
         notifyChange();
+        setStatus18(formatTranslation("batch.galleryDeselected", { name: item.name }), "ok");
         return;
       }
       if (sources.length >= maxImages) {
@@ -32660,6 +33169,7 @@
       }
       sources.push(uploaderGallerySource(item, options.categoryLabel));
       notifyChange();
+      setStatus18(formatTranslation("batch.gallerySelected", { name: item.name }), "ok");
     }
     function addSources(incoming) {
       const candidates = Array.isArray(incoming) ? incoming : [];
@@ -32680,7 +33190,10 @@
         if (id) existingIds.add(id);
         appended += 1;
       }
-      if (!appended && !skippedLimit) return;
+      if (!appended && !skippedLimit) {
+        setStatus18(translate("referenceCollector.alreadyStaged"), "ok");
+        return;
+      }
       if (skippedLimit) {
         setStatus18(formatTranslation("imageUploader.limitReached", { count: maxImages }), "error");
       }
@@ -32700,12 +33213,12 @@
       notifyChange();
     }
     function clearAll() {
+      uploadEpoch += 1;
       sources.forEach(revokeUploadPreview);
       sources = [];
       notifyChange();
     }
     function render2() {
-      if (destroyed) return;
       const hasInputs = Boolean(sources.length);
       grid.classList.toggle("has-inputs", hasInputs);
       thumbItems.innerHTML = "";
@@ -32736,7 +33249,17 @@
         } else if (source.previewUrl) {
           image.src = source.previewUrl;
         }
-        image.alt = source.name || translate("inputSource.uploadFallback");
+        image.alt = "";
+        const preview = document.createElement("button");
+        preview.type = "button";
+        preview.className = "batch-uploader-preview";
+        preview.setAttribute("aria-label", `${translate("history.openPreview")} \xB7 ${source.name}`);
+        const originalUrl = source.image_url || source.previewUrl;
+        preview.disabled = !originalUrl || Boolean(source.missing);
+        preview.addEventListener("click", () => {
+          if (originalUrl) window.openLightbox?.(originalUrl);
+        });
+        preview.append(image);
         wrapper.title = source.name || "";
         const badge = document.createElement("span");
         badge.className = "thumb-badge";
@@ -32744,82 +33267,93 @@
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "thumb-remove";
-        remove.setAttribute("aria-label", translate("imageInput.removeImage"));
+        remove.setAttribute("aria-label", `${translate("imageInput.removeImage")} \xB7 ${source.name}`);
         remove.title = translate("imageInput.removeImage");
         remove.innerHTML = `<span class="thumb-remove-icon" aria-hidden="true">${svgUse("close")}</span>`;
         remove.addEventListener("click", (event) => {
           event.stopPropagation();
           removeAt(index);
+          const buttons = thumbItems.querySelectorAll(".thumb-remove");
+          (buttons[Math.min(index, buttons.length - 1)] || dropzone).focus();
         });
-        wrapper.append(image, badge, remove);
+        wrapper.append(preview, badge, remove);
         thumbItems.append(wrapper);
       });
       if (drawerOpen) renderDrawer();
     }
     function renderDrawer() {
+      drawerTitle.textContent = `${translate("gallery.title")} \xB7 ${root.getAttribute("aria-label") || ""}`;
       const cats = categories();
-      if (!activeCategory || !cats.some((category) => category.id === activeCategory)) {
-        activeCategory = cats[0]?.id || "";
-      }
-      drawerTabs.innerHTML = cats.map((category) => `
-      <button class="quick-gallery-category${category.id === activeCategory ? " active" : ""}" type="button"
-        data-uploader-category="${escapeHtml(category.id)}">${escapeHtml(category.name)}</button>
+      if (!cats.some((category) => category.id === activeCategory)) activeCategory = cats[0]?.id || "";
+      const tabs = cats.map((category) => `
+      <button class="quick-gallery-category" type="button" data-uploader-category="${escapeHtml(category.id)}">${escapeHtml(category.name)}</button>
     `).join("");
-      drawerTabs.querySelectorAll("[data-uploader-category]").forEach((button) => {
-        button.addEventListener("click", () => {
-          activeCategory = button.dataset.uploaderCategory || "";
-          renderDrawer();
-        });
-      });
-      drawerFooter.innerHTML = "";
-      drawerFooter.hidden = !options.drawerEnhancer;
-      drawerGroupButton = null;
-      if (options.drawerEnhancer) {
-        drawerGroupButton = document.createElement("button");
-        drawerGroupButton.type = "button";
-        drawerGroupButton.className = "ghost-button text-sm image-uploader-drawer-group-button";
-        drawerFooter.appendChild(drawerGroupButton);
-        options.drawerEnhancer(
-          { drawer, drawerBackdrop, drawerTabs, drawerGrid, drawerGroupButton },
-          { categories: cats, activeCategory }
-        );
+      if (tabs !== categoryMarkup) {
+        const restoreFocus = drawerTabs.contains(document.activeElement);
+        drawerTabs.innerHTML = tabs;
+        categoryMarkup = tabs;
+        if (restoreFocus) {
+          const active = [...drawerTabs.querySelectorAll("[data-uploader-category]")].find((button) => button.dataset.uploaderCategory === activeCategory);
+          (active || drawerClose).focus({ preventScroll: true });
+        }
       }
+      for (const button of drawerTabs.querySelectorAll("[data-uploader-category]")) {
+        const selected = button.dataset.uploaderCategory === activeCategory;
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      }
+      options.drawerEnhancer?.({ drawer, drawerTabs, drawerGrid, drawerGroupButton }, { categories: cats, activeCategory });
       const items = itemsInCategory(activeCategory);
-      if (!items.length) {
-        drawerGrid.innerHTML = `<div class="image-uploader-drawer-empty">${escapeHtml(formatTranslation("quickGallery.empty", { category: options.categoryLabel(activeCategory) || activeCategory }))}</div>`;
-        return;
-      }
-      drawerGrid.innerHTML = items.map((item) => `
-      <button type="button" class="image-uploader-drawer-card${isSelectedGalleryId(item.id) ? " selected" : ""}" data-uploader-item="${escapeHtml(item.id)}">
-        <img src="${escapeHtml(item.image_url || "")}" alt="${escapeHtml(item.name || "")}" loading="lazy" />
+      const cards = items.length ? items.map((item) => `
+      <button type="button" class="image-uploader-drawer-card" data-uploader-item="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.name || "")}">
+        <img src="${escapeHtml(item.image_url || "")}" alt="" loading="lazy" />
         <span class="image-uploader-drawer-card-name">${escapeHtml(item.name || "")}</span>
       </button>
-    `).join("");
-      drawerGrid.querySelectorAll("[data-uploader-item]").forEach((card) => {
-        card.addEventListener("click", () => {
-          const item = galleryItems2().find((candidate) => candidate.id === card.dataset.uploaderItem);
-          if (!item) return;
-          toggleGalleryItem(item);
-          card.classList.toggle("selected", isSelectedGalleryId(item.id));
-        });
-      });
+    `).join("") : `<div class="image-uploader-drawer-empty">${escapeHtml(formatTranslation("quickGallery.empty", { category: options.categoryLabel(activeCategory) || activeCategory }))}</div>`;
+      const focused = drawerGrid.contains(document.activeElement) ? document.activeElement : null;
+      if (cards !== galleryMarkup) {
+        drawerGrid.innerHTML = cards;
+        drawerGrid.scrollTop = 0;
+        galleryMarkup = cards;
+      }
+      let focusTarget;
+      for (const card of drawerGrid.querySelectorAll("[data-uploader-item]")) {
+        const selected = isSelectedGalleryId(card.dataset.uploaderItem || "");
+        card.classList.toggle("selected", selected);
+        if (card.getAttribute("aria-pressed") !== String(selected)) card.setAttribute("aria-pressed", String(selected));
+        if (focused?.dataset.uploaderItem === card.dataset.uploaderItem) focusTarget = card;
+      }
+      if (focused && !focused.isConnected) (focusTarget || drawerClose).focus({ preventScroll: true });
     }
     function openDrawer() {
+      options.onDrawerOpen?.();
       drawerOpen = true;
       renderDrawer();
-      drawer.classList.add("open");
-      drawer.setAttribute("aria-hidden", "false");
-      drawerBackdrop.classList.remove("hidden");
+      drawer.hidden = false;
+      galleryTrigger.setAttribute("aria-expanded", "true");
+      drawerClose.focus();
     }
-    function closeDrawer() {
+    function closeDrawer(restoreFocus = true) {
       if (!drawerOpen) return;
       drawerOpen = false;
-      drawer.classList.remove("open");
-      drawer.setAttribute("aria-hidden", "true");
-      drawerBackdrop.classList.add("hidden");
+      drawer.hidden = true;
+      galleryTrigger.setAttribute("aria-expanded", "false");
+      if (restoreFocus) galleryTrigger.focus();
     }
+    drawerTabs.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-uploader-category]");
+      if (!button) return;
+      activeCategory = button.dataset.uploaderCategory || "";
+      renderDrawer();
+    });
+    drawerGrid.addEventListener("click", (event) => {
+      const card = event.target.closest("[data-uploader-item]");
+      if (!card) return;
+      const item = galleryItems2().find((candidate) => candidate.id === card.dataset.uploaderItem);
+      if (item) toggleGalleryItem(item);
+    });
     input.addEventListener("change", () => {
-      addFiles(input.files || [], {
+      void addFiles(input.files || [], {
         successMessage: (count) => formatTranslation("inputSource.pastedCount", { count })
       });
       input.value = "";
@@ -32874,7 +33408,7 @@
         setStatus18(translate("inputSource.dropImagesOnly"), "error");
         return;
       }
-      addFiles(files, {
+      void addFiles(files, {
         successMessage: (count) => formatTranslation("inputSource.droppedCount", { count })
       });
     });
@@ -32892,21 +33426,20 @@
       const target = event.target;
       if (!target || !root.contains(target)) return;
       event.preventDefault();
-      addFiles(files, {
+      void addFiles(files, {
         successMessage: (count) => formatTranslation("inputSource.pastedCount", { count })
       });
     };
     document.addEventListener("paste", handlePaste);
     root.querySelector("[data-uploader-clear]").addEventListener("click", clearAll);
-    root.querySelector("[data-uploader-gallery]").addEventListener("click", () => {
+    galleryTrigger.addEventListener("click", () => {
       if (drawerOpen) closeDrawer();
       else openDrawer();
     });
-    root.querySelector("[data-uploader-drawer-close]").addEventListener("click", closeDrawer);
-    drawerBackdrop.addEventListener("click", closeDrawer);
+    drawerClose.addEventListener("click", () => closeDrawer());
     const handleKeydown = (event) => {
-      if (event.key === "Escape" && drawerOpen) {
-        event.stopPropagation();
+      if (event.key === "Escape" && drawerOpen && !event.defaultPrevented) {
+        event.preventDefault();
         closeDrawer();
       }
     };
@@ -32915,22 +33448,14 @@
     document.addEventListener(LOCALE_CHANGE_EVENT, relocalize);
     render2();
     return {
-      sources: () => sources.slice(),
-      render: render2,
+      clear: clearAll,
+      closeDrawer,
+      addFiles,
       refreshGallery: () => {
         if (drawerOpen) renderDrawer();
       },
       addSources,
-      addGalleryCategoryGroup,
-      destroy: () => {
-        destroyed = true;
-        sources.forEach(revokeUploadPreview);
-        sources = [];
-        document.removeEventListener("paste", handlePaste);
-        document.removeEventListener("keydown", handleKeydown);
-        document.removeEventListener(LOCALE_CHANGE_EVENT, relocalize);
-        root.innerHTML = "";
-      }
+      addGalleryCategoryGroup
     };
   }
 
@@ -32945,8 +33470,8 @@
     return Boolean(item.deleted) || item.status === "deleted";
   }
   function taskOutputIndexFromUrl(url) {
-    const match = /-image-(\d+)(?=\.[a-z0-9]+(?:[?#].*)?$|$)/i.exec(String(url || ""));
-    return positiveInt(match?.[1] ?? null);
+    const match = /(?:\/outputs\/(\d+)\/image\b|-image-(\d+)(?=\.[a-z0-9]+(?:[?#].*)?$|$))/i.exec(String(url || ""));
+    return positiveInt(match?.[1] || match?.[2]);
   }
   function taskDeletedOutputIndexes(task) {
     const indexes = /* @__PURE__ */ new Set();
@@ -32990,7 +33515,7 @@
     }
     const singleIndex = taskOutputIndexFromUrl(task.output_url) || 1;
     addUrl(task.output_url, singleIndex);
-    return [...urlsByIndex.entries()].sort(([left], [right]) => left - right).map(([, url]) => url);
+    return [...urlsByIndex.entries()].sort(([left], [right]) => left - right).map(([index, url]) => ({ index, url }));
   }
   function outputFilenameFromUrl(url) {
     try {
@@ -32998,8 +33523,8 @@
       const parts = parsed.pathname.split("/").filter(Boolean);
       return decodeURIComponent(parts[parts.length - 1] || "");
     } catch {
-      const clean = (String(url || "").split("?")[0] || "").split("#")[0] || "";
-      const parts = clean.split("/").filter(Boolean);
+      const clean2 = (String(url || "").split("?")[0] || "").split("#")[0] || "";
+      const parts = clean2.split("/").filter(Boolean);
       try {
         return decodeURIComponent(parts[parts.length - 1] || "");
       } catch {
@@ -33014,40 +33539,7 @@
     const root = options.root;
     root.classList.add("preview-grid");
     let tasks = [];
-    let destroyed = false;
-    function syncOrientation() {
-      const images = [...root.querySelectorAll("[data-lightbox-url]")];
-      const loaded = images.filter((image) => image.naturalWidth > 0 && image.naturalHeight > 0);
-      if (!loaded.length) return;
-      const portrait = loaded.filter((image) => image.naturalHeight > image.naturalWidth).length;
-      const landscape = loaded.filter((image) => image.naturalWidth > image.naturalHeight).length;
-      const orientation = portrait > landscape ? "portrait" : landscape > portrait ? "landscape" : "square";
-      root.classList.remove("preview-orientation-unknown", "preview-orientation-portrait", "preview-orientation-landscape", "preview-orientation-square");
-      root.classList.add(`preview-orientation-${orientation}`);
-    }
-    function clearLayoutClasses() {
-      root.classList.remove("multi-output");
-      [...root.classList].forEach((className) => {
-        if (className.startsWith("preview-count-") || className.startsWith("preview-orientation-")) {
-          root.classList.remove(className);
-        }
-      });
-    }
-    function flatOutputs() {
-      const flat = [];
-      for (const task of tasks) {
-        taskOutputUrls(task).forEach((url, index) => {
-          flat.push({ task, url, outputIndex: positiveInt(taskOutputIndexFromUrl(url)) || index + 1 });
-        });
-      }
-      return flat;
-    }
-    function cardKey(entry) {
-      return `${entry.task.task_id}-slot-${entry.outputIndex}`;
-    }
-    function ensureCard(key2) {
-      const existing = [...root.querySelectorAll(".preview-card[data-preview-card-key]")].find((card2) => card2.dataset.previewCardKey === key2);
-      if (existing) return existing;
+    function createCard(key2) {
       const card = document.createElement("div");
       card.className = "preview-card";
       card.setAttribute("data-preview-card-key", key2);
@@ -33057,7 +33549,7 @@
       const stageReferenceLabel = translate("preview.stageReference");
       card.innerHTML = `
       <span class="preview-index hidden"></span>
-      <img alt="" data-lightbox-url="">
+      <button class="batch-result-preview" type="button" data-lightbox-url=""><img alt="" loading="lazy" /></button>
       <div class="preview-overlay">
         <div class="prompt-action-row">
           ${options.onStageOutput ? `<button type="button" class="collect-input-btn" data-collect-input-url="" aria-label="${escapeHtml(stageReferenceLabel)}" title="${escapeHtml(stageReferenceLabel)}">${escapeHtml(stageLabel)}</button>` : ""}
@@ -33065,121 +33557,45 @@
         </div>
       </div>
     `;
-      card.querySelector("img")?.addEventListener("load", syncOrientation);
       return card;
     }
-    function updateCard(card, entry, totalOutputs, ordinal) {
-      const image = card.querySelector("img[data-lightbox-url]");
-      if (image && image.getAttribute("src") !== entry.url) {
-        image.src = entry.url;
-        image.dataset.lightboxUrl = entry.url;
-      }
-      card.dataset.previewOutputUrl = entry.url;
-      card.dataset.previewTaskId = String(entry.task.task_id || "");
-      const label = card.querySelector(".preview-index");
-      if (label) {
-        if (totalOutputs > 1) {
-          label.textContent = `${ordinal} / ${totalOutputs}`;
-          label.classList.remove("hidden");
-        } else {
-          label.textContent = "";
-          label.classList.add("hidden");
-        }
-      }
-      const downloadName = outputFilenameFromUrl(entry.url) || `${safeDownloadStem(entry.task.task_id)}-image-${entry.outputIndex}.png`;
-      const downloadLink = card.querySelector("[data-download-output-url]");
-      if (downloadLink) {
-        downloadLink.href = entry.url;
-        downloadLink.download = downloadName;
-      }
-      const collectButton = card.querySelector("[data-collect-input-url]");
-      if (collectButton) {
-        collectButton.dataset.collectInputUrl = entry.url;
-        collectButton.dataset.collectOutputName = downloadName;
-      }
-    }
-    function aggregateCardHtml(aggregate, outputCount) {
-      if (!tasks.length) return "";
-      if (aggregate.running || aggregate.queued) {
-        return `
-        <div class="preview-progress-card" data-preview-status-card="true">
-          <strong>${escapeHtml(formatTranslation("batch.progress", {
-          completed: aggregate.completed,
-          failed: aggregate.failed,
-          total: aggregate.total
-        }))}</strong>
-        </div>
-      `;
-      }
-      if (aggregate.failed && !outputCount) {
-        return `
-        <div class="empty-preview error-preview" data-preview-status-card="true">
-          <strong>${escapeHtml(formatTranslation("batch.finishedWithFailures", {
-          failed: aggregate.failed,
-          total: aggregate.total
-        }))}</strong>
-        </div>
-      `;
-      }
-      if (aggregate.failed) {
-        return `
-        <div class="preview-progress-card" data-preview-status-card="true">
-          <strong>${escapeHtml(formatTranslation("batch.finishedWithFailures", {
-          failed: aggregate.failed,
-          total: aggregate.total
-        }))}</strong>
-        </div>
-      `;
-      }
-      return "";
-    }
     function render2() {
-      if (destroyed) return;
-      const aggregate = options.aggregate(tasks);
-      const flat = flatOutputs();
-      if (!tasks.length || !flat.length && !aggregate.total) {
-        clearLayoutClasses();
+      const existing = new Map([...root.querySelectorAll("[data-preview-card-key]")].map((card) => [card.dataset.previewCardKey, card]));
+      const entries = tasks.flatMap((task) => taskOutputUrls(task).map(({ index, url }) => ({ task, index, url })));
+      root.classList.toggle("multi-output", entries.length > 1);
+      if (!entries.length) {
         root.innerHTML = `<div class="empty-preview">${escapeHtml(translate("preview.empty"))}</div>`;
-        return;
+        return 0;
       }
-      const itemCount = flat.length + (aggregate.running || aggregate.queued || aggregate.failed ? 1 : 0);
-      clearLayoutClasses();
-      root.classList.toggle("multi-output", itemCount > 1);
-      root.classList.add(`preview-count-${Math.max(1, Math.min(flat.length || aggregate.total, 4))}`);
-      root.classList.add("preview-orientation-unknown");
-      const desiredKeys = new Set(flat.map(cardKey));
-      [...root.children].forEach((child) => {
-        if (!(child instanceof HTMLElement)) return;
-        const key2 = child.dataset.previewCardKey;
-        if (key2) {
-          if (!desiredKeys.has(key2)) child.remove();
-          return;
-        }
-        if (child.dataset.previewStatusCard === "true") return;
-        child.remove();
-      });
-      flat.forEach((entry, index) => {
-        const card = ensureCard(cardKey(entry));
-        if (root.children[index] !== card) {
-          root.insertBefore(card, root.children[index] || null);
-        }
-        updateCard(card, entry, flat.length, index + 1);
-      });
-      const statusHtml = aggregateCardHtml(aggregate, flat.length);
-      const existingStatus = root.querySelector("[data-preview-status-card]");
-      if (!statusHtml) {
-        existingStatus?.remove();
-      } else {
-        const template = document.createElement("template");
-        template.innerHTML = statusHtml.trim();
-        const next = template.content.firstElementChild;
-        if (next instanceof HTMLElement) {
-          next.dataset.previewStatusCard = "true";
-          if (existingStatus) existingStatus.replaceWith(next);
-          else root.append(next);
+      root.querySelector(".empty-preview")?.remove();
+      for (const [position, { task, index, url }] of entries.entries()) {
+        const key2 = `${task.task_id}-slot-${index}`;
+        const card = existing.get(key2) || createCard(key2);
+        existing.delete(key2);
+        if (root.children[position] !== card) root.insertBefore(card, root.children[position] || null);
+        const output = task.outputs?.find((record4) => record4?.url === url);
+        const preview = card.querySelector("[data-lightbox-url]");
+        const image = preview.querySelector("img");
+        const thumbnail = String(output?.thumbnail_url || url);
+        if (image.getAttribute("src") !== thumbnail) image.src = thumbnail;
+        preview.dataset.lightboxUrl = url;
+        const count = entries.length > 1 ? `${position + 1} / ${entries.length}` : "";
+        preview.setAttribute("aria-label", [translate("history.openPreview"), count].filter(Boolean).join(" \xB7 "));
+        const label = card.querySelector(".preview-index");
+        if (label.textContent !== count) label.textContent = count;
+        label.classList.toggle("hidden", !count);
+        const downloadName = outputFilenameFromUrl(output?.file || (url.endsWith("/image") ? "" : url)) || `${safeDownloadStem(task.task_id)}-image-${index}.png`;
+        const downloadLink = card.querySelector("[data-download-output-url]");
+        downloadLink.href = url;
+        downloadLink.download = downloadName;
+        const collectButton = card.querySelector("[data-collect-input-url]");
+        if (collectButton) {
+          collectButton.dataset.collectInputUrl = url;
+          collectButton.dataset.collectOutputName = downloadName;
         }
       }
-      window.requestAnimationFrame(syncOrientation);
+      for (const card of existing.values()) card.remove();
+      return entries.length;
     }
     function handleClick(event) {
       const target = event.target instanceof Element ? event.target : null;
@@ -33190,44 +33606,607 @@
         options.onStageOutput(collectButton.dataset.collectInputUrl || "", collectButton.dataset.collectOutputName || "");
         return;
       }
-      const image = target.closest("[data-lightbox-url]");
-      if (!image) return;
-      const images = [...root.querySelectorAll("[data-lightbox-url]")];
-      const urls = images.map((item) => item.dataset.lightboxUrl || item.currentSrc || item.src).filter((url) => Boolean(url));
-      const currentUrl = image.dataset.lightboxUrl || image.currentSrc || image.src;
+      const preview = target.closest("[data-lightbox-url]");
+      const currentUrl = preview?.dataset.lightboxUrl;
       if (!currentUrl) return;
-      window.openLightbox?.(currentUrl, urls, Math.max(0, images.indexOf(image)), {});
+      const urls = [...root.querySelectorAll("[data-lightbox-url]")].map((button) => button.dataset.lightboxUrl || "");
+      window.openLightbox?.(currentUrl, urls);
     }
     root.addEventListener("click", handleClick);
     const relocalize = () => render2();
     document.addEventListener(LOCALE_CHANGE_EVENT, relocalize);
     return {
       update(nextTasks) {
-        tasks = Array.isArray(nextTasks) ? nextTasks : [];
-        render2();
-      },
-      destroy() {
-        destroyed = true;
-        root.removeEventListener("click", handleClick);
-        document.removeEventListener(LOCALE_CHANGE_EVENT, relocalize);
-        root.innerHTML = "";
+        tasks = nextTasks;
+        return render2();
       }
     };
   }
 
+  // codex_image/webui/frontend/src/task-batch-selection-model.ts
+  function waitingBatchTaskIds(queue) {
+    const taskIds = (queue?.waiting || []).map((task) => String(task?.task_id || "")).filter(Boolean);
+    return Array.from(new Set(taskIds));
+  }
+  function isBatchScopeSelected(selectedIds, scopeIds) {
+    const selected = new Set(selectedIds);
+    return scopeIds.length > 0 && scopeIds.every((id) => selected.has(id));
+  }
+  function toggleBatchScopeIds(selectedIds, scopeIds) {
+    const scope = new Set(scopeIds);
+    return isBatchScopeSelected(selectedIds, scopeIds) ? selectedIds.filter((id) => !scope.has(id)) : Array.from(/* @__PURE__ */ new Set([...selectedIds, ...scopeIds]));
+  }
+
+  // codex_image/webui/frontend/src/task-batch-controls.ts
+  var bridge13 = getLegacyBridge();
+  var state10 = bridge13.state;
+  var els16 = bridge13.els;
+  var groupSelectionSnapshot = null;
+  var groupSelectionRequestSeq = 0;
+  var groupSelectionPending = false;
+  function legacyMethod14(name, ...args) {
+    const method = getLegacyBridge().methods[name];
+    if (typeof method !== "function") {
+      throw new Error("Legacy bridge method " + name + " is not available");
+    }
+    return method(...args);
+  }
+  var TASK_CARD_SELECTOR = ".task-card[data-task-id]";
+  function errorMessage2(error, fallback) {
+    return error instanceof Error ? error.message || fallback : fallback;
+  }
+  function setStatus9(...args) {
+    return legacyMethod14("setStatus", ...args);
+  }
+  function isTaskArchived(...args) {
+    return legacyMethod14("isTaskArchived", ...args);
+  }
+  function renderTasks3(...args) {
+    return legacyMethod14("renderTasks", ...args);
+  }
+  function setTaskArchiveState(...args) {
+    return legacyMethod14("setTaskArchiveState", ...args);
+  }
+  function replaceTask(...args) {
+    return legacyMethod14("replaceTask", ...args);
+  }
+  function firstVisibleTaskId(...args) {
+    return legacyMethod14("firstVisibleTaskId", ...args);
+  }
+  function renderArchiveButton(...args) {
+    return legacyMethod14("renderArchiveButton", ...args);
+  }
+  function renderArchiveModal(...args) {
+    return legacyMethod14("renderArchiveModal", ...args);
+  }
+  function renderPreview3(...args) {
+    return legacyMethod14("renderPreview", ...args);
+  }
+  function openConfirmPopover4(...args) {
+    return legacyMethod14("openConfirmPopover", ...args);
+  }
+  function runTaskCardRemovalTransition(...args) {
+    return legacyMethod14("runTaskCardRemovalTransition", ...args);
+  }
+  function refreshTasksAfterDeletion(...args) {
+    return legacyMethod14("refreshTasksAfterDeletion", ...args);
+  }
+  function taskFilterValues(...args) {
+    return legacyMethod14("taskFilterValues", ...args);
+  }
+  function activeTaskIds() {
+    return [...state10.queue.running || [], ...state10.queue.waiting || []].map((task) => String(task?.task_id || "")).filter(Boolean);
+  }
+  function toggleBatchMode(force) {
+    setBatchMode(state10, typeof force === "boolean" ? force : !state10.batchMode);
+    if (!state10.batchMode) {
+      groupSelectionRequestSeq += 1;
+      groupSelectionPending = false;
+      groupSelectionSnapshot = null;
+      clearBatchSelection(state10);
+      finishBatchMarqueeSelection2();
+    }
+    renderTasks3({ preserveScroll: true });
+    renderBatchToolbar();
+  }
+  function toggleBatchTaskSelection(taskId) {
+    const id = String(taskId || "");
+    if (!id || isTaskArchived(id)) return;
+    if (state10.batchSelectedTaskIds.includes(id)) {
+      removeBatchSelectedTaskId2(id);
+    } else {
+      addBatchSelectedTaskId(state10, id);
+    }
+    syncBatchTaskSelectionVisuals();
+  }
+  function removeBatchSelectedTaskId2(taskId) {
+    removeBatchSelectedTaskId(state10, String(taskId || ""));
+  }
+  function visibleBatchTaskIds() {
+    const root = els16.taskHistoryShell || els16.sidebarContent || els16.taskList;
+    if (!root) return [];
+    return Array.from(root.querySelectorAll(TASK_CARD_SELECTOR)).map((card) => String(card.dataset.taskId || "")).filter((taskId) => taskId && !isTaskArchived(taskId));
+  }
+  function applyBatchTaskSelection(taskIds, anchorTaskId = null) {
+    const wasBatchMode = Boolean(state10.batchMode);
+    setBatchSelectedTaskIds(state10, Array.from(new Set(taskIds.map(String).filter(Boolean))));
+    if (anchorTaskId) setBatchSelectionAnchorTaskId(state10, String(anchorTaskId));
+    setBatchMode(state10, true);
+    if (wasBatchMode) {
+      syncBatchTaskSelectionVisuals();
+    } else {
+      renderTasks3({ preserveScroll: true });
+      renderBatchToolbar();
+    }
+  }
+  function selectBatchTaskRange(anchorTaskId, taskId) {
+    const id = String(taskId || "");
+    if (!id || isTaskArchived(id)) return;
+    const visibleIds = visibleBatchTaskIds();
+    const fallbackAnchor = state10.batchSelectedTaskIds[state10.batchSelectedTaskIds.length - 1] || state10.selectedTaskId || id;
+    const anchor = String(anchorTaskId || fallbackAnchor || id);
+    const anchorIndex = visibleIds.indexOf(anchor);
+    const targetIndex = visibleIds.indexOf(id);
+    if (anchorIndex < 0 || targetIndex < 0) {
+      applyBatchTaskSelection([...state10.batchSelectedTaskIds, id], id);
+      return;
+    }
+    const [start, end] = anchorIndex <= targetIndex ? [anchorIndex, targetIndex] : [targetIndex, anchorIndex];
+    applyBatchTaskSelection([...state10.batchSelectedTaskIds, ...visibleIds.slice(start, end + 1)], anchor);
+  }
+  function handleBatchTaskShortcutSelection(taskId, event) {
+    const id = String(taskId || "");
+    if (!id || isTaskArchived(id)) return false;
+    if (!event.shiftKey && !event.metaKey && !event.ctrlKey) return false;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.shiftKey) {
+      selectBatchTaskRange(state10.batchSelectionAnchorTaskId || state10.selectedTaskId || id, id);
+      return true;
+    }
+    const selected = state10.batchSelectedTaskIds.includes(id);
+    const nextIds = selected ? state10.batchSelectedTaskIds.filter((item) => String(item) !== id) : [...state10.batchSelectedTaskIds, id];
+    applyBatchTaskSelection(nextIds, id);
+    return true;
+  }
+  function syncBatchTaskSelectionVisuals() {
+    const selectedIds = new Set(state10.batchSelectedTaskIds.map(String));
+    const root = els16.taskHistoryShell || els16.sidebarContent || els16.taskList;
+    root?.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
+      const selected = selectedIds.has(String(card.dataset.taskId || ""));
+      card.classList.toggle("batch-selected", selected);
+      const selectButton = card.querySelector("[data-batch-select-task-id]");
+      if (selectButton) selectButton.setAttribute("aria-checked", selected ? "true" : "false");
+    });
+    renderBatchToolbar();
+  }
+  function renderBatchToolbar() {
+    if (!els16.batchToolbar) return;
+    const activeIds = activeTaskIds();
+    const showCancelShortcut = activeIds.length >= 2;
+    if (!showCancelShortcut && document.activeElement === els16.batchCancelTasksButton) {
+      els16.batchManageButton?.focus({ preventScroll: true });
+    }
+    if (els16.batchCancelTasksButton) {
+      els16.batchCancelTasksButton.hidden = !showCancelShortcut;
+      els16.batchCancelTasksButton.classList.toggle("hidden", !showCancelShortcut);
+    }
+    els16.batchToolbar.classList.toggle("hidden", !state10.batchMode);
+    els16.taskList?.classList.toggle("batch-marquee-enabled", state10.batchMode);
+    els16.batchManageButton?.classList.toggle("active", state10.batchMode);
+    els16.batchManageButton?.setAttribute("aria-pressed", state10.batchMode ? "true" : "false");
+    const count = state10.batchSelectedTaskIds.length;
+    const activeIdSet = new Set(activeIds);
+    const selectedActiveCount = state10.batchSelectedTaskIds.filter((taskId) => activeIdSet.has(String(taskId))).length;
+    if (els16.batchSelectedCount) {
+      els16.batchSelectedCount.textContent = formatTranslation("batch.selectedCount", { count });
+    }
+    if (els16.batchSelectGroupButton) {
+      const scope = currentBatchGroupScope();
+      const selected = isBatchScopeSelected(state10.batchSelectedTaskIds, knownGroupScopeIds(scope));
+      const key2 = selected ? "batch.deselectCurrentGroup" : "batch.selectCurrentGroup";
+      const label = els16.batchSelectGroupButton.querySelector("[data-batch-selection-label]") || els16.batchSelectGroupButton;
+      label.textContent = formatTranslation(key2);
+      label.setAttribute("data-i18n", key2);
+      els16.batchSelectGroupButton.setAttribute("aria-pressed", String(selected));
+      els16.batchSelectGroupButton.setAttribute("aria-busy", String(groupSelectionPending));
+      els16.batchSelectGroupButton.disabled = groupSelectionPending || !scope.valid;
+    }
+    if (els16.batchSelectWaitingButton) {
+      const taskIds = waitingBatchTaskIds(state10.queue);
+      const selected = isBatchScopeSelected(state10.batchSelectedTaskIds, taskIds);
+      const key2 = selected ? "batch.deselectWaiting" : "batch.selectWaiting";
+      const label = els16.batchSelectWaitingButton.querySelector("[data-batch-selection-label]") || els16.batchSelectWaitingButton;
+      label.textContent = formatTranslation(key2);
+      label.setAttribute("data-i18n", key2);
+      els16.batchSelectWaitingButton.setAttribute("aria-pressed", String(selected));
+      els16.batchSelectWaitingButton.disabled = taskIds.length === 0;
+    }
+    [els16.batchArchiveButton, els16.batchDeleteButton].forEach((button) => {
+      if (button) button.disabled = count === 0;
+    });
+    if (els16.batchCancelSelectedButton) {
+      els16.batchCancelSelectedButton.disabled = selectedActiveCount === 0;
+    }
+  }
+  function selectWaitingTasksForBatch() {
+    const taskIds = waitingBatchTaskIds(state10.queue);
+    if (!taskIds.length) return;
+    toggleBatchScopeSelection(taskIds);
+  }
+  function toggleBatchScopeSelection(taskIds) {
+    const nextIds = toggleBatchScopeIds(state10.batchSelectedTaskIds, taskIds);
+    const loadedIds = new Set((state10.tasks || []).map((task) => String(task.task_id)));
+    setBatchSelectionIncludesUnloaded(state10, nextIds.some((id) => !loadedIds.has(id)));
+    setBatchSelectionAnchorTaskId(state10, nextIds[nextIds.length - 1] || null);
+    applyBatchTaskSelection(nextIds, state10.batchSelectionAnchorTaskId);
+  }
+  function currentBatchGroupScope() {
+    const groupKey = String(state10.expandedTaskGroupKey || "");
+    const filters = taskFilterValues();
+    const params = new URLSearchParams();
+    [
+      ["status", filters.status],
+      ["prompt_mode", filters.promptFidelity],
+      ["ratio", filters.ratio],
+      ["orientation", filters.orientation],
+      ["resolution", filters.resolution]
+    ].forEach(([key2, value]) => {
+      if (value) params.set(String(key2), String(value));
+    });
+    const query = String(state10.taskSearchQuery || "").trim();
+    const count = state10.taskSidebarGroupCounts?.[groupKey];
+    return {
+      groupKey,
+      params,
+      count,
+      valid: !query && ["today", "yesterday", "last7"].includes(groupKey),
+      key: JSON.stringify([groupKey, params.toString(), query, count])
+    };
+  }
+  function knownGroupScopeIds(scope) {
+    if (!scope.valid) return [];
+    if (groupSelectionSnapshot?.key === scope.key) return groupSelectionSnapshot.taskIds;
+    if (typeof scope.count !== "number" || Number(state10.taskSidebarGroupLoadedCounts?.[scope.groupKey] || 0) < scope.count) return [];
+    const methods2 = getLegacyBridge().methods;
+    const groups = methods2.taskHistoryGroups?.(methods2.filteredVisibleTasks?.() || [], "") || [];
+    const group = groups.find((item) => item.key === scope.groupKey);
+    return (group?.tasks || []).map((task) => String(task.task_id));
+  }
+  async function selectAllMatchingTasksInExpandedGroup() {
+    const scope = currentBatchGroupScope();
+    if (groupSelectionPending || !scope.valid || !state10.batchMode) return;
+    const knownIds = knownGroupScopeIds(scope);
+    if (isBatchScopeSelected(state10.batchSelectedTaskIds, knownIds)) {
+      toggleBatchScopeSelection(knownIds);
+      return;
+    }
+    const requestSeq = ++groupSelectionRequestSeq;
+    const selectedBefore = JSON.stringify(state10.batchSelectedTaskIds);
+    const current = () => requestSeq === groupSelectionRequestSeq && state10.batchMode && currentBatchGroupScope().key === scope.key && JSON.stringify(state10.batchSelectedTaskIds) === selectedBefore;
+    groupSelectionPending = true;
+    renderBatchToolbar();
+    try {
+      const response = await fetch(
+        `/api/tasks/sidebar/groups/${encodeURIComponent(scope.groupKey)}/selection?${scope.params.toString()}`
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!current()) return;
+      if (!response.ok) throw new Error(data.detail || formatTranslation("batch.selectFailed"));
+      const taskIds = Array.isArray(data.task_ids) ? data.task_ids.map(String).filter(Boolean) : [];
+      groupSelectionSnapshot = { key: scope.key, taskIds };
+      toggleBatchScopeSelection(taskIds);
+    } catch (error) {
+      if (current()) setStatus9(errorMessage2(error, formatTranslation("batch.selectFailed")), "error");
+    } finally {
+      if (requestSeq === groupSelectionRequestSeq) {
+        groupSelectionPending = false;
+        renderBatchToolbar();
+      }
+    }
+  }
+  function selectActiveTasksForBatchCancel() {
+    const ids = activeTaskIds();
+    if (ids.length < 2) return;
+    setBatchSelectedTaskIds(state10, ids);
+    setBatchSelectionAnchorTaskId(state10, ids[0] || null);
+    setBatchSelectionIncludesUnloaded(state10, true);
+    setBatchMode(state10, true);
+    renderTasks3({ preserveScroll: true });
+    renderBatchToolbar();
+    els16.batchCancelSelectedButton?.focus({ preventScroll: true });
+  }
+  function openBatchCancelConfirm() {
+    const runningIds = new Set((state10.queue.running || []).map((task) => String(task?.task_id || "")));
+    const waitingIds = new Set((state10.queue.waiting || []).map((task) => String(task?.task_id || "")));
+    const selectedActiveIds = state10.batchSelectedTaskIds.filter(
+      (taskId) => runningIds.has(String(taskId)) || waitingIds.has(String(taskId))
+    );
+    const runningCount = selectedActiveIds.filter((taskId) => runningIds.has(String(taskId))).length;
+    const waitingCount = selectedActiveIds.filter((taskId) => waitingIds.has(String(taskId))).length;
+    if (!selectedActiveIds.length) {
+      setStatus9(formatTranslation("batch.noActiveSelected"), "error");
+      return;
+    }
+    confirmTaskBatchCancellation(els16.batchCancelSelectedButton, selectedActiveIds, runningCount, waitingCount);
+  }
+  function confirmTaskBatchCancellation(anchor, taskIds, runningCount, waitingCount, onCancelled) {
+    openConfirmPopover4(anchor, {
+      title: formatTranslation("batch.cancelTitle", { count: taskIds.length }),
+      message: formatTranslation("batch.cancelMessage"),
+      detail: formatTranslation("batch.cancelDetail", { running: runningCount, waiting: waitingCount }),
+      confirmText: formatTranslation("batch.cancelConfirm"),
+      onConfirm: async () => {
+        await cancelSelectedActiveTasks(taskIds);
+        onCancelled?.();
+      }
+    });
+  }
+  async function cancelSelectedActiveTasks(taskIds) {
+    try {
+      const response = await fetch("/api/queue/cancel-batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task_ids: taskIds })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || formatTranslation("batch.cancelFailed"));
+      resetBatchMode(state10);
+      await window.refreshQueue?.();
+      await legacyMethod14("refreshTasks");
+      renderPreview3();
+      const summary = data.summary || {};
+      const statusType = Number(summary.failed || 0) > 0 ? "error" : "ok";
+      setStatus9(formatTranslation("batch.cancelResult", {
+        cancelled: Number(summary.cancelled || 0),
+        requested: Number(summary.cancellation_requested || 0),
+        skipped: Number(summary.skipped || 0),
+        failed: Number(summary.failed || 0)
+      }), statusType);
+    } catch (error) {
+      renderTasks3({ preserveScroll: true });
+      setStatus9(errorMessage2(error, formatTranslation("batch.cancelFailed")), "error");
+    }
+  }
+  async function archiveSelectedTasks() {
+    const ids = state10.batchSelectedTaskIds.slice();
+    if (!ids.length) return;
+    const updatedTasks = [];
+    try {
+      for (const taskId of ids) {
+        const updatedTask = await setTaskArchiveState(taskId, true);
+        updatedTasks.push(updatedTask);
+      }
+      updatedTasks.forEach(replaceTask);
+      if (ids.includes(String(state10.selectedTaskId))) {
+        selectTask(state10, firstVisibleTaskId());
+      }
+      resetBatchMode(state10);
+      renderTasks3();
+      renderArchiveButton();
+      renderArchiveModal();
+      renderPreview3();
+      setStatus9(formatTranslation("batch.archivedCount", { count: ids.length }), "ok");
+    } catch (error) {
+      updatedTasks.forEach(replaceTask);
+      renderTasks3();
+      renderArchiveButton();
+      renderArchiveModal();
+      renderPreview3();
+      setStatus9(errorMessage2(error, formatTranslation("batch.archiveFailed")), "error");
+    }
+  }
+  function openBatchDeleteConfirm() {
+    const activeIds = new Set(activeTaskIds());
+    const localPendingIds = new Set(
+      state10.tasks.filter((task) => task?.local_pending).map((task) => String(task.task_id || ""))
+    );
+    const deletableTaskIds = state10.batchSelectedTaskIds.map(String).filter((taskId) => !activeIds.has(taskId) && !localPendingIds.has(taskId));
+    const skippedCount = state10.batchSelectedTaskIds.length - deletableTaskIds.length;
+    if (!deletableTaskIds.length) {
+      setStatus9(formatTranslation("batch.runningCannotDeleteSelected"), "error");
+      return;
+    }
+    openConfirmPopover4(els16.batchDeleteButton, {
+      title: formatTranslation("batch.deleteTitle", { count: deletableTaskIds.length }),
+      message: formatTranslation("batch.deleteMessage"),
+      detail: skippedCount ? formatTranslation("batch.deleteSkippedDetail", { count: skippedCount }) : "",
+      confirmText: formatTranslation("action.delete"),
+      onConfirm: async () => {
+        await deleteSelectedTasks(deletableTaskIds, skippedCount);
+      }
+    });
+  }
+  async function deleteSelectedTasks(deletableTaskIds, skippedCount = 0) {
+    const deletedTaskIds = [];
+    try {
+      const response = await fetch("/api/tasks/delete-batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task_ids: deletableTaskIds })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || formatTranslation("batch.deleteFailed"));
+      deletedTaskIds.push(...Array.isArray(data.deleted) ? data.deleted.map(String) : []);
+      skippedCount += Array.isArray(data.skipped) ? data.skipped.length : 0;
+      removeTasksByIds(state10, deletedTaskIds);
+      if (deletedTaskIds.includes(String(state10.selectedTaskId || ""))) {
+        selectTask(state10, firstVisibleTaskId());
+      }
+      resetBatchMode(state10);
+      await runTaskCardRemovalTransition(deletedTaskIds, renderTasks3);
+      await refreshTasksAfterDeletion();
+      renderArchiveButton();
+      renderArchiveModal();
+      renderPreview3();
+      const skippedText = skippedCount ? formatTranslation("batch.deleteSkippedSuffix", { count: skippedCount }) : "";
+      setStatus9(formatTranslation("batch.deletedCount", { count: deletedTaskIds.length, skipped: skippedText }), "ok");
+    } catch (error) {
+      if (deletedTaskIds.length) {
+        await runTaskCardRemovalTransition(deletedTaskIds, renderTasks3);
+      } else {
+        renderTasks3();
+      }
+      renderArchiveButton();
+      renderArchiveModal();
+      renderPreview3();
+      setStatus9(errorMessage2(error, formatTranslation("batch.deleteFailed")), "error");
+    }
+  }
+  function handleTaskListPointerDown(event) {
+    if (!state10.batchMode || !els16.taskList || event.button !== 0) return;
+    if (event.target.closest("button, input, select, textarea, a")) return;
+    if (!event.target.closest(".task-card[data-task-id]") && event.target !== els16.taskList) return;
+    setBatchSelectionDrag(state10, {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      currentX: event.clientX,
+      currentY: event.clientY,
+      active: false,
+      originSelectedTaskIds: state10.batchSelectedTaskIds.slice(),
+      marquee: null
+    });
+    window.addEventListener("pointermove", handleTaskListPointerMove);
+    window.addEventListener("pointerup", handleTaskListPointerUp);
+    window.addEventListener("pointercancel", handleTaskListPointerUp);
+  }
+  function handleTaskListPointerMove(event) {
+    const drag = state10.batchSelectionDrag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    drag.currentX = event.clientX;
+    drag.currentY = event.clientY;
+    if (!drag.active) {
+      const distance = Math.hypot(drag.currentX - drag.startX, drag.currentY - drag.startY);
+      if (distance < 6) return;
+      drag.active = true;
+      suppressTaskClickAfterDrag(state10, true);
+      els16.taskList?.classList.add("batch-marquee-active");
+      drag.marquee = document.createElement("div");
+      drag.marquee.className = "batch-selection-marquee";
+      document.body.appendChild(drag.marquee);
+    }
+    event.preventDefault();
+    updateBatchMarqueeSelection();
+  }
+  function handleTaskListPointerUp(event) {
+    const drag = state10.batchSelectionDrag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (drag.active) {
+      event.preventDefault();
+      updateBatchMarqueeSelection();
+    }
+    finishBatchMarqueeSelection2();
+  }
+  function updateBatchMarqueeSelection() {
+    const drag = state10.batchSelectionDrag;
+    if (!drag?.active) return;
+    const selectionRect = normalizeSelectionRect(drag.startX, drag.startY, drag.currentX, drag.currentY);
+    if (drag.marquee) {
+      drag.marquee.style.left = `${selectionRect.left}px`;
+      drag.marquee.style.top = `${selectionRect.top}px`;
+      drag.marquee.style.width = `${selectionRect.width}px`;
+      drag.marquee.style.height = `${selectionRect.height}px`;
+    }
+    const nextSelectedIds = new Set(drag.originSelectedTaskIds.map(String));
+    els16.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
+      const cardRect = card.getBoundingClientRect();
+      if (rectsIntersect(selectionRect, cardRect)) {
+        nextSelectedIds.add(String(card.dataset.taskId));
+      }
+    });
+    applyBatchSelectionPreview([...nextSelectedIds]);
+  }
+  function applyBatchSelectionPreview(taskIds) {
+    const nextIds = taskIds.map(String).filter((id) => id && !isTaskArchived(id));
+    const nextSet = new Set(nextIds);
+    const previous = state10.batchSelectedTaskIds.map(String).sort().join("|");
+    const next = nextIds.slice().sort().join("|");
+    if (previous === next) return;
+    setBatchSelectedTaskIds(state10, nextIds);
+    setBatchSelectionAnchorTaskId(state10, nextIds.length ? nextIds[nextIds.length - 1] : state10.batchSelectionAnchorTaskId || null);
+    els16.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
+      const selected = nextSet.has(String(card.dataset.taskId));
+      card.classList.toggle("batch-selected", selected);
+      const selectButton = card.querySelector("[data-batch-select-task-id]");
+      if (selectButton) selectButton.setAttribute("aria-checked", selected ? "true" : "false");
+    });
+    renderBatchToolbar();
+  }
+  function normalizeSelectionRect(startX, startY, currentX, currentY) {
+    const left = Math.min(startX, currentX);
+    const top = Math.min(startY, currentY);
+    const right = Math.max(startX, currentX);
+    const bottom = Math.max(startY, currentY);
+    return {
+      left,
+      top,
+      right,
+      bottom,
+      width: right - left,
+      height: bottom - top
+    };
+  }
+  function rectsIntersect(selectionRect, cardRect) {
+    return selectionRect.left <= cardRect.right && selectionRect.right >= cardRect.left && selectionRect.top <= cardRect.bottom && selectionRect.bottom >= cardRect.top;
+  }
+  function finishBatchMarqueeSelection2() {
+    const drag = state10.batchSelectionDrag;
+    if (drag?.marquee) {
+      drag.marquee.remove();
+    }
+    setBatchSelectionDrag(state10, null);
+    els16.taskList?.classList.remove("batch-marquee-active");
+    window.removeEventListener("pointermove", handleTaskListPointerMove);
+    window.removeEventListener("pointerup", handleTaskListPointerUp);
+    window.removeEventListener("pointercancel", handleTaskListPointerUp);
+  }
+  function initTaskBatchControlsFeature() {
+    document.addEventListener(LOCALE_CHANGE_EVENT, renderBatchToolbar);
+    Object.assign(getLegacyBridge().methods, {
+      toggleBatchMode,
+      toggleBatchTaskSelection,
+      removeBatchSelectedTaskId: removeBatchSelectedTaskId2,
+      visibleBatchTaskIds,
+      applyBatchTaskSelection,
+      selectBatchTaskRange,
+      handleBatchTaskShortcutSelection,
+      renderBatchToolbar,
+      activeTaskIds,
+      selectActiveTasksForBatchCancel,
+      selectWaitingTasksForBatch,
+      selectAllMatchingTasksInExpandedGroup,
+      openBatchCancelConfirm,
+      cancelSelectedActiveTasks,
+      archiveSelectedTasks,
+      openBatchDeleteConfirm,
+      deleteSelectedTasks,
+      handleTaskListPointerDown,
+      handleTaskListPointerMove,
+      handleTaskListPointerUp,
+      updateBatchMarqueeSelection,
+      applyBatchSelectionPreview,
+      normalizeSelectionRect,
+      rectsIntersect,
+      finishBatchMarqueeSelection: finishBatchMarqueeSelection2
+    });
+  }
+
   // codex_image/webui/frontend/src/batch-orchestrator.ts
   var BATCH_CONFIRM_THRESHOLD = 20;
-  function bridge13() {
+  var RESULTS_POLL_MS = 1200;
+  var PROGRESS_ANNOUNCE_MS = 450;
+  function bridge14() {
     return getLegacyBridge();
   }
   function slice() {
-    return bridge13().state;
+    return bridge14().state;
   }
-  function legacyMethod14(name, ...args) {
-    return bridge13().methods[name]?.(...args);
+  function legacyMethod15(name, ...args) {
+    return bridge14().methods[name]?.(...args);
   }
-  function setStatus9(message, type) {
-    legacyMethod14("setStatus", message, type);
+  function setStatus10(message, type) {
+    legacyMethod15("setStatus", message, type);
   }
   function batchCombinationPreviewText(styleCount, templateCount) {
     return formatTranslation("batch.ratioPreview", {
@@ -33237,11 +34216,11 @@
     });
   }
   function galleryItems() {
-    const items = bridge13().state.galleryItems;
+    const items = bridge14().state.galleryItems;
     return Array.isArray(items) ? items : [];
   }
   function categoryLabel2(categoryId) {
-    return String(legacyMethod14("categoryLabel", categoryId) || categoryId);
+    return String(legacyMethod15("categoryLabel", categoryId) || categoryId);
   }
   function promptInput() {
     return document.querySelector("#batchPromptInput");
@@ -33255,12 +34234,25 @@
     } catch {
     }
   }
+  function restoreLastBatchId() {
+    try {
+      return window.sessionStorage.getItem(LAST_BATCH_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  }
   var resultsGrid = null;
-  var resultsTasks = [];
-  var resultsPollTimerId = null;
+  var resultsStatus = null;
+  var resultsError = false;
+  var resultsLoaded = false;
+  var resultsRequest = null;
+  var resultsPollTimerId;
+  var progressTimerId;
+  var pendingProgress = "";
+  var pendingUploadSides = /* @__PURE__ */ new Set();
   var initialized3 = false;
   function imageSourceKey(source) {
-    if (source.kind === "upload") return `upload:${source.file?.name || ""}:${source.file?.size || 0}:${source.file?.lastModified || 0}`;
+    if (source.kind === "upload") return `upload:${source.id}`;
     if (source.kind === "asset") return `asset:${source.id || ""}`;
     return `${source.kind}:${source.id || ""}`;
   }
@@ -33274,6 +34266,9 @@
     styleUploader?.addSources([uploaderAssetSource(item)]);
     return (uploaderSources.get("style") || []).length > before;
   }
+  async function addBatchImageFiles(files) {
+    if (!await styleUploader?.addFiles(files)) throw new Error(translate("referenceCollector.alreadyStaged"));
+  }
   function enhanceTemplateDrawer(elements, context) {
     const button = elements.drawerGroupButton;
     if (!button) return;
@@ -33281,20 +34276,29 @@
     const items = galleryItems().filter((item) => item.category === context.activeCategory);
     button.textContent = context.activeCategory ? formatTranslation("batch.selectCategoryGroup", { category: category?.name || context.activeCategory, count: items.length }) : translate("batch.selectCategoryGroupEmpty");
     button.disabled = !context.activeCategory || !items.length;
-    button.addEventListener("click", () => {
+    button.onclick = () => {
       const added = templateUploader?.addGalleryCategoryGroup(context.activeCategory) || 0;
       if (added > 0) {
-        setStatus9(formatTranslation("batch.categoryGroupAdded", { count: added }), "ok");
+        setStatus10(formatTranslation("batch.categoryGroupAdded", { count: added }), "ok");
       }
-    });
+    };
   }
   function makeUploader(side, root) {
     return createImageUploader({
       root,
+      drawerHost: document.getElementById("batchGalleryHost"),
+      onDrawerOpen: () => {
+        (side === "style" ? templateUploader : styleUploader)?.closeDrawer(false);
+      },
+      onUploadPending: (pending) => {
+        if (pending) pendingUploadSides.add(side);
+        else pendingUploadSides.delete(side);
+        renderBatchOrchestrator();
+      },
       galleryItems,
       categoryLabel: categoryLabel2,
       maxImages: 10,
-      onStatus: (message, type) => setStatus9(message, type),
+      onStatus: (message, type) => setStatus10(message, type),
       onChange: (sources) => {
         setBatchSideSources(
           slice(),
@@ -33308,17 +34312,6 @@
     });
   }
   var uploaderSources = /* @__PURE__ */ new Map();
-  function batchResultsAggregate(tasks) {
-    const aggregate = { total: tasks.length, completed: 0, failed: 0, running: 0, queued: 0 };
-    for (const task of tasks) {
-      const status = String(task?.status || "");
-      if (status === "completed") aggregate.completed += 1;
-      else if (status === "failed" || status === "partial_failed") aggregate.failed += 1;
-      else if (status === "running" || status === "cancelling") aggregate.running += 1;
-      else aggregate.queued += 1;
-    }
-    return aggregate;
-  }
   function resultsRoot() {
     return document.querySelector("#batchResultsGrid");
   }
@@ -33329,8 +34322,6 @@
     root.innerHTML = "";
     resultsGrid = createResultsGrid({
       root,
-      aggregate: batchResultsAggregate,
-      onStatus: (message, type) => setStatus9(message, type),
       onStageOutput: (url, name) => {
         void stageOutputIntoUploader(url, name);
       }
@@ -33338,93 +34329,110 @@
     return resultsGrid;
   }
   async function stageOutputIntoUploader(url, name) {
-    if (!styleUploader) return;
     try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const blob = await response.blob();
-      const file = new File([blob], name || "batch-output.png", { type: blob.type || "image/png" });
-      const input = document.querySelector("#batchStyleUploader [data-uploader-input]");
-      if (!input) return;
-      const transfer = new DataTransfer();
-      transfer.items.add(file);
-      input.files = transfer.files;
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-      setStatus9(formatTranslation("referenceCollector.added", { count: 1 }), "ok");
-    } catch {
-      setStatus9(translate("referenceCollector.addFailed"), "error");
+      const file = await legacyMethod15("imageFileFromUrl", url, name);
+      await addBatchImageFiles([file]);
+      setStatus10(formatTranslation("referenceCollector.added", { count: 1 }), "ok");
+    } catch (error) {
+      setStatus10(error instanceof Error ? error.message : translate("referenceCollector.addFailed"), "error");
     }
   }
-  function effectiveBatchId() {
-    const current = slice().batchLastBatchId;
-    if (current) return current;
-    const tasks = bridge13().state.tasks;
-    if (!Array.isArray(tasks)) return null;
-    const batched = tasks.find((task) => String(task?.batch_id || ""));
-    const fallback = batched ? String(batched.batch_id) : null;
-    if (fallback) slice().batchLastBatchId = fallback;
-    return fallback;
-  }
-  function batchTasksForResults() {
-    const batchId = effectiveBatchId();
-    if (!batchId) return [];
-    const tasks = bridge13().state.tasks;
-    if (!Array.isArray(tasks)) return [];
-    return tasks.filter((task) => String(task?.batch_id || "") === batchId);
-  }
-  function syncBatchResults() {
-    syncResultsGrid();
+  function renderBatchResults() {
+    const status = resultsStatus;
+    const terminal = batchGroupTerminal(status);
+    let progress = "";
+    if (status) {
+      const state24 = terminal ? batchTerminalText(status) : formatTranslation("queue.runningWaiting", { running: status.running, waiting: status.queued });
+      progress = `${state24} \xB7 ${batchProgressText(status)}`;
+    } else if (resultsError) {
+      progress = translate("batch.resultsFailed");
+    } else if (!resultsLoaded) {
+      progress = translate("batch.loading");
+    }
+    const statusElement = document.getElementById("batchResultsStatus");
+    statusElement.hidden = !progress;
+    if (statusElement.textContent !== progress) statusElement.textContent = progress;
+    const announcement = document.getElementById("batchProgressAnnouncement");
+    const announcementText = status && (!terminal || status.failed || status.cancelled) ? progress : "";
+    if (announcementText !== pendingProgress) {
+      pendingProgress = announcementText;
+      clearTimeout(progressTimerId);
+      progressTimerId = void 0;
+      if (announcementText && announcement.textContent !== announcementText) {
+        progressTimerId = window.setTimeout(() => {
+          announcement.textContent = announcementText;
+          progressTimerId = void 0;
+        }, PROGRESS_ANNOUNCE_MS);
+      } else if (!announcementText) {
+        announcement.textContent = "";
+      }
+    }
+    const imageCount = ensureResultsGrid()?.update(status?.tasks ?? []) ?? 0;
+    const root = resultsRoot();
+    if (root) {
+      root.hidden = !imageCount && (!resultsLoaded || resultsError || Boolean(status && (!terminal || status.failed || status.cancelled)));
+    }
+    const cancel = document.querySelector("#batchCancelCurrentButton");
+    cancel.hidden = !status || !(status.running || status.queued);
     renderLastBatchIndicator();
   }
-  function syncResultsGrid(tasks) {
-    const grid = ensureResultsGrid();
-    if (!grid) return;
-    resultsTasks = tasks ?? batchTasksForResults();
-    grid.update(resultsTasks);
-    syncResultsPolling();
-  }
-  function syncResultsPolling() {
-    const aggregate = batchResultsAggregate(resultsTasks);
-    const active = Boolean(slice().batchLastBatchId) && (aggregate.running > 0 || aggregate.queued > 0);
-    if (active && resultsPollTimerId === null) {
-      resultsPollTimerId = window.setInterval(() => {
-        void pollResultsTasks();
-      }, 2500);
-    } else if (!active && resultsPollTimerId !== null) {
-      window.clearInterval(resultsPollTimerId);
-      resultsPollTimerId = null;
-    }
-  }
   async function pollResultsTasks() {
+    if (resultsRequest) return;
+    clearTimeout(resultsPollTimerId);
+    resultsPollTimerId = void 0;
     const batchId = slice().batchLastBatchId;
-    if (!batchId) return;
+    const request = new AbortController();
+    resultsRequest = request;
     try {
-      const response = await fetch(`/api/batch/${encodeURIComponent(batchId)}`);
-      if (!response.ok) return;
+      const path = batchId ? `/api/batch/${encodeURIComponent(batchId)}` : "/api/batch";
+      let response = await fetch(path, { signal: request.signal });
+      if (response.status === 404 && batchId && !new URLSearchParams(window.location.search).has("batch_id")) {
+        response = await fetch("/api/batch", { signal: request.signal });
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const summary = await response.json();
-      const entries = Array.isArray(summary.tasks) ? summary.tasks : [];
-      const byId = new Map(batchTasksForResults().map((task) => [String(task.task_id), task]));
-      const merged = entries.map((entry) => {
-        const existing = byId.get(String(entry.task_id || ""));
-        if (existing) return existing;
-        return {
-          task_id: String(entry.task_id || ""),
-          status: String(entry.status || "queued"),
-          batch_id: batchId
-        };
-      });
-      syncResultsGrid(merged);
+      if (request.signal.aborted) return;
+      resultsStatus = summary;
+      slice().batchLastBatchId = summary?.batch_id ?? null;
+      resultsError = false;
     } catch {
+      if (request.signal.aborted) return;
+      resultsError = !resultsStatus;
+    } finally {
+      if (resultsRequest === request) resultsRequest = null;
     }
+    resultsLoaded = true;
+    renderBatchResults();
+    if (resultsStatus && !batchGroupTerminal(resultsStatus)) {
+      resultsPollTimerId = window.setTimeout(() => void pollResultsTasks(), RESULTS_POLL_MS);
+    }
+  }
+  function showSubmittedBatch(batchId) {
+    resultsRequest?.abort();
+    resultsRequest = null;
+    slice().batchLastBatchId = batchId;
+    persistLastBatchId(batchId);
+    if (new URLSearchParams(window.location.search).has("batch_id")) {
+      window.history.replaceState(window.history.state, "", `/batch?batch_id=${encodeURIComponent(batchId)}`);
+    }
+    resultsStatus = null;
+    resultsError = false;
+    resultsLoaded = false;
+    renderBatchResults();
+    void pollResultsTasks();
+  }
+  function clearUploaders() {
+    styleUploader?.clear();
+    templateUploader?.clear();
   }
   function renderModelSelector() {
-    legacyMethod14("renderModelSelectors");
+    legacyMethod15("renderModelSelectors");
   }
   function renderParameterGrid() {
     renderCurrentModelParameters();
   }
   function renderBatchOrchestrator() {
-    const state24 = bridge13().state;
+    const state24 = bridge14().state;
     const styleRoot = document.querySelector("#batchStyleUploader");
     const templateRoot = document.querySelector("#batchTemplateUploader");
     if (!styleRoot || !templateRoot) return;
@@ -33443,21 +34451,22 @@
     }
     const preview = document.querySelector("#batchRatioPreview");
     if (preview) {
-      preview.textContent = total ? batchCombinationPreviewText(styleCount, templateCount) : translate("batch.ratioEmpty");
+      const text = total ? batchCombinationPreviewText(styleCount, templateCount) : translate("batch.ratioEmpty");
+      if (preview.textContent !== text) preview.textContent = text;
     }
     const submitButton = document.querySelector("#batchSubmitButton");
     if (submitButton) {
-      submitButton.disabled = !total || state24.batchSubmitting || !state24.authAvailable;
+      const busy = state24.batchSubmitting || pendingUploadSides.size > 0;
+      submitButton.disabled = !total || busy || !state24.authAvailable;
+      submitButton.setAttribute("aria-busy", String(busy));
     }
-    renderLastBatchIndicator();
-    syncResultsGrid();
   }
   function refreshBatchUploaderGalleries() {
     styleUploader?.refreshGallery();
     templateUploader?.refreshGallery();
   }
   function renderLastBatchIndicator() {
-    const batchId = effectiveBatchId();
+    const batchId = slice().batchLastBatchId;
     const link = document.querySelector("#batchHistoryLink");
     if (!link) return;
     link.hidden = !batchId;
@@ -33493,22 +34502,22 @@
     return entries;
   }
   async function submitBatch() {
-    const state24 = bridge13().state;
-    if (state24.batchSubmitting) return;
+    const state24 = bridge14().state;
+    if (state24.batchSubmitting || pendingUploadSides.size) return;
     const prompt = (promptInput()?.value || "").trim();
     if (!prompt) {
-      setStatus9(translate("status.emptyPrompt"), "error");
+      setStatus10(translate("status.emptyPrompt"), "error");
       promptInput()?.focus();
       return;
     }
     const styleSources = uploaderSources.get("style") || [];
     const templateSources = uploaderSources.get("template") || [];
     if (!styleSources.length || !templateSources.length) {
-      setStatus9(translate("batch.selectionRequired"), "error");
+      setStatus10(translate("batch.selectionRequired"), "error");
       return;
     }
     if (!state24.selectedModelId || !state24.selectedProviderId || !state24.authAvailable) {
-      setStatus9(translate("modelSelection.providerUnavailable"), "error");
+      setStatus10(translate("modelSelection.providerUnavailable"), "error");
       return;
     }
     setBatchSubmitting(slice(), true);
@@ -33535,42 +34544,38 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
       if (!response.ok) {
-        const detail = data.detail;
-        throw new Error(
-          typeof detail === "string" ? detail : detail && typeof detail === "object" && "message" in detail ? String(detail.message) : translate("batch.submitFailed")
-        );
+        const detail = typeof data?.detail === "string" ? data.detail : data?.detail?.message;
+        throw new Error(detail || translate("batch.submitFailed"));
       }
-      slice().batchLastBatchId = String(data.batch_id);
-      persistLastBatchId(String(data.batch_id));
-      setStatus9(formatTranslation("batch.submitted", { total: data.total }), "ok");
-      clearBatchSelection2(slice());
-      uploaderSources.clear();
-      styleUploader?.destroy();
-      templateUploader?.destroy();
-      styleUploader = null;
-      templateUploader = null;
-      await window.refreshQueue?.();
-      if (Array.isArray(data.tasks)) {
-        syncResultsGrid(data.tasks);
+      if (typeof data?.batch_id !== "string" || typeof data?.total !== "number") {
+        throw new Error(translate("batch.submitFailed"));
       }
+      setStatus10(formatTranslation("batch.submitted", { total: data.total }), "ok");
+      styleUploader?.closeDrawer(false);
+      templateUploader?.closeDrawer(false);
+      clearUploaders();
+      showSubmittedBatch(data.batch_id);
+      void window.refreshQueue?.();
     } catch (error) {
-      setStatus9(error instanceof Error ? error.message : translate("batch.submitFailed"), "error");
+      setStatus10(error instanceof Error ? error.message : translate("batch.submitFailed"), "error");
     } finally {
       setBatchSubmitting(slice(), false);
       renderBatchOrchestrator();
     }
   }
   function requestBatchSubmit() {
+    if (slice().batchSubmitting || pendingUploadSides.size) return;
     const total = batchCombinationCount(slice());
     const submitButton = document.querySelector("#batchSubmitButton");
     if (total > BATCH_CONFIRM_THRESHOLD && submitButton) {
-      legacyMethod14("openConfirmPopover", submitButton, {
+      legacyMethod15("openConfirmPopover", submitButton, {
         title: translate("batch.confirmTitle"),
         message: formatTranslation("batch.confirmMessage", { total }),
         confirmText: translate("batch.submit"),
         danger: false,
+        focusCancel: true,
         onConfirm: () => void submitBatch()
       });
       return;
@@ -33585,19 +34590,24 @@
       void pollResultsTasks();
       void window.refreshQueue?.();
     });
-    document.querySelector("#batchClearSelectionButton")?.addEventListener("click", () => {
-      clearBatchSelection2(slice());
-      uploaderSources.clear();
-      styleUploader?.destroy();
-      templateUploader?.destroy();
-      styleUploader = null;
-      templateUploader = null;
-      renderBatchOrchestrator();
+    document.querySelector("#batchClearSelectionButton")?.addEventListener("click", clearUploaders);
+    document.querySelector("#batchCancelCurrentButton")?.addEventListener("click", (event) => {
+      if (!resultsStatus) return;
+      const taskIds = resultsStatus.tasks.filter((task) => ["queued", "running", "submitting"].includes(task.status)).map((task) => task.task_id);
+      if (!taskIds.length) return;
+      confirmTaskBatchCancellation(
+        event.currentTarget,
+        taskIds,
+        resultsStatus.running,
+        resultsStatus.queued,
+        () => void pollResultsTasks()
+      );
     });
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
       renderModelSelector();
       renderParameterGrid();
       renderBatchOrchestrator();
+      renderBatchResults();
     });
     const observer = new MutationObserver(() => renderParameterGrid());
     const familyOptions = document.querySelector("#modelFamilyOptions");
@@ -33605,6 +34615,13 @@
     renderModelSelector();
     renderParameterGrid();
     renderBatchOrchestrator();
+    slice().batchLastBatchId = new URLSearchParams(window.location.search).get("batch_id") || restoreLastBatchId();
+    renderBatchResults();
+    void pollResultsTasks();
+    window.addEventListener("focus", () => void pollResultsTasks());
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) void pollResultsTasks();
+    });
   }
 
   // codex_image/webui/frontend/src/history-task-reveal-model.ts
@@ -33651,27 +34668,27 @@
   }
 
   // codex_image/webui/frontend/src/tasks.ts
-  var bridge14 = getLegacyBridge();
-  var state10 = bridge14.state;
-  var els16 = bridge14.els;
-  function legacyMethod15(name, ...args) {
+  var bridge15 = getLegacyBridge();
+  var state11 = bridge15.state;
+  var els17 = bridge15.els;
+  function legacyMethod16(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
     }
     return method(...args);
   }
-  var updateTaskInState2 = (...args) => legacyMethod15("updateTaskInState", ...args);
-  var cleanupSessionSelections = (...args) => legacyMethod15("cleanupSessionSelections", ...args);
-  var renderTasks3 = (...args) => legacyMethod15("renderTasks", ...args);
-  var renderArchiveButton = (...args) => legacyMethod15("renderArchiveButton", ...args);
-  var renderArchiveModal = (...args) => legacyMethod15("renderArchiveModal", ...args);
-  var renderPreview3 = (...args) => legacyMethod15("renderPreview", ...args);
-  var migrateLegacyArchivedTasks = (...args) => legacyMethod15("migrateLegacyArchivedTasks", ...args);
-  var revokeTaskUploadPreviewUrls2 = (...args) => legacyMethod15("revokeTaskUploadPreviewUrls", ...args);
-  var taskHasViewableUpdate = (...args) => legacyMethod15("taskHasViewableUpdate", ...args);
-  var markTaskViewed = (...args) => legacyMethod15("markTaskViewed", ...args);
-  var ensureSelectedTaskDetail = (...args) => legacyMethod15("ensureSelectedTaskDetail", ...args);
+  var updateTaskInState2 = (...args) => legacyMethod16("updateTaskInState", ...args);
+  var cleanupSessionSelections = (...args) => legacyMethod16("cleanupSessionSelections", ...args);
+  var renderTasks4 = (...args) => legacyMethod16("renderTasks", ...args);
+  var renderArchiveButton2 = (...args) => legacyMethod16("renderArchiveButton", ...args);
+  var renderArchiveModal2 = (...args) => legacyMethod16("renderArchiveModal", ...args);
+  var renderPreview4 = (...args) => legacyMethod16("renderPreview", ...args);
+  var migrateLegacyArchivedTasks = (...args) => legacyMethod16("migrateLegacyArchivedTasks", ...args);
+  var revokeTaskUploadPreviewUrls2 = (...args) => legacyMethod16("revokeTaskUploadPreviewUrls", ...args);
+  var taskHasViewableUpdate = (...args) => legacyMethod16("taskHasViewableUpdate", ...args);
+  var markTaskViewed = (...args) => legacyMethod16("markTaskViewed", ...args);
+  var ensureSelectedTaskDetail = (...args) => legacyMethod16("ensureSelectedTaskDetail", ...args);
   var TASK_SEARCH_HISTORY_LIMIT = 100;
   var TASK_SEARCH_HISTORY_DEBOUNCE_MS = 180;
   var TASK_SIDEBAR_GROUP_PAGE_SIZE = 50;
@@ -33680,9 +34697,9 @@
   var taskSearchHistoryTimerId = 0;
   var tasksStateRevision = 0;
   function activeHistoryTaskReveal() {
-    const reveal = state10.historyTaskReveal;
+    const reveal = state11.historyTaskReveal;
     if (!reveal?.ready) return null;
-    if (String(reveal.taskId || "") !== String(state10.selectedTaskId || "")) return null;
+    if (String(reveal.taskId || "") !== String(state11.selectedTaskId || "")) return null;
     return reveal;
   }
   function mergeSidebarTasks(baseTasks, incomingTasks) {
@@ -33709,10 +34726,10 @@
     const reveal = activeHistoryTaskReveal();
     if (!reveal) return;
     const retained = reveal.kind === "group" && reveal.groupTasks.length ? reveal.groupTasks : [reveal.task];
-    setTasks(state10, mergeSidebarTasks(state10.tasks, retained));
+    setTasks(state11, mergeSidebarTasks(state11.tasks, retained));
     if (reveal.kind === "group") {
-      setSidebarGroupLoadedCount(state10, reveal.groupKey, Math.max(
-        Number(state10.taskSidebarGroupLoadedCounts?.[reveal.groupKey] || 0),
+      setSidebarGroupLoadedCount(state11, reveal.groupKey, Math.max(
+        Number(state11.taskSidebarGroupLoadedCounts?.[reveal.groupKey] || 0),
         Number(reveal.loadedCount || 0)
       ));
     }
@@ -33721,15 +34738,15 @@
     return String(query || "").trim().toLowerCase();
   }
   async function refreshTasks({ migrateLegacyArchives = false, preserveExpandedGroup = true, signal } = {}) {
-    const groupKey = preserveExpandedGroup ? String(state10.expandedTaskGroupKey || "") : "";
-    const loadedCount = Number(state10.taskSidebarGroupLoadedCounts?.[groupKey] || 0);
-    const requestSeq = bumpTasksRequestSeq(state10);
+    const groupKey = preserveExpandedGroup ? String(state11.expandedTaskGroupKey || "") : "";
+    const loadedCount = Number(state11.taskSidebarGroupLoadedCounts?.[groupKey] || 0);
+    const requestSeq = bumpTasksRequestSeq(state11);
     let expectedRevision = tasksStateRevision;
     try {
       const response = await fetch("/api/tasks/sidebar?limit=50", { signal });
       const data = await response.json();
       signal?.throwIfAborted();
-      if (requestSeq !== state10.tasksRequestSeq) return false;
+      if (requestSeq !== state11.tasksRequestSeq) return false;
       if (!response.ok) throw new Error(data.detail || "Task history loading failed");
       const group = Array.isArray(data.task_groups) ? data.task_groups.find((item) => String(item?.key || "") === groupKey) : null;
       if (group && Array.isArray(group.tasks)) {
@@ -33742,7 +34759,7 @@
           );
           const page = await pageResponse.json();
           signal?.throwIfAborted();
-          if (requestSeq !== state10.tasksRequestSeq) return false;
+          if (requestSeq !== state11.tasksRequestSeq) return false;
           if (!pageResponse.ok) throw new Error(page.detail || "Task group loading failed");
           const incoming = Array.isArray(page.tasks) ? page.tasks : [];
           group.count = Number(page.count ?? group.count);
@@ -33763,13 +34780,13 @@
       return await applying;
     } catch (error) {
       if (signal?.aborted) throw error;
-      if (requestSeq !== state10.tasksRequestSeq || expectedRevision !== tasksStateRevision) return false;
+      if (requestSeq !== state11.tasksRequestSeq || expectedRevision !== tasksStateRevision) return false;
       throw error;
     }
   }
   async function applyTasksSnapshot(tasks, {
     migrateLegacyArchives = false,
-    requestSeq = state10.tasksRequestSeq,
+    requestSeq = state11.tasksRequestSeq,
     taskGroups,
     sync,
     signal
@@ -33777,43 +34794,43 @@
     signal?.throwIfAborted();
     const incoming = Array.isArray(tasks) ? tasks : [];
     const snapshot = reconcileTaskSnapshot(
-      state10,
-      queueSnapshotIsNewer(state10, sync) ? mergeActiveQueueTaskDetails(incoming) : incoming,
+      state11,
+      queueSnapshotIsNewer(state11, sync) ? mergeActiveQueueTaskDetails(incoming) : incoming,
       sync
     );
     if (snapshot === null) return false;
-    const previousLocalPendingTasks = state10.tasks.filter((task) => task?.local_pending);
-    const pendingTask = state10.pendingTaskId ? state10.tasks.find((task) => task.task_id === state10.pendingTaskId) : null;
-    setTasks(state10, snapshot);
+    const previousLocalPendingTasks = state11.tasks.filter((task) => task?.local_pending);
+    const pendingTask = state11.pendingTaskId ? state11.tasks.find((task) => task.task_id === state11.pendingTaskId) : null;
+    setTasks(state11, snapshot);
     tasksStateRevision += 1;
     if (Array.isArray(taskGroups)) {
-      applySidebarGroupSnapshot(state10, taskGroups);
+      applySidebarGroupSnapshot(state11, taskGroups);
     }
     retainHistoryTaskRevealAfterSnapshot();
-    if (pendingTask?.local_pending && !state10.tasks.some((task) => task.task_id === pendingTask.task_id)) {
-      unshiftTask(state10, pendingTask);
+    if (pendingTask?.local_pending && !state11.tasks.some((task) => task.task_id === pendingTask.task_id)) {
+      unshiftTask(state11, pendingTask);
     }
-    const retainedTasks = new Set(state10.tasks);
+    const retainedTasks = new Set(state11.tasks);
     previousLocalPendingTasks.forEach((task) => {
       if (!retainedTasks.has(task)) revokeTaskUploadPreviewUrls2(task);
     });
     if (migrateLegacyArchives) {
       const migrated = await migrateLegacyArchivedTasks();
       signal?.throwIfAborted();
-      if (migrated !== false) setRealtimeSnapshotNeedsArchiveMigration(state10, false);
-      if (requestSeq !== state10.tasksRequestSeq) return;
+      if (migrated !== false) setRealtimeSnapshotNeedsArchiveMigration(state11, false);
+      if (requestSeq !== state11.tasksRequestSeq) return;
     }
     cleanupSessionSelections();
-    renderTasks3({ preserveScroll: true });
-    renderArchiveButton();
-    renderArchiveModal();
+    renderTasks4({ preserveScroll: true });
+    renderArchiveButton2();
+    renderArchiveModal2();
     await renderSelectedTaskPreview(requestSeq, signal);
     return true;
   }
   function mergeActiveQueueTaskDetails(tasks) {
     const activeTasks = [
-      ...Array.isArray(state10.queue?.waiting) ? state10.queue.waiting : [],
-      ...Array.isArray(state10.queue?.running) ? state10.queue.running : []
+      ...Array.isArray(state11.queue?.waiting) ? state11.queue.waiting : [],
+      ...Array.isArray(state11.queue?.running) ? state11.queue.running : []
     ];
     const activeById = new Map(
       activeTasks.filter((task) => task?.task_id).map((task) => [String(task.task_id), task])
@@ -33832,11 +34849,11 @@
   }
   async function loadMoreSidebarTaskGroup(groupKey, { manual = false } = {}) {
     const key2 = String(groupKey || "");
-    if (!key2 || state10.taskSidebarGroupLoading) return false;
-    if (!manual && String(state10.taskSidebarGroupLoadError || "") === key2) return false;
-    const offset = Math.max(0, Number(state10.taskSidebarGroupLoadedCounts?.[key2] || 0));
-    setSidebarGroupLoading(state10, key2);
-    setSidebarGroupLoadError(state10, null);
+    if (!key2 || state11.taskSidebarGroupLoading) return false;
+    if (!manual && String(state11.taskSidebarGroupLoadError || "") === key2) return false;
+    const offset = Math.max(0, Number(state11.taskSidebarGroupLoadedCounts?.[key2] || 0));
+    setSidebarGroupLoading(state11, key2);
+    setSidebarGroupLoadError(state11, null);
     try {
       const response = await fetch(
         `/api/tasks/sidebar/groups/${encodeURIComponent(key2)}?offset=${offset}&limit=${TASK_SIDEBAR_GROUP_PAGE_SIZE}`
@@ -33845,23 +34862,23 @@
       if (!response.ok) throw new Error(data.detail || "Task group loading failed");
       const incoming = Array.isArray(data.tasks) ? data.tasks : [];
       const incomingById = new Map(incoming.map((task) => [String(task?.task_id || ""), task]));
-      mapTasks(state10, (task) => incomingById.get(String(task?.task_id || "")) || task);
-      const existingIds = new Set(state10.tasks.map((task) => String(task?.task_id || "")));
+      mapTasks(state11, (task) => incomingById.get(String(task?.task_id || "")) || task);
+      const existingIds = new Set(state11.tasks.map((task) => String(task?.task_id || "")));
       incoming.forEach((task) => {
         const taskId = String(task?.task_id || "");
         if (!taskId || existingIds.has(taskId)) return;
-        pushTask(state10, task);
+        pushTask(state11, task);
         existingIds.add(taskId);
       });
-      setSidebarGroupCount(state10, key2, Math.max(0, Number(data.count || 0)));
-      setSidebarGroupLoadedCount(state10, key2, Math.max(offset, Number(data.next_offset || offset + incoming.length)));
+      setSidebarGroupCount(state11, key2, Math.max(0, Number(data.count || 0)));
+      setSidebarGroupLoadedCount(state11, key2, Math.max(offset, Number(data.next_offset || offset + incoming.length)));
       return true;
     } catch (_error) {
-      setSidebarGroupLoadError(state10, key2);
+      setSidebarGroupLoadError(state11, key2);
       return false;
     } finally {
-      setSidebarGroupLoading(state10, null);
-      renderTasks3({ preserveScroll: true, appendGroupKey: key2 });
+      setSidebarGroupLoading(state11, null);
+      renderTasks4({ preserveScroll: true, appendGroupKey: key2 });
     }
   }
   async function fetchSidebarRevealPage(groupKey, offset) {
@@ -33882,8 +34899,8 @@
       const positionData = await positionResponse.json().catch(() => ({}));
       if (!positionResponse.ok) throw new Error(positionData.detail || "Task position loading failed");
       if (!positionData.found) return false;
-      const targetLoaded = state10.tasks.some((task) => String(task?.task_id || "") === taskId);
-      const loadedCount = Math.max(0, Number(state10.taskSidebarGroupLoadedCounts?.[groupKey] || 0));
+      const targetLoaded = state11.tasks.some((task) => String(task?.task_id || "") === taskId);
+      const loadedCount = Math.max(0, Number(state11.taskSidebarGroupLoadedCounts?.[groupKey] || 0));
       const plan = sidebarTaskRevealPagePlan({
         targetIndex: Number(positionData.position),
         targetLoaded,
@@ -33896,7 +34913,7 @@
       if (!targetLoaded && !fetchedTasks.some((task) => String(task?.task_id || "") === taskId)) {
         continue;
       }
-      const existingGroupTasks = state10.tasks.filter((task) => sidebarTaskDateBucket(task) === groupKey && !task?.archived_at);
+      const existingGroupTasks = state11.tasks.filter((task) => sidebarTaskDateBucket(task) === groupKey && !task?.archived_at);
       const groupTasks = mergeSidebarTasks(
         mergeSidebarTasks(existingGroupTasks, fetchedTasks),
         [reveal.task]
@@ -33908,13 +34925,13 @@
       reveal.ready = true;
       reveal.groupTasks = groupTasks;
       reveal.loadedCount = loadedThrough;
-      setTasks(state10, mergeSidebarTasks(state10.tasks, groupTasks));
-      setSidebarGroupCount(state10, groupKey, Math.max(
-        Number(state10.taskSidebarGroupCounts?.[groupKey] || 0),
+      setTasks(state11, mergeSidebarTasks(state11.tasks, groupTasks));
+      setSidebarGroupCount(state11, groupKey, Math.max(
+        Number(state11.taskSidebarGroupCounts?.[groupKey] || 0),
         Number(positionData.count || 0),
         ...pages.map((page) => Number(page.count || 0))
       ));
-      setSidebarGroupLoadedCount(state10, groupKey, loadedThrough);
+      setSidebarGroupLoadedCount(state11, groupKey, loadedThrough);
       return true;
     }
     return false;
@@ -33925,13 +34942,13 @@
     reveal.ready = true;
     reveal.groupTasks = [reveal.task];
     reveal.loadedCount = 1;
-    setTasks(state10, mergeSidebarTasks(state10.tasks, [reveal.task]));
+    setTasks(state11, mergeSidebarTasks(state11.tasks, [reveal.task]));
   }
   async function scrollHistoryTaskCardIntoView(taskId) {
     const selector = `.task-card[data-task-id="${cssEscape(taskId)}"]`;
     const deadline = Date.now() + HISTORY_TASK_REVEAL_LAYOUT_TIMEOUT_MS;
     while (Date.now() <= deadline) {
-      const card = (els16.taskHistoryShell || els16.taskList)?.querySelector?.(selector);
+      const card = (els17.taskHistoryShell || els17.taskList)?.querySelector?.(selector);
       const groupItems = card instanceof HTMLElement ? card.closest("[data-task-group]")?.querySelector(".task-group-items-expanded") : null;
       if (historyTaskRevealLayoutReady({
         cardFound: card instanceof HTMLElement,
@@ -33953,7 +34970,7 @@
   async function revealHistoryTaskInSidebar(task) {
     const taskId = String(task?.task_id || "");
     if (!taskId) return false;
-    const sequence = ++state10.historyTaskRevealSeq;
+    const sequence = ++state11.historyTaskRevealSeq;
     const destination = historyTaskRevealDestination(task);
     const reveal = {
       taskId,
@@ -33964,13 +34981,13 @@
       groupTasks: [],
       loadedCount: 0
     };
-    activateHistoryTaskReveal(state10, reveal);
+    activateHistoryTaskReveal(state11, reveal);
     try {
       await refreshTasks();
     } catch (error) {
       console.warn(error);
     }
-    if (sequence !== state10.historyTaskRevealSeq || state10.historyTaskReveal !== reveal) return false;
+    if (sequence !== state11.historyTaskRevealSeq || state11.historyTaskReveal !== reveal) return false;
     if (reveal.kind === "group") {
       try {
         const located = await loadSidebarTaskGroupThroughTarget(reveal);
@@ -33982,42 +34999,42 @@
     } else {
       activateTransientHistoryTaskReveal(reveal);
     }
-    if (sequence !== state10.historyTaskRevealSeq || state10.historyTaskReveal !== reveal) return false;
-    legacyMethod15("setExpandedTaskGroupKey", reveal.groupKey, { immediate: true });
-    clearExpandedTaskGroupAnimationPending(state10);
-    invalidateTasksRenderKey(state10);
-    renderTasks3();
+    if (sequence !== state11.historyTaskRevealSeq || state11.historyTaskReveal !== reveal) return false;
+    legacyMethod16("setExpandedTaskGroupKey", reveal.groupKey, { immediate: true });
+    clearExpandedTaskGroupAnimationPending(state11);
+    invalidateTasksRenderKey(state11);
+    renderTasks4();
     return scrollHistoryTaskCardIntoView(taskId);
   }
-  async function refreshTasksAfterDeletion() {
+  async function refreshTasksAfterDeletion2() {
     await refreshTasks({ preserveExpandedGroup: true });
   }
   async function applyTaskUpdate(task) {
-    const previousTask = state10.tasks.find((item) => String(item?.task_id || "") === String(task?.task_id || ""));
+    const previousTask = state11.tasks.find((item) => String(item?.task_id || "") === String(task?.task_id || ""));
     const movedFromActiveToHistory = Boolean(
       previousTask && ["submitting", "queued", "running"].includes(String(previousTask.status || "")) && !["submitting", "queued", "running"].includes(String(task?.status || ""))
     );
     if (!updateTaskInState2(task)) return;
     tasksStateRevision += 1;
-    if (String(task.task_id) === String(state10.selectedTaskId) && taskHasViewableUpdate(task)) {
+    if (String(task.task_id) === String(state11.selectedTaskId) && taskHasViewableUpdate(task)) {
       void markTaskViewed(task.task_id);
     }
     cleanupSessionSelections();
-    renderTasks3({ preserveScroll: true });
-    renderArchiveButton();
-    renderArchiveModal();
+    renderTasks4({ preserveScroll: true });
+    renderArchiveButton2();
+    renderArchiveModal2();
     await renderSelectedTaskPreview();
     if (movedFromActiveToHistory) {
       await refreshTasks();
     }
   }
   function currentTaskSearchQuery() {
-    return String(state10.taskSearchQuery || "").trim();
+    return String(state11.taskSearchQuery || "").trim();
   }
   function activeOrSelectedTask(task) {
     const taskId = String(task?.task_id || "");
     const status = String(task?.status || "");
-    return Boolean(taskId && (String(state10.selectedTaskId || "") === taskId || task?.local_pending || ["submitting", "queued", "running"].includes(status)));
+    return Boolean(taskId && (String(state11.selectedTaskId || "") === taskId || task?.local_pending || ["submitting", "queued", "running"].includes(status)));
   }
   function historyTaskSummaryToSidebarTask(task) {
     const size = String(task.size || "");
@@ -34050,13 +35067,13 @@
     };
   }
   function mergeTaskSearchHistoryResults(tasks, query) {
-    const previousResultIds = new Set((state10.taskSearchHistoryResultIds || []).map(String));
+    const previousResultIds = new Set((state11.taskSearchHistoryResultIds || []).map(String));
     const nextTasks = tasks.map(historyTaskSummaryToSidebarTask).filter((task) => task.task_id);
     const nextById = new Map(nextTasks.map((task) => [String(task.task_id), task]));
     const nextIds = new Set(nextById.keys());
     const merged = [];
     const seen = /* @__PURE__ */ new Set();
-    state10.tasks.forEach((task) => {
+    state11.tasks.forEach((task) => {
       const taskId = String(task?.task_id || "");
       if (!taskId) return;
       if (previousResultIds.has(taskId) && !nextIds.has(taskId) && !activeOrSelectedTask(task)) {
@@ -34074,10 +35091,10 @@
       if (seen.has(String(task.task_id))) return;
       merged.push(task);
     });
-    applyTaskSearchHistoryResults(state10, merged, Array.from(nextIds), normalizedTaskSearchResultQuery(query));
+    applyTaskSearchHistoryResults(state11, merged, Array.from(nextIds), normalizedTaskSearchResultQuery(query));
   }
   function clearTaskSearchHistoryResults() {
-    clearTaskSearchHistoryResultsInState(state10, activeOrSelectedTask);
+    clearTaskSearchHistoryResultsInState(state11, activeOrSelectedTask);
   }
   async function fetchTaskSearchHistoryResults(query, requestSeq) {
     const params = new URLSearchParams();
@@ -34087,43 +35104,43 @@
     const response = await fetch(`/api/task-history/tasks?${params.toString()}`);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Task history search failed");
-    if (requestSeq !== state10.taskSearchHistoryRequestSeq || currentTaskSearchQuery() !== query) return;
+    if (requestSeq !== state11.taskSearchHistoryRequestSeq || currentTaskSearchQuery() !== query) return;
     mergeTaskSearchHistoryResults(Array.isArray(data.tasks) ? data.tasks : [], query);
-    renderTasks3({ preserveScroll: true });
+    renderTasks4({ preserveScroll: true });
   }
   async function syncTaskSearchHistoryResults() {
     window.clearTimeout(taskSearchHistoryTimerId);
     const query = currentTaskSearchQuery();
-    const requestSeq = ++state10.taskSearchHistoryRequestSeq;
+    const requestSeq = ++state11.taskSearchHistoryRequestSeq;
     if (!query) {
       clearTaskSearchHistoryResults();
-      renderTasks3({ preserveScroll: true });
+      renderTasks4({ preserveScroll: true });
       return;
     }
     taskSearchHistoryTimerId = window.setTimeout(() => {
       void fetchTaskSearchHistoryResults(query, requestSeq).catch((error) => {
-        if (requestSeq !== state10.taskSearchHistoryRequestSeq) return;
+        if (requestSeq !== state11.taskSearchHistoryRequestSeq) return;
         console.warn(error);
       });
     }, TASK_SEARCH_HISTORY_DEBOUNCE_MS);
   }
   async function renderSelectedTaskPreview(requestSeq = null, signal) {
-    const selectedTask = state10.tasks.find((item) => String(item.task_id) === String(state10.selectedTaskId));
+    const selectedTask = state11.tasks.find((item) => String(item.task_id) === String(state11.selectedTaskId));
     if (selectedTask?.summary_only) {
       try {
         const detailedTask = await ensureSelectedTaskDetail(selectedTask.task_id, { signal });
-        if (requestSeq !== null && requestSeq !== state10.tasksRequestSeq) return;
+        if (requestSeq !== null && requestSeq !== state11.tasksRequestSeq) return;
         if (detailedTask) {
-          renderPreview3(detailedTask);
+          renderPreview4(detailedTask);
           return;
         }
       } catch (error) {
         if (signal?.aborted) throw error;
         console.warn(error);
-        if (requestSeq !== null && requestSeq !== state10.tasksRequestSeq) return;
+        if (requestSeq !== null && requestSeq !== state11.tasksRequestSeq) return;
       }
     }
-    renderPreview3();
+    renderPreview4();
   }
   function initTaskFeature() {
     Object.assign(getLegacyBridge().methods, {
@@ -34133,7 +35150,7 @@
       loadMoreSidebarTaskGroup,
       revealHistoryTaskInSidebar,
       scrollHistoryTaskCardIntoView,
-      refreshTasksAfterDeletion,
+      refreshTasksAfterDeletion: refreshTasksAfterDeletion2,
       syncTaskSearchHistoryResults
     });
   }
@@ -34210,7 +35227,7 @@
       "21:9": [3808, 1632]
     }
   };
-  function legacyMethod16(name, ...args) {
+  function legacyMethod17(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -34218,7 +35235,7 @@
     return method(...args);
   }
   function escapeHtml6(...args) {
-    return legacyMethod16("escapeHtml", ...args);
+    return legacyMethod17("escapeHtml", ...args);
   }
   function taskRatio(task) {
     const dimensions2 = taskSizeDimensions(task);
@@ -34334,8 +35351,8 @@
     return thumbnailUrls.length ? thumbnailUrls : taskInputUrls(task);
   }
   function outputFileUrl2(filename) {
-    const clean = String(filename || "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
-    return clean ? `/outputs/${clean}` : "";
+    const clean2 = String(filename || "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
+    return clean2 ? `/outputs/${clean2}` : "";
   }
   function taskThumbnailRoute(task, index) {
     const outputIndex = positiveInt2(index);
@@ -34347,10 +35364,10 @@
     const deletedIndexes = taskDeletedOutputIndexes2(task);
     const urls = [];
     const pushUrl = (url, index) => {
-      const clean = String(url || "").trim();
+      const clean2 = String(url || "").trim();
       const outputIndex = positiveInt2(index);
-      if (!clean || outputIndex !== null && deletedIndexes.has(outputIndex) || urls.includes(clean)) return;
-      urls.push(clean);
+      if (!clean2 || outputIndex !== null && deletedIndexes.has(outputIndex) || urls.includes(clean2)) return;
+      urls.push(clean2);
     };
     if (Array.isArray(task.thumbnail_urls) && task.thumbnail_urls.length) {
       task.thumbnail_urls.forEach((url, fallbackIndex) => {
@@ -34884,9 +35901,9 @@
   }
 
   // codex_image/webui/frontend/src/recent-assets.ts
-  var bridge15 = getLegacyBridge();
-  var state11 = bridge15.state;
-  var els17 = bridge15.els;
+  var bridge16 = getLegacyBridge();
+  var state12 = bridge16.state;
+  var els18 = bridge16.els;
   var recentAssetsFeatureInitialized = false;
   var RECENT_ASSET_RENDER_BATCH_SIZE = 12;
   var RECENT_ASSET_LOAD_AHEAD_PX = 96;
@@ -34897,7 +35914,7 @@
   var recentAssetLoadState = "idle";
   var recentAssetLoadError = "";
   var recentAssetRefreshController = null;
-  function legacyMethod17(name, ...args) {
+  function legacyMethod18(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -34905,25 +35922,25 @@
     return method(...args);
   }
   function escapeHtml7(value) {
-    return legacyMethod17("escapeHtml", value);
+    return legacyMethod18("escapeHtml", value);
   }
-  function setStatus10(message, type) {
-    legacyMethod17("setStatus", message, type);
+  function setStatus11(message, type) {
+    legacyMethod18("setStatus", message, type);
   }
-  function openConfirmPopover4(anchor, options) {
-    legacyMethod17("openConfirmPopover", anchor, options);
+  function openConfirmPopover5(anchor, options) {
+    legacyMethod18("openConfirmPopover", anchor, options);
   }
   function setMode3(mode) {
-    legacyMethod17("setMode", mode);
+    legacyMethod18("setMode", mode);
   }
   function addReferenceAssetInput(item) {
-    legacyMethod17("addReferenceAssetInput", item);
+    legacyMethod18("addReferenceAssetInput", item);
   }
   function renderImageStrip3() {
-    legacyMethod17("renderImageStrip");
+    legacyMethod18("renderImageStrip");
   }
   function updateRequestPreview6() {
-    legacyMethod17("updateRequestPreview");
+    legacyMethod18("updateRequestPreview");
   }
   function recentAssetName(item) {
     return item?.filename || translate("recentAssets.defaultName");
@@ -34946,13 +35963,13 @@
     return fallback;
   }
   function syncRecentAssetPreviewVisibility() {
-    els17.recentAssetDock?.classList.toggle("previews-hidden", recentAssetPreviewsHidden);
-    els17.recentAssetList?.setAttribute("aria-hidden", String(recentAssetPreviewsHidden));
-    els17.recentAssetList?.toggleAttribute("inert", recentAssetPreviewsHidden);
+    els18.recentAssetDock?.classList.toggle("previews-hidden", recentAssetPreviewsHidden);
+    els18.recentAssetList?.setAttribute("aria-hidden", String(recentAssetPreviewsHidden));
+    els18.recentAssetList?.toggleAttribute("inert", recentAssetPreviewsHidden);
     const label = translate(recentAssetPreviewsHidden ? "recentAssets.showPreviews" : "recentAssets.hidePreviews");
-    els17.recentAssetVisibilityToggle?.setAttribute("aria-expanded", String(!recentAssetPreviewsHidden));
-    els17.recentAssetVisibilityToggle?.setAttribute("aria-label", label);
-    els17.recentAssetVisibilityToggle?.setAttribute("title", label);
+    els18.recentAssetVisibilityToggle?.setAttribute("aria-expanded", String(!recentAssetPreviewsHidden));
+    els18.recentAssetVisibilityToggle?.setAttribute("aria-label", label);
+    els18.recentAssetVisibilityToggle?.setAttribute("title", label);
   }
   function readRecentAssetPreviewsHidden() {
     try {
@@ -34970,7 +35987,7 @@
     syncRecentAssetPreviewVisibility();
   }
   async function refreshRecentAssets() {
-    const list = els17.recentAssetList;
+    const list = els18.recentAssetList;
     if (!list) return;
     recentAssetRefreshController?.abort();
     const controller = new AbortController();
@@ -34992,7 +36009,7 @@
       const items = Array.isArray(data.items) ? data.items : [];
       preparedImages = await prepareRecentAssetImages(list, items, signal);
       signal.throwIfAborted();
-      state11.recentAssets = items;
+      state12.recentAssets = items;
       recentAssetLoadState = "idle";
     } catch (error) {
       if (recentAssetRefreshController !== controller) return;
@@ -35009,27 +36026,27 @@
     }
   }
   function renderRecentAssetStatus() {
-    if (!els17.recentAssetStatus) return;
+    if (!els18.recentAssetStatus) return;
     if (recentAssetLoadState === "idle") {
-      els17.recentAssetStatus.hidden = true;
-      els17.recentAssetStatus.innerHTML = "";
+      els18.recentAssetStatus.hidden = true;
+      els18.recentAssetStatus.innerHTML = "";
       return;
     }
-    els17.recentAssetStatus.hidden = false;
+    els18.recentAssetStatus.hidden = false;
     if (recentAssetLoadState === "loading") {
-      els17.recentAssetStatus.className = "recent-asset-status is-loading";
-      els17.recentAssetStatus.textContent = translate("history.loading");
+      els18.recentAssetStatus.className = "recent-asset-status is-loading";
+      els18.recentAssetStatus.textContent = translate("history.loading");
       return;
     }
-    els17.recentAssetStatus.className = "recent-asset-status is-error";
-    els17.recentAssetStatus.innerHTML = `
+    els18.recentAssetStatus.className = "recent-asset-status is-error";
+    els18.recentAssetStatus.innerHTML = `
     <span>${escapeHtml7(recentAssetLoadError || translate("recentAssets.loadFailed"))}</span>
     <button class="ghost-button text-sm" type="button" data-recent-assets-retry>${escapeHtml7(translate("action.refresh"))}</button>
   `;
   }
   function renderRecentAssetDock(hasItems) {
-    els17.recentAssetDock?.classList.toggle("hidden", !hasItems && recentAssetLoadState === "idle");
-    els17.recentAssetDock?.classList.toggle("is-loading", recentAssetLoadState === "loading");
+    els18.recentAssetDock?.classList.toggle("hidden", !hasItems && recentAssetLoadState === "idle");
+    els18.recentAssetDock?.classList.toggle("is-loading", recentAssetLoadState === "loading");
     renderRecentAssetStatus();
     syncRecentAssetPreviewVisibility();
   }
@@ -35150,9 +36167,9 @@
     action.title = hideOnly ? formatTranslation("recentAssets.inUse", { count: recentAssetReferenceCount(item) }) : translate("recentAssets.deleteTitle");
   }
   function renderRecentAssets(preparedImages) {
-    const list = els17.recentAssetList;
+    const list = els18.recentAssetList;
     if (!list) return;
-    const items = state11.recentAssets.filter((item) => item?.id && item?.image_url);
+    const items = state12.recentAssets.filter((item) => item?.id && item?.image_url);
     const visibleItems = items.slice(0, recentAssetRenderLimit);
     const desiredIds = new Set(visibleItems.map((item) => item.id));
     const cards = recentAssetCards(list);
@@ -35180,10 +36197,10 @@
     const hideButton = target?.closest("[data-reference-asset-hide]");
     if (hideButton) {
       event.stopPropagation();
-      const item2 = state11.recentAssets.find((candidate) => candidate.id === hideButton.dataset.referenceAssetHide);
+      const item2 = state12.recentAssets.find((candidate) => candidate.id === hideButton.dataset.referenceAssetHide);
       if (!item2) return;
       const referenceCount = recentAssetReferenceCount(item2);
-      openConfirmPopover4(hideButton, {
+      openConfirmPopover5(hideButton, {
         title: translate("recentAssets.hideTitle"),
         message: formatTranslation("recentAssets.hideMessage", { count: referenceCount }),
         detail: `${recentAssetName(item2)} \xB7 ${formatTranslation("recentAssets.inUse", { count: referenceCount })}`,
@@ -35196,9 +36213,9 @@
     const deleteButton = target?.closest("[data-reference-asset-delete]");
     if (deleteButton) {
       event.stopPropagation();
-      const item2 = state11.recentAssets.find((candidate) => candidate.id === deleteButton.dataset.referenceAssetDelete);
+      const item2 = state12.recentAssets.find((candidate) => candidate.id === deleteButton.dataset.referenceAssetDelete);
       if (!item2) return;
-      openConfirmPopover4(deleteButton, {
+      openConfirmPopover5(deleteButton, {
         title: translate("recentAssets.deleteTitle"),
         message: translate("recentAssets.deleteMessage"),
         detail: recentAssetName(item2),
@@ -35209,12 +36226,12 @@
     }
     const useButton = target?.closest("[data-reference-asset-id]");
     if (!useButton) return;
-    const item = state11.recentAssets.find((candidate) => candidate.id === useButton.dataset.referenceAssetId);
+    const item = state12.recentAssets.find((candidate) => candidate.id === useButton.dataset.referenceAssetId);
     if (item) addReferenceAssetInput(item);
   }
   function handleRecentAssetScroll() {
-    const list = els17.recentAssetList;
-    if (!list || recentAssetRenderLimit >= state11.recentAssets.length) return;
+    const list = els18.recentAssetList;
+    if (!list || recentAssetRenderLimit >= state12.recentAssets.length) return;
     const remaining = list.scrollWidth - list.clientWidth - list.scrollLeft;
     if (remaining > RECENT_ASSET_LOAD_AHEAD_PX) return;
     recentAssetRenderLimit += RECENT_ASSET_RENDER_BATCH_SIZE;
@@ -35224,12 +36241,12 @@
     const dominantDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
     if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) return dominantDelta * 16;
     if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) {
-      return dominantDelta * Math.max(1, els17.recentAssetList?.clientWidth || 1);
+      return dominantDelta * Math.max(1, els18.recentAssetList?.clientWidth || 1);
     }
     return dominantDelta;
   }
   function handleRecentAssetWheel(event) {
-    const list = els17.recentAssetList;
+    const list = els18.recentAssetList;
     if (!list) return;
     const maxScrollLeft = Math.max(0, list.scrollWidth - list.clientWidth);
     if (!maxScrollLeft) return;
@@ -35250,12 +36267,12 @@
       if (!response.ok) {
         throw new Error(recentAssetRequestError(data, translate("recentAssets.hideFailed")));
       }
-      state11.recentAssets = state11.recentAssets.filter((item) => item.id !== assetId);
+      state12.recentAssets = state12.recentAssets.filter((item) => item.id !== assetId);
       renderRecentAssets();
       if (recentAssetLoadState === "loading") void refreshRecentAssets();
-      setStatus10(translate("recentAssets.hidden"), "ok");
+      setStatus11(translate("recentAssets.hidden"), "ok");
     } catch (error) {
-      setStatus10(error.message || translate("recentAssets.hideFailed"), "error");
+      setStatus11(error.message || translate("recentAssets.hideFailed"), "error");
     }
   }
   async function deleteRecentAsset(assetId) {
@@ -35268,23 +36285,23 @@
       if (!response.ok) {
         if (data?.detail?.code === "reference_asset_in_use") {
           const referenceCount = Math.max(1, Number(data.detail.reference_count) || 1);
-          state11.recentAssets = state11.recentAssets.map((item) => item.id === assetId ? { ...item, reference_count: referenceCount, deletable: false } : item);
+          state12.recentAssets = state12.recentAssets.map((item) => item.id === assetId ? { ...item, reference_count: referenceCount, deletable: false } : item);
           renderRecentAssets();
         }
         throw new Error(recentAssetRequestError(data, translate("recentAssets.deleteFailed")));
       }
-      state11.recentAssets = state11.recentAssets.filter((item) => item.id !== assetId);
-      state11.images = state11.images.filter((source) => !(source.kind === "asset" && source.id === assetId));
-      if (!state11.images.length) {
+      state12.recentAssets = state12.recentAssets.filter((item) => item.id !== assetId);
+      state12.images = state12.images.filter((source) => !(source.kind === "asset" && source.id === assetId));
+      if (!state12.images.length) {
         setMode3("generate");
       }
       renderRecentAssets();
       if (recentAssetLoadState === "loading") void refreshRecentAssets();
       renderImageStrip3();
       updateRequestPreview6();
-      setStatus10(translate("recentAssets.deleted"), "ok");
+      setStatus11(translate("recentAssets.deleted"), "ok");
     } catch (error) {
-      setStatus10(error.message || translate("recentAssets.deleteFailed"), "error");
+      setStatus11(error.message || translate("recentAssets.deleteFailed"), "error");
     }
   }
   function initRecentAssetsFeature() {
@@ -35292,16 +36309,16 @@
     recentAssetsFeatureInitialized = true;
     recentAssetPreviewsHidden = readRecentAssetPreviewsHidden();
     syncRecentAssetPreviewVisibility();
-    els17.recentAssetList?.addEventListener("wheel", handleRecentAssetWheel, { passive: false });
-    els17.recentAssetList?.addEventListener("scroll", handleRecentAssetScroll, { passive: true });
-    els17.recentAssetList?.addEventListener("click", handleRecentAssetClick);
-    els17.recentAssetList?.addEventListener("error", handleRecentAssetImageError, true);
-    els17.recentAssetStatus?.addEventListener("click", (event) => {
+    els18.recentAssetList?.addEventListener("wheel", handleRecentAssetWheel, { passive: false });
+    els18.recentAssetList?.addEventListener("scroll", handleRecentAssetScroll, { passive: true });
+    els18.recentAssetList?.addEventListener("click", handleRecentAssetClick);
+    els18.recentAssetList?.addEventListener("error", handleRecentAssetImageError, true);
+    els18.recentAssetStatus?.addEventListener("click", (event) => {
       const target = event.target instanceof Element ? event.target : null;
       if (!target?.closest("[data-recent-assets-retry]")) return;
       void refreshRecentAssets();
     });
-    els17.recentAssetVisibilityToggle?.addEventListener("click", toggleRecentAssetPreviews);
+    els18.recentAssetVisibilityToggle?.addEventListener("click", toggleRecentAssetPreviews);
     document.addEventListener(LOCALE_CHANGE_EVENT, () => renderRecentAssets());
     Object.assign(getLegacyBridge().methods, {
       refreshRecentAssets,
@@ -35341,14 +36358,14 @@
     [PROMPT_TEMPLATE_CATEGORY_POSTER]: "templates.categoryPoster",
     [PROMPT_TEMPLATE_CATEGORY_ECOMMERCE]: "templates.categoryEcommerce"
   };
-  var bridge16 = getLegacyBridge();
-  var state12 = bridge16.state;
-  var els18 = bridge16.els;
+  var bridge17 = getLegacyBridge();
+  var state13 = bridge17.state;
+  var els19 = bridge17.els;
   var promptTemplateSearchAcceptManualInput = false;
   var lastPromptTemplateTrigger = null;
   var promptTemplateLoading = false;
   var promptTemplateLoadError = "";
-  function legacyMethod18(name, ...args) {
+  function legacyMethod19(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -35356,28 +36373,28 @@
     return method(...args);
   }
   function escapeHtml8(value) {
-    return legacyMethod18("escapeHtml", value);
+    return legacyMethod19("escapeHtml", value);
   }
-  function setStatus11(message, type) {
-    legacyMethod18("setStatus", message, type);
+  function setStatus12(message, type) {
+    legacyMethod19("setStatus", message, type);
   }
   function getPromptText3() {
-    return legacyMethod18("getPromptText");
+    return legacyMethod19("getPromptText");
   }
   function appendPromptText(text) {
-    legacyMethod18("appendPromptText", text);
+    legacyMethod19("appendPromptText", text);
   }
   function setPromptText2(text) {
-    legacyMethod18("setPromptText", text);
+    legacyMethod19("setPromptText", text);
   }
   function syncPromptFromEditor() {
-    legacyMethod18("syncPromptFromEditor");
+    legacyMethod19("syncPromptFromEditor");
   }
   function updatePromptCount3() {
-    legacyMethod18("updatePromptCount");
+    legacyMethod19("updatePromptCount");
   }
   function updateRequestPreview7() {
-    legacyMethod18("updateRequestPreview");
+    legacyMethod19("updateRequestPreview");
   }
   function normalizePromptTemplate(value) {
     if (!value || typeof value !== "object") return null;
@@ -35433,10 +36450,10 @@
     return categories;
   }
   function applyPromptTemplateSettingsResponse(data) {
-    state12.promptTemplates = normalizePromptTemplateList(data?.templates);
-    state12.promptTemplateCategories = normalizePromptTemplateCategoryList(data?.categories);
-    if (state12.promptTemplateCategory && !state12.promptTemplateCategories.some((category) => category.id === state12.promptTemplateCategory)) {
-      state12.promptTemplateCategory = "";
+    state13.promptTemplates = normalizePromptTemplateList(data?.templates);
+    state13.promptTemplateCategories = normalizePromptTemplateCategoryList(data?.categories);
+    if (state13.promptTemplateCategory && !state13.promptTemplateCategories.some((category) => category.id === state13.promptTemplateCategory)) {
+      state13.promptTemplateCategory = "";
     }
     renderPromptTemplateRecentDock();
     if (promptTemplateDrawerIsOpen()) {
@@ -35446,12 +36463,12 @@
     }
   }
   function promptTemplateDrawerIsOpen() {
-    return Boolean(els18.promptTemplateDrawer?.classList.contains("open"));
+    return Boolean(els19.promptTemplateDrawer?.classList.contains("open"));
   }
   async function refreshPromptTemplates() {
     promptTemplateLoading = true;
     promptTemplateLoadError = "";
-    els18.promptTemplateList?.setAttribute("aria-busy", "true");
+    els19.promptTemplateList?.setAttribute("aria-busy", "true");
     if (promptTemplateDrawerIsOpen()) renderPromptTemplateList();
     try {
       const response = await fetch(PROMPT_TEMPLATES_ENDPOINT);
@@ -35463,31 +36480,31 @@
       console.warn(promptTemplateLoadError);
     } finally {
       promptTemplateLoading = false;
-      els18.promptTemplateList?.removeAttribute("aria-busy");
+      els19.promptTemplateList?.removeAttribute("aria-busy");
       if (promptTemplateDrawerIsOpen()) renderPromptTemplateList();
     }
   }
   function syncPromptTemplateSearchInput() {
-    const input = els18.promptTemplateSearch;
+    const input = els19.promptTemplateSearch;
     if (!input) {
       updatePromptTemplateSearchClearButton();
       return;
     }
-    const nextValue = String(state12.promptTemplateQuery || "");
+    const nextValue = String(state13.promptTemplateQuery || "");
     if (input.value !== nextValue) input.value = nextValue;
     updatePromptTemplateSearchClearButton();
   }
   function promptTemplateSearchHasValue() {
-    return Boolean(String(state12.promptTemplateQuery || "").trim());
+    return Boolean(String(state13.promptTemplateQuery || "").trim());
   }
   function updatePromptTemplateSearchClearButton() {
-    const button = els18.promptTemplateSearchClearButton;
+    const button = els19.promptTemplateSearchClearButton;
     if (!button) return;
     button.hidden = !promptTemplateSearchHasValue();
   }
   function clearPromptTemplateSearch() {
-    const input = els18.promptTemplateSearch;
-    state12.promptTemplateQuery = "";
+    const input = els19.promptTemplateSearch;
+    state13.promptTemplateQuery = "";
     promptTemplateSearchAcceptManualInput = false;
     setPromptTemplateSearchLocked(false);
     if (input) {
@@ -35498,7 +36515,7 @@
     renderPromptTemplateList();
   }
   function setPromptTemplateSearchLocked(locked) {
-    const input = els18.promptTemplateSearch;
+    const input = els19.promptTemplateSearch;
     if (!input) return;
     input.readOnly = locked;
     if (locked) {
@@ -35510,18 +36527,18 @@
   function guardPromptTemplateSearchInput(delays = [0, 120, 360, 900]) {
     delays.forEach((delay) => {
       window.setTimeout(() => {
-        if (!els18.promptTemplateDrawer?.classList.contains("open")) return;
+        if (!els19.promptTemplateDrawer?.classList.contains("open")) return;
         syncPromptTemplateSearchInput();
       }, delay);
     });
   }
   function openPromptTemplateDrawer() {
-    legacyMethod18("closeGallery", { restoreFocus: false });
-    lastPromptTemplateTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : els18.promptTemplateButton;
-    els18.promptTemplateDrawer?.classList.add("open");
-    els18.promptTemplateDrawer?.setAttribute("aria-hidden", "false");
-    els18.promptTemplateDrawerBackdrop?.classList.remove("hidden");
-    els18.promptTemplateButton?.setAttribute("aria-expanded", "true");
+    legacyMethod19("closeGallery", { restoreFocus: false });
+    lastPromptTemplateTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : els19.promptTemplateButton;
+    els19.promptTemplateDrawer?.classList.add("open");
+    els19.promptTemplateDrawer?.setAttribute("aria-hidden", "false");
+    els19.promptTemplateDrawerBackdrop?.classList.remove("hidden");
+    els19.promptTemplateButton?.setAttribute("aria-expanded", "true");
     promptTemplateSearchAcceptManualInput = false;
     setPromptTemplateSearchLocked(true);
     renderPromptTemplateCategories();
@@ -35530,34 +36547,34 @@
     guardPromptTemplateSearchInput();
     window.setTimeout(() => {
       syncPromptTemplateSearchInput();
-      els18.promptTemplateDrawerClose?.focus({ preventScroll: true });
+      els19.promptTemplateDrawerClose?.focus({ preventScroll: true });
     }, 0);
   }
   function closePromptTemplateDrawer2(options = {}) {
-    if (!els18.promptTemplateDrawer?.classList.contains("open")) return;
+    if (!els19.promptTemplateDrawer?.classList.contains("open")) return;
     const restoreFocus = options?.restoreFocus !== false;
-    els18.promptTemplateDrawer?.classList.remove("open");
-    els18.promptTemplateDrawer?.setAttribute("aria-hidden", "true");
-    els18.promptTemplateDrawerBackdrop?.classList.add("hidden");
-    els18.promptTemplateButton?.setAttribute("aria-expanded", "false");
+    els19.promptTemplateDrawer?.classList.remove("open");
+    els19.promptTemplateDrawer?.setAttribute("aria-hidden", "true");
+    els19.promptTemplateDrawerBackdrop?.classList.add("hidden");
+    els19.promptTemplateButton?.setAttribute("aria-expanded", "false");
     promptTemplateSearchAcceptManualInput = false;
     setPromptTemplateSearchLocked(true);
     hidePromptTemplateDetail();
     hidePromptTemplateForm();
     hidePromptTemplateCategoryPanel();
     if (restoreFocus) {
-      const focusTarget = lastPromptTemplateTrigger || els18.promptTemplateButton;
+      const focusTarget = lastPromptTemplateTrigger || els19.promptTemplateButton;
       focusTarget?.focus?.({ preventScroll: true });
     }
   }
   function renderPromptTemplateCategories() {
-    if (!els18.promptTemplateCategoryList) return;
-    const categories = normalizePromptTemplateCategoryList(state12.promptTemplateCategories);
-    state12.promptTemplateCategories = categories;
-    els18.promptTemplateCategoryList.innerHTML = [
-      `<button class="prompt-template-category ${state12.promptTemplateCategory ? "" : "active"}" data-prompt-template-category="" type="button">${translate("templates.all")}</button>`,
+    if (!els19.promptTemplateCategoryList) return;
+    const categories = normalizePromptTemplateCategoryList(state13.promptTemplateCategories);
+    state13.promptTemplateCategories = categories;
+    els19.promptTemplateCategoryList.innerHTML = [
+      `<button class="prompt-template-category ${state13.promptTemplateCategory ? "" : "active"}" data-prompt-template-category="" type="button">${translate("templates.all")}</button>`,
       ...categories.map((category) => `
-      <button class="prompt-template-category ${state12.promptTemplateCategory === category.id ? "active" : ""}" data-prompt-template-category="${escapeHtml8(category.id)}" type="button">
+      <button class="prompt-template-category ${state13.promptTemplateCategory === category.id ? "active" : ""}" data-prompt-template-category="${escapeHtml8(category.id)}" type="button">
         ${escapeHtml8(promptTemplateCategoryLabel(category.name))}
       </button>
     `)
@@ -35569,9 +36586,9 @@
     return key2 ? translate(key2) : name;
   }
   function renderPromptTemplateCategoryPanel() {
-    if (!els18.promptTemplateCategoryPanel) return;
-    const categories = normalizePromptTemplateCategoryList(state12.promptTemplateCategories);
-    els18.promptTemplateCategoryPanel.innerHTML = `
+    if (!els19.promptTemplateCategoryPanel) return;
+    const categories = normalizePromptTemplateCategoryList(state13.promptTemplateCategories);
+    els19.promptTemplateCategoryPanel.innerHTML = `
     <div class="prompt-template-category-create">
       <input class="control" type="text" maxlength="32" placeholder="${escapeHtml8(translate("templates.newCategory"))}" data-prompt-template-category-new>
       <button class="ghost-button text-sm" type="button" data-prompt-template-category-create>${escapeHtml8(translate("action.add"))}</button>
@@ -35588,26 +36605,26 @@
   `;
   }
   function togglePromptTemplateCategoryPanel() {
-    if (!els18.promptTemplateCategoryPanel) return;
-    const isHidden = els18.promptTemplateCategoryPanel.classList.contains("hidden");
+    if (!els19.promptTemplateCategoryPanel) return;
+    const isHidden = els19.promptTemplateCategoryPanel.classList.contains("hidden");
     if (isHidden) {
       renderPromptTemplateCategoryPanel();
-      els18.promptTemplateCategoryPanel.classList.remove("hidden");
-      els18.promptTemplateCategoryManageButton?.setAttribute("aria-expanded", "true");
+      els19.promptTemplateCategoryPanel.classList.remove("hidden");
+      els19.promptTemplateCategoryManageButton?.setAttribute("aria-expanded", "true");
     } else {
       hidePromptTemplateCategoryPanel();
     }
   }
   function hidePromptTemplateCategoryPanel() {
-    els18.promptTemplateCategoryPanel?.classList.add("hidden");
-    els18.promptTemplateCategoryManageButton?.setAttribute("aria-expanded", "false");
+    els19.promptTemplateCategoryPanel?.classList.add("hidden");
+    els19.promptTemplateCategoryManageButton?.setAttribute("aria-expanded", "false");
   }
   function promptTemplatesForDisplay() {
-    const query = String(state12.promptTemplateQuery || "").trim().toLowerCase();
-    return (state12.promptTemplates || []).filter((template) => {
-      if (state12.promptTemplateFilter === "favorite" && !template.favorite) return false;
-      if (state12.promptTemplateFilter === "recent" && !template.last_used_at) return false;
-      if (state12.promptTemplateCategory && template.category !== state12.promptTemplateCategory) return false;
+    const query = String(state13.promptTemplateQuery || "").trim().toLowerCase();
+    return (state13.promptTemplates || []).filter((template) => {
+      if (state13.promptTemplateFilter === "favorite" && !template.favorite) return false;
+      if (state13.promptTemplateFilter === "recent" && !template.last_used_at) return false;
+      if (state13.promptTemplateCategory && template.category !== state13.promptTemplateCategory) return false;
       if (!query) return true;
       return [
         template.title,
@@ -35621,21 +36638,21 @@
     });
   }
   function renderPromptTemplateList() {
-    if (!els18.promptTemplateList) return;
+    if (!els19.promptTemplateList) return;
     const templates = promptTemplatesForDisplay();
     const statusHtml = promptTemplateLoading ? `<div class="prompt-template-load-state is-loading" role="status">${escapeHtml8(translate("history.loading"))}</div>` : promptTemplateLoadError ? `<div class="prompt-template-load-state is-error" role="alert">
           <span>${escapeHtml8(promptTemplateLoadError)}</span>
           <button class="ghost-button text-sm" type="button" data-prompt-template-retry>${escapeHtml8(translate("action.refresh"))}</button>
         </div>` : "";
-    if (els18.promptTemplateSummary) {
-      els18.promptTemplateSummary.className = `prompt-template-summary${promptTemplateLoadError ? " is-error" : ""}`;
-      els18.promptTemplateSummary.textContent = promptTemplateLoadError ? promptTemplateLoadError : templates.length ? formatTranslation("templates.availableCount", { count: templates.length }) : translate("templates.noMatch");
+    if (els19.promptTemplateSummary) {
+      els19.promptTemplateSummary.className = `prompt-template-summary${promptTemplateLoadError ? " is-error" : ""}`;
+      els19.promptTemplateSummary.textContent = promptTemplateLoadError ? promptTemplateLoadError : templates.length ? formatTranslation("templates.availableCount", { count: templates.length }) : translate("templates.noMatch");
     }
     if (!templates.length) {
-      els18.promptTemplateList.innerHTML = statusHtml || `<div class="prompt-template-empty">${translate("templates.empty")}</div>`;
+      els19.promptTemplateList.innerHTML = statusHtml || `<div class="prompt-template-empty">${translate("templates.empty")}</div>`;
       return;
     }
-    els18.promptTemplateList.innerHTML = statusHtml + templates.map((template) => `
+    els19.promptTemplateList.innerHTML = statusHtml + templates.map((template) => `
     <button class="prompt-template-card" type="button" data-prompt-template-id="${escapeHtml8(template.id)}">
       ${template.thumbnail_url ? `<span class="prompt-template-card-thumb"><img src="${escapeHtml8(template.thumbnail_url)}" alt="" loading="lazy" decoding="async"></span>` : ""}
       <span class="prompt-template-card-title">${escapeHtml8(promptTemplateCardTitle(template))}</span>
@@ -35658,26 +36675,26 @@
     return title && title !== primaryTitle ? title : "";
   }
   function renderPromptTemplateRecentDock() {
-    if (!els18.promptTemplateRecentDock) return;
-    const recent = (state12.promptTemplates || []).filter((template) => template.last_used_at || template.favorite).slice(0, 4);
+    if (!els19.promptTemplateRecentDock) return;
+    const recent = (state13.promptTemplates || []).filter((template) => template.last_used_at || template.favorite).slice(0, 4);
     if (!recent.length) {
-      els18.promptTemplateRecentDock.classList.add("hidden");
-      els18.promptTemplateRecentDock.innerHTML = "";
+      els19.promptTemplateRecentDock.classList.add("hidden");
+      els19.promptTemplateRecentDock.innerHTML = "";
       return;
     }
-    els18.promptTemplateRecentDock.innerHTML = recent.map((template) => `
+    els19.promptTemplateRecentDock.innerHTML = recent.map((template) => `
     <button class="prompt-template-recent-chip" type="button" data-prompt-template-insert="${escapeHtml8(template.id)}">
       ${escapeHtml8(template.short_title)}
     </button>
   `).join("");
-    els18.promptTemplateRecentDock.classList.remove("hidden");
+    els19.promptTemplateRecentDock.classList.remove("hidden");
   }
   function selectPromptTemplate(templateId) {
     const template = findPromptTemplateById(templateId);
-    if (!template || !els18.promptTemplateDetail) return;
-    state12.selectedPromptTemplateId = template.id;
+    if (!template || !els19.promptTemplateDetail) return;
+    state13.selectedPromptTemplateId = template.id;
     hidePromptTemplateForm();
-    els18.promptTemplateDetail.innerHTML = `
+    els19.promptTemplateDetail.innerHTML = `
     <div class="prompt-template-detail-header">
       <button class="ghost-button prompt-template-detail-back" type="button" data-prompt-template-back>${translate("templates.back")}</button>
       <button class="ghost-button prompt-template-detail-edit" type="button" data-prompt-template-edit="${escapeHtml8(template.id)}">${translate("templates.edit")}</button>
@@ -35699,8 +36716,8 @@
       <button class="ghost-button text-sm prompt-template-detail-replace" type="button" data-prompt-template-replace="${escapeHtml8(template.id)}">${translate("action.replace")}</button>
     </div>
   `;
-    els18.promptTemplateList?.classList.add("hidden");
-    els18.promptTemplateDetail.classList.remove("hidden");
+    els19.promptTemplateList?.classList.add("hidden");
+    els19.promptTemplateDetail.classList.remove("hidden");
   }
   async function applyPromptTemplate(template, mode) {
     if (!template) return;
@@ -35733,13 +36750,13 @@
     if (!template) return;
     try {
       if (!await copyTextToClipboard(template.content)) return;
-      setStatus11(translate("templates.copied"), "ok");
+      setStatus12(translate("templates.copied"), "ok");
     } catch {
-      setStatus11(translate("templates.copyFailed"), "error");
+      setStatus12(translate("templates.copyFailed"), "error");
     }
   }
   function renderPromptTemplateForm(template = null) {
-    if (!els18.promptTemplateForm) return;
+    if (!els19.promptTemplateForm) return;
     const value = template || {
       id: "",
       title: "",
@@ -35752,9 +36769,9 @@
       favorite: false
     };
     hidePromptTemplateDetail();
-    els18.promptTemplateList?.classList.add("hidden");
+    els19.promptTemplateList?.classList.add("hidden");
     const categories = promptTemplateCategoriesForSelect(value.category);
-    els18.promptTemplateForm.innerHTML = `
+    els19.promptTemplateForm.innerHTML = `
     <form class="prompt-template-form" data-prompt-template-form-id="${escapeHtml8(value.id || "")}">
       <div class="prompt-template-form-header">
         <button class="ghost-button text-sm" type="button" data-prompt-template-back>${escapeHtml8(translate("templates.back"))}</button>
@@ -35802,11 +36819,11 @@
       <button class="run-button prompt-template-save" type="submit">${escapeHtml8(translate("action.save"))}</button>
     </form>
   `;
-    els18.promptTemplateForm.classList.remove("hidden");
+    els19.promptTemplateForm.classList.remove("hidden");
     renderPromptTemplateThumbnailPicker(value.thumbnail_url || "");
   }
   function promptTemplateCategoriesForSelect(selectedCategory) {
-    const categories = normalizePromptTemplateCategoryList(state12.promptTemplateCategories);
+    const categories = normalizePromptTemplateCategoryList(state13.promptTemplateCategories);
     const selected = String(selectedCategory || "").trim();
     if (selected && !categories.some((category) => category.id === selected)) {
       categories.push({ id: selected, name: selected, order: categories.length * 10 + 10 });
@@ -35816,7 +36833,7 @@
   function historyTemplateThumbnails() {
     const seen = /* @__PURE__ */ new Set();
     const items = [];
-    (state12.tasks || []).forEach((task) => {
+    (state13.tasks || []).forEach((task) => {
       const urls = [];
       if (Array.isArray(task?.outputs)) {
         task.outputs.forEach((output) => {
@@ -35837,7 +36854,7 @@
     return items.slice(0, 16);
   }
   function renderPromptTemplateThumbnailPicker(selectedUrl = "") {
-    const form = els18.promptTemplateForm?.querySelector(".prompt-template-form");
+    const form = els19.promptTemplateForm?.querySelector(".prompt-template-form");
     if (!form) return;
     const picker = form.querySelector("[data-prompt-template-thumbnail-picker]");
     const preview = form.querySelector("[data-prompt-template-thumbnail-preview]");
@@ -35862,12 +36879,12 @@
     renderPromptTemplateThumbnailPicker(String(url || "").trim());
   }
   function setPromptTemplateSummary(message, type = "") {
-    if (!els18.promptTemplateSummary) return;
-    els18.promptTemplateSummary.textContent = message;
-    els18.promptTemplateSummary.className = ["prompt-template-summary", type].filter(Boolean).join(" ");
+    if (!els19.promptTemplateSummary) return;
+    els19.promptTemplateSummary.textContent = message;
+    els19.promptTemplateSummary.className = ["prompt-template-summary", type].filter(Boolean).join(" ");
   }
   async function savePromptTemplateFromDrawer() {
-    const form = els18.promptTemplateForm?.querySelector(".prompt-template-form");
+    const form = els19.promptTemplateForm?.querySelector(".prompt-template-form");
     if (!form) return;
     const templateId = form.dataset.promptTemplateFormId || "";
     const payload = {
@@ -35879,7 +36896,7 @@
       notes: form.querySelector("[data-prompt-template-notes]")?.value || "",
       thumbnail_url: form.querySelector("[data-prompt-template-thumbnail-url]")?.value || "",
       favorite: Boolean(form.querySelector("[data-prompt-template-favorite]")?.checked),
-      ...templateId ? {} : { model_hint: state12.selectedModelId || "gpt-image-2" }
+      ...templateId ? {} : { model_hint: state13.selectedModelId || "gpt-image-2" }
     };
     try {
       const response = await fetch(templateId ? `${PROMPT_TEMPLATES_ENDPOINT}/${encodeURIComponent(templateId)}` : PROMPT_TEMPLATES_ENDPOINT, {
@@ -35891,9 +36908,9 @@
       if (!response.ok) throw new Error(data.detail || translate("templates.saveFailed"));
       applyPromptTemplateSettingsResponse(data);
       hidePromptTemplateForm();
-      setStatus11(translate("templates.saved"), "ok");
+      setStatus12(translate("templates.saved"), "ok");
     } catch (error) {
-      setStatus11(error.message || translate("templates.saveFailed"), "error");
+      setStatus12(error.message || translate("templates.saveFailed"), "error");
     }
   }
   async function deletePromptTemplate(template) {
@@ -35905,45 +36922,45 @@
       applyPromptTemplateSettingsResponse(data);
       hidePromptTemplateForm();
       hidePromptTemplateDetail();
-      setStatus11(translate("templates.deleted"), "ok");
+      setStatus12(translate("templates.deleted"), "ok");
     } catch (error) {
-      setStatus11(error.message || translate("templates.deleteFailed"), "error");
+      setStatus12(error.message || translate("templates.deleteFailed"), "error");
     }
   }
   async function createPromptTemplateCategory(name) {
-    const clean = String(name || "").trim();
-    if (!clean) return;
+    const clean2 = String(name || "").trim();
+    if (!clean2) return;
     try {
       const response = await fetch(PROMPT_TEMPLATE_CATEGORIES_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: clean })
+        body: JSON.stringify({ name: clean2 })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || translate("templates.categoryAddFailed"));
       applyPromptTemplateSettingsResponse(data);
       renderPromptTemplateCategoryPanel();
-      setStatus11(translate("templates.categoryAdded"), "ok");
+      setStatus12(translate("templates.categoryAdded"), "ok");
     } catch (error) {
-      setStatus11(error.message || translate("templates.categoryAddFailed"), "error");
+      setStatus12(error.message || translate("templates.categoryAddFailed"), "error");
     }
   }
   async function updatePromptTemplateCategory(categoryId, name) {
-    const clean = String(name || "").trim();
-    if (!categoryId || !clean) return;
+    const clean2 = String(name || "").trim();
+    if (!categoryId || !clean2) return;
     try {
       const response = await fetch(`${PROMPT_TEMPLATE_CATEGORIES_ENDPOINT}/${encodeURIComponent(String(categoryId))}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: clean })
+        body: JSON.stringify({ name: clean2 })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || translate("templates.categorySaveFailed"));
       applyPromptTemplateSettingsResponse(data);
       renderPromptTemplateCategoryPanel();
-      setStatus11(translate("templates.categorySaved"), "ok");
+      setStatus12(translate("templates.categorySaved"), "ok");
     } catch (error) {
-      setStatus11(error.message || translate("templates.categorySaveFailed"), "error");
+      setStatus12(error.message || translate("templates.categorySaveFailed"), "error");
     }
   }
   async function deletePromptTemplateCategory(categoryId) {
@@ -35954,9 +36971,9 @@
       if (!response.ok) throw new Error(data.detail || translate("templates.categoryDeleteFailed"));
       applyPromptTemplateSettingsResponse(data);
       renderPromptTemplateCategoryPanel();
-      setStatus11(translate("templates.categoryDeleted"), "ok");
+      setStatus12(translate("templates.categoryDeleted"), "ok");
     } catch (error) {
-      setStatus11(error.message || translate("templates.categoryDeleteFailed"), "error");
+      setStatus12(error.message || translate("templates.categoryDeleteFailed"), "error");
     }
   }
   async function importPromptTemplatePack(file) {
@@ -35970,15 +36987,15 @@
       applyPromptTemplateSettingsResponse(data);
       const message = formatTranslation("templates.importedCount", { count: data.imported || 0 });
       setPromptTemplateSummary(message, "ok");
-      setStatus11(message, "ok");
+      setStatus12(message, "ok");
     } catch (error) {
       const message = error.message || translate("templates.importFailed");
       setPromptTemplateSummary(message, "error");
-      setStatus11(message, "error");
+      setStatus12(message, "error");
     }
   }
   async function exportPromptTemplatePack() {
-    const button = els18.promptTemplateExportButton;
+    const button = els19.promptTemplateExportButton;
     if (button) button.disabled = true;
     try {
       const response = await fetch(PROMPT_TEMPLATE_EXPORT_ENDPOINT, {
@@ -36007,61 +37024,61 @@
         link.remove();
       }, 0);
       setPromptTemplateSummary(translate("templates.exported"), "ok");
-      setStatus11(translate("templates.exported"), "ok");
+      setStatus12(translate("templates.exported"), "ok");
     } catch (error) {
       const message = error.message || translate("templates.exportFailed");
       setPromptTemplateSummary(message, "error");
-      setStatus11(message, "error");
+      setStatus12(message, "error");
     } finally {
       if (button) button.disabled = false;
     }
   }
   function hidePromptTemplateDetail() {
-    if (!els18.promptTemplateDetail) return;
-    els18.promptTemplateDetail.classList.add("hidden");
-    els18.promptTemplateDetail.innerHTML = "";
-    els18.promptTemplateList?.classList.remove("hidden");
+    if (!els19.promptTemplateDetail) return;
+    els19.promptTemplateDetail.classList.add("hidden");
+    els19.promptTemplateDetail.innerHTML = "";
+    els19.promptTemplateList?.classList.remove("hidden");
   }
   function hidePromptTemplateForm() {
-    if (!els18.promptTemplateForm) return;
-    els18.promptTemplateForm.classList.add("hidden");
-    els18.promptTemplateForm.innerHTML = "";
-    els18.promptTemplateList?.classList.remove("hidden");
+    if (!els19.promptTemplateForm) return;
+    els19.promptTemplateForm.classList.add("hidden");
+    els19.promptTemplateForm.innerHTML = "";
+    els19.promptTemplateList?.classList.remove("hidden");
   }
   function findPromptTemplateById(id) {
-    return (state12.promptTemplates || []).find((template) => template.id === id) || null;
+    return (state13.promptTemplates || []).find((template) => template.id === id) || null;
   }
   function promptTemplatePreview(text, length = 80) {
-    const clean = String(text || "").replace(/\s+/g, " ").trim();
-    return clean.length > length ? `${clean.slice(0, length)}...` : clean;
+    const clean2 = String(text || "").replace(/\s+/g, " ").trim();
+    return clean2.length > length ? `${clean2.slice(0, length)}...` : clean2;
   }
   function bindPromptTemplateEvents() {
-    els18.promptTemplateButton?.addEventListener("click", openPromptTemplateDrawer);
-    els18.promptTemplateDrawerClose?.addEventListener("click", closePromptTemplateDrawer2);
-    els18.promptTemplateDrawerBackdrop?.addEventListener("click", closePromptTemplateDrawer2);
-    els18.promptTemplateCreateButton?.addEventListener("click", () => renderPromptTemplateForm());
-    els18.promptTemplateCategoryManageButton?.addEventListener("click", togglePromptTemplateCategoryPanel);
-    els18.promptTemplateImportButton?.addEventListener("click", () => els18.promptTemplateImportInput?.click());
-    els18.promptTemplateExportButton?.addEventListener("click", () => {
+    els19.promptTemplateButton?.addEventListener("click", openPromptTemplateDrawer);
+    els19.promptTemplateDrawerClose?.addEventListener("click", closePromptTemplateDrawer2);
+    els19.promptTemplateDrawerBackdrop?.addEventListener("click", closePromptTemplateDrawer2);
+    els19.promptTemplateCreateButton?.addEventListener("click", () => renderPromptTemplateForm());
+    els19.promptTemplateCategoryManageButton?.addEventListener("click", togglePromptTemplateCategoryPanel);
+    els19.promptTemplateImportButton?.addEventListener("click", () => els19.promptTemplateImportInput?.click());
+    els19.promptTemplateExportButton?.addEventListener("click", () => {
       void exportPromptTemplatePack();
     });
-    els18.promptTemplateImportInput?.addEventListener("change", () => {
-      const input = els18.promptTemplateImportInput;
+    els19.promptTemplateImportInput?.addEventListener("change", () => {
+      const input = els19.promptTemplateImportInput;
       const file = input?.files?.[0];
       void importPromptTemplatePack(file);
       if (input) input.value = "";
     });
-    els18.promptTemplateSearchClearButton?.addEventListener("click", clearPromptTemplateSearch);
-    els18.promptTemplateSearch?.addEventListener("pointerdown", (event) => {
-      const input = els18.promptTemplateSearch;
+    els19.promptTemplateSearchClearButton?.addEventListener("click", clearPromptTemplateSearch);
+    els19.promptTemplateSearch?.addEventListener("pointerdown", (event) => {
+      const input = els19.promptTemplateSearch;
       if (!input?.readOnly) return;
       event.preventDefault();
       setPromptTemplateSearchLocked(false);
       syncPromptTemplateSearchInput();
       input.focus({ preventScroll: true });
     });
-    els18.promptTemplateSearch?.addEventListener("keydown", (event) => {
-      const input = els18.promptTemplateSearch;
+    els19.promptTemplateSearch?.addEventListener("keydown", (event) => {
+      const input = els19.promptTemplateSearch;
       if (input?.readOnly && !event.metaKey && !event.ctrlKey && !event.altKey) {
         const key2 = event.key || "";
         const isPrintable = key2.length === 1;
@@ -36072,7 +37089,7 @@
           promptTemplateSearchAcceptManualInput = true;
           const nextValue = isClearKey ? "" : key2;
           input.value = nextValue;
-          state12.promptTemplateQuery = nextValue;
+          state13.promptTemplateQuery = nextValue;
           updatePromptTemplateSearchClearButton();
           renderPromptTemplateList();
         }
@@ -36080,31 +37097,31 @@
       }
       promptTemplateSearchAcceptManualInput = true;
     });
-    els18.promptTemplateSearch?.addEventListener("paste", () => {
+    els19.promptTemplateSearch?.addEventListener("paste", () => {
       promptTemplateSearchAcceptManualInput = true;
     });
-    els18.promptTemplateSearch?.addEventListener("drop", () => {
+    els19.promptTemplateSearch?.addEventListener("drop", () => {
       promptTemplateSearchAcceptManualInput = true;
     });
-    els18.promptTemplateSearch?.addEventListener("blur", () => {
+    els19.promptTemplateSearch?.addEventListener("blur", () => {
       promptTemplateSearchAcceptManualInput = false;
       setPromptTemplateSearchLocked(true);
     });
-    els18.promptTemplateSearch?.addEventListener("input", () => {
+    els19.promptTemplateSearch?.addEventListener("input", () => {
       if (!promptTemplateSearchAcceptManualInput) {
         syncPromptTemplateSearchInput();
         guardPromptTemplateSearchInput([120, 360, 900]);
         return;
       }
-      state12.promptTemplateQuery = els18.promptTemplateSearch?.value || "";
+      state13.promptTemplateQuery = els19.promptTemplateSearch?.value || "";
       updatePromptTemplateSearchClearButton();
       renderPromptTemplateList();
     });
-    els18.promptTemplateSearch?.addEventListener("focus", () => {
+    els19.promptTemplateSearch?.addEventListener("focus", () => {
       promptTemplateSearchAcceptManualInput = false;
       guardPromptTemplateSearchInput();
     });
-    els18.promptTemplateDrawer?.addEventListener("click", (event) => {
+    els19.promptTemplateDrawer?.addEventListener("click", (event) => {
       const target = event.target;
       const retry = target?.closest("[data-prompt-template-retry]");
       const filter = target?.closest("[data-prompt-template-filter]");
@@ -36126,21 +37143,21 @@
         return;
       }
       if (filter) {
-        state12.promptTemplateFilter = filter.dataset.promptTemplateFilter || "all";
-        els18.promptTemplateDrawer?.querySelectorAll("[data-prompt-template-filter]").forEach((button) => {
+        state13.promptTemplateFilter = filter.dataset.promptTemplateFilter || "all";
+        els19.promptTemplateDrawer?.querySelectorAll("[data-prompt-template-filter]").forEach((button) => {
           button.classList.toggle("active", button === filter);
         });
         renderPromptTemplateList();
         return;
       }
       if (category) {
-        state12.promptTemplateCategory = category.dataset.promptTemplateCategory || "";
+        state13.promptTemplateCategory = category.dataset.promptTemplateCategory || "";
         renderPromptTemplateCategories();
         renderPromptTemplateList();
         return;
       }
       if (categoryCreate) {
-        const input = els18.promptTemplateCategoryPanel?.querySelector("[data-prompt-template-category-new]");
+        const input = els19.promptTemplateCategoryPanel?.querySelector("[data-prompt-template-category-new]");
         void createPromptTemplateCategory(input?.value || "");
         return;
       }
@@ -36184,11 +37201,11 @@
         selectPromptTemplate(card.dataset.promptTemplateId);
       }
     });
-    els18.promptTemplateForm?.addEventListener("submit", (event) => {
+    els19.promptTemplateForm?.addEventListener("submit", (event) => {
       event.preventDefault();
       void savePromptTemplateFromDrawer();
     });
-    els18.promptTemplateRecentDock?.addEventListener("click", (event) => {
+    els19.promptTemplateRecentDock?.addEventListener("click", (event) => {
       const button = event.target?.closest("[data-prompt-template-insert]");
       if (!button) return;
       const template = findPromptTemplateById(button.dataset.promptTemplateInsert);
@@ -36200,8 +37217,8 @@
       if (promptTemplateDrawerIsOpen()) {
         renderPromptTemplateCategories();
         renderPromptTemplateList();
-        if (state12.selectedPromptTemplateId && !els18.promptTemplateDetail?.classList.contains("hidden")) {
-          selectPromptTemplate(state12.selectedPromptTemplateId);
+        if (state13.selectedPromptTemplateId && !els19.promptTemplateDetail?.classList.contains("hidden")) {
+          selectPromptTemplate(state13.selectedPromptTemplateId);
         }
       }
     });
@@ -36300,9 +37317,9 @@
   var PROMPT_SNIPPET_TRIGGER_CHARS = "~\uFF5E\u301C\u223C\u02DC";
   var PROMPT_SNIPPET_BOUNDARY_CHARS = `\uFF0C\u3002,.\uFF1B;\uFF1A:\uFF01\uFF1F!?\u3001\uFF08\uFF09()[]\u3010\u3011"'\u201C\u201D\u2018\u2019`;
   var PROMPT_SNIPPET_TRIGGER_PATTERN = /(^|[\s\n，。,.；;：:！？!?、（）()\[\]【】"'“”‘’])([~～〜∼˜]+)([^\s~～〜∼˜@#，。,.；;：:！？!?、（）()\[\]【】"'“”‘’]*)$/;
-  var bridge17 = getLegacyBridge();
-  var state13 = bridge17.state;
-  var els19 = bridge17.els;
+  var bridge18 = getLegacyBridge();
+  var state14 = bridge18.state;
+  var els20 = bridge18.els;
   var promptSnippetSuggestEl = null;
   var promptSnippetSelectionButtonEl = null;
   var promptSnippetPopoverEl = null;
@@ -36311,7 +37328,7 @@
     chip: null,
     snippetId: null
   };
-  function legacyMethod19(name, ...args) {
+  function legacyMethod20(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy method " + name + " is not initialized");
@@ -36319,34 +37336,34 @@
     return method(...args);
   }
   function escapeHtml9(value) {
-    return legacyMethod19("escapeHtml", value);
+    return legacyMethod20("escapeHtml", value);
   }
-  function setStatus12(message, type) {
-    legacyMethod19("setStatus", message, type);
+  function setStatus13(message, type) {
+    legacyMethod20("setStatus", message, type);
   }
   function getPromptText4() {
-    return legacyMethod19("getPromptText");
+    return legacyMethod20("getPromptText");
   }
   function promptTextFromRange(range) {
-    return legacyMethod19("promptTextFromRange", range);
+    return legacyMethod20("promptTextFromRange", range);
   }
   function rangeIntersectsNode(range, node) {
-    return legacyMethod19("rangeIntersectsNode", range, node);
+    return legacyMethod20("rangeIntersectsNode", range, node);
   }
   function appendPromptText2(text) {
-    legacyMethod19("appendPromptText", text);
+    legacyMethod20("appendPromptText", text);
   }
   function mentionRangeRect(range) {
-    return legacyMethod19("mentionRangeRect", range);
+    return legacyMethod20("mentionRangeRect", range);
   }
   function removePromptGalleryChip(chip) {
-    legacyMethod19("removePromptGalleryChip", chip);
+    legacyMethod20("removePromptGalleryChip", chip);
   }
   function syncPromptAfterChipMutation() {
-    legacyMethod19("syncPromptAfterChipMutation");
+    legacyMethod20("syncPromptAfterChipMutation");
   }
   function setCaretAfterNode(node) {
-    legacyMethod19("setCaretAfterNode", node);
+    legacyMethod20("setCaretAfterNode", node);
   }
   function normalizePromptSnippet(value) {
     if (!value || typeof value !== "object") return null;
@@ -36382,11 +37399,11 @@
       const response = await fetch(PROMPT_SNIPPETS_ENDPOINT);
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || translate("snippets.loadFailed"));
-      state13.promptSnippets = normalizePromptSnippetList(data.snippets);
+      state14.promptSnippets = normalizePromptSnippetList(data.snippets);
       updatePromptSnippetSuggest();
     } catch (error) {
       console.warn(error.message || translate("snippets.loadFailed"));
-      state13.promptSnippets = [];
+      state14.promptSnippets = [];
     }
   }
   function promptSnippetSuggestElement() {
@@ -36394,7 +37411,7 @@
     promptSnippetSuggestEl = document.createElement("div");
     promptSnippetSuggestEl.className = "prompt-snippet-suggest hidden";
     promptSnippetSuggestEl.setAttribute("aria-label", translate("snippets.suggestLabel"));
-    els19.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetSuggestEl);
+    els20.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetSuggestEl);
     return promptSnippetSuggestEl;
   }
   function promptSnippetSelectionButtonElement() {
@@ -36410,7 +37427,7 @@
       event.stopPropagation();
       openPromptSnippetSavePopover();
     });
-    els19.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetSelectionButtonEl);
+    els20.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetSelectionButtonEl);
     return promptSnippetSelectionButtonEl;
   }
   function promptSnippetPopoverElement() {
@@ -36419,13 +37436,13 @@
     promptSnippetPopoverEl.className = "prompt-snippet-popover hidden";
     promptSnippetPopoverEl.setAttribute("role", "dialog");
     promptSnippetPopoverEl.setAttribute("aria-label", translate("snippets.popoverLabel"));
-    els19.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetPopoverEl);
+    els20.promptEditor?.closest(".prompt-editor-wrap")?.appendChild(promptSnippetPopoverEl);
     return promptSnippetPopoverEl;
   }
   function activePromptSnippetMatch() {
     const selection = window.getSelection();
-    if (!selection || !selection.rangeCount || !selection.isCollapsed || !els19.promptEditor) return null;
-    if (!els19.promptEditor.contains(selection.anchorNode)) return null;
+    if (!selection || !selection.rangeCount || !selection.isCollapsed || !els20.promptEditor) return null;
+    if (!els20.promptEditor.contains(selection.anchorNode)) return null;
     const selectionRange = selection.getRangeAt(0);
     let container = selectionRange.startContainer;
     let offset = selectionRange.startOffset;
@@ -36452,7 +37469,7 @@
   }
   function updatePromptSnippetSuggest() {
     const suggest = promptSnippetSuggestElement();
-    if (!suggest || !els19.promptEditor) return;
+    if (!suggest || !els20.promptEditor) return;
     const match = activePromptSnippetMatch();
     if (!match) {
       hidePromptSnippetSuggest2();
@@ -36464,7 +37481,7 @@
       hidePromptSnippetSuggest2();
       return;
     }
-    state13.activePromptSnippetRange = match.range.cloneRange();
+    state14.activePromptSnippetRange = match.range.cloneRange();
     suggest.innerHTML = snippets.map((snippet) => `
     <button type="button" class="prompt-snippet-option" data-prompt-snippet-id="${escapeHtml9(snippet.id)}">
       <span class="prompt-snippet-option-tag">~${escapeHtml9(snippet.tag)}</span>
@@ -36487,18 +37504,18 @@
   }
   function promptSnippetsForQuery(query) {
     const normalized = String(query || "").trim().toLowerCase();
-    if (!normalized) return state13.promptSnippets.slice();
-    return state13.promptSnippets.filter((snippet) => snippet.tag.toLowerCase().includes(normalized) || snippet.title.toLowerCase().includes(normalized) || snippet.content.toLowerCase().includes(normalized));
+    if (!normalized) return state14.promptSnippets.slice();
+    return state14.promptSnippets.filter((snippet) => snippet.tag.toLowerCase().includes(normalized) || snippet.title.toLowerCase().includes(normalized) || snippet.content.toLowerCase().includes(normalized));
   }
   function promptSnippetPreview(text) {
-    const clean = String(text || "").replace(/\s+/g, " ").trim();
-    return clean.length > 42 ? `${clean.slice(0, 42)}...` : clean;
+    const clean2 = String(text || "").replace(/\s+/g, " ").trim();
+    return clean2.length > 42 ? `${clean2.slice(0, 42)}...` : clean2;
   }
   function positionPromptSnippetSuggestAtCaret(match) {
     const suggest = promptSnippetSuggestElement();
-    if (!suggest || !els19.promptEditor || !match?.range) return;
-    const host = els19.promptEditor.closest(".prompt-editor-wrap") || els19.promptEditor;
-    const anchorRect = mentionRangeRect(match.range) || els19.promptEditor.getBoundingClientRect();
+    if (!suggest || !els20.promptEditor || !match?.range) return;
+    const host = els20.promptEditor.closest(".prompt-editor-wrap") || els20.promptEditor;
+    const anchorRect = mentionRangeRect(match.range) || els20.promptEditor.getBoundingClientRect();
     positionPromptPopoverAtAnchor(
       suggest,
       host,
@@ -36514,10 +37531,10 @@
   }
   function insertPromptSnippet(snippet) {
     const normalized = normalizePromptSnippet(snippet);
-    if (!normalized || !els19.promptEditor) return;
+    if (!normalized || !els20.promptEditor) return;
     let match = activePromptSnippetMatch();
-    if (!match?.range && state13.activePromptSnippetRange) {
-      match = { query: "", range: state13.activePromptSnippetRange };
+    if (!match?.range && state14.activePromptSnippetRange) {
+      match = { query: "", range: state14.activePromptSnippetRange };
     }
     let trailingSpace = null;
     if (match?.range) {
@@ -36529,9 +37546,9 @@
     } else {
       const currentText = getPromptText4();
       if (currentText && !/\s$/.test(currentText)) appendPromptText2(" ");
-      els19.promptEditor.append(createPromptSnippetChip(normalized));
+      els20.promptEditor.append(createPromptSnippetChip(normalized));
       trailingSpace = document.createTextNode(" ");
-      els19.promptEditor.append(trailingSpace);
+      els20.promptEditor.append(trailingSpace);
     }
     syncPromptAfterChipMutation();
     hidePromptSnippetSuggest2();
@@ -36598,11 +37615,11 @@
     return { snippet, end: tagStart + tag.length };
   }
   function findPromptSnippetById(id) {
-    return state13.promptSnippets.find((snippet) => snippet.id === id) || null;
+    return state14.promptSnippets.find((snippet) => snippet.id === id) || null;
   }
   function findPromptSnippetByTag(tag) {
     const key2 = String(tag || "").replace(/^[~～〜∼˜]+/, "").toLowerCase();
-    return state13.promptSnippets.find((snippet) => snippet.tag.toLowerCase() === key2) || null;
+    return state14.promptSnippets.find((snippet) => snippet.tag.toLowerCase() === key2) || null;
   }
   function expandPromptSnippets2(prompt) {
     const text = String(prompt || "");
@@ -36625,9 +37642,9 @@
   }
   function getPromptSelectionForSnippet() {
     const selection = window.getSelection();
-    if (!selection || !selection.rangeCount || selection.isCollapsed || !els19.promptEditor) return null;
+    if (!selection || !selection.rangeCount || selection.isCollapsed || !els20.promptEditor) return null;
     const range = selection.getRangeAt(0);
-    if (!rangeIntersectsNode(range, els19.promptEditor)) return null;
+    if (!rangeIntersectsNode(range, els20.promptEditor)) return null;
     const text = promptTextFromRange(range).replace(/\u00a0/g, " ").trim();
     if (!text || selectionContainsPromptAtomicChip(range)) return null;
     return { range: range.cloneRange(), text };
@@ -36649,8 +37666,8 @@
   function showPromptSnippetSelectionButton(selection) {
     const button = promptSnippetSelectionButtonElement();
     if (!button || !selection?.range) return;
-    state13.promptSnippetSelectionRange = selection.range.cloneRange();
-    state13.promptSnippetSelectionText = selection.text;
+    state14.promptSnippetSelectionRange = selection.range.cloneRange();
+    state14.promptSnippetSelectionText = selection.text;
     const editorRect = promptSnippetVisibleEditorRect();
     const rect = promptSnippetSelectionAnchorRect(selection, editorRect);
     if (!rect || !editorRect) return;
@@ -36680,8 +37697,8 @@
     return visibleRects.length ? visibleRects[visibleRects.length - 1] : promptSnippetFallbackVisibleAnchorRect(editorRect);
   }
   function promptSnippetVisibleEditorRect() {
-    if (!els19.promptEditor) return null;
-    const rect = els19.promptEditor.getBoundingClientRect();
+    if (!els20.promptEditor) return null;
+    const rect = els20.promptEditor.getBoundingClientRect();
     const viewportWidth = window.innerWidth || document.documentElement.clientWidth || rect.right;
     const viewportHeight = window.innerHeight || document.documentElement.clientHeight || rect.bottom;
     return clipRectToBounds(rect, {
@@ -36723,15 +37740,15 @@
     button?.classList.add("hidden");
     button?.style.removeProperty("--prompt-snippet-save-left");
     button?.style.removeProperty("--prompt-snippet-save-top");
-    state13.promptSnippetSelectionRange = null;
-    state13.promptSnippetSelectionText = "";
+    state14.promptSnippetSelectionRange = null;
+    state14.promptSnippetSelectionText = "";
   }
   function openPromptSnippetSavePopover() {
-    if (!state13.promptSnippetSelectionText || !state13.promptSnippetSelectionRange) return;
+    if (!state14.promptSnippetSelectionText || !state14.promptSnippetSelectionRange) return;
     const snippet = {
-      tag: suggestPromptSnippetTag(state13.promptSnippetSelectionText),
+      tag: suggestPromptSnippetTag(state14.promptSnippetSelectionText),
       title: "",
-      content: state13.promptSnippetSelectionText,
+      content: state14.promptSnippetSelectionText,
       category: DEFAULT_PROMPT_SNIPPET_CATEGORY
     };
     renderPromptSnippetForm("save", snippet);
@@ -36823,7 +37840,7 @@
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || translate("snippets.saveFailed"));
-      state13.promptSnippets = normalizePromptSnippetList(data.snippets);
+      state14.promptSnippets = normalizePromptSnippetList(data.snippets);
       const snippet = normalizePromptSnippet(data.snippet);
       if (isEdit && promptSnippetPopoverState.chip) {
         updatePromptSnippetChip(promptSnippetPopoverState.chip, snippet);
@@ -36833,15 +37850,15 @@
       }
       closePromptSnippetPopover3();
       hidePromptSnippetSelectionButton2();
-      setStatus12(translate("snippets.saved"), "ok");
+      setStatus13(translate("snippets.saved"), "ok");
     } catch (error) {
-      setStatus12(error.message || translate("snippets.saveFailed"), "error");
+      setStatus13(error.message || translate("snippets.saveFailed"), "error");
     }
   }
   function replacePromptSelectionWithSnippet(snippet) {
-    if (!state13.promptSnippetSelectionRange || !els19.promptEditor) return;
-    const range = state13.promptSnippetSelectionRange;
-    if (!els19.promptEditor.contains(range.commonAncestorContainer)) return;
+    if (!state14.promptSnippetSelectionRange || !els20.promptEditor) return;
+    const range = state14.promptSnippetSelectionRange;
+    if (!els20.promptEditor.contains(range.commonAncestorContainer)) return;
     range.deleteContents();
     const chip = createPromptSnippetChip(snippet);
     const trailingSpace = document.createTextNode(" ");
@@ -36877,7 +37894,7 @@
   }
   function expandPromptSnippetChip(chip) {
     const snippet = promptSnippetFromChip(chip);
-    if (!snippet || !els19.promptEditor?.contains(chip)) return;
+    if (!snippet || !els20.promptEditor?.contains(chip)) return;
     const text = document.createTextNode(snippet.content);
     chip.replaceWith(text);
     closePromptSnippetPopover3();
@@ -36885,8 +37902,8 @@
     setCaretAfterNode(text);
   }
   function suggestPromptSnippetTag(text) {
-    const clean = String(text || "").replace(/[~～@#，。,.]/g, " ").replace(/\s+/g, "").trim();
-    return clean.slice(0, 8) || translate("snippets.defaultTag");
+    const clean2 = String(text || "").replace(/[~～@#，。,.]/g, " ").replace(/\s+/g, "").trim();
+    return clean2.slice(0, 8) || translate("snippets.defaultTag");
   }
   function positionPromptSnippetPopoverAtSelectionButton() {
     const popover = promptSnippetPopoverElement();
@@ -36896,14 +37913,14 @@
     positionPromptSnippetPopover(buttonRect);
   }
   function positionPromptSnippetPopoverAtChip(chip) {
-    if (!chip || !els19.promptEditor) return;
+    if (!chip || !els20.promptEditor) return;
     const chipRect = chip.getBoundingClientRect();
     positionPromptSnippetPopover(chipRect);
   }
   function positionPromptSnippetPopover(anchorRect) {
     const popover = promptSnippetPopoverElement();
-    if (!popover || !els19.promptEditor) return;
-    const host = els19.promptEditor.closest(".prompt-editor-wrap") || els19.promptEditor;
+    if (!popover || !els20.promptEditor) return;
+    const host = els20.promptEditor.closest(".prompt-editor-wrap") || els20.promptEditor;
     positionPromptPopoverAtAnchor(
       popover,
       host,
@@ -36928,8 +37945,8 @@
     promptSnippetPopoverState.mode = null;
     promptSnippetPopoverState.chip = null;
     promptSnippetPopoverState.snippetId = null;
-    state13.promptSnippetSelectionRange = null;
-    state13.promptSnippetSelectionText = "";
+    state14.promptSnippetSelectionRange = null;
+    state14.promptSnippetSelectionText = "";
   }
   function hidePromptSnippetSuggest2() {
     const suggest = promptSnippetSuggestElement();
@@ -36940,12 +37957,12 @@
     suggest.style.removeProperty("--prompt-snippet-top");
     suggest.style.removeProperty("--prompt-snippet-width");
     suggest.style.removeProperty("--prompt-popover-max-height");
-    state13.activePromptSnippetRange = null;
+    state14.activePromptSnippetRange = null;
   }
   function handlePromptSnippetDocumentClick(target) {
     if (promptSnippetSuggestEl && !promptSnippetSuggestEl.classList.contains("hidden")) {
       const clickedSuggest = promptSnippetSuggestEl.contains(target);
-      const clickedPromptEditor = els19.promptEditor?.contains(target);
+      const clickedPromptEditor = els20.promptEditor?.contains(target);
       if (!clickedSuggest && !clickedPromptEditor) {
         hidePromptSnippetSuggest2();
       }
@@ -38313,10 +39330,10 @@
   }
 
   // codex_image/webui/frontend/src/task-list-render.ts
-  var bridge18 = getLegacyBridge();
-  var state14 = bridge18.state;
-  var els20 = bridge18.els;
-  function legacyMethod20(name, ...args) {
+  var bridge19 = getLegacyBridge();
+  var state15 = bridge19.state;
+  var els21 = bridge19.els;
+  function legacyMethod21(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -38324,90 +39341,90 @@
     return method(...args);
   }
   function escapeHtml10(...args) {
-    return legacyMethod20("escapeHtml", ...args);
+    return legacyMethod21("escapeHtml", ...args);
   }
   function updateDocumentTitle2(...args) {
-    return legacyMethod20("updateDocumentTitle", ...args);
+    return legacyMethod21("updateDocumentTitle", ...args);
   }
-  function isTaskArchived(...args) {
-    return legacyMethod20("isTaskArchived", ...args);
+  function isTaskArchived2(...args) {
+    return legacyMethod21("isTaskArchived", ...args);
   }
   function taskArchived(...args) {
-    return legacyMethod20("taskArchived", ...args);
+    return legacyMethod21("taskArchived", ...args);
   }
-  function renderBatchToolbar(...args) {
-    return legacyMethod20("renderBatchToolbar", ...args);
+  function renderBatchToolbar2(...args) {
+    return legacyMethod21("renderBatchToolbar", ...args);
   }
   function updateTaskElapsedDisplays2(...args) {
-    return legacyMethod20("updateTaskElapsedDisplays", ...args);
+    return legacyMethod21("updateTaskElapsedDisplays", ...args);
   }
   function taskBackendLabel2(...args) {
-    return legacyMethod20("taskBackendLabel", ...args);
+    return legacyMethod21("taskBackendLabel", ...args);
   }
   function taskApiProviderId2(...args) {
-    return legacyMethod20("taskApiProviderId", ...args);
+    return legacyMethod21("taskApiProviderId", ...args);
   }
   function taskApiProviderLabel2(...args) {
-    return legacyMethod20("taskApiProviderLabel", ...args);
+    return legacyMethod21("taskApiProviderLabel", ...args);
   }
   function formatTaskCardStatus2(...args) {
-    return legacyMethod20("formatTaskCardStatus", ...args);
+    return legacyMethod21("formatTaskCardStatus", ...args);
   }
   function formatTaskStatus3(...args) {
-    return legacyMethod20("formatTaskStatus", ...args);
+    return legacyMethod21("formatTaskStatus", ...args);
   }
   function ensureExpandedTaskGroupKey(...args) {
-    return legacyMethod20("ensureExpandedTaskGroupKey", ...args);
+    return legacyMethod21("ensureExpandedTaskGroupKey", ...args);
   }
   function renderTaskHistoryAnchors(...args) {
-    return legacyMethod20("renderTaskHistoryAnchors", ...args);
+    return legacyMethod21("renderTaskHistoryAnchors", ...args);
   }
   function scrollExpandedTaskGroupToTop(...args) {
-    return legacyMethod20("scrollExpandedTaskGroupToTop", ...args);
+    return legacyMethod21("scrollExpandedTaskGroupToTop", ...args);
   }
   function captureTaskHistoryLayout(...args) {
-    return legacyMethod20("captureTaskHistoryLayout", ...args);
+    return legacyMethod21("captureTaskHistoryLayout", ...args);
   }
   function animateTaskHistoryLayout(...args) {
-    return legacyMethod20("animateTaskHistoryLayout", ...args);
+    return legacyMethod21("animateTaskHistoryLayout", ...args);
   }
   function scheduleLatestTaskNavigationRefresh(...args) {
-    return legacyMethod20("scheduleLatestTaskNavigationRefresh", ...args);
+    return legacyMethod21("scheduleLatestTaskNavigationRefresh", ...args);
   }
   function scheduleSidebarTaskGroupAutoLoad(...args) {
     const method = getLegacyBridge().methods.scheduleSidebarTaskGroupAutoLoad;
     return typeof method === "function" ? method(...args) : void 0;
   }
   function consumeLatestTaskNavigationScrollAnchor(...args) {
-    return legacyMethod20("consumeLatestTaskNavigationScrollAnchor", ...args);
+    return legacyMethod21("consumeLatestTaskNavigationScrollAnchor", ...args);
   }
   function rememberLatestTaskNavigationBeforeRender(...args) {
-    return legacyMethod20("rememberLatestTaskNavigationBeforeRender", ...args);
+    return legacyMethod21("rememberLatestTaskNavigationBeforeRender", ...args);
   }
-  var taskRatio2 = (...args) => legacyMethod20("taskRatio", ...args);
-  var taskOrientation2 = (...args) => legacyMethod20("taskOrientation", ...args);
-  var taskPromptFidelity2 = (...args) => legacyMethod20("taskPromptFidelity", ...args);
-  var taskResolution2 = (...args) => legacyMethod20("taskResolution", ...args);
-  var taskInputPreviewUrls2 = (...args) => legacyMethod20("taskInputPreviewUrls", ...args);
-  var taskThumbnailUrls2 = (...args) => legacyMethod20("taskThumbnailUrls", ...args);
-  var taskOutputUrls3 = (...args) => legacyMethod20("taskOutputUrls", ...args);
-  var taskImageBlockStates2 = (...args) => legacyMethod20("taskImageBlockStates", ...args);
-  var compressTaskImageBlockStates2 = (...args) => legacyMethod20("compressTaskImageBlockStates", ...args);
-  var taskImageStatusCounts2 = (...args) => legacyMethod20("taskImageStatusCounts", ...args);
-  var taskRetryStateText3 = (...args) => legacyMethod20("taskRetryStateText", ...args);
-  var taskCardRetryStateText2 = (...args) => legacyMethod20("taskCardRetryStateText", ...args);
-  var taskDurationText2 = (...args) => legacyMethod20("taskDurationText", ...args);
-  var taskRuntimeText2 = (...args) => legacyMethod20("taskRuntimeText", ...args);
-  var taskProgressStartValue3 = (...args) => legacyMethod20("taskProgressStartValue", ...args);
-  var elapsedTimerSpan2 = (...args) => legacyMethod20("elapsedTimerSpan", ...args);
-  var taskCompletionTimestampText2 = (...args) => legacyMethod20("taskCompletionTimestampText", ...args);
-  var taskCompletionTimestampTitle2 = (...args) => legacyMethod20("taskCompletionTimestampTitle", ...args);
-  var timestampMs3 = (...args) => legacyMethod20("timestampMs", ...args);
+  var taskRatio2 = (...args) => legacyMethod21("taskRatio", ...args);
+  var taskOrientation2 = (...args) => legacyMethod21("taskOrientation", ...args);
+  var taskPromptFidelity2 = (...args) => legacyMethod21("taskPromptFidelity", ...args);
+  var taskResolution2 = (...args) => legacyMethod21("taskResolution", ...args);
+  var taskInputPreviewUrls2 = (...args) => legacyMethod21("taskInputPreviewUrls", ...args);
+  var taskThumbnailUrls2 = (...args) => legacyMethod21("taskThumbnailUrls", ...args);
+  var taskOutputUrls3 = (...args) => legacyMethod21("taskOutputUrls", ...args);
+  var taskImageBlockStates2 = (...args) => legacyMethod21("taskImageBlockStates", ...args);
+  var compressTaskImageBlockStates2 = (...args) => legacyMethod21("compressTaskImageBlockStates", ...args);
+  var taskImageStatusCounts2 = (...args) => legacyMethod21("taskImageStatusCounts", ...args);
+  var taskRetryStateText3 = (...args) => legacyMethod21("taskRetryStateText", ...args);
+  var taskCardRetryStateText2 = (...args) => legacyMethod21("taskCardRetryStateText", ...args);
+  var taskDurationText2 = (...args) => legacyMethod21("taskDurationText", ...args);
+  var taskRuntimeText2 = (...args) => legacyMethod21("taskRuntimeText", ...args);
+  var taskProgressStartValue3 = (...args) => legacyMethod21("taskProgressStartValue", ...args);
+  var elapsedTimerSpan2 = (...args) => legacyMethod21("elapsedTimerSpan", ...args);
+  var taskCompletionTimestampText2 = (...args) => legacyMethod21("taskCompletionTimestampText", ...args);
+  var taskCompletionTimestampTitle2 = (...args) => legacyMethod21("taskCompletionTimestampTitle", ...args);
+  var timestampMs3 = (...args) => legacyMethod21("timestampMs", ...args);
   var { taskAnchorLayout, taskSearchHistoryResultMatches, taskMatchesSearch, taskMatchesFilters, activeTaskSections, activeTaskGroup, taskQueueSection, waitingQueueIndex, taskHasUnreadUpdate, taskHasViewableUpdate: taskHasViewableUpdate2, taskHistoryGroups, isAlwaysVisibleTask, queueTaskIdsBySection, activeTaskOrderIndex, activeTasksForGroup, taskHistoryActivityTimestamp, taskDateBucket, taskGroupCount, taskListRenderKey, activeQueueTaskListRenderKey } = createTaskListModel({
-    getState: () => ({ activeTaskGroupCollapsed: state14.activeTaskGroupCollapsed, batchMode: state14.batchMode, batchSelectedTaskIds: state14.batchSelectedTaskIds, expandedTaskGroupKey: state14.expandedTaskGroupKey, historyTaskReveal: state14.historyTaskReveal, queue: state14.queue, selectedTaskId: state14.selectedTaskId, taskSearchHistoryResultIds: state14.taskSearchHistoryResultIds, taskSearchHistoryResultQuery: state14.taskSearchHistoryResultQuery, taskSidebarGroupCounts: state14.taskSidebarGroupCounts, tasks: state14.tasks }),
+    getState: () => ({ activeTaskGroupCollapsed: state15.activeTaskGroupCollapsed, batchMode: state15.batchMode, batchSelectedTaskIds: state15.batchSelectedTaskIds, expandedTaskGroupKey: state15.expandedTaskGroupKey, historyTaskReveal: state15.historyTaskReveal, queue: state15.queue, selectedTaskId: state15.selectedTaskId, taskSearchHistoryResultIds: state15.taskSearchHistoryResultIds, taskSearchHistoryResultQuery: state15.taskSearchHistoryResultQuery, taskSidebarGroupCounts: state15.taskSidebarGroupCounts, tasks: state15.tasks }),
     taskArchived: (...args) => taskArchived(...args),
     taskBackendLabel: (...args) => taskBackendLabel2(...args),
-    taskFilterValues: (...args) => taskFilterValues(...args),
+    taskFilterValues: (...args) => taskFilterValues2(...args),
     taskOrientation: (...args) => taskOrientation2(...args),
     taskOutputUrls: (...args) => taskOutputUrls3(...args),
     taskPromptFidelity: (...args) => taskPromptFidelity2(...args),
@@ -38416,7 +39433,7 @@
     timestampMs: (...args) => timestampMs3(...args)
   });
   var { expandedTaskGroupHeaderHtml, renderExpandedTaskGroupBodyShellHtml, renderExpandedTaskGroupShellHtml, activeTaskSectionHtml, activeTaskDispatchPendingHtml, activeTaskGroupHtml, expandedTaskGroupHtml, taskGroupHtml, taskGroupButtonLabel, taskQueueReorderHintVisible, taskQueueReorderHintHtml, taskCardSwipeActionLabel, taskCardSwipeActionTitle, taskCardSwipeActionHtml, taskCardSwipeActionsHtml, taskCardSwipeKeyboardShortcuts, taskCardHtml, taskGroupLoadMoreHtml, taskThumbShowsLoading, taskThumbSpinnerStyle, taskThumbHtml, taskStatusLabelHtml, taskModelFamilyIconHtml, taskStatusAccessibleLabel: taskStatusAccessibleLabel2, taskMetaDetailsText: taskMetaDetailsText2, taskMetaDetailsWithCompletionText, taskCardCompletionTimeText, taskCardElapsedLineHtml, taskCardRunningTimerHtml, taskCardProviderLabel, taskCardRuntimeText: taskCardRuntimeText2, taskImageBlocksHtml, taskImageSummaryText, taskImageSummaryVisible, taskMetaText } = createTaskCardView({
-    getState: () => ({ activeTaskGroupCollapsed: state14.activeTaskGroupCollapsed, batchMode: state14.batchMode, batchSelectedTaskIds: state14.batchSelectedTaskIds, generationCatalog: state14.generationCatalog, queue: state14.queue, selectedTaskId: state14.selectedTaskId, taskSidebarGroupLoadError: state14.taskSidebarGroupLoadError, taskSidebarGroupLoadedCounts: state14.taskSidebarGroupLoadedCounts, taskSidebarGroupLoading: state14.taskSidebarGroupLoading }),
+    getState: () => ({ activeTaskGroupCollapsed: state15.activeTaskGroupCollapsed, batchMode: state15.batchMode, batchSelectedTaskIds: state15.batchSelectedTaskIds, generationCatalog: state15.generationCatalog, queue: state15.queue, selectedTaskId: state15.selectedTaskId, taskSidebarGroupLoadError: state15.taskSidebarGroupLoadError, taskSidebarGroupLoadedCounts: state15.taskSidebarGroupLoadedCounts, taskSidebarGroupLoading: state15.taskSidebarGroupLoading }),
     activeTaskSections: (...args) => activeTaskSections(...args),
     compressTaskImageBlockStates: (...args) => compressTaskImageBlockStates2(...args),
     elapsedTimerSpan: (...args) => elapsedTimerSpan2(...args),
@@ -38443,11 +39460,11 @@
     taskThumbnailUrls: (...args) => taskThumbnailUrls2(...args),
     timestampMs: (...args) => timestampMs3(...args),
     waitingQueueIndex: (...args) => waitingQueueIndex(...args),
-    isQueueDispatchPending: () => legacyMethod20("isQueueDispatchPending")
+    isQueueDispatchPending: () => legacyMethod21("isQueueDispatchPending")
   });
   var { captureTaskListScrollAnchors, captureTaskListScrollAnchor, restoreTaskListScrollAnchors, restoreTaskListScrollAnchor, applyActiveTaskGroupHtml, draggedTaskStillWaiting, renderActiveTaskGroup, flushDeferredActiveTaskGroupRender, discardDeferredActiveTaskGroupRender, expandedTaskGroupBodyElements, finalizeExpandedTaskGroupBody, animateExpandedTaskGroupBody, expandedTaskGroupItemsContainer, updateExpandedTaskGroupCount, appendExpandedTaskGroupPage, scheduleExpandedTaskGroupItemsRender, renderExpandedTaskGroupHeader, invalidateTaskGroupRender } = createTaskListViewport({
-    getState: () => ({ queue: state14.queue, queueDragTaskId: state14.queueDragTaskId }),
-    els: { taskHistoryShell: els20.taskHistoryShell, sidebarContent: els20.sidebarContent, taskActiveList: els20.taskActiveList, taskList: els20.taskList, taskHistoryCurrentAnchor: els20.taskHistoryCurrentAnchor },
+    getState: () => ({ queue: state15.queue, queueDragTaskId: state15.queueDragTaskId }),
+    els: { taskHistoryShell: els21.taskHistoryShell, sidebarContent: els21.sidebarContent, taskActiveList: els21.taskActiveList, taskList: els21.taskList, taskHistoryCurrentAnchor: els21.taskHistoryCurrentAnchor },
     consumeLatestTaskNavigationScrollAnchor: (...args) => consumeLatestTaskNavigationScrollAnchor(...args),
     expandedTaskGroupHeaderHtml: (...args) => expandedTaskGroupHeaderHtml(...args),
     scheduleLatestTaskNavigationRefresh: (...args) => scheduleLatestTaskNavigationRefresh(...args),
@@ -38458,28 +39475,28 @@
     updateTaskElapsedDisplays: (...args) => updateTaskElapsedDisplays2(...args),
     cancelActiveTaskQueueReorder: (options) => getLegacyBridge().methods.cancelActiveTaskQueueReorder?.(options),
     consumeExpansionAnimation: () => {
-      const pending = state14.expandedTaskGroupAnimationPending === true;
-      state14.expandedTaskGroupAnimationPending = false;
+      const pending = state15.expandedTaskGroupAnimationPending === true;
+      state15.expandedTaskGroupAnimationPending = false;
       return pending;
     }
   });
-  function renderTasks4(options = {}) {
+  function renderTasks5(options = {}) {
     if (options.preserveScroll) rememberLatestTaskNavigationBeforeRender();
     const scrollAnchors = options.preserveScroll ? captureTaskListScrollAnchors() : [];
     const query = taskSearchQuery();
-    const filters = taskFilterValues();
+    const filters = taskFilterValues2();
     const revealedTaskId = String(
-      state14.historyTaskReveal?.ready && String(state14.historyTaskReveal?.taskId || "") === String(state14.selectedTaskId || "") ? state14.historyTaskReveal.taskId : ""
+      state15.historyTaskReveal?.ready && String(state15.historyTaskReveal?.taskId || "") === String(state15.selectedTaskId || "") ? state15.historyTaskReveal.taskId : ""
     );
-    const visibleTasks = state14.tasks.filter((task) => !isTaskArchived(task.task_id) || String(task?.task_id || "") === revealedTaskId);
+    const visibleTasks = state15.tasks.filter((task) => !isTaskArchived2(task.task_id) || String(task?.task_id || "") === revealedTaskId);
     const tasks = visibleTasks.filter((task) => {
       return String(task?.task_id || "") === revealedTaskId || taskMatchesSearch(task, query) && taskMatchesFilters(task, filters);
     });
     const visibleTaskIds = visibleTasks.map((task) => String(task.task_id));
-    if (!state14.batchSelectionIncludesUnloaded) {
-      state14.batchSelectedTaskIds = state14.batchSelectedTaskIds.filter((taskId) => visibleTaskIds.includes(String(taskId)));
+    if (!state15.batchSelectionIncludesUnloaded) {
+      state15.batchSelectedTaskIds = state15.batchSelectedTaskIds.filter((taskId) => visibleTaskIds.includes(String(taskId)));
     }
-    renderBatchToolbar();
+    renderBatchToolbar2();
     const activeGroup = activeTaskGroup(tasks, query);
     const groups = taskHistoryGroups(tasks, query);
     const expandedGroup = ensureExpandedTaskGroupKey(groups);
@@ -38487,7 +39504,7 @@
     const nextRenderKey = taskListRenderKey(tasks, query, layout, filters, activeGroup);
     const appendGroupKey = String(options.appendGroupKey || "");
     if (appendGroupKey && appendExpandedTaskGroupPage(layout.expandedGroup, appendGroupKey, layout.expandedKey)) {
-      state14.tasksRenderKey = nextRenderKey;
+      state15.tasksRenderKey = nextRenderKey;
       updateExpandedTaskGroupCount(layout.expandedGroup);
       updateTaskElapsedDisplays2();
       updateTaskSelectionVisuals();
@@ -38496,20 +39513,20 @@
       scheduleLatestTaskNavigationRefresh();
       return;
     }
-    if (!appendGroupKey && state14.tasksRenderKey === nextRenderKey) {
+    if (!appendGroupKey && state15.tasksRenderKey === nextRenderKey) {
       updateTaskElapsedDisplays2();
       restoreTaskListScrollAnchors(scrollAnchors);
       scheduleLatestTaskNavigationRefresh();
       return;
     }
-    state14.tasksRenderKey = nextRenderKey;
+    state15.tasksRenderKey = nextRenderKey;
     renderTaskHistoryAnchors(layout);
     const activeHtml = activeGroup ? activeTaskGroupHtml(activeGroup) : "";
     renderActiveTaskGroup(activeHtml);
     if (!tasks.length) {
       invalidateTaskGroupRender();
       renderExpandedTaskGroupHeader(null);
-      els20.taskList.innerHTML = `<div class="task-meta">${escapeHtml10(translate("taskList.empty"))}</div>`;
+      els21.taskList.innerHTML = `<div class="task-meta">${escapeHtml10(translate("taskList.empty"))}</div>`;
       updateDocumentTitle2();
       restoreTaskListScrollAnchors(scrollAnchors);
       scheduleLatestTaskNavigationRefresh();
@@ -38518,32 +39535,32 @@
     if (!layout.expandedGroup) {
       invalidateTaskGroupRender();
       renderExpandedTaskGroupHeader(null);
-      els20.taskList.innerHTML = "";
+      els21.taskList.innerHTML = "";
       updateDocumentTitle2();
       restoreTaskListScrollAnchors(scrollAnchors);
       scheduleLatestTaskNavigationRefresh();
       return;
     }
     const group = layout.expandedGroup;
-    const shouldAnimateExpandedGroup = state14.expandedTaskGroupAnimationPending === true;
+    const shouldAnimateExpandedGroup = state15.expandedTaskGroupAnimationPending === true;
     renderExpandedTaskGroupHeader(group, {
       startExpanded: !shouldAnimateExpandedGroup
     });
-    els20.taskList.innerHTML = renderExpandedTaskGroupBodyShellHtml(group);
+    els21.taskList.innerHTML = renderExpandedTaskGroupBodyShellHtml(group);
     scheduleExpandedTaskGroupItemsRender(group, layout.expandedKey || group?.key || null);
     updateDocumentTitle2();
     restoreTaskListScrollAnchors(scrollAnchors);
     scheduleLatestTaskNavigationRefresh();
   }
   function taskCardRoot() {
-    return els20.taskHistoryShell || els20.sidebarContent || els20.taskList;
+    return els21.taskHistoryShell || els21.sidebarContent || els21.taskList;
   }
   function taskCardElement(taskId) {
     const root = taskCardRoot();
     if (!root || taskId == null) return null;
     return root.querySelector(`.task-card[data-task-id="${cssEscape(taskId)}"]`);
   }
-  function updateTaskSelectionVisuals(taskId = state14.selectedTaskId) {
+  function updateTaskSelectionVisuals(taskId = state15.selectedTaskId) {
     const root = taskCardRoot();
     if (!root) return;
     const selectedId = taskId == null ? "" : String(taskId);
@@ -38565,29 +39582,29 @@
     updateDocumentTitle2();
   }
   function taskSearchQuery() {
-    return String(state14.taskSearchQuery || "").trim().toLowerCase();
+    return String(state15.taskSearchQuery || "").trim().toLowerCase();
   }
-  function taskFilterValues() {
+  function taskFilterValues2() {
     return {
-      status: els20.taskStatusFilter?.value || "",
-      ratio: els20.taskRatioFilter?.value || "",
-      orientation: els20.taskOrientationFilter?.value || "",
-      promptFidelity: els20.taskPromptFidelityFilter?.value || "",
-      resolution: els20.taskResolutionFilter?.value || ""
+      status: els21.taskStatusFilter?.value || "",
+      ratio: els21.taskRatioFilter?.value || "",
+      orientation: els21.taskOrientationFilter?.value || "",
+      promptFidelity: els21.taskPromptFidelityFilter?.value || "",
+      resolution: els21.taskResolutionFilter?.value || ""
     };
   }
-  function filteredVisibleTasks(query = taskSearchQuery(), filters = taskFilterValues()) {
-    return state14.tasks.filter((task) => {
-      return !isTaskArchived(task.task_id) && taskMatchesSearch(task, query) && taskMatchesFilters(task, filters);
+  function filteredVisibleTasks(query = taskSearchQuery(), filters = taskFilterValues2()) {
+    return state15.tasks.filter((task) => {
+      return !isTaskArchived2(task.task_id) && taskMatchesSearch(task, query) && taskMatchesFilters(task, filters);
     });
   }
   function clearTaskListFiltersForActiveGroup() {
     let changed = false;
-    if (els20.taskSearch?.value) {
-      els20.taskSearch.value = "";
+    if (els21.taskSearch?.value) {
+      els21.taskSearch.value = "";
       changed = true;
     }
-    [els20.taskStatusFilter, els20.taskRatioFilter, els20.taskOrientationFilter, els20.taskPromptFidelityFilter, els20.taskResolutionFilter].filter(Boolean).forEach((element2) => {
+    [els21.taskStatusFilter, els21.taskRatioFilter, els21.taskOrientationFilter, els21.taskPromptFidelityFilter, els21.taskResolutionFilter].filter(Boolean).forEach((element2) => {
       if (element2.value) {
         element2.value = "";
         changed = true;
@@ -38599,31 +39616,31 @@
     return changed;
   }
   function revealActiveTaskGroup() {
-    const activeTasks = state14.tasks.filter((task) => !isTaskArchived(task.task_id) && isAlwaysVisibleTask(task));
+    const activeTasks = state15.tasks.filter((task) => !isTaskArchived2(task.task_id) && isAlwaysVisibleTask(task));
     if (!activeTasks.length) return;
     const visibleActiveTasks = filteredVisibleTasks().filter((task) => isAlwaysVisibleTask(task));
     const clearedControls = visibleActiveTasks.length ? false : clearTaskListFiltersForActiveGroup();
     const previousLayout = captureTaskHistoryLayout();
     if (clearedControls) {
-      renderTasks4();
+      renderTasks5();
       animateTaskHistoryLayout(previousLayout);
     }
     scrollExpandedTaskGroupToTop("smooth");
     if (clearedControls) {
-      legacyMethod20("setStatus", translate("status.shownActiveTasks"), "ok");
+      legacyMethod21("setStatus", translate("status.shownActiveTasks"), "ok");
     }
   }
   function initTaskListRenderFeature() {
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
-      state14.tasksRenderKey = null;
-      renderTasks4();
+      state15.tasksRenderKey = null;
+      renderTasks5();
     });
     Object.assign(getLegacyBridge().methods, {
-      renderTasks: renderTasks4,
+      renderTasks: renderTasks5,
       flushDeferredActiveTaskGroupRender,
       discardDeferredActiveTaskGroupRender,
       taskSearchQuery,
-      taskFilterValues,
+      taskFilterValues: taskFilterValues2,
       taskMatchesSearch,
       taskMatchesFilters,
       filteredVisibleTasks,
@@ -38663,9 +39680,9 @@
   }
 
   // codex_image/webui/frontend/src/task-history-anchors.ts
-  var bridge19 = getLegacyBridge();
-  var state15 = bridge19.state;
-  var els21 = bridge19.els;
+  var bridge20 = getLegacyBridge();
+  var state16 = bridge20.state;
+  var els22 = bridge20.els;
   var latestTaskNavigationFrameId = 0;
   var latestTaskNavigationPinToken = 0;
   var latestTaskNavigationInitialized = false;
@@ -38676,7 +39693,7 @@
   var TASK_HISTORY_LAYOUT_DURATION_MS = 180;
   var TASK_GROUP_ORDER = ["active", "current", "today", "yesterday", "last7", "older", "search"];
   var TASK_HISTORY_ALL_COLLAPSED_SENTINEL = "__all_collapsed__";
-  function legacyMethod21(name, ...args) {
+  function legacyMethod22(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -38684,10 +39701,10 @@
     return method(...args);
   }
   function escapeHtml11(...args) {
-    return legacyMethod21("escapeHtml", ...args);
+    return legacyMethod22("escapeHtml", ...args);
   }
   function taskGroupCount2(...args) {
-    return legacyMethod21("taskGroupCount", ...args);
+    return legacyMethod22("taskGroupCount", ...args);
   }
   function element(node) {
     return node instanceof HTMLElement ? node : null;
@@ -38734,10 +39751,10 @@
   }
   function consumeLatestTaskNavigationScrollAnchor2(anchor) {
     const keepAtTop = Boolean(
-      state15.latestTaskKeepAtTop === true && Number(state15.latestTaskKeepAtTopExpiresAt || 0) >= Date.now()
+      state16.latestTaskKeepAtTop === true && Number(state16.latestTaskKeepAtTopExpiresAt || 0) >= Date.now()
     );
     if (!keepAtTop) {
-      releaseLatestTaskTopPin(state15);
+      releaseLatestTaskTopPin(state16);
     }
     return latestTaskNavigationPinnedScrollAnchor(anchor, keepAtTop);
   }
@@ -38745,26 +39762,26 @@
     const token = ++latestTaskNavigationPinToken;
     let remainingFrames = 4;
     const pinToTop = () => {
-      if (token !== latestTaskNavigationPinToken || state15.latestTaskKeepAtTop !== true) return;
-      const sidebarContent = element(els21.sidebarContent);
+      if (token !== latestTaskNavigationPinToken || state16.latestTaskKeepAtTop !== true) return;
+      const sidebarContent = element(els22.sidebarContent);
       if (sidebarContent) sidebarContent.scrollTop = 0;
       remainingFrames -= 1;
       if (remainingFrames > 0) {
         requestAnimationFrame(pinToTop);
         return;
       }
-      releaseLatestTaskTopPin(state15);
+      releaseLatestTaskTopPin(state16);
       scheduleLatestTaskNavigationRefresh2();
     };
     requestAnimationFrame(pinToTop);
   }
   function cancelLatestTaskNavigationTopPin() {
-    if (state15.latestTaskKeepAtTop !== true) return;
-    releaseLatestTaskTopPin(state15);
+    if (state16.latestTaskKeepAtTop !== true) return;
+    releaseLatestTaskTopPin(state16);
     latestTaskNavigationPinToken += 1;
   }
   function handleLatestTaskNavigationKeydown(event) {
-    const sidebarContent = element(els21.sidebarContent);
+    const sidebarContent = element(els22.sidebarContent);
     if (!sidebarContent || !(document.activeElement instanceof Node)) return;
     if (!sidebarContent.contains(document.activeElement)) return;
     if (!["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) return;
@@ -38781,15 +39798,15 @@
   function restoreExpandedTaskGroupKey() {
     try {
       const stored = localStorage.getItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY) || "";
-      setExpandedTaskGroupKeyInState(state15, stored || null);
+      setExpandedTaskGroupKeyInState(state16, stored || null);
     } catch {
-      setExpandedTaskGroupKeyInState(state15, null);
+      setExpandedTaskGroupKeyInState(state16, null);
     }
   }
   function persistExpandedTaskGroupKey() {
     try {
-      if (state15.expandedTaskGroupKey) {
-        localStorage.setItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY, state15.expandedTaskGroupKey);
+      if (state16.expandedTaskGroupKey) {
+        localStorage.setItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY, state16.expandedTaskGroupKey);
       } else {
         localStorage.removeItem(TASK_HISTORY_EXPANDED_GROUP_STORAGE_KEY);
       }
@@ -38813,18 +39830,18 @@
   function ensureExpandedTaskGroupKey2(groups) {
     const visible = groups.filter((group) => taskGroupCount2(group) > 0);
     if (!visible.length) {
-      setExpandedTaskGroupKeyInState(state15, null);
+      setExpandedTaskGroupKeyInState(state16, null);
       persistExpandedTaskGroupKey();
       return null;
     }
-    if (isAllCollapsedExpandedTaskGroupKey(state15.expandedTaskGroupKey)) {
+    if (isAllCollapsedExpandedTaskGroupKey(state16.expandedTaskGroupKey)) {
       return null;
     }
-    const existing = visible.find((group) => String(group.key) === String(state15.expandedTaskGroupKey));
+    const existing = visible.find((group) => String(group.key) === String(state16.expandedTaskGroupKey));
     if (existing) return existing;
-    const fallbackKey = nearestVisibleGroupKey(visible, state15.expandedTaskGroupKey);
+    const fallbackKey = nearestVisibleGroupKey(visible, state16.expandedTaskGroupKey);
     const fallback = visible.find((group) => String(group.key) === String(fallbackKey)) || visible[0] || null;
-    setExpandedTaskGroupKeyInState(state15, fallback?.key || null);
+    setExpandedTaskGroupKeyInState(state16, fallback?.key || null);
     persistExpandedTaskGroupKey();
     return fallback;
   }
@@ -38838,18 +39855,18 @@
   }
   function setExpandedTaskGroupKey(groupKey, { immediate = false } = {}) {
     const key2 = normalizedExpandedTaskGroupKey(groupKey);
-    if (state15.expandedTaskGroupKey === key2) {
+    if (state16.expandedTaskGroupKey === key2) {
       if (immediate) applyImmediateAnchorSelection(isAllCollapsedExpandedTaskGroupKey(key2) ? "" : key2);
       return false;
     }
-    setExpandedTaskGroupKeyInState(state15, key2, { animate: !isAllCollapsedExpandedTaskGroupKey(key2) });
+    setExpandedTaskGroupKeyInState(state16, key2, { animate: !isAllCollapsedExpandedTaskGroupKey(key2) });
     persistExpandedTaskGroupKey();
     if (immediate) applyImmediateAnchorSelection(isAllCollapsedExpandedTaskGroupKey(key2) ? "" : key2);
-    invalidateTasksRenderKey(state15);
+    invalidateTasksRenderKey(state16);
     return true;
   }
   function scrollExpandedTaskGroupToTop2(behavior = "smooth") {
-    const sidebarContent = element(els21.sidebarContent);
+    const sidebarContent = element(els22.sidebarContent);
     if (!sidebarContent) return;
     sidebarContent.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : behavior });
   }
@@ -38862,20 +39879,20 @@
     return Array.from(keys);
   }
   function currentTaskHistoryGroupKey() {
-    const group = els21.taskList?.querySelector?.("[data-task-group]");
-    return String(group?.dataset?.taskGroup || state15.expandedTaskGroupKey || "");
+    const group = els22.taskList?.querySelector?.("[data-task-group]");
+    return String(group?.dataset?.taskGroup || state16.expandedTaskGroupKey || "");
   }
   function taskHistoryRenderInProgress() {
-    const expandedItems = els21.taskList?.querySelector?.(".task-group-items-expanded");
+    const expandedItems = els22.taskList?.querySelector?.(".task-group-items-expanded");
     return Boolean(
       expandedItems && expandedItems instanceof HTMLElement && expandedItems.dataset.renderComplete !== "true"
     );
   }
   function latestTaskNavigationCurrentViewModel() {
-    const sidebarContent = element(els21.sidebarContent);
+    const sidebarContent = element(els22.sidebarContent);
     const renderInProgress = taskHistoryRenderInProgress();
     const currentGroupKey = currentTaskHistoryGroupKey();
-    const firstTask = element(els21.taskList?.querySelector?.(".task-group-items-expanded .task-card[data-task-id]:not(.task-card-removing)"));
+    const firstTask = element(els22.taskList?.querySelector?.(".task-group-items-expanded .task-card[data-task-id]:not(.task-card-removing)"));
     return latestTaskNavigationViewModel({
       scrollTop: sidebarContent?.scrollTop || 0,
       scrollHeight: sidebarContent?.scrollHeight || 0,
@@ -38884,9 +39901,9 @@
       viewportTop: sidebarContent ? sidebarContent.getBoundingClientRect().top + sidebarContent.clientTop : 0,
       currentGroupKey,
       visibleGroupKeys: visibleTaskHistoryGroupKeys(),
-      searchActive: Boolean(String(els21.taskSearch?.value || "").trim()),
-      batchMode: Boolean(state15.batchMode),
-      noticeCount: state15.latestTaskNoticeCount,
+      searchActive: Boolean(String(els22.taskSearch?.value || "").trim()),
+      batchMode: Boolean(state16.batchMode),
+      noticeCount: state16.latestTaskNoticeCount,
       renderInProgress,
       preRenderAtLatest: renderInProgress ? latestTaskNavigationPreRenderAtLatest : null,
       preRenderFirstTaskAboveViewport: renderInProgress && currentGroupKey === latestTaskNavigationPreRenderGroupKey ? latestTaskNavigationPreRenderFirstTaskAboveViewport : null
@@ -38900,18 +39917,18 @@
     latestTaskNavigationPreRenderGroupKey = currentTaskHistoryGroupKey();
   }
   function focusExpandedTaskGroupHeader() {
-    const header = els21.taskHistoryCurrentAnchor?.querySelector?.(".task-group-header-split");
+    const header = els22.taskHistoryCurrentAnchor?.querySelector?.(".task-group-header-split");
     if (header instanceof HTMLElement) header.focus({ preventScroll: true });
   }
   function refreshLatestTaskNavigation() {
-    const button = element(els21.taskLatestButton);
-    const badge = element(els21.taskLatestBadge);
+    const button = element(els22.taskLatestButton);
+    const badge = element(els22.taskLatestBadge);
     if (!button) return;
     const viewModel = latestTaskNavigationCurrentViewModel();
-    if (viewModel.shouldClearNotice && state15.latestTaskNoticeCount) {
-      setLatestTaskNoticeCount(state15, 0);
+    if (viewModel.shouldClearNotice && state16.latestTaskNoticeCount) {
+      setLatestTaskNoticeCount(state16, 0);
     }
-    const noticeCount = Math.max(0, Number(state15.latestTaskNoticeCount || 0));
+    const noticeCount = Math.max(0, Number(state16.latestTaskNoticeCount || 0));
     const badgeText = noticeCount > 9 ? "9+" : noticeCount > 0 ? String(noticeCount) : "";
     const shouldHide = !viewModel.visible;
     if (shouldHide && document.activeElement === button) {
@@ -38936,17 +39953,17 @@
     });
   }
   function notifyLatestTaskAvailable(task) {
-    const incomingGroupKey = String(legacyMethod21("taskDateBucket", task) || "");
+    const incomingGroupKey = String(legacyMethod22("taskDateBucket", task) || "");
     const viewModel = latestTaskNavigationCurrentViewModel();
     const atIncomingTask = Boolean(
       incomingGroupKey && viewModel.latestGroupKey === incomingGroupKey && viewModel.atLatest
     );
     if (atIncomingTask) {
-      pinLatestTaskAtTop(state15, Date.now() + 500);
+      pinLatestTaskAtTop(state16, Date.now() + 500);
       settleLatestTaskNavigationAtTop();
     }
-    setLatestTaskNoticeCount(state15, latestTaskNavigationNextNoticeCount(
-      state15.latestTaskNoticeCount,
+    setLatestTaskNoticeCount(state16, latestTaskNavigationNextNoticeCount(
+      state16.latestTaskNoticeCount,
       atIncomingTask
     ));
     scheduleLatestTaskNavigationRefresh2();
@@ -38954,10 +39971,10 @@
   function returnToLatestTask() {
     const viewModel = latestTaskNavigationCurrentViewModel();
     if (!viewModel.latestGroupKey) return;
-    setLatestTaskNoticeCount(state15, 0);
+    setLatestTaskNoticeCount(state16, 0);
     const changed = setExpandedTaskGroupKey(viewModel.latestGroupKey, { immediate: true });
     if (changed) {
-      legacyMethod21("renderTasks");
+      legacyMethod22("renderTasks");
     }
     requestAnimationFrame(() => {
       focusExpandedTaskGroupHeader();
@@ -38995,8 +40012,8 @@
   `;
   }
   function renderTaskHistoryAnchors2(layout) {
-    const topAnchors = element(els21.taskHistoryTopAnchors);
-    const bottomAnchors = element(els21.taskHistoryBottomAnchors);
+    const topAnchors = element(els22.taskHistoryTopAnchors);
+    const bottomAnchors = element(els22.taskHistoryBottomAnchors);
     if (!topAnchors || !bottomAnchors) return;
     topAnchors.innerHTML = layout.top.map((group) => anchorRowHtml(group)).join("");
     bottomAnchors.innerHTML = layout.bottom.map((group) => anchorRowHtml(group)).join("");
@@ -39005,7 +40022,7 @@
     applyImmediateAnchorSelection(layout.expandedKey || "");
   }
   function taskHistoryLayoutElements() {
-    const shell = element(els21.taskHistoryShell);
+    const shell = element(els22.taskHistoryShell);
     if (!shell) return [];
     return Array.from(
       shell.querySelectorAll(".task-history-anchor-row, .task-group-header-split")
@@ -39095,10 +40112,10 @@
     });
     if (!latestTaskNavigationInitialized) {
       latestTaskNavigationInitialized = true;
-      els21.sidebarContent?.addEventListener("scroll", scheduleLatestTaskNavigationRefresh2, { passive: true });
-      els21.sidebarContent?.addEventListener("wheel", cancelLatestTaskNavigationTopPin, { passive: true });
-      els21.sidebarContent?.addEventListener("pointerdown", cancelLatestTaskNavigationTopPin, { passive: true });
-      els21.taskLatestButton?.addEventListener("click", returnToLatestTask);
+      els22.sidebarContent?.addEventListener("scroll", scheduleLatestTaskNavigationRefresh2, { passive: true });
+      els22.sidebarContent?.addEventListener("wheel", cancelLatestTaskNavigationTopPin, { passive: true });
+      els22.sidebarContent?.addEventListener("pointerdown", cancelLatestTaskNavigationTopPin, { passive: true });
+      els22.taskLatestButton?.addEventListener("click", returnToLatestTask);
       window.addEventListener("resize", scheduleLatestTaskNavigationRefresh2);
       document.addEventListener(LOCALE_CHANGE_EVENT, scheduleLatestTaskNavigationRefresh2);
       document.addEventListener("keydown", handleLatestTaskNavigationKeydown);
@@ -39107,10 +40124,10 @@
   }
 
   // codex_image/webui/frontend/src/task-archive-controls.ts
-  var bridge20 = getLegacyBridge();
-  var state16 = bridge20.state;
-  var els22 = bridge20.els;
-  function legacyMethod22(name, ...args) {
+  var bridge21 = getLegacyBridge();
+  var state17 = bridge21.state;
+  var els23 = bridge21.els;
+  function legacyMethod23(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -39118,29 +40135,29 @@
     return method(...args);
   }
   var ARCHIVED_TASKS_STORAGE_KEY = "codex-image-archived-task-ids";
-  function errorMessage2(error, fallback) {
+  function errorMessage3(error, fallback) {
     return error instanceof Error ? error.message || fallback : fallback;
   }
-  function setStatus13(...args) {
-    return legacyMethod22("setStatus", ...args);
+  function setStatus14(...args) {
+    return legacyMethod23("setStatus", ...args);
   }
-  function renderTasks5(...args) {
-    return legacyMethod22("renderTasks", ...args);
+  function renderTasks6(...args) {
+    return legacyMethod23("renderTasks", ...args);
   }
   function closePromptPopover5(...args) {
-    return legacyMethod22("closePromptPopover", ...args);
+    return legacyMethod23("closePromptPopover", ...args);
   }
   function taskThumbHtml2(...args) {
-    return legacyMethod22("taskThumbHtml", ...args);
+    return legacyMethod23("taskThumbHtml", ...args);
   }
   function escapeHtml12(...args) {
-    return legacyMethod22("escapeHtml", ...args);
+    return legacyMethod23("escapeHtml", ...args);
   }
   function formatTaskStatus4(...args) {
-    return legacyMethod22("formatTaskStatus", ...args);
+    return legacyMethod23("formatTaskStatus", ...args);
   }
   function openTaskDeleteConfirm(...args) {
-    return legacyMethod22("openTaskDeleteConfirm", ...args);
+    return legacyMethod23("openTaskDeleteConfirm", ...args);
   }
   function taskArchived2(task) {
     return Boolean(task?.archived_at);
@@ -39148,9 +40165,9 @@
   function restoreLegacyArchivedTasks() {
     try {
       const stored = JSON.parse(localStorage.getItem(ARCHIVED_TASKS_STORAGE_KEY) || "[]");
-      state16.legacyArchivedTaskIds = Array.isArray(stored) ? stored.filter(Boolean).map(String) : [];
+      state17.legacyArchivedTaskIds = Array.isArray(stored) ? stored.filter(Boolean).map(String) : [];
     } catch {
-      state16.legacyArchivedTaskIds = [];
+      state17.legacyArchivedTaskIds = [];
     }
   }
   function clearLegacyArchivedTasks() {
@@ -39158,28 +40175,28 @@
       localStorage.removeItem(ARCHIVED_TASKS_STORAGE_KEY);
     } catch {
     }
-    state16.legacyArchivedTaskIds = [];
+    state17.legacyArchivedTaskIds = [];
   }
-  function isTaskArchived2(taskId) {
+  function isTaskArchived3(taskId) {
     const id = String(taskId);
-    const task = state16.tasks.find((item) => String(item.task_id) === id);
-    return taskArchived2(task) || state16.legacyArchivedTaskIds.includes(id);
+    const task = state17.tasks.find((item) => String(item.task_id) === id);
+    return taskArchived2(task) || state17.legacyArchivedTaskIds.includes(id);
   }
-  function firstVisibleTaskId() {
-    return state16.tasks.find((task) => !isTaskArchived2(task.task_id))?.task_id || null;
+  function firstVisibleTaskId2() {
+    return state17.tasks.find((task) => !isTaskArchived3(task.task_id))?.task_id || null;
   }
-  function replaceTask(updatedTask) {
+  function replaceTask2(updatedTask) {
     if (!updatedTask?.task_id) return;
-    state16.tasks = state16.tasks.map((task) => String(task.task_id) === String(updatedTask.task_id) ? updatedTask : task);
+    state17.tasks = state17.tasks.map((task) => String(task.task_id) === String(updatedTask.task_id) ? updatedTask : task);
   }
   function cleanupSessionSelections2() {
-    if (state16.batchSelectionIncludesUnloaded) return;
-    const taskIds = new Set(state16.tasks.map((task) => String(task.task_id)));
-    state16.batchSelectedTaskIds = state16.batchSelectedTaskIds.filter((taskId) => {
-      return taskIds.has(String(taskId)) && !isTaskArchived2(taskId);
+    if (state17.batchSelectionIncludesUnloaded) return;
+    const taskIds = new Set(state17.tasks.map((task) => String(task.task_id)));
+    state17.batchSelectedTaskIds = state17.batchSelectedTaskIds.filter((taskId) => {
+      return taskIds.has(String(taskId)) && !isTaskArchived3(taskId);
     });
   }
-  async function setTaskArchiveState(taskId, archived) {
+  async function setTaskArchiveState2(taskId, archived) {
     const response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}/archive`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -39199,19 +40216,19 @@
     return legacyArchiveMigration;
   }
   async function migrateLegacyArchivedTasksOnce() {
-    const ids = state16.legacyArchivedTaskIds.filter((taskId) => {
-      const task = state16.tasks.find((item) => String(item.task_id) === String(taskId));
+    const ids = state17.legacyArchivedTaskIds.filter((taskId) => {
+      const task = state17.tasks.find((item) => String(item.task_id) === String(taskId));
       return task && !taskArchived2(task);
     });
     if (!ids.length) {
       clearLegacyArchivedTasks();
       return true;
     }
-    const results = await Promise.allSettled(ids.map((taskId) => setTaskArchiveState(taskId, true)));
+    const results = await Promise.allSettled(ids.map((taskId) => setTaskArchiveState2(taskId, true)));
     let hasFailure = false;
     results.forEach((result) => {
       if (result.status === "fulfilled") {
-        replaceTask(result.value);
+        replaceTask2(result.value);
       } else {
         hasFailure = true;
       }
@@ -39221,46 +40238,46 @@
     }
     return !hasFailure;
   }
-  function renderArchiveButton2() {
-    if (!els22.archiveButton) return;
-    els22.archiveButton.textContent = translate("footer.historyLibrary");
+  function renderArchiveButton3() {
+    if (!els23.archiveButton) return;
+    els23.archiveButton.textContent = translate("footer.historyLibrary");
   }
   async function restoreArchivedTask(taskId) {
     try {
-      const updatedTask = await setTaskArchiveState(taskId, false);
-      replaceTask(updatedTask);
-      renderTasks5();
-      renderArchiveButton2();
-      renderArchiveModal2();
-      setStatus13(translate("archive.restored"), "ok");
+      const updatedTask = await setTaskArchiveState2(taskId, false);
+      replaceTask2(updatedTask);
+      renderTasks6();
+      renderArchiveButton3();
+      renderArchiveModal3();
+      setStatus14(translate("archive.restored"), "ok");
     } catch (error) {
-      setStatus13(errorMessage2(error, translate("archive.restoreFailed")), "error");
+      setStatus14(errorMessage3(error, translate("archive.restoreFailed")), "error");
     }
   }
   function openArchiveModal() {
     closePromptPopover5();
-    renderArchiveModal2();
-    els22.archiveModal?.classList.remove("hidden");
-    els22.archiveModal?.setAttribute("aria-hidden", "false");
+    renderArchiveModal3();
+    els23.archiveModal?.classList.remove("hidden");
+    els23.archiveModal?.setAttribute("aria-hidden", "false");
   }
   function closeArchiveModal3() {
-    els22.archiveModal?.classList.add("hidden");
-    els22.archiveModal?.setAttribute("aria-hidden", "true");
+    els23.archiveModal?.classList.add("hidden");
+    els23.archiveModal?.setAttribute("aria-hidden", "true");
   }
-  function renderArchiveModal2() {
-    if (!els22.archiveList || !els22.archiveCount) return;
-    const archivedTasks = state16.tasks.filter((task) => isTaskArchived2(task.task_id));
-    els22.archiveCount.textContent = archivedTasks.length ? formatTranslation("archive.count", { count: archivedTasks.length }) : translate("archive.empty");
+  function renderArchiveModal3() {
+    if (!els23.archiveList || !els23.archiveCount) return;
+    const archivedTasks = state17.tasks.filter((task) => isTaskArchived3(task.task_id));
+    els23.archiveCount.textContent = archivedTasks.length ? formatTranslation("archive.count", { count: archivedTasks.length }) : translate("archive.empty");
     if (!archivedTasks.length) {
-      els22.archiveList.innerHTML = `<div class="archive-empty">${translate("archive.empty")}</div>`;
+      els23.archiveList.innerHTML = `<div class="archive-empty">${translate("archive.empty")}</div>`;
       return;
     }
-    els22.archiveList.innerHTML = archivedTasks.map((task) => {
+    els23.archiveList.innerHTML = archivedTasks.map((task) => {
       const image = taskThumbHtml2(task, "archive-thumb");
       const title = escapeHtml12(task.prompt || task.mode || "Untitled");
       const status = escapeHtml12(formatTaskStatus4(task));
       const size = escapeHtml12(task.output_size || task.params?.size || "");
-      const provider = escapeHtml12(legacyMethod22("taskCardProviderLabel", task) || "");
+      const provider = escapeHtml12(legacyMethod23("taskCardProviderLabel", task) || "");
       const meta = [status, size, provider].filter(Boolean).join(" \xB7 ");
       const taskId = escapeHtml12(task.task_id);
       return `
@@ -39277,19 +40294,19 @@
       </article>
     `;
     }).join("");
-    els22.archiveList.querySelectorAll("[data-archive-select-task-id]").forEach((card) => {
+    els23.archiveList.querySelectorAll("[data-archive-select-task-id]").forEach((card) => {
       card.addEventListener("click", () => {
-        legacyMethod22("selectTask", card.dataset.archiveSelectTaskId);
+        legacyMethod23("selectTask", card.dataset.archiveSelectTaskId);
         closeArchiveModal3();
       });
     });
-    els22.archiveList.querySelectorAll("[data-restore-archive-task-id]").forEach((button) => {
+    els23.archiveList.querySelectorAll("[data-restore-archive-task-id]").forEach((button) => {
       button.addEventListener("click", (event) => {
         event.stopPropagation();
         restoreArchivedTask(button.dataset.restoreArchiveTaskId);
       });
     });
-    els22.archiveList.querySelectorAll("[data-delete-archive-task-id]").forEach((button) => {
+    els23.archiveList.querySelectorAll("[data-delete-archive-task-id]").forEach((button) => {
       button.addEventListener("click", (event) => {
         event.stopPropagation();
         openTaskDeleteConfirm(button, button.dataset.deleteArchiveTaskId);
@@ -39298,588 +40315,24 @@
   }
   function initTaskArchiveControlsFeature() {
     document.addEventListener(LOCALE_CHANGE_EVENT, () => {
-      renderArchiveButton2();
-      renderArchiveModal2();
+      renderArchiveButton3();
+      renderArchiveModal3();
     });
     Object.assign(getLegacyBridge().methods, {
       taskArchived: taskArchived2,
       restoreLegacyArchivedTasks,
       clearLegacyArchivedTasks,
-      isTaskArchived: isTaskArchived2,
-      firstVisibleTaskId,
-      replaceTask,
+      isTaskArchived: isTaskArchived3,
+      firstVisibleTaskId: firstVisibleTaskId2,
+      replaceTask: replaceTask2,
       cleanupSessionSelections: cleanupSessionSelections2,
-      setTaskArchiveState,
+      setTaskArchiveState: setTaskArchiveState2,
       migrateLegacyArchivedTasks: migrateLegacyArchivedTasks2,
-      renderArchiveButton: renderArchiveButton2,
+      renderArchiveButton: renderArchiveButton3,
       restoreArchivedTask,
       openArchiveModal,
       closeArchiveModal: closeArchiveModal3,
-      renderArchiveModal: renderArchiveModal2
-    });
-  }
-
-  // codex_image/webui/frontend/src/task-batch-selection-model.ts
-  function waitingBatchTaskIds(queue) {
-    const taskIds = (queue?.waiting || []).map((task) => String(task?.task_id || "")).filter(Boolean);
-    return Array.from(new Set(taskIds));
-  }
-  function isBatchScopeSelected(selectedIds, scopeIds) {
-    const selected = new Set(selectedIds);
-    return scopeIds.length > 0 && scopeIds.every((id) => selected.has(id));
-  }
-  function toggleBatchScopeIds(selectedIds, scopeIds) {
-    const scope = new Set(scopeIds);
-    return isBatchScopeSelected(selectedIds, scopeIds) ? selectedIds.filter((id) => !scope.has(id)) : Array.from(/* @__PURE__ */ new Set([...selectedIds, ...scopeIds]));
-  }
-
-  // codex_image/webui/frontend/src/task-batch-controls.ts
-  var bridge21 = getLegacyBridge();
-  var state17 = bridge21.state;
-  var els23 = bridge21.els;
-  var groupSelectionSnapshot = null;
-  var groupSelectionRequestSeq = 0;
-  var groupSelectionPending = false;
-  function legacyMethod23(name, ...args) {
-    const method = getLegacyBridge().methods[name];
-    if (typeof method !== "function") {
-      throw new Error("Legacy bridge method " + name + " is not available");
-    }
-    return method(...args);
-  }
-  var TASK_CARD_SELECTOR = ".task-card[data-task-id]";
-  function errorMessage3(error, fallback) {
-    return error instanceof Error ? error.message || fallback : fallback;
-  }
-  function setStatus14(...args) {
-    return legacyMethod23("setStatus", ...args);
-  }
-  function isTaskArchived3(...args) {
-    return legacyMethod23("isTaskArchived", ...args);
-  }
-  function renderTasks6(...args) {
-    return legacyMethod23("renderTasks", ...args);
-  }
-  function setTaskArchiveState2(...args) {
-    return legacyMethod23("setTaskArchiveState", ...args);
-  }
-  function replaceTask2(...args) {
-    return legacyMethod23("replaceTask", ...args);
-  }
-  function firstVisibleTaskId2(...args) {
-    return legacyMethod23("firstVisibleTaskId", ...args);
-  }
-  function renderArchiveButton3(...args) {
-    return legacyMethod23("renderArchiveButton", ...args);
-  }
-  function renderArchiveModal3(...args) {
-    return legacyMethod23("renderArchiveModal", ...args);
-  }
-  function renderPreview4(...args) {
-    return legacyMethod23("renderPreview", ...args);
-  }
-  function openConfirmPopover5(...args) {
-    return legacyMethod23("openConfirmPopover", ...args);
-  }
-  function runTaskCardRemovalTransition(...args) {
-    return legacyMethod23("runTaskCardRemovalTransition", ...args);
-  }
-  function refreshTasksAfterDeletion2(...args) {
-    return legacyMethod23("refreshTasksAfterDeletion", ...args);
-  }
-  function taskFilterValues2(...args) {
-    return legacyMethod23("taskFilterValues", ...args);
-  }
-  function activeTaskIds() {
-    return [...state17.queue.running || [], ...state17.queue.waiting || []].map((task) => String(task?.task_id || "")).filter(Boolean);
-  }
-  function toggleBatchMode(force) {
-    setBatchMode(state17, typeof force === "boolean" ? force : !state17.batchMode);
-    if (!state17.batchMode) {
-      groupSelectionRequestSeq += 1;
-      groupSelectionPending = false;
-      groupSelectionSnapshot = null;
-      clearBatchSelection(state17);
-      finishBatchMarqueeSelection2();
-    }
-    renderTasks6({ preserveScroll: true });
-    renderBatchToolbar2();
-  }
-  function toggleBatchTaskSelection(taskId) {
-    const id = String(taskId || "");
-    if (!id || isTaskArchived3(id)) return;
-    if (state17.batchSelectedTaskIds.includes(id)) {
-      removeBatchSelectedTaskId2(id);
-    } else {
-      addBatchSelectedTaskId(state17, id);
-    }
-    syncBatchTaskSelectionVisuals();
-  }
-  function removeBatchSelectedTaskId2(taskId) {
-    removeBatchSelectedTaskId(state17, String(taskId || ""));
-  }
-  function visibleBatchTaskIds() {
-    const root = els23.taskHistoryShell || els23.sidebarContent || els23.taskList;
-    if (!root) return [];
-    return Array.from(root.querySelectorAll(TASK_CARD_SELECTOR)).map((card) => String(card.dataset.taskId || "")).filter((taskId) => taskId && !isTaskArchived3(taskId));
-  }
-  function applyBatchTaskSelection(taskIds, anchorTaskId = null) {
-    const wasBatchMode = Boolean(state17.batchMode);
-    setBatchSelectedTaskIds(state17, Array.from(new Set(taskIds.map(String).filter(Boolean))));
-    if (anchorTaskId) setBatchSelectionAnchorTaskId(state17, String(anchorTaskId));
-    setBatchMode(state17, true);
-    if (wasBatchMode) {
-      syncBatchTaskSelectionVisuals();
-    } else {
-      renderTasks6({ preserveScroll: true });
-      renderBatchToolbar2();
-    }
-  }
-  function selectBatchTaskRange(anchorTaskId, taskId) {
-    const id = String(taskId || "");
-    if (!id || isTaskArchived3(id)) return;
-    const visibleIds = visibleBatchTaskIds();
-    const fallbackAnchor = state17.batchSelectedTaskIds[state17.batchSelectedTaskIds.length - 1] || state17.selectedTaskId || id;
-    const anchor = String(anchorTaskId || fallbackAnchor || id);
-    const anchorIndex = visibleIds.indexOf(anchor);
-    const targetIndex = visibleIds.indexOf(id);
-    if (anchorIndex < 0 || targetIndex < 0) {
-      applyBatchTaskSelection([...state17.batchSelectedTaskIds, id], id);
-      return;
-    }
-    const [start, end] = anchorIndex <= targetIndex ? [anchorIndex, targetIndex] : [targetIndex, anchorIndex];
-    applyBatchTaskSelection([...state17.batchSelectedTaskIds, ...visibleIds.slice(start, end + 1)], anchor);
-  }
-  function handleBatchTaskShortcutSelection(taskId, event) {
-    const id = String(taskId || "");
-    if (!id || isTaskArchived3(id)) return false;
-    if (!event.shiftKey && !event.metaKey && !event.ctrlKey) return false;
-    event.preventDefault();
-    event.stopPropagation();
-    if (event.shiftKey) {
-      selectBatchTaskRange(state17.batchSelectionAnchorTaskId || state17.selectedTaskId || id, id);
-      return true;
-    }
-    const selected = state17.batchSelectedTaskIds.includes(id);
-    const nextIds = selected ? state17.batchSelectedTaskIds.filter((item) => String(item) !== id) : [...state17.batchSelectedTaskIds, id];
-    applyBatchTaskSelection(nextIds, id);
-    return true;
-  }
-  function syncBatchTaskSelectionVisuals() {
-    const selectedIds = new Set(state17.batchSelectedTaskIds.map(String));
-    const root = els23.taskHistoryShell || els23.sidebarContent || els23.taskList;
-    root?.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
-      const selected = selectedIds.has(String(card.dataset.taskId || ""));
-      card.classList.toggle("batch-selected", selected);
-      const selectButton = card.querySelector("[data-batch-select-task-id]");
-      if (selectButton) selectButton.setAttribute("aria-checked", selected ? "true" : "false");
-    });
-    renderBatchToolbar2();
-  }
-  function renderBatchToolbar2() {
-    if (!els23.batchToolbar) return;
-    const activeIds = activeTaskIds();
-    const showCancelShortcut = activeIds.length >= 2;
-    if (!showCancelShortcut && document.activeElement === els23.batchCancelTasksButton) {
-      els23.batchManageButton?.focus({ preventScroll: true });
-    }
-    if (els23.batchCancelTasksButton) {
-      els23.batchCancelTasksButton.hidden = !showCancelShortcut;
-      els23.batchCancelTasksButton.classList.toggle("hidden", !showCancelShortcut);
-    }
-    els23.batchToolbar.classList.toggle("hidden", !state17.batchMode);
-    els23.taskList?.classList.toggle("batch-marquee-enabled", state17.batchMode);
-    els23.batchManageButton?.classList.toggle("active", state17.batchMode);
-    els23.batchManageButton?.setAttribute("aria-pressed", state17.batchMode ? "true" : "false");
-    const count = state17.batchSelectedTaskIds.length;
-    const activeIdSet = new Set(activeIds);
-    const selectedActiveCount = state17.batchSelectedTaskIds.filter((taskId) => activeIdSet.has(String(taskId))).length;
-    if (els23.batchSelectedCount) {
-      els23.batchSelectedCount.textContent = formatTranslation("batch.selectedCount", { count });
-    }
-    if (els23.batchSelectGroupButton) {
-      const scope = currentBatchGroupScope();
-      const selected = isBatchScopeSelected(state17.batchSelectedTaskIds, knownGroupScopeIds(scope));
-      const key2 = selected ? "batch.deselectCurrentGroup" : "batch.selectCurrentGroup";
-      const label = els23.batchSelectGroupButton.querySelector("[data-batch-selection-label]") || els23.batchSelectGroupButton;
-      label.textContent = formatTranslation(key2);
-      label.setAttribute("data-i18n", key2);
-      els23.batchSelectGroupButton.setAttribute("aria-pressed", String(selected));
-      els23.batchSelectGroupButton.setAttribute("aria-busy", String(groupSelectionPending));
-      els23.batchSelectGroupButton.disabled = groupSelectionPending || !scope.valid;
-    }
-    if (els23.batchSelectWaitingButton) {
-      const taskIds = waitingBatchTaskIds(state17.queue);
-      const selected = isBatchScopeSelected(state17.batchSelectedTaskIds, taskIds);
-      const key2 = selected ? "batch.deselectWaiting" : "batch.selectWaiting";
-      const label = els23.batchSelectWaitingButton.querySelector("[data-batch-selection-label]") || els23.batchSelectWaitingButton;
-      label.textContent = formatTranslation(key2);
-      label.setAttribute("data-i18n", key2);
-      els23.batchSelectWaitingButton.setAttribute("aria-pressed", String(selected));
-      els23.batchSelectWaitingButton.disabled = taskIds.length === 0;
-    }
-    [els23.batchArchiveButton, els23.batchDeleteButton].forEach((button) => {
-      if (button) button.disabled = count === 0;
-    });
-    if (els23.batchCancelSelectedButton) {
-      els23.batchCancelSelectedButton.disabled = selectedActiveCount === 0;
-    }
-  }
-  function selectWaitingTasksForBatch() {
-    const taskIds = waitingBatchTaskIds(state17.queue);
-    if (!taskIds.length) return;
-    toggleBatchScopeSelection(taskIds);
-  }
-  function toggleBatchScopeSelection(taskIds) {
-    const nextIds = toggleBatchScopeIds(state17.batchSelectedTaskIds, taskIds);
-    const loadedIds = new Set((state17.tasks || []).map((task) => String(task.task_id)));
-    setBatchSelectionIncludesUnloaded(state17, nextIds.some((id) => !loadedIds.has(id)));
-    setBatchSelectionAnchorTaskId(state17, nextIds[nextIds.length - 1] || null);
-    applyBatchTaskSelection(nextIds, state17.batchSelectionAnchorTaskId);
-  }
-  function currentBatchGroupScope() {
-    const groupKey = String(state17.expandedTaskGroupKey || "");
-    const filters = taskFilterValues2();
-    const params = new URLSearchParams();
-    [
-      ["status", filters.status],
-      ["prompt_mode", filters.promptFidelity],
-      ["ratio", filters.ratio],
-      ["orientation", filters.orientation],
-      ["resolution", filters.resolution]
-    ].forEach(([key2, value]) => {
-      if (value) params.set(String(key2), String(value));
-    });
-    const query = String(state17.taskSearchQuery || "").trim();
-    const count = state17.taskSidebarGroupCounts?.[groupKey];
-    return {
-      groupKey,
-      params,
-      count,
-      valid: !query && ["today", "yesterday", "last7"].includes(groupKey),
-      key: JSON.stringify([groupKey, params.toString(), query, count])
-    };
-  }
-  function knownGroupScopeIds(scope) {
-    if (!scope.valid) return [];
-    if (groupSelectionSnapshot?.key === scope.key) return groupSelectionSnapshot.taskIds;
-    if (typeof scope.count !== "number" || Number(state17.taskSidebarGroupLoadedCounts?.[scope.groupKey] || 0) < scope.count) return [];
-    const methods2 = getLegacyBridge().methods;
-    const groups = methods2.taskHistoryGroups?.(methods2.filteredVisibleTasks?.() || [], "") || [];
-    const group = groups.find((item) => item.key === scope.groupKey);
-    return (group?.tasks || []).map((task) => String(task.task_id));
-  }
-  async function selectAllMatchingTasksInExpandedGroup() {
-    const scope = currentBatchGroupScope();
-    if (groupSelectionPending || !scope.valid || !state17.batchMode) return;
-    const knownIds = knownGroupScopeIds(scope);
-    if (isBatchScopeSelected(state17.batchSelectedTaskIds, knownIds)) {
-      toggleBatchScopeSelection(knownIds);
-      return;
-    }
-    const requestSeq = ++groupSelectionRequestSeq;
-    const selectedBefore = JSON.stringify(state17.batchSelectedTaskIds);
-    const current = () => requestSeq === groupSelectionRequestSeq && state17.batchMode && currentBatchGroupScope().key === scope.key && JSON.stringify(state17.batchSelectedTaskIds) === selectedBefore;
-    groupSelectionPending = true;
-    renderBatchToolbar2();
-    try {
-      const response = await fetch(
-        `/api/tasks/sidebar/groups/${encodeURIComponent(scope.groupKey)}/selection?${scope.params.toString()}`
-      );
-      const data = await response.json().catch(() => ({}));
-      if (!current()) return;
-      if (!response.ok) throw new Error(data.detail || formatTranslation("batch.selectFailed"));
-      const taskIds = Array.isArray(data.task_ids) ? data.task_ids.map(String).filter(Boolean) : [];
-      groupSelectionSnapshot = { key: scope.key, taskIds };
-      toggleBatchScopeSelection(taskIds);
-    } catch (error) {
-      if (current()) setStatus14(errorMessage3(error, formatTranslation("batch.selectFailed")), "error");
-    } finally {
-      if (requestSeq === groupSelectionRequestSeq) {
-        groupSelectionPending = false;
-        renderBatchToolbar2();
-      }
-    }
-  }
-  function selectActiveTasksForBatchCancel() {
-    if (activeTaskIds().length < 2) return;
-    setBatchSelectedTaskIds(state17, activeTaskIds());
-    setBatchSelectionAnchorTaskId(state17, state17.batchSelectedTaskIds[0] || null);
-    setBatchSelectionIncludesUnloaded(state17, false);
-    setBatchMode(state17, true);
-    renderTasks6({ preserveScroll: true });
-    renderBatchToolbar2();
-    els23.batchCancelSelectedButton?.focus({ preventScroll: true });
-  }
-  function openBatchCancelConfirm() {
-    const runningIds = new Set((state17.queue.running || []).map((task) => String(task?.task_id || "")));
-    const waitingIds = new Set((state17.queue.waiting || []).map((task) => String(task?.task_id || "")));
-    const selectedActiveIds = state17.batchSelectedTaskIds.filter(
-      (taskId) => runningIds.has(String(taskId)) || waitingIds.has(String(taskId))
-    );
-    const runningCount = selectedActiveIds.filter((taskId) => runningIds.has(String(taskId))).length;
-    const waitingCount = selectedActiveIds.filter((taskId) => waitingIds.has(String(taskId))).length;
-    if (!selectedActiveIds.length) {
-      setStatus14(formatTranslation("batch.noActiveSelected"), "error");
-      return;
-    }
-    openConfirmPopover5(els23.batchCancelSelectedButton, {
-      title: formatTranslation("batch.cancelTitle", { count: selectedActiveIds.length }),
-      message: formatTranslation("batch.cancelMessage"),
-      detail: formatTranslation("batch.cancelDetail", { running: runningCount, waiting: waitingCount }),
-      confirmText: formatTranslation("batch.cancelConfirm"),
-      onConfirm: async () => {
-        await cancelSelectedActiveTasks(selectedActiveIds);
-      }
-    });
-  }
-  async function cancelSelectedActiveTasks(taskIds) {
-    try {
-      const response = await fetch("/api/queue/cancel-batch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ task_ids: taskIds })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.detail || formatTranslation("batch.cancelFailed"));
-      resetBatchMode(state17);
-      await window.refreshQueue?.();
-      await legacyMethod23("refreshTasks");
-      renderPreview4();
-      const summary = data.summary || {};
-      const statusType = Number(summary.failed || 0) > 0 ? "error" : "ok";
-      setStatus14(formatTranslation("batch.cancelResult", {
-        cancelled: Number(summary.cancelled || 0),
-        requested: Number(summary.cancellation_requested || 0),
-        skipped: Number(summary.skipped || 0),
-        failed: Number(summary.failed || 0)
-      }), statusType);
-    } catch (error) {
-      renderTasks6({ preserveScroll: true });
-      setStatus14(errorMessage3(error, formatTranslation("batch.cancelFailed")), "error");
-    }
-  }
-  async function archiveSelectedTasks() {
-    const ids = state17.batchSelectedTaskIds.slice();
-    if (!ids.length) return;
-    const updatedTasks = [];
-    try {
-      for (const taskId of ids) {
-        const updatedTask = await setTaskArchiveState2(taskId, true);
-        updatedTasks.push(updatedTask);
-      }
-      updatedTasks.forEach(replaceTask2);
-      if (ids.includes(String(state17.selectedTaskId))) {
-        selectTask(state17, firstVisibleTaskId2());
-      }
-      resetBatchMode(state17);
-      renderTasks6();
-      renderArchiveButton3();
-      renderArchiveModal3();
-      renderPreview4();
-      setStatus14(formatTranslation("batch.archivedCount", { count: ids.length }), "ok");
-    } catch (error) {
-      updatedTasks.forEach(replaceTask2);
-      renderTasks6();
-      renderArchiveButton3();
-      renderArchiveModal3();
-      renderPreview4();
-      setStatus14(errorMessage3(error, formatTranslation("batch.archiveFailed")), "error");
-    }
-  }
-  function openBatchDeleteConfirm() {
-    const activeIds = new Set(activeTaskIds());
-    const localPendingIds = new Set(
-      state17.tasks.filter((task) => task?.local_pending).map((task) => String(task.task_id || ""))
-    );
-    const deletableTaskIds = state17.batchSelectedTaskIds.map(String).filter((taskId) => !activeIds.has(taskId) && !localPendingIds.has(taskId));
-    const skippedCount = state17.batchSelectedTaskIds.length - deletableTaskIds.length;
-    if (!deletableTaskIds.length) {
-      setStatus14(formatTranslation("batch.runningCannotDeleteSelected"), "error");
-      return;
-    }
-    openConfirmPopover5(els23.batchDeleteButton, {
-      title: formatTranslation("batch.deleteTitle", { count: deletableTaskIds.length }),
-      message: formatTranslation("batch.deleteMessage"),
-      detail: skippedCount ? formatTranslation("batch.deleteSkippedDetail", { count: skippedCount }) : "",
-      confirmText: formatTranslation("action.delete"),
-      onConfirm: async () => {
-        await deleteSelectedTasks(deletableTaskIds, skippedCount);
-      }
-    });
-  }
-  async function deleteSelectedTasks(deletableTaskIds, skippedCount = 0) {
-    const deletedTaskIds = [];
-    try {
-      const response = await fetch("/api/tasks/delete-batch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ task_ids: deletableTaskIds })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.detail || formatTranslation("batch.deleteFailed"));
-      deletedTaskIds.push(...Array.isArray(data.deleted) ? data.deleted.map(String) : []);
-      skippedCount += Array.isArray(data.skipped) ? data.skipped.length : 0;
-      removeTasksByIds(state17, deletedTaskIds);
-      if (deletedTaskIds.includes(String(state17.selectedTaskId || ""))) {
-        selectTask(state17, firstVisibleTaskId2());
-      }
-      resetBatchMode(state17);
-      await runTaskCardRemovalTransition(deletedTaskIds, renderTasks6);
-      await refreshTasksAfterDeletion2();
-      renderArchiveButton3();
-      renderArchiveModal3();
-      renderPreview4();
-      const skippedText = skippedCount ? formatTranslation("batch.deleteSkippedSuffix", { count: skippedCount }) : "";
-      setStatus14(formatTranslation("batch.deletedCount", { count: deletedTaskIds.length, skipped: skippedText }), "ok");
-    } catch (error) {
-      if (deletedTaskIds.length) {
-        await runTaskCardRemovalTransition(deletedTaskIds, renderTasks6);
-      } else {
-        renderTasks6();
-      }
-      renderArchiveButton3();
-      renderArchiveModal3();
-      renderPreview4();
-      setStatus14(errorMessage3(error, formatTranslation("batch.deleteFailed")), "error");
-    }
-  }
-  function handleTaskListPointerDown(event) {
-    if (!state17.batchMode || !els23.taskList || event.button !== 0) return;
-    if (event.target.closest("button, input, select, textarea, a")) return;
-    if (!event.target.closest(".task-card[data-task-id]") && event.target !== els23.taskList) return;
-    setBatchSelectionDrag(state17, {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      currentX: event.clientX,
-      currentY: event.clientY,
-      active: false,
-      originSelectedTaskIds: state17.batchSelectedTaskIds.slice(),
-      marquee: null
-    });
-    window.addEventListener("pointermove", handleTaskListPointerMove);
-    window.addEventListener("pointerup", handleTaskListPointerUp);
-    window.addEventListener("pointercancel", handleTaskListPointerUp);
-  }
-  function handleTaskListPointerMove(event) {
-    const drag = state17.batchSelectionDrag;
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    drag.currentX = event.clientX;
-    drag.currentY = event.clientY;
-    if (!drag.active) {
-      const distance = Math.hypot(drag.currentX - drag.startX, drag.currentY - drag.startY);
-      if (distance < 6) return;
-      drag.active = true;
-      suppressTaskClickAfterDrag(state17, true);
-      els23.taskList?.classList.add("batch-marquee-active");
-      drag.marquee = document.createElement("div");
-      drag.marquee.className = "batch-selection-marquee";
-      document.body.appendChild(drag.marquee);
-    }
-    event.preventDefault();
-    updateBatchMarqueeSelection();
-  }
-  function handleTaskListPointerUp(event) {
-    const drag = state17.batchSelectionDrag;
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    if (drag.active) {
-      event.preventDefault();
-      updateBatchMarqueeSelection();
-    }
-    finishBatchMarqueeSelection2();
-  }
-  function updateBatchMarqueeSelection() {
-    const drag = state17.batchSelectionDrag;
-    if (!drag?.active) return;
-    const selectionRect = normalizeSelectionRect(drag.startX, drag.startY, drag.currentX, drag.currentY);
-    if (drag.marquee) {
-      drag.marquee.style.left = `${selectionRect.left}px`;
-      drag.marquee.style.top = `${selectionRect.top}px`;
-      drag.marquee.style.width = `${selectionRect.width}px`;
-      drag.marquee.style.height = `${selectionRect.height}px`;
-    }
-    const nextSelectedIds = new Set(drag.originSelectedTaskIds.map(String));
-    els23.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
-      const cardRect = card.getBoundingClientRect();
-      if (rectsIntersect(selectionRect, cardRect)) {
-        nextSelectedIds.add(String(card.dataset.taskId));
-      }
-    });
-    applyBatchSelectionPreview([...nextSelectedIds]);
-  }
-  function applyBatchSelectionPreview(taskIds) {
-    const nextIds = taskIds.map(String).filter((id) => id && !isTaskArchived3(id));
-    const nextSet = new Set(nextIds);
-    const previous = state17.batchSelectedTaskIds.map(String).sort().join("|");
-    const next = nextIds.slice().sort().join("|");
-    if (previous === next) return;
-    setBatchSelectedTaskIds(state17, nextIds);
-    setBatchSelectionAnchorTaskId(state17, nextIds.length ? nextIds[nextIds.length - 1] : state17.batchSelectionAnchorTaskId || null);
-    els23.taskList.querySelectorAll(TASK_CARD_SELECTOR).forEach((card) => {
-      const selected = nextSet.has(String(card.dataset.taskId));
-      card.classList.toggle("batch-selected", selected);
-      const selectButton = card.querySelector("[data-batch-select-task-id]");
-      if (selectButton) selectButton.setAttribute("aria-checked", selected ? "true" : "false");
-    });
-    renderBatchToolbar2();
-  }
-  function normalizeSelectionRect(startX, startY, currentX, currentY) {
-    const left = Math.min(startX, currentX);
-    const top = Math.min(startY, currentY);
-    const right = Math.max(startX, currentX);
-    const bottom = Math.max(startY, currentY);
-    return {
-      left,
-      top,
-      right,
-      bottom,
-      width: right - left,
-      height: bottom - top
-    };
-  }
-  function rectsIntersect(selectionRect, cardRect) {
-    return selectionRect.left <= cardRect.right && selectionRect.right >= cardRect.left && selectionRect.top <= cardRect.bottom && selectionRect.bottom >= cardRect.top;
-  }
-  function finishBatchMarqueeSelection2() {
-    const drag = state17.batchSelectionDrag;
-    if (drag?.marquee) {
-      drag.marquee.remove();
-    }
-    setBatchSelectionDrag(state17, null);
-    els23.taskList?.classList.remove("batch-marquee-active");
-    window.removeEventListener("pointermove", handleTaskListPointerMove);
-    window.removeEventListener("pointerup", handleTaskListPointerUp);
-    window.removeEventListener("pointercancel", handleTaskListPointerUp);
-  }
-  function initTaskBatchControlsFeature() {
-    document.addEventListener(LOCALE_CHANGE_EVENT, renderBatchToolbar2);
-    Object.assign(getLegacyBridge().methods, {
-      toggleBatchMode,
-      toggleBatchTaskSelection,
-      removeBatchSelectedTaskId: removeBatchSelectedTaskId2,
-      visibleBatchTaskIds,
-      applyBatchTaskSelection,
-      selectBatchTaskRange,
-      handleBatchTaskShortcutSelection,
-      renderBatchToolbar: renderBatchToolbar2,
-      activeTaskIds,
-      selectActiveTasksForBatchCancel,
-      selectWaitingTasksForBatch,
-      selectAllMatchingTasksInExpandedGroup,
-      openBatchCancelConfirm,
-      cancelSelectedActiveTasks,
-      archiveSelectedTasks,
-      openBatchDeleteConfirm,
-      deleteSelectedTasks,
-      handleTaskListPointerDown,
-      handleTaskListPointerMove,
-      handleTaskListPointerUp,
-      updateBatchMarqueeSelection,
-      applyBatchSelectionPreview,
-      normalizeSelectionRect,
-      rectsIntersect,
-      finishBatchMarqueeSelection: finishBatchMarqueeSelection2
+      renderArchiveModal: renderArchiveModal3
     });
   }
 
@@ -43616,9 +44069,9 @@
     }
   }
   function ensureImageFilenameExtension(filename, type) {
-    const clean = String(filename || "").replace(/[\\/:*?"<>|]+/g, "-").trim() || "reference.png";
-    if (/\.(png|jpe?g|webp|gif)$/i.test(clean)) return clean;
-    return `${clean}.${imageExtensionFromType(type)}`;
+    const clean2 = String(filename || "").replace(/[\\/:*?"<>|]+/g, "-").trim() || "reference.png";
+    if (/\.(png|jpe?g|webp|gif)$/i.test(clean2)) return clean2;
+    return `${clean2}.${imageExtensionFromType(type)}`;
   }
   async function imageFileFromUrl(url, fallbackName) {
     const response = await fetch(url);
@@ -43653,7 +44106,7 @@
     revokeUploadPreviewUrls: revokeUploadPreviewUrls3,
     imageFileFromUrl,
     cleanupSessionSelections: cleanupSessionSelections2,
-    isTaskArchived: isTaskArchived2,
+    isTaskArchived: isTaskArchived3,
     migrateLegacyArchivedTasks: migrateLegacyArchivedTasks2,
     // Pure escaping helper: queue/task-derived render queue rows into DOM
     // surfaces that exist on this page, so the real implementation is required —
@@ -43679,6 +44132,7 @@
     addReferenceAssetInput: (item) => {
       addBatchRecentAsset(item);
     },
+    addImageFiles: addBatchImageFiles,
     markTaskViewed: () => {
     },
     //
@@ -43826,23 +44280,12 @@
   methods.selectTask = async (taskId) => {
     const id = String(taskId || "").trim();
     if (!id) return;
-    window.location.assign(`/history?anchor_task_id=${encodeURIComponent(id)}`);
+    const query = new URLSearchParams({ anchor_task_id: id });
+    const batchId = bridge28.state.tasks.find((task) => task.task_id === id)?.batch_id;
+    if (batchId) query.set("batch_id", String(batchId));
+    window.location.assign(`/history?${query}`);
   };
   initLightboxFeature();
-  {
-    const realApplyTasksSnapshot = methods.applyTasksSnapshot;
-    const realApplyTaskUpdate = methods.applyTaskUpdate;
-    methods.applyTasksSnapshot = async (tasks, options) => {
-      const result = await realApplyTasksSnapshot(tasks, options);
-      syncBatchResults();
-      return result;
-    };
-    methods.applyTaskUpdate = async (task) => {
-      const result = await realApplyTaskUpdate(task);
-      syncBatchResults();
-      return result;
-    };
-  }
   initI18nFeature();
   initThemedSelectFeature();
   initShellUiFeature();
@@ -43874,6 +44317,7 @@
   initPromptSnippetsFeature();
   methods.bindShellUiEvents?.();
   methods.bindFormControlEvents?.();
+  methods.bindTaskListControlEvents?.();
   bindSharedTopNavSettingsEvents(bridge28.els, methods);
   methods.restoreThemePreference?.();
   methods.restoreApiSettings?.();

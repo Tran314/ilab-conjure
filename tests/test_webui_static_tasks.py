@@ -3088,7 +3088,6 @@ console.log(JSON.stringify({{
         self.assertIn("openBatchCancelConfirm", script)
         self.assertIn('fetch("/api/queue/cancel-batch"', script)
         self.assertIn("activeIds.length >= 2", script)
-        self.assertIn("setBatchSelectedTaskIds(state, activeTaskIds())", script)
         self.assertIn('if (taskWasCancelled(task)) return translate("queue.runningCancelled")', script)
         self.assertIn("if (taskWasCancelled(nextTask)) return;", script)
         self.assertIn('error === USER_CANCELLATION_ERROR', script)
