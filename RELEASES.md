@@ -1,8 +1,20 @@
 # 下载 / Releases
 
-当前正式版本：[v0.9.10](https://github.com/Tran314/ilab-conjure/releases/tag/v0.9.10)
+已发布的正式包、SHA‑256 校验文件和更新清单见 [GitHub 最新正式版](https://github.com/Tran314/ilab-conjure/releases/latest)。
 
 ## 版本说明
+
+`v0.9.11` 汇总了 `v0.9.9` 之后的便携迁移与 WebUI 修复。
+
+- **从旧 Windows 便携包恢复数据。** 更新原目录时，启动器会检查相邻的 `data/`。解压到新目录时，可在首次启动提示中选择旧包或其 `data/`。设置、图库、任务历史和输出随数据复制，原目录和目标已有用户数据保留。
+- **批量任务预览随结果更新。** 可在运行中、刷新后或重新打开预览时查看已生成的图片。重试会沿用原批次保存的参考图，并在历史中保留原结果。预览可取消当前批次，历史会单独统计取消的任务。
+- **图库和批量操作更适合键盘和读屏。** 打开图库时仍可编辑提示词，操作保留键盘焦点，并播报选择状态、提交确认和批次进度。
+
+升级前，先等待任务完成并退出旧实例。Windows 旧便携包用户请保留原目录，直到在新版核对设置、图库、任务历史和旧输出。也可通过 `"Start WebUI Portable.bat" "D:\Apps\ilab-conjure-old"` 选择旧包。目标已经有用户数据时，按 Windows 便携包内 `README-portable.md` 的升级说明使用独立目录查看旧数据。首次从上游发行版切换到本 fork，请手动下载完整包。
+
+## 历史版本说明
+
+### v0.9.10 标签对应改动
 
 当前版本：`v0.9.10`。从上游回移三项独立修复，适用于现有 Windows 和 macOS 用户。
 
@@ -69,11 +81,8 @@
 
 ## 推荐下载
 
-| 平台 | 推荐给 | 下载 | SHA256 |
-| --- | --- | --- | --- |
-| macOS Apple Silicon | 新用户，M1/M2/M3/M4 | [iLab-GPT-CONJURE-macos-arm64-0.9.10.dmg](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/iLab-GPT-CONJURE-macos-arm64-0.9.10.dmg) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/iLab-GPT-CONJURE-macos-arm64-0.9.10.dmg.sha256.txt) |
-| macOS Intel | 新用户，Intel x64 | [iLab-GPT-CONJURE-macos-x64-0.9.10.dmg](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/iLab-GPT-CONJURE-macos-x64-0.9.10.dmg) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/iLab-GPT-CONJURE-macos-x64-0.9.10.dmg.sha256.txt) |
-| Windows x64 | 新用户，Windows 10/11 x64 | [iLab-GPT-CONJURE-windows-x64_0.9.10.zip](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/iLab-GPT-CONJURE-windows-x64_0.9.10.zip) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/iLab-GPT-CONJURE-windows-x64_0.9.10.zip.sha256.txt) |
+- macOS Apple Silicon 和 Intel 分别下载 `macos-arm64` 和 `macos-x64` DMG。
+- Windows 10/11 x64 下载标准 ZIP，解压后运行 `iLab GPT CONJURE.exe`。
 
 标准包数据目录：
 
@@ -84,15 +93,8 @@
 
 ## 免安装一键包
 
-| 平台 | 适用设备 | 下载 | SHA256 |
-| --- | --- | --- | --- |
-| Windows x64 | Windows 10/11 x64 | [ilab-gpt-conjure_windows_portable_x64_0.9.10.zip](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/ilab-gpt-conjure_windows_portable_x64_0.9.10.zip) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/ilab-gpt-conjure_windows_portable_x64_0.9.10.zip.sha256.txt) |
-| macOS Apple Silicon | M1/M2/M3/M4 | [ilab-gpt-conjure_macos_portable_arm64_0.9.10.zip](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/ilab-gpt-conjure_macos_portable_arm64_0.9.10.zip) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/ilab-gpt-conjure_macos_portable_arm64_0.9.10.zip.sha256.txt) |
-| macOS Intel | Intel x64 | [ilab-gpt-conjure_macos_portable_x64_0.9.10.zip](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/ilab-gpt-conjure_macos_portable_x64_0.9.10.zip) | [sha256](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/ilab-gpt-conjure_macos_portable_x64_0.9.10.zip.sha256.txt) |
-
-portable 自动更新 manifest：
-
-- [latest.json](https://github.com/Tran314/ilab-conjure/releases/download/v0.9.10/latest.json)
+- Windows 10/11 x64 下载 `windows_portable_x64` ZIP。
+- macOS Apple Silicon 和 Intel 分别下载 `macos_portable_arm64` 和 `macos_portable_x64` ZIP。
 
 使用方式：
 
@@ -107,12 +109,12 @@ portable 自动更新 manifest：
 菜单选择检查更新，并在发现新版本后确认 `安装更新`；也可以退出启动器后手动运行
 Windows 的 `Update WebUI Portable.bat` 或 macOS 的 `Update WebUI Portable.command`。
 更新脚本会读取带签名的 `latest.json`
-manifest，先用启动器内置公钥校验 Ed25519 签名，再下载当前平台对应的最新
-GitHub Release 资产，执行前显示所选资产和 manifest SHA256，校验下载 zip 的
-SHA256，只替换一键包目录内由程序管理的文件，保留本地 `data/`，并把被替换文件备份到 `.backup/`。
+manifest，先用启动器内置公钥校验 Ed25519 签名，再从最新正式版下载本平台的资产。
+更新前会显示所选资产和 manifest SHA‑256，校验 ZIP 的 SHA‑256，保留用户数据，
+并把被替换的程序文件备份到 `.backup/`。
 
-macOS 标准 DMG 和 portable zip 都暂未使用 Apple Developer ID 签名，也未 notarize。如果 macOS
-拦截启动，可以右键或 Control-click App，选择 Open，并在系统安全提示中再次确认。
+macOS 标准 DMG 和 portable ZIP 使用 ad-hoc 签名，尚未采用 Developer ID 签名或 notarization。
+如果 macOS 拦截启动，可以右键或 Control-click App，选择 Open，并在系统安全提示中再次确认。
 portable zip 也可以对解压目录执行：
 
 ```bash
@@ -121,5 +123,5 @@ xattr -dr com.apple.quarantine /path/to/ilab-gpt-conjure_macos_portable_arm64
 xattr -dr com.apple.quarantine /path/to/ilab-gpt-conjure_macos_portable_x64
 ```
 
-一键包内的 `data/` 目录会保存本地设置、公用图库、输入图、输出图、任务数据库和日志。
+便携包会保存本地设置、公用图库、输入图、输出图、任务数据库和日志。macOS 使用包内 `data/`，Windows 使用 `%APPDATA%\iLab GPT CONJURE`。
 不要把这些本地数据、API key 或 OAuth 文件提交到 Git。

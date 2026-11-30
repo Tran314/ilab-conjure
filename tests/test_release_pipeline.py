@@ -125,6 +125,7 @@ class ReleasePipelineTests(unittest.TestCase):
         self.assertIn('--draft', create)
         self.assertIn('--verify-tag', create)
         publication = next(i for i, c in enumerate(calls) if '--draft=false' in c)
+        self.assertIn('--latest', calls[publication])
         check = next(i for i, c in enumerate(calls) if c[0] == 'api' and '/assets?' in c[1])
         self.assertGreater(publication, check)
         self.assertFalse(any(c[:2] == ('release', 'create') for c in self.scenario(existing=True)))

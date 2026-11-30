@@ -164,17 +164,9 @@ require a secure context may be unavailable.
 
 ## App packages
 
-The current version is `v0.9.10`. Published packages are listed in
-[Downloads / Releases](RELEASES.md) and the
-[latest official GitHub release](https://github.com/Tran314/ilab-conjure/releases/latest).
+Download standard packages and checksums from the latest official GitHub release. See the release notes for upgrade instructions. [GitHub Releases](https://github.com/Tran314/ilab-conjure/releases/latest) · [Release notes](RELEASES.md)
 
-New users should choose the standard packages:
-
-1. macOS: download `iLab-GPT-CONJURE-macos-arm64-0.9.10.dmg`
-   for Apple Silicon or `iLab-GPT-CONJURE-macos-x64-0.9.10.dmg`
-   for Intel, then drag `iLab GPT CONJURE.app` to Applications.
-2. Windows: download `iLab-GPT-CONJURE-windows-x64_0.9.10.zip`,
-   extract it into a normal user directory, and run `iLab GPT CONJURE.exe`.
+On macOS, download the DMG for Apple Silicon or Intel and drag `iLab GPT CONJURE.app` to Applications. On Windows, extract the standard x64 ZIP to a normal user directory and run `iLab GPT CONJURE.exe`.
 
 Standard packages store user data in `~/Library/Application Support/iLab GPT
 CONJURE` on macOS and `%APPDATA%\iLab GPT CONJURE` on Windows. On first launch,
@@ -202,10 +194,7 @@ a ComfyUI-style unzip-and-run experience:
    available for terminal-based troubleshooting.
 4. Open `http://127.0.0.1:8787/` if the browser does not open automatically.
 
-The portable package contains bundled CPython, installed WebUI dependencies,
-prebuilt static WebUI assets, frontend package metadata/build config for source
-rebuilds, the app source, license files, and a local `data/` directory for
-settings, gallery files, inputs, outputs, task databases, and logs.
+Portable packages include CPython, WebUI dependencies, prebuilt static assets, application runtime source, and licenses. macOS stores user data in the package's `data/` directory. Windows defaults to `%APPDATA%\iLab GPT CONJURE` and can import data from older portable packages. [Windows portable upgrade instructions](packaging/windows/README-portable.md#upgrading)
 
 Portable startup launchers do not run `npm install` or rebuild frontend assets.
 Node.js is only needed if you intentionally edit TypeScript or CSS and rebuild
@@ -218,15 +207,14 @@ and confirm Install Update, or quit the launcher and run
 macOS manually.
 The updater reads the published signed `latest.json` manifest, verifies its
 Ed25519 signature with the launcher public key, downloads the latest matching
-GitHub Release asset, prints the selected asset and manifest SHA256 before
-making changes, verifies the downloaded zip against that SHA256, preserves
-`data/`, only replaces package-managed files inside the portable folder, and
-saves replaced files under `.backup/`.
+GitHub Release asset, displays the selected asset and manifest SHA‑256, and
+verifies the downloaded ZIP against that SHA‑256. It preserves user data and
+saves replaced application files under `.backup/`.
 
 Choose `macos_portable_arm64` for Apple Silicon Macs and
 `macos_portable_x64` for Intel Macs.
 
-The standard macOS DMG and macOS portable zips are unsigned and not notarized.
+The macOS DMG and portable ZIP use ad-hoc signing without Developer ID or notarization.
 If macOS blocks the app after download, right-click or Control-click the
 app, choose Open, then confirm Open again in the macOS security prompt. For
 portable zips, you can also remove quarantine from the extracted folder:

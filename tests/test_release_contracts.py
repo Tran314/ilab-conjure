@@ -237,7 +237,7 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIsNotNone(job, "CI must verify the runtime dependency lock on Windows")
         body = job.group("body") if job else ""
         self.assertIn("runs-on: windows-latest", body)
-        self.assertIn('python-version: ["3.11", "3.13"]', body)
+        self.assertIn('python-version: ["3.14.10", "3.15.2"]', body)
         self.assertIn('python-version: ${{ matrix.python-version }}', body)
         self.assertIn('tests.test_windows_backup_files', body)
         self.assertIn('tests.test_backup_restore_regressions', body)

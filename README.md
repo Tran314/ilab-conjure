@@ -162,16 +162,9 @@ http://127.0.0.1:8787/
 
 ## 应用包下载
 
-当前版本为 `v0.9.10`。正式安装包见
-[下载 / Releases](RELEASES.md) 或 [GitHub 最新正式版](https://github.com/Tran314/ilab-conjure/releases/latest)。
+正式安装包和校验文件见 [GitHub 最新正式版](https://github.com/Tran314/ilab-conjure/releases/latest)。升级说明见 [下载 / Releases](RELEASES.md)。
 
-新用户建议优先下载标准包：
-
-1. macOS：Apple Silicon 下载 `iLab-GPT-CONJURE-macos-arm64-0.9.10.dmg`，
-   Intel 下载 `iLab-GPT-CONJURE-macos-x64-0.9.10.dmg`，然后把
-   `iLab GPT CONJURE.app` 拖到 Applications。
-2. Windows：下载 `iLab-GPT-CONJURE-windows-x64_0.9.10.zip`，
-   解压到普通用户目录，双击 `iLab GPT CONJURE.exe`。
+新用户建议优先下载标准包。macOS 下载对应 Apple Silicon 或 Intel 的 DMG，将 `iLab GPT CONJURE.app` 拖到 Applications。Windows 下载 x64 标准 ZIP，解压到普通用户目录后运行 `iLab GPT CONJURE.exe`。
 
 标准包的用户数据会写入 macOS 的
 `~/Library/Application Support/iLab GPT CONJURE` 或 Windows 的
@@ -192,9 +185,7 @@ portable 包继续提供给老用户、调试用户，以及希望像 ComfyUI �
    `Start WebUI Portable.command` 仍保留，用于终端调试。
 4. 如果浏览器没有自动打开，手动访问 `http://127.0.0.1:8787/`。
 
-一键包内包含打包好的 CPython、已安装的 WebUI 依赖、预构建的 WebUI 静态资源、
-用于源码复构的前端 package 元数据和构建配置、应用源码、许可证文件，以及本地
-`data/` 目录。设置、公用图库、输入图、输出图、任务数据库和日志都会写入 `data/`。
+一键包包含 CPython、WebUI 依赖、预构建的静态资源、运行所需的应用源码和许可证。macOS 将用户数据保存在包内 `data/`。Windows 默认使用 `%APPDATA%\iLab GPT CONJURE`，可以从旧便携包导入。参见 [Windows 便携升级说明](packaging/windows/README-portable.md#upgrading)。
 
 一键包启动脚本不会运行 `npm install`，也不会重建前端资源。只有你主动修改
 TypeScript 或 CSS 并从源码重新生成 `codex_image/webui/static/app.js` 时，才需要
@@ -204,15 +195,14 @@ TypeScript 或 CSS 并从源码重新生成 `codex_image/webui/static/app.js` �
 菜单选择检查更新，并在发现新版本后确认 `安装更新`；也可以退出启动器后手动运行
 Windows 的 `Update WebUI Portable.bat` 或 macOS 的 `Update WebUI Portable.command`。
 更新脚本会读取带签名的 `latest.json`
-manifest，先用启动器内置公钥校验 Ed25519 签名，再下载当前平台对应的最新
-GitHub Release 资产，执行前显示所选资产和 manifest SHA256，校验下载 zip 的
-SHA256，只替换一键包目录内由程序管理的文件，保留本地 `data/`，并把被替换文件备份到 `.backup/`。
+manifest 并用启动器内置公钥校验 Ed25519 签名。更新前会显示所选资产和 manifest SHA‑256，
+校验下载 ZIP 的 SHA‑256，保留用户数据，并把被替换的程序文件备份到 `.backup/`。
 
 Apple Silicon Mac 下载 `macos_portable_arm64`，Intel Mac 下载
 `macos_portable_x64`。
 
-标准 macOS DMG 和 portable zip 都暂未签名、未 notarize。如果 macOS
-拦截下载后的 App，可以右键或 Control-click App，选择 Open，并在系统安全提示里
+标准 macOS DMG 和 portable ZIP 使用 ad-hoc 签名，尚未采用 Developer ID 签名或 notarization。
+如果 macOS 拦截下载后的 App，可以右键或 Control-click App，选择 Open，并在系统安全提示里
 再次确认 Open。portable zip 还可以对解压目录执行：
 
 ```bash

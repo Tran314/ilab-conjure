@@ -15,7 +15,7 @@ def extract_notes(text: str, version: str) -> str:
     # Preserve Markdown headings; do not depend on the old “本版详情” sentinel.
     if '## 版本说明' in text:
         text = text.split('## 版本说明', 1)[1]
-    text = re.split(r'^## (?:推荐下载|免安装一键包|应用包下载)\s*$', text, maxsplit=1, flags=re.M)[0].strip()
+    text = re.split(r'^## (?:历史版本说明|推荐下载|免安装一键包|应用包下载)\s*$', text, maxsplit=1, flags=re.M)[0].strip()
     if not re.search(rf'(?<![\w.])v{re.escape(version)}(?![\w.])', text):
         raise ValueError('Release notes must name the exact release version')
     if '草稿' in text or '尚未发布' in text:
@@ -88,7 +88,7 @@ def publish(*, repo: str, tag: str, commit: str, files: list[Path], notes: Path)
             raise ValueError(f"Draft asset verification failed: {path.name}")
     # Publish is the final write. Failure at any earlier step leaves a draft.
     verify_tag(repo, tag, commit)
-    gh('release', 'edit', tag, '--repo', repo, '--draft=false')
+    gh('release', 'edit', tag, '--repo', repo, '--draft=false', '--latest')
     final = json.loads(gh('api', release_path))
     if final['draft'] or final.get('prerelease') or final['tag_name'] != tag:
         raise ValueError('Release publication was not confirmed')
