@@ -104,6 +104,7 @@ export const EN_DICTIONARY: TranslationDictionary = {
     "ux.recovery.quota": "Check the task provider’s quota or account balance.",
     "ux.recovery.input": "Check the prompt, reference files and generation settings for unsupported inputs.",
     "ux.recovery.temporary": "Generation did not complete. Successful images are retained; retry failed images when available.",
+    "ux.recovery.gateway_timeout": "The gateway timed out (HTTP 524). Check the provider’s task or billing history before retrying.",
     "ux.checkProvider": "Check provider settings",
     "ux.acceptDetail": "Keep successful images and finish the task without filling the failed slots.",
     "ux.editInputs": "Edit inputs and settings",

@@ -104,6 +104,7 @@ export const VI_DICTIONARY: TranslationDictionary = {
     "ux.recovery.quota": "Kiểm tra hạn mức hoặc số dư tài khoản của nhà cung cấp.",
     "ux.recovery.input": "Kiểm tra lời nhắc, tệp tham chiếu và thông số tạo ảnh.",
     "ux.recovery.temporary": "Tạo ảnh chưa hoàn tất. Ảnh thành công được giữ lại; có thể thử lại ảnh thất bại.",
+    "ux.recovery.gateway_timeout": "Cổng kết nối đã hết thời gian chờ (HTTP 524). Hãy kiểm tra lịch sử tác vụ hoặc thanh toán của nhà cung cấp trước khi thử lại.",
     "ux.checkProvider": "Kiểm tra nhà cung cấp",
     "ux.acceptDetail": "Giữ ảnh thành công và kết thúc tác vụ mà không tạo lại ảnh thất bại.",
     "ux.editInputs": "Sửa đầu vào và thiết lập",

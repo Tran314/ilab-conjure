@@ -1449,6 +1449,7 @@ export const ZH_TW_DICTIONARY: TranslationDictionary = {
     "ux.recovery.input": "不支援此請求輸入。請檢查提示詞、參考檔案和生成參數。",
     "ux.recovery.quota": "額度或帳戶餘額不足。請檢查任務供應商的帳戶限制。",
     "ux.recovery.temporary": "生成未完成。已成功的圖片會保留；可重試失敗的圖片。",
+    "ux.recovery.gateway_timeout": "閘道回應逾時（HTTP 524）。重試前請核對供應商的任務或扣款記錄。",
     "ux.referenceAdded": "已加入本次參考輸入",
     "ux.referenceFailed": "未能加入參考圖，請重試。",
     "ux.restoreDraft": "還原輸入",

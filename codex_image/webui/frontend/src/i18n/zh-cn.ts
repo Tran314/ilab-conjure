@@ -104,6 +104,7 @@ export const ZH_CN_DICTIONARY: TranslationDictionary = {
     "ux.recovery.quota": "额度或账户余额不足。请检查任务供应商的账户限制。",
     "ux.recovery.input": "请求输入不受支持。请检查提示词、参考文件和生成参数。",
     "ux.recovery.temporary": "生成未完成。已成功的图片会保留；可重试失败图片。",
+    "ux.recovery.gateway_timeout": "网关响应超时（HTTP 524）。重试前请核对供应商的任务或扣费记录。",
     "ux.checkProvider": "检查供应商设置",
     "ux.acceptDetail": "保留已成功图片并结束任务，不再补齐失败图片。",
     "ux.editInputs": "修改输入与参数",

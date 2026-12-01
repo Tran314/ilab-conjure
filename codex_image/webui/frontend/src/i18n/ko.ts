@@ -1438,6 +1438,7 @@ export const KO_DICTIONARY: TranslationDictionary = {
     "ux.recovery.input": "프롬프트, 참조 파일, 생성 설정에 지원하지 않는 입력이 있는지 확인하세요.",
     "ux.recovery.quota": "작업 공급자의 사용 한도나 계정 잔액을 확인하세요.",
     "ux.recovery.temporary": "생성이 완료되지 않았습니다. 성공한 이미지는 유지됩니다. 가능하면 실패한 이미지를 다시 시도하세요.",
+    "ux.recovery.gateway_timeout": "게이트웨이 응답 시간이 초과되었습니다(HTTP 524). 다시 시도하기 전에 공급자의 작업 또는 결제 내역을 확인하세요.",
     "ux.referenceAdded": "이 작업의 참조에 추가했습니다",
     "ux.referenceFailed": "참조를 추가하지 못했습니다. 다시 시도하세요.",
     "ux.restoreDraft": "입력 복원",

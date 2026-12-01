@@ -25,6 +25,7 @@ _MESSAGES = {
     "upstream_error": "The provider request failed.",
     "asset_download_failed": "A generated asset could not be downloaded.",
     "request_timeout": "The provider request timed out.",
+    "upstream_gateway_timeout": "The upstream gateway timed out (HTTP 524).",
     "provider_credentials_missing": "The saved provider credentials are no longer available.",
     "provider_credentials_origin_changed": (
         "The provider address changed after this task was queued. Review the provider settings "
@@ -121,7 +122,9 @@ def provider_error_from_exception(
 ) -> GenerationProviderError:
     text = str(exc).lower()
     http_status = _explicit_http_status(exc, text)
-    if isinstance(exc, TimeoutError) or "timed out" in text or "timeout" in text:
+    if http_status == 524:
+        code, status = "upstream_gateway_timeout", 524
+    elif isinstance(exc, TimeoutError) or "timed out" in text or "timeout" in text:
         code, status = "request_timeout", 504
     elif http_status is not None:
         if http_status in {401, 403}:

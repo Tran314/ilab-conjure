@@ -1438,6 +1438,7 @@ export const FR_DICTIONARY: TranslationDictionary = {
     "ux.recovery.input": "Vérifiez les entrées non prises en charge dans le prompt, les fichiers de référence et les paramètres.",
     "ux.recovery.quota": "Vérifiez le quota ou le solde du fournisseur de la tâche.",
     "ux.recovery.temporary": "Génération incomplète. Les images réussies sont conservées ; relancez celles en échec si possible.",
+    "ux.recovery.gateway_timeout": "La passerelle a dépassé le délai d’attente (HTTP 524). Consultez l’historique des tâches ou de facturation du fournisseur avant de réessayer.",
     "ux.referenceAdded": "Ajouté aux références de cette tâche",
     "ux.referenceFailed": "Impossible d’ajouter la référence. Réessayez.",
     "ux.restoreDraft": "Restaurer les entrées",

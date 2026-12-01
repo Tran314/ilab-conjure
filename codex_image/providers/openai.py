@@ -91,6 +91,7 @@ class OpenAIImagesAdapter:
         request = plan.protocol_request
         payload = dict(request.json_body or {})
         path = request.path or str(payload.get("endpoint") or "/images/generations")
+        url = f"{client.base_url}{path}"
         if request.files or request.form_fields:
             body, content_type = build_multipart_body(request.form_fields, request.files)
         elif path == "/images/edits" or request.content_type.startswith("multipart/form-data"):
@@ -103,13 +104,13 @@ class OpenAIImagesAdapter:
         try:
             response = client.transport.request(
                 method=request.method,
-                url=f"{client.base_url}{path}",
+                url=url,
                 headers=client._build_headers(content_type=content_type),
                 body=body,
             )
-            if canonical_error_contract and not 200 <= response.status < 300:
+            if canonical_error_contract and response.status != 524 and not 200 <= response.status < 300:
                 raise _canonical_openai_images_http_error(plan, response.status)
-            openai_images_transport.raise_for_openai_images_response(response)
+            openai_images_transport.raise_for_openai_images_response(response, url=url)
             results = client.parse_response_json_items(
                 response.body,
                 request_payload=payload,
@@ -124,6 +125,8 @@ class OpenAIImagesAdapter:
             ) from exc
         except Exception as exc:
             if not canonical_error_contract or isinstance(exc, GenerationProviderError):
+                raise
+            if isinstance(exc, openai_images_transport.OpenAIImagesRequestError) and exc.status == 524:
                 raise
             raise provider_error_from_exception(
                 exc,

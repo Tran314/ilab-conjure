@@ -6,9 +6,11 @@ import re
 import time
 import uuid
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from io import BytesIO
 from os import PathLike
 from typing import Any
+from urllib.parse import urlsplit
 
 from .client_types import (
     DEFAULT_IMAGE_MODEL,
@@ -44,17 +46,41 @@ def build_openai_images_headers(api_key: str, *, content_type: str) -> dict[str,
 
 
 class OpenAIImagesRequestError(RuntimeError):
-    def __init__(self, response: HTTPResponse) -> None:
+    def __init__(self, response: HTTPResponse, *, url: str) -> None:
         self.status = response.status
-        super().__init__(
-            "OpenAI-compatible images request failed: "
-            f"HTTP {response.status}: {response.body.decode('utf-8', errors='replace')}"
-        )
+        if self.status == 524:
+            message = _gateway_timeout_message(response, url)
+        else:
+            message = (
+                "OpenAI-compatible images request failed: "
+                f"HTTP {self.status}: {response.body.decode('utf-8', errors='replace')}"
+            )
+        super().__init__(message)
 
 
-def raise_for_openai_images_response(response: HTTPResponse) -> None:
+def _gateway_timeout_message(response: HTTPResponse, url: str) -> str:
+    # Keep only correlation fields from the gateway. A 524 body and its retry
+    # hints do not describe the outcome of the generation POST.
+    try:
+        payload = json.loads(response.body)
+    except (ValueError, RecursionError):
+        payload = None
+    fields = payload if isinstance(payload, dict) else {}
+    timestamp = fields.get("timestamp")
+    if not isinstance(timestamp, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", timestamp):
+        timestamp = datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
+    header_ray = next((value for name, value in response.headers.items() if name.lower() == "cf-ray"), None)
+    ray = next((value for value in (header_ray, fields.get("ray_id"))
+                if isinstance(value, str) and re.fullmatch(r"[0-9a-fA-F]{16}(?:-[A-Za-z]{3})?", value)), None)
+    context = f"host={urlsplit(url).hostname or ''}, utc={timestamp}"
+    if ray is not None:
+        context += f", ray_id={ray}"
+    return f"Upstream gateway timed out (HTTP 524) [{context}]"
+
+
+def raise_for_openai_images_response(response: HTTPResponse, *, url: str) -> None:
     if response.status < 200 or response.status >= 300:
-        raise OpenAIImagesRequestError(response)
+        raise OpenAIImagesRequestError(response, url=url)
 
 
 def build_openai_images_payload(
@@ -350,7 +376,7 @@ class OpenAIImagesImageClient:
             headers=headers,
             body=body,
         )
-        raise_for_openai_images_response(response)
+        raise_for_openai_images_response(response, url=url)
         return self.parse_response_json_items(response.body, request_payload=payload, url_fetcher=lambda url: self._fetch_image_url(url, allow_svg=payload.get("output_format") == "svg"))
 
     def _build_headers(self, *, content_type: str) -> dict[str, str]:

@@ -1438,6 +1438,7 @@ export const IT_DICTIONARY: TranslationDictionary = {
     "ux.recovery.input": "Controlla che prompt, file di riferimento e impostazioni non contengano input non supportati.",
     "ux.recovery.quota": "Controlla la quota o il saldo del fornitore dell'attività.",
     "ux.recovery.temporary": "Generazione incompleta. Le immagini riuscite sono conservate; riprova quelle non riuscite quando possibile.",
+    "ux.recovery.gateway_timeout": "Il gateway non ha risposto in tempo (HTTP 524). Controlla la cronologia delle attività o della fatturazione del fornitore prima di riprovare.",
     "ux.referenceAdded": "Aggiunto ai riferimenti dell'attività",
     "ux.referenceFailed": "Impossibile aggiungere il riferimento. Riprova.",
     "ux.restoreDraft": "Ripristina input",
