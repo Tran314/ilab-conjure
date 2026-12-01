@@ -8,7 +8,7 @@ import threading
 import time
 import tempfile
 import unittest
-from contextlib import contextmanager
+from contextlib import chdir, contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
@@ -191,6 +191,103 @@ class WebUICancellableTransportTests(unittest.TestCase):
                                 self.assertEqual(target_calls, 3, "a cancelled waiting output sent a request")
                         finally:
                             release_responses.set()
+
+    def test_queue_does_not_replay_generation_after_404_or_disconnect(self) -> None:
+        from codex_image.webui.app import create_app
+        from codex_image.webui.network_egress import NetworkEgressSettings
+        from codex_image.webui.provider_settings import ApiSettings
+        from codex_image.webui.settings_store import AuthSettings
+
+        for mode in ("images", "responses"):
+            for scope in ("single", "batch"):
+                with self.subTest(mode=mode, scope=scope):
+                    posts: list[str] = []
+
+                    class Handler(BaseHTTPRequestHandler):
+                        protocol_version = "HTTP/1.1"
+
+                        def do_POST(self) -> None:
+                            self.rfile.read(int(self.headers["Content-Length"]))
+                            posts.append(self.path)
+                            if len(posts) == 1:
+                                self.send_response(404)
+                                self.send_header("Content-Length", "0")
+                                self.end_headers()
+                            else:
+                                self.close_connection = True
+
+                        def log_message(self, *_args: object) -> None:
+                            pass
+
+                    with _running_server(Handler) as server, tempfile.TemporaryDirectory() as tmp, chdir(tmp):
+                        root = Path(tmp)
+                        NetworkEgressSettings(root / "network.json").write({
+                            "mode": "direct", "image_request_retry_count": 2,
+                        })
+                        AuthSettings(root / "auth.json").write_source("api")
+                        ApiSettings(root / "api.json").write({
+                            "base_url": f"http://127.0.0.1:{server.server_port}/v1",
+                            "api_key": "fixture-key",
+                            "image_model": "gpt-image-2",
+                            "api_mode": mode,
+                            "images_concurrency": 1,
+                        })
+                        app = create_app(
+                            output_root=root / "tasks",
+                            auth_settings_path=root / "auth.json",
+                            api_settings_path=root / "api.json",
+                            network_egress_settings_path=root / "network.json",
+                            auth_checker=lambda: True,
+                            auto_start_queue=False,
+                            auto_retry=True,
+                        )
+                        with TestClient(app) as client:
+                            if scope == "single":
+                                submitted = client.post("/api/generate", data={"prompt": "synthetic"})
+                                self.assertEqual(submitted.status_code, 200, submitted.text)
+                                task_id = submitted.json()["task"]["task_id"]
+                                retry_path = f"/api/tasks/{task_id}/retry-failed"
+                                endpoint = "/v1/images/generations" if mode == "images" else "/v1/responses"
+                            else:
+                                inputs = []
+                                for color in ("red", "blue"):
+                                    png = BytesIO()
+                                    Image.new("RGB", (4, 4), color).save(png, format="PNG")
+                                    item = app.state.gallery_storage.create_item(
+                                        name=color, filename=f"{color}.png", category="product",
+                                        data=png.getvalue(), content_type="image/png",
+                                    )
+                                    inputs.append({"kind": "gallery", "id": item["id"]})
+                                submitted = client.post("/api/batch-generate", json={
+                                    "prompt": "synthetic", "reference_images": inputs[:1], "template_images": inputs[1:],
+                                })
+                                self.assertEqual(submitted.status_code, 200, submitted.text)
+                                batch = submitted.json()
+                                task_id = batch["tasks"][0]["task_id"]
+                                retry_path = f"/api/batch/{batch['batch_id']}/retry-failed"
+                                endpoint = "/v1/images/edits" if mode == "images" else "/v1/responses"
+
+                            task_path = f"/api/tasks/{task_id}"
+                            run_queue = app.state.queue_manager.run_available_once
+                            with self.assertRaisesRegex(RuntimeError, "HTTP 404"):
+                                asyncio.run(run_queue())
+                            asyncio.run(run_queue())
+                            task = client.get(task_path).json()["task"]
+                            self.assertEqual(task["status"], "failed")
+                            self.assertIn("HTTP 404", task["last_error"])
+                            self.assertEqual(posts, [endpoint])
+
+                            retried = client.post(retry_path)
+                            self.assertEqual(retried.status_code, 200, retried.text)
+                            with self.assertRaisesRegex(RuntimeError, "RemoteProtocolError"):
+                                asyncio.run(run_queue())
+                            asyncio.run(run_queue())
+                            task = client.get(task_path).json()["task"]
+                            self.assertEqual(task["status"], "failed")
+                            self.assertIn("route=direct, attempts=1, reason=RemoteProtocolError", task["last_error"])
+                            self.assertEqual(posts, [endpoint, endpoint])
+                            records = client.get(f"{task_path}/provider-responses").json()["records"]
+                            self.assertEqual([record["status"] for record in records], [404])
 
     def test_transient_retry_count_means_retries_after_the_first_attempt(self) -> None:
         from codex_image.webui.plan_executor import call_image_client as _call_image_client

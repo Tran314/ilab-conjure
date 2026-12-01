@@ -43,12 +43,18 @@ def build_openai_images_headers(api_key: str, *, content_type: str) -> dict[str,
     }
 
 
-def raise_for_openai_images_response(response: HTTPResponse) -> None:
-    if response.status < 200 or response.status >= 300:
-        raise RuntimeError(
+class OpenAIImagesRequestError(RuntimeError):
+    def __init__(self, response: HTTPResponse) -> None:
+        self.status = response.status
+        super().__init__(
             "OpenAI-compatible images request failed: "
             f"HTTP {response.status}: {response.body.decode('utf-8', errors='replace')}"
         )
+
+
+def raise_for_openai_images_response(response: HTTPResponse) -> None:
+    if response.status < 200 or response.status >= 300:
+        raise OpenAIImagesRequestError(response)
 
 
 def build_openai_images_payload(

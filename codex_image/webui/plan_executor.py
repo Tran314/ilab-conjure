@@ -37,6 +37,7 @@ from codex_image.client import (
     OpenAIImagesImageClient,
     OpenAIResponsesImageClient,
     ResponsesInputFile,
+    ResponsesRequestError,
 )
 from codex_image.generation.errors import (
     GenerationOutcomeUnknownError,
@@ -44,6 +45,7 @@ from codex_image.generation.errors import (
     sanitize_generation_error_text,
 )
 from codex_image.generation.partial_results import results_completed_before
+from codex_image.openai_images_client import OpenAIImagesRequestError
 from codex_image.httpx_transport import cancellable_http_request_scope
 from codex_image.http_connection import transport_failure
 from codex_image.prompt_guard import build_guarded_prompt, build_prompt_guard_instructions
@@ -156,6 +158,9 @@ def _is_ambiguous_image_error(exc: BaseException) -> bool:
     if transport_failure(exc) is not None or asset_load_failure(exc) is not None:
         # Connection retries belong to the individual HTTP request, including asset downloads.
         return False
+    # A relay can return 404 after accepting the generation POST.
+    if isinstance(exc, (OpenAIImagesRequestError, ResponsesRequestError)) and exc.status == 404:
+        return True
     message = "\n".join(str(item).lower() for item in chain)
     if re.search(r"\bhttp(?:\s+(?:error|status))?\s*[:=]?\s*5\d\d\b", message):
         return True
