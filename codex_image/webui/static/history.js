@@ -22947,11 +22947,14 @@
   var historyLightboxEl = null;
   var resetTouchGesture = () => {
   };
+  var lightboxSession = 0;
   var historyLightboxState = {
     urls: [],
     index: 0,
     taskId: "",
     onTaskNavigate: null,
+    onImageChange: null,
+    onClose: null,
     scale: 1,
     pointX: 0,
     pointY: 0,
@@ -23144,7 +23147,7 @@
   function nextHistoryLightboxFrame() {
     return new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
   }
-  async function settleHistoryLightboxSwap(layer) {
+  async function settleHistoryLightboxSwap(layer, session) {
     if (!historyLightboxEl) {
       layer?.remove();
       return;
@@ -23153,9 +23156,10 @@
     await nextHistoryLightboxFrame();
     await nextHistoryLightboxFrame();
     layer?.remove();
+    if (session !== lightboxSession) return;
     historyLightboxEl.classList.remove("is-shared-switching");
     await nextHistoryLightboxFrame();
-    historyLightboxEl.classList.remove("is-shared-settling");
+    if (session === lightboxSession) historyLightboxEl.classList.remove("is-shared-settling");
   }
   function isHistoryLightboxActive() {
     return Boolean(historyLightboxEl && !historyLightboxEl.hidden);
@@ -23221,24 +23225,37 @@
     const targetIndex = clampedHistoryLightboxIndex(index, historyLightboxState.urls.length);
     if (targetIndex === historyLightboxState.index) return;
     const direction = targetIndex > historyLightboxState.index ? "next" : "previous";
+    const session = lightboxSession;
     historyLightboxState.isTransitioning = true;
     try {
       const targetUrl = historyLightboxState.urls[targetIndex] || "";
       const preloadedImages = await preloadHistoryLightboxSlotImages(targetIndex);
       const targetImage = preloadedImages.get(targetUrl) || await preloadHistoryLightboxImage(targetUrl);
+      if (session !== lightboxSession) return;
+      const animationIndex = historyLightboxState.urls.indexOf(targetUrl);
+      if (animationIndex === -1) return;
       resetHistoryLightboxTransform();
-      const transitionLayer = await animateHistoryLightboxSwap(direction, targetImage, targetIndex);
-      historyLightboxState.index = targetIndex;
+      const transitionLayer = await animateHistoryLightboxSwap(direction, targetImage, animationIndex);
+      if (session !== lightboxSession) {
+        transitionLayer?.remove();
+        return;
+      }
+      const currentIndex = historyLightboxState.urls.indexOf(targetUrl);
+      if (currentIndex === -1) return;
+      historyLightboxState.index = currentIndex;
       bindHistoryLightboxSlots();
       resetHistoryLightboxTransform();
       updateHistoryLightboxControls();
-      await settleHistoryLightboxSwap(transitionLayer);
+      historyLightboxState.onImageChange?.(targetUrl);
+      await settleHistoryLightboxSwap(transitionLayer, session);
     } catch {
-      bindHistoryLightboxSlots();
+      if (session === lightboxSession) bindHistoryLightboxSlots();
     } finally {
-      historyLightboxEl.classList.remove("is-shared-switching", "is-shared-settling");
-      historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
-      historyLightboxState.isTransitioning = false;
+      if (session === lightboxSession) {
+        historyLightboxEl.classList.remove("is-shared-switching", "is-shared-settling");
+        historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
+        historyLightboxState.isTransitioning = false;
+      }
     }
   }
   function showPreviousHistoryLightboxImage() {
@@ -23410,10 +23427,15 @@
     if (!nextUrls.length) return;
     const wasActive = isHistoryLightboxActive();
     const lightbox = ensureHistoryLightbox();
+    lightboxSession++;
+    lightbox.classList.remove("is-shared-switching", "is-shared-settling");
+    lightbox.querySelector(".history-lightbox-transition-layer")?.remove();
     historyLightboxState.urls = nextUrls;
     historyLightboxState.index = clampedHistoryLightboxIndex(index, nextUrls.length);
     historyLightboxState.taskId = String(options.taskId || "");
     historyLightboxState.onTaskNavigate = options.onTaskNavigate || null;
+    historyLightboxState.onImageChange = options.onImageChange || null;
+    historyLightboxState.onClose = options.onClose || null;
     historyLightboxState.isTransitioning = false;
     showHistoryLightboxImage(historyLightboxState.index);
     lightbox.hidden = false;
@@ -23428,23 +23450,30 @@
   }
   function closeHistoryLightbox() {
     if (!historyLightboxEl || historyLightboxEl.hidden) return;
+    lightboxSession++;
+    const onClose = historyLightboxState.onClose;
     historyLightboxEl.hidden = true;
     historyLightboxEl.querySelectorAll("img").forEach((image) => image.removeAttribute("src"));
     historyLightboxEl.classList.remove(
       "is-shared-switching",
+      "is-shared-settling",
       "is-single",
       "is-zoomed"
     );
+    historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
     stopHistoryLightboxPanning();
     historyLightboxState.urls = [];
     historyLightboxState.index = 0;
     historyLightboxState.taskId = "";
     historyLightboxState.onTaskNavigate = null;
+    historyLightboxState.onImageChange = null;
+    historyLightboxState.onClose = null;
     historyLightboxState.isTransitioning = false;
     hideLightboxShortcutHint(historyLightboxEl);
     resetTouchGesture();
     resetHistoryLightboxTransform();
     document.body.classList.remove("history-lightbox-open");
+    onClose?.();
   }
   function isHistoryLightboxOpen() {
     return isHistoryLightboxActive();

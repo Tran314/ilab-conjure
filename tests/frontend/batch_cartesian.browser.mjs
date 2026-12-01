@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
 
 async function readJson(response) {
   if (!response.ok()) throw new Error(`${response.status()} ${await response.text()}`);
@@ -17,6 +18,100 @@ async function submit(page, trigger) {
   const response = page.waitForResponse(url => new URL(url.url()).pathname === '/api/batch-generate' && url.request().method() === 'POST');
   await trigger.click();
   return readJson(await response);
+}
+
+async function checkBatchResultNavigation(page, origin) {
+  const { batch_id } = await readJson(await page.request.post(`${origin}/fixture/batch-preview`));
+  const batchUrl = `${origin}/api/batch/${batch_id}`;
+  const batch = await readJson(await page.request.get(batchUrl));
+  const [late, multiple] = batch.tasks;
+  const urls = batch.tasks.flatMap(task => task.output_urls || []);
+  assert.equal(urls.length, 54);
+  assert.equal(multiple.output_urls.length, 2);
+  const sidebar = await readJson(await page.request.get(`${origin}/api/tasks/sidebar?limit=50`));
+  assert.equal(sidebar.tasks.some(task => task.task_id === late.task_id), false);
+
+  let publishLastOutput = false;
+  await page.route(batchUrl, route => publishLastOutput ? route.continue() : route.fulfill({ json: {
+    ...batch, status: 'running', running: 1, completed: batch.completed - 1,
+    tasks: [{ task_id: late.task_id, status: 'running' }, ...batch.tasks.slice(1)],
+  } }));
+  await page.setViewportSize({ width: 1200, height: 1000 });
+  await page.goto(`${origin}/batch?batch_id=${batch_id}`);
+  const preview = page.locator('#batchResultsGrid .batch-result-preview');
+  const image = preview.locator('img');
+  const nav = '.batch-result-navigation';
+  const next = page.locator('[data-batch-result-next]');
+  const previous = page.locator('[data-batch-result-previous]');
+  const dialog = page.getByRole('dialog', { name: 'Image preview' });
+  await waitForText(page, nav, '1 / 53');
+  assert.equal(await page.locator('#batchResultsGrid img').count(), 1);
+  await preview.press('ArrowRight');
+  const selected = multiple.output_urls[1];
+  assert.equal(await image.getAttribute('src'), selected);
+  publishLastOutput = true;
+  await waitForText(page, nav, '3 / 54');
+  assert.equal(await image.getAttribute('src'), selected);
+  await assertFocused(preview);
+
+  await preview.press('Enter');
+  await dialog.waitFor();
+  await page.keyboard.press('ArrowLeft');
+  await waitForText(page, '[data-history-lightbox-counter]', '2 / 54');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  await assertFocused(preview);
+  assert.equal(await image.getAttribute('src'), multiple.output_urls[0]);
+
+  await previous.press('Enter');
+  const visited = [await image.getAttribute('src')];
+  for (let index = 1; index < urls.length; index++) {
+    await next.press('Enter');
+    visited.push(await image.getAttribute('src'));
+  }
+  assert.deepEqual(visited, urls);
+  assert.equal(await next.getAttribute('aria-disabled'), 'true');
+  const download = page.locator('#batchResultsGrid [data-download-output-url]');
+  assert.equal(await download.getAttribute('href'), urls.at(-1));
+  const saved = page.waitForEvent('download');
+  await download.press('Enter');
+  assert.match((await saved).suggestedFilename(), /\.png$/);
+  await page.locator('#batchResultsRefreshButton').click();
+  await page.reload();
+  await waitForText(page, nav, '54 / 54');
+  assert.equal(await image.getAttribute('src'), urls.at(-1));
+  const last = batch.tasks.at(-2);
+  const runtime = `[data-task-runtime-id="${last.task_id}"]`;
+  await waitForText(page, runtime, 'Duration 00:15');
+  const fits = element => element.scrollWidth <= element.clientWidth;
+  assert.equal(await page.locator(runtime).evaluate(fits), true);
+
+  const main = await page.context().newPage();
+  await main.goto(origin);
+  await waitForText(main, runtime, 'Duration 00:15');
+  assert.equal(await main.locator(runtime).evaluate(fits), true);
+  await main.locator(`.task-card[data-task-id="${last.task_id}"]`).click();
+  const original = main.locator('#previewGrid img[data-lightbox-url]');
+  await original.waitFor();
+  await original.click();
+  await main.getByRole('dialog', { name: 'Image preview' }).waitFor();
+  await main.keyboard.press('Escape');
+  await main.getByRole('dialog', { name: 'Image preview' }).waitFor({ state: 'hidden' });
+  if (process.env.QA_SCREENSHOT_DIR) {
+    await main.screenshot({ path: join(process.env.QA_SCREENSHOT_DIR, 'ilab-main-result.png') });
+    await page.locator(runtime).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(process.env.QA_SCREENSHOT_DIR, 'ilab-batch-result.png') });
+  }
+  await main.close();
+
+  await page.setViewportSize({ width: 390, height: 900 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await next.press('Enter');
+  assert.equal(await image.getAttribute('src'), urls.at(-1));
+  assert.equal((await page.request.delete(`${origin}/api/tasks/${last.task_id}`)).status(), 200);
+  await page.locator('#batchResultsRefreshButton').click();
+  await waitForText(page, nav, '53 / 53');
+  assert.equal(await image.getAttribute('src'), urls.at(-2));
 }
 
 export async function runBatchCartesian(page, origin) {
@@ -111,10 +206,19 @@ export async function runBatchCartesian(page, origin) {
   assert.deepEqual(original.tasks.map(task => task.reference_image_order.map(ref => ref.kind)), [['asset', 'gallery'], ['gallery', 'gallery']]);
   assert.equal(original.tasks[1].reference_image_order[0].id, rejectedStyle.id);
   assert.equal(original.tasks[0].reference_image_order[1].id, galleryTemplate.id);
+  const runningTimer = `[data-task-running-timer-id="${original.tasks[1].task_id}"] [data-preview-elapsed]`;
+  const running = page.locator(runningTimer);
+  await running.waitFor();
+  const elapsed = await running.getAttribute('aria-label');
+  await page.waitForFunction(([selector, start]) => {
+    const current = document.querySelector(selector)?.getAttribute('aria-label');
+    return current && current !== start;
+  }, [runningTimer, elapsed]);
   await page.waitForFunction(() => document.querySelector('#batchResultsGrid img')?.naturalWidth > 0
     && document.querySelector('#batchResultsStatus')?.textContent.includes('Running'));
   await waitForText(page, '#batchProgressAnnouncement', 'Running');
   await waitForText(page, '#batchResultsStatus', '1/2 failures');
+  await running.waitFor({ state: 'hidden' });
   assert.equal(await previews.count(), 1);
   assert.ok((await page.request.get(`${origin}${await previews.first().getAttribute('data-lightbox-url')}`)).ok());
   await previews.first().press('Enter');
@@ -259,4 +363,5 @@ export async function runBatchCartesian(page, origin) {
   await waitForText(page, '.history-batch-progress-value', '24 cancelled');
   assert.equal(await failed.isVisible(), false);
   assert.equal(await whole.isVisible(), false);
+  await checkBatchResultNavigation(page, origin);
 }

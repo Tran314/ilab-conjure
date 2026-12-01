@@ -26,6 +26,8 @@ type HistoryLightboxState = {
   index: number;
   taskId: string;
   onTaskNavigate: HistoryLightboxTaskNavigation | null;
+  onImageChange: ((url: string) => void) | null;
+  onClose: (() => void) | null;
   scale: number;
   pointX: number;
   pointY: number;
@@ -41,16 +43,21 @@ export type HistoryLightboxTaskNavigation = LightboxTaskNavigation;
 export type HistoryLightboxOptions = {
   taskId?: string;
   onTaskNavigate?: HistoryLightboxTaskNavigation;
+  onImageChange?: (url: string) => void;
+  onClose?: () => void;
 };
 
 let historyLightboxEl: HTMLDivElement | null = null;
 let resetTouchGesture = () => {};
+let lightboxSession = 0;
 
 const historyLightboxState: HistoryLightboxState = {
   urls: [],
   index: 0,
   taskId: "",
   onTaskNavigate: null,
+  onImageChange: null,
+  onClose: null,
   scale: 1,
   pointX: 0,
   pointY: 0,
@@ -289,7 +296,7 @@ function nextHistoryLightboxFrame(): Promise<void> {
   return new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
 }
 
-async function settleHistoryLightboxSwap(layer: HTMLDivElement | null): Promise<void> {
+async function settleHistoryLightboxSwap(layer: HTMLDivElement | null, session: number): Promise<void> {
   if (!historyLightboxEl) {
     layer?.remove();
     return;
@@ -298,9 +305,10 @@ async function settleHistoryLightboxSwap(layer: HTMLDivElement | null): Promise<
   await nextHistoryLightboxFrame();
   await nextHistoryLightboxFrame();
   layer?.remove();
+  if (session !== lightboxSession) return;
   historyLightboxEl.classList.remove("is-shared-switching");
   await nextHistoryLightboxFrame();
-  historyLightboxEl.classList.remove("is-shared-settling");
+  if (session === lightboxSession) historyLightboxEl.classList.remove("is-shared-settling");
 }
 
 function isHistoryLightboxActive(): boolean {
@@ -376,25 +384,38 @@ async function transitionHistoryLightboxTo(index: number): Promise<void> {
   const targetIndex = clampedHistoryLightboxIndex(index, historyLightboxState.urls.length);
   if (targetIndex === historyLightboxState.index) return;
   const direction = targetIndex > historyLightboxState.index ? "next" : "previous";
+  const session = lightboxSession;
   historyLightboxState.isTransitioning = true;
   try {
     const targetUrl = historyLightboxState.urls[targetIndex] || "";
     const preloadedImages = await preloadHistoryLightboxSlotImages(targetIndex);
     const targetImage = preloadedImages.get(targetUrl) || await preloadHistoryLightboxImage(targetUrl);
+    if (session !== lightboxSession) return;
+    const animationIndex = historyLightboxState.urls.indexOf(targetUrl);
+    if (animationIndex === -1) return;
     resetHistoryLightboxTransform();
-    const transitionLayer = await animateHistoryLightboxSwap(direction, targetImage, targetIndex);
-    historyLightboxState.index = targetIndex;
+    const transitionLayer = await animateHistoryLightboxSwap(direction, targetImage, animationIndex);
+    if (session !== lightboxSession) {
+      transitionLayer?.remove();
+      return;
+    }
+    const currentIndex = historyLightboxState.urls.indexOf(targetUrl);
+    if (currentIndex === -1) return;
+    historyLightboxState.index = currentIndex;
     bindHistoryLightboxSlots();
     resetHistoryLightboxTransform();
     updateHistoryLightboxControls();
-    await settleHistoryLightboxSwap(transitionLayer);
+    historyLightboxState.onImageChange?.(targetUrl);
+    await settleHistoryLightboxSwap(transitionLayer, session);
   } catch {
     // Keep the current image visible if the adjacent image cannot be decoded.
-    bindHistoryLightboxSlots();
+    if (session === lightboxSession) bindHistoryLightboxSlots();
   } finally {
-    historyLightboxEl.classList.remove("is-shared-switching", "is-shared-settling");
-    historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
-    historyLightboxState.isTransitioning = false;
+    if (session === lightboxSession) {
+      historyLightboxEl.classList.remove("is-shared-switching", "is-shared-settling");
+      historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
+      historyLightboxState.isTransitioning = false;
+    }
   }
 }
 
@@ -580,10 +601,15 @@ export function openHistoryLightbox(urls: string[], index = 0, options: HistoryL
   if (!nextUrls.length) return;
   const wasActive = isHistoryLightboxActive();
   const lightbox = ensureHistoryLightbox();
+  lightboxSession++;
+  lightbox.classList.remove("is-shared-switching", "is-shared-settling");
+  lightbox.querySelector(".history-lightbox-transition-layer")?.remove();
   historyLightboxState.urls = nextUrls;
   historyLightboxState.index = clampedHistoryLightboxIndex(index, nextUrls.length);
   historyLightboxState.taskId = String(options.taskId || "");
   historyLightboxState.onTaskNavigate = options.onTaskNavigate || null;
+  historyLightboxState.onImageChange = options.onImageChange || null;
+  historyLightboxState.onClose = options.onClose || null;
   historyLightboxState.isTransitioning = false;
   showHistoryLightboxImage(historyLightboxState.index);
   lightbox.hidden = false;
@@ -612,23 +638,30 @@ export function syncHistoryLightboxUrls(urls: string[]): void {
 
 export function closeHistoryLightbox(): void {
   if (!historyLightboxEl || historyLightboxEl.hidden) return;
+  lightboxSession++;
+  const onClose = historyLightboxState.onClose;
   historyLightboxEl.hidden = true;
   historyLightboxEl.querySelectorAll<HTMLImageElement>("img").forEach((image) => image.removeAttribute("src"));
   historyLightboxEl.classList.remove(
     "is-shared-switching",
+    "is-shared-settling",
     "is-single",
     "is-zoomed",
   );
+  historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
   stopHistoryLightboxPanning();
   historyLightboxState.urls = [];
   historyLightboxState.index = 0;
   historyLightboxState.taskId = "";
   historyLightboxState.onTaskNavigate = null;
+  historyLightboxState.onImageChange = null;
+  historyLightboxState.onClose = null;
   historyLightboxState.isTransitioning = false;
   hideLightboxShortcutHint(historyLightboxEl);
   resetTouchGesture();
   resetHistoryLightboxTransform();
   document.body.classList.remove("history-lightbox-open");
+  onClose?.();
 }
 
 export function isHistoryLightboxOpen(): boolean {

@@ -2287,7 +2287,8 @@ console.log(JSON.stringify({{
                   created_at: "2026-07-08T11:02:47.343806+00:00",
                   started_at: "2026-07-08T11:02:47.759477+00:00",
                   attempt_started_at: "2026-07-08T11:55:34.567647+00:00",
-                  updated_at: "2026-07-08T11:57:08.660614+00:00",
+                  terminal_at: "2026-07-08T11:57:08.660614+00:00",
+                  updated_at: "2026-07-09T11:57:08.660614+00:00",
                 };
                 const seconds = taskDurationSeconds(retriedTask);
                 if (seconds !== 94) {
@@ -2302,6 +2303,10 @@ console.log(JSON.stringify({{
                 const firstAttemptSeconds = taskDurationSeconds(firstAttemptTask);
                 if (firstAttemptSeconds !== 446) {
                   throw new Error(`non-retry terminal runtime should keep started_at, got ${firstAttemptSeconds}`);
+                }
+                const legacyTask = { ...firstAttemptTask, started_at: undefined };
+                if (taskDurationSeconds(legacyTask) !== "") {
+                  throw new Error("a legacy task without a start timestamp must not show queue time as runtime");
                 }
                 """,
             ]
@@ -2750,8 +2755,6 @@ console.log(JSON.stringify({{
         self.assertNotIn("请不要重复点击", script)
         self.assertRegex(styles, r"\.running-progress-card\s*\{[^}]*display:\s*flex")
         self.assertIn("function taskProgressStartValue", script)
-        self.assertIn('task.status === "running" && taskRetryStateText(task)', script)
-        self.assertIn("task?.attempt_started_at || task?.updated_at || task?.retry_requested_at", script)
         self.assertIn("elapsedTimerSpan(\"running\", taskProgressStartValue(task))", script)
         self.assertIn("function previewElapsedLineHtml", source)
         self.assertIn('previewElapsedLineHtml("preview.progressLine"', source)
@@ -2975,8 +2978,6 @@ console.log(JSON.stringify({{
         self.assertRegex(html, r'id="referenceCollector"[\s\S]*id="imageStrip"[\s\S]*id="imageThumbList"[\s\S]*id="imageUploadSource"')
         self.assertIn("collectedReferences: []", script)
         self.assertIn('data-collect-input-url=""', script)
-        self.assertIn("collectButton.dataset.collectInputUrl = outputUrl", script)
-        self.assertIn("collectButton.dataset.collectOutputName = downloadName", script)
         self.assertIn('translate("preview.addReference")', script)
         self.assertIn('data-i18n="preview.addReference"', script)
         self.assertIn('translate("preview.stage")', script)

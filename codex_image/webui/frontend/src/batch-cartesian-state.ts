@@ -6,6 +6,7 @@
 // concern of the unified history page; this slice only keeps the lightweight
 // selection/submission state of the batch orchestration page.
 import { formatTranslation } from "./i18n";
+import type { TaskOutputRecord } from "./types";
 
 export interface BatchTaskEntry {
   task_id: string;
@@ -13,6 +14,10 @@ export interface BatchTaskEntry {
   status: string;
   reference_asset_id: string | null;
   template_asset_id: string | null;
+  outputs?: TaskOutputRecord[];
+  output_urls?: string[];
+  output_url?: string;
+  deleted_output_indexes?: number[];
 }
 
 export interface BatchGroupStatus {

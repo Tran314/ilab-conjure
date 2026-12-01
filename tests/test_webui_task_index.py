@@ -121,6 +121,8 @@ class WebUITaskIndexTests(unittest.TestCase):
                 {
                     "task_id": "maintained-old-task",
                     "created_at": "2026-07-25T12:14:38+08:00",
+                    "started_at": "2026-07-25T12:14:48+08:00",
+                    "attempt_started_at": "2026-07-25T12:15:48+08:00",
                     "updated_at": "2026-07-26T02:58:15+08:00",
                     "terminal_at": "2026-07-25T12:16:03+08:00",
                     "status": "completed",
@@ -132,10 +134,13 @@ class WebUITaskIndexTests(unittest.TestCase):
                 now=datetime.fromisoformat("2026-07-26T09:00:00+08:00"),
             )
 
+            history = index.query_history()["tasks"][0]
         groups = {group["key"]: group for group in result["groups"]}
         self.assertEqual(groups["today"]["count"], 0)
         self.assertEqual([task["task_id"] for task in groups["yesterday"]["tasks"]], ["maintained-old-task"])
         self.assertEqual(groups["yesterday"]["tasks"][0]["terminal_at"], "2026-07-25T12:16:03+08:00")
+        self.assertEqual(history["started_at"], "2026-07-25T12:14:48+08:00")
+        self.assertEqual(history["attempt_started_at"], "2026-07-25T12:15:48+08:00")
 
     def test_sidebar_legacy_terminal_task_without_completion_time_falls_back_to_created_time(self) -> None:
         with TemporaryDirectory() as tmp:

@@ -33473,35 +33473,1108 @@
     };
   }
 
-  // codex_image/webui/frontend/src/results-grid.ts
-  function positiveInt(value) {
-    const parsed = Number.parseInt(String(value ?? ""), 10);
-    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+  // codex_image/webui/frontend/src/lightbox-touch.ts
+  function createImageTouchGesture(options) {
+    const points = /* @__PURE__ */ new Map();
+    let initial = options.read();
+    let start = { x: 0, y: 0 };
+    let distance = 0;
+    let multiTouch = false;
+    let moved = false;
+    const center = () => {
+      const [a, b] = [...points.values()];
+      return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : a;
+    };
+    const separation = () => {
+      const [a, b] = [...points.values()];
+      return b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
+    };
+    const rebase = () => {
+      initial = options.read();
+      start = center();
+      distance = separation();
+    };
+    return {
+      down(id, point) {
+        if (!points.size) {
+          moved = false;
+          multiTouch = false;
+        }
+        points.set(id, point);
+        if (points.size > 1) multiTouch = true;
+        rebase();
+      },
+      move(id, point) {
+        if (!points.has(id)) return;
+        points.set(id, point);
+        const current = center();
+        const dx = current.x - start.x, dy = current.y - start.y;
+        if (Math.hypot(dx, dy) > 8 || points.size > 1) moved = true;
+        if (points.size > 1 && distance > 0) {
+          const scale = Math.max(1, Math.min(5, initial.scale * separation() / distance));
+          const ratio = scale / initial.scale;
+          options.write({ scale, x: current.x - (start.x - initial.x) * ratio, y: current.y - (start.y - initial.y) * ratio });
+        } else if (initial.scale > 1.025) {
+          options.write({ scale: initial.scale, x: initial.x + dx, y: initial.y + dy });
+        }
+      },
+      up(id, cancelled = false) {
+        if (!points.has(id)) return false;
+        const end = points.get(id);
+        if (!cancelled && points.size === 1 && !multiTouch && initial.scale <= 1.025) {
+          const dx = end.x - start.x, dy = end.y - start.y;
+          if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) options.navigate(dx < 0 ? "next" : "previous");
+        }
+        points.delete(id);
+        const suppressClick = moved || multiTouch || cancelled;
+        if (points.size) rebase();
+        return suppressClick;
+      },
+      reset() {
+        points.clear();
+        moved = false;
+        multiTouch = false;
+      }
+    };
   }
-  function taskOutputRecordIsDeleted(record4) {
-    if (!record4 || typeof record4 !== "object") return false;
-    const item = record4;
-    return Boolean(item.deleted) || item.status === "deleted";
+  function bindImageTouchGestures(root, image, options) {
+    const gesture = createImageTouchGesture(options);
+    const targets = /* @__PURE__ */ new Map();
+    let suppressUntil = 0;
+    const localPoint = (event) => {
+      const rect = image.getBoundingClientRect();
+      const current = options.read();
+      return { x: event.clientX - (rect.x + rect.width / 2 - current.x), y: event.clientY - (rect.y + rect.height / 2 - current.y) };
+    };
+    root.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" || event.target.closest("button, a, [role=toolbar]")) return;
+      event.preventDefault();
+      targets.set(event.pointerId, event.target);
+      gesture.down(event.pointerId, localPoint(event));
+      root.setPointerCapture(event.pointerId);
+    });
+    root.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "mouse" || !root.hasPointerCapture(event.pointerId)) return;
+      gesture.move(event.pointerId, localPoint(event));
+    });
+    const finish = (event) => {
+      if (event.pointerType === "mouse" || !targets.has(event.pointerId)) return;
+      const target = targets.get(event.pointerId);
+      targets.delete(event.pointerId);
+      if (event.type === "pointerup") gesture.move(event.pointerId, localPoint(event));
+      const consumed = gesture.up(event.pointerId, event.type !== "pointerup");
+      if (root.hasPointerCapture(event.pointerId)) root.releasePointerCapture(event.pointerId);
+      if (!consumed && event.type === "pointerup") options.tap(target);
+      suppressUntil = Date.now() + 500;
+    };
+    root.addEventListener("pointerup", finish);
+    root.addEventListener("pointercancel", finish);
+    root.addEventListener("lostpointercapture", finish);
+    root.addEventListener("click", (event) => {
+      if (Date.now() < suppressUntil && !event.target.closest("button, a, [role=toolbar]")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+    return () => {
+      gesture.reset();
+      targets.clear();
+      suppressUntil = 0;
+    };
   }
-  function taskOutputIndexFromUrl(url) {
-    const match = /(?:\/outputs\/(\d+)\/image\b|-image-(\d+)(?=\.[a-z0-9]+(?:[?#].*)?$|$))/i.exec(String(url || ""));
-    return positiveInt(match?.[1] || match?.[2]);
+
+  // codex_image/webui/frontend/src/lightbox-controls.ts
+  var LIGHTBOX_FIT_SCALE = 1;
+  var LIGHTBOX_MIN_SCALE = 0.1;
+  var LIGHTBOX_MAX_SCALE = 5;
+  var LIGHTBOX_ZOOM_STEP = 0.25;
+  var LIGHTBOX_FIT_SNAP_EPSILON = 0.025;
+  var LIGHTBOX_SHORTCUT_HINT_DURATION_MS = 3200;
+  var lightboxShortcutHintTimers = /* @__PURE__ */ new WeakMap();
+  function isLightboxFitScale(scale) {
+    return Math.abs(Number(scale) - LIGHTBOX_FIT_SCALE) <= LIGHTBOX_FIT_SNAP_EPSILON;
   }
-  function taskDeletedOutputIndexes(task) {
-    const indexes = /* @__PURE__ */ new Set();
-    if (Array.isArray(task.deleted_output_indexes)) {
-      for (const value of task.deleted_output_indexes) {
-        const index = positiveInt(value);
-        if (index !== null) indexes.add(index);
+  function isLightboxAtOrBelowFitScale(scale) {
+    const numericScale = Number(scale);
+    if (!Number.isFinite(numericScale)) return true;
+    return numericScale <= LIGHTBOX_FIT_SCALE + LIGHTBOX_FIT_SNAP_EPSILON;
+  }
+  function normalizeLightboxScale(scale) {
+    if (!Number.isFinite(scale)) return LIGHTBOX_FIT_SCALE;
+    const clamped = Math.min(Math.max(scale, LIGHTBOX_MIN_SCALE), LIGHTBOX_MAX_SCALE);
+    if (isLightboxFitScale(clamped)) return LIGHTBOX_FIT_SCALE;
+    return Math.round(clamped * 1e3) / 1e3;
+  }
+  function lightboxScaleFromWheel(scale, deltaY) {
+    return normalizeLightboxScale(scale + Number(deltaY || 0) * -5e-3);
+  }
+  function lightboxSteppedScale(scale, direction) {
+    return normalizeLightboxScale(scale + (direction === "in" ? LIGHTBOX_ZOOM_STEP : -LIGHTBOX_ZOOM_STEP));
+  }
+  function lightboxActualSizeScale(naturalWidth, naturalHeight, fittedWidth, fittedHeight) {
+    const widthScale = Number(naturalWidth) / Math.max(1, Number(fittedWidth));
+    const heightScale = Number(naturalHeight) / Math.max(1, Number(fittedHeight));
+    const scale = Math.max(widthScale || 0, heightScale || 0);
+    return normalizeLightboxScale(scale > 0 ? scale : LIGHTBOX_FIT_SCALE);
+  }
+  function lightboxDisplayPercent(scale, actualSizeScale) {
+    const actual = Math.max(LIGHTBOX_MIN_SCALE, Number(actualSizeScale) || LIGHTBOX_FIT_SCALE);
+    return Math.max(1, Math.round(normalizeLightboxScale(scale) / actual * 100));
+  }
+  function lightboxActionForKey(key2) {
+    if (key2 === "ArrowLeft") return "previous-image";
+    if (key2 === "ArrowRight") return "next-image";
+    if (key2 === "ArrowUp" || key2 === "PageUp") return "previous-task";
+    if (key2 === "ArrowDown" || key2 === "PageDown") return "next-task";
+    if (key2 === "+" || key2 === "=") return "zoom-in";
+    if (key2 === "-") return "zoom-out";
+    if (key2 === "0") return "fit";
+    if (key2 === "1") return "actual-size";
+    return null;
+  }
+  function shouldCloseLightboxFromClick(target, root) {
+    if (target === root) return true;
+    const candidate = target;
+    if (typeof candidate?.closest !== "function") return false;
+    return !candidate.closest("img, button, [data-lightbox-zoom-toolbar]");
+  }
+  function lightboxZoomChromeHtml() {
+    const zoomControls = escapeHtml(translate("lightbox.zoomControls"));
+    const zoomOut = escapeHtml(translate("lightbox.zoomOut"));
+    const zoomIn = escapeHtml(translate("lightbox.zoomIn"));
+    const fit = escapeHtml(translate("lightbox.fit"));
+    const fitPage = escapeHtml(translate("lightbox.fitPage"));
+    const actualSize = escapeHtml(translate("lightbox.actualSize"));
+    const shortcuts = escapeHtml(translate("lightbox.shortcuts"));
+    const switchImage = escapeHtml(translate("lightbox.switchImage"));
+    const switchTask = escapeHtml(translate("lightbox.switchTask"));
+    const wheelZoom = escapeHtml(translate("lightbox.wheelZoom"));
+    return `
+    <div class="lightbox-zoom-toolbar" data-lightbox-zoom-toolbar role="toolbar" aria-label="${zoomControls}">
+      <button type="button" class="lightbox-zoom-button" data-lightbox-zoom-out aria-label="${zoomOut}" title="${zoomOut}" aria-keyshortcuts="-">\u2212</button>
+      <output class="lightbox-zoom-value" data-lightbox-zoom-value aria-label="${zoomControls}">100%</output>
+      <button type="button" class="lightbox-zoom-button" data-lightbox-zoom-in aria-label="${zoomIn}" title="${zoomIn}" aria-keyshortcuts="+">+</button>
+      <span class="lightbox-zoom-divider" aria-hidden="true"></span>
+      <button type="button" class="lightbox-zoom-mode" data-lightbox-fit aria-label="${fitPage}" title="${fitPage} (0)" aria-keyshortcuts="0">${fit}</button>
+      <button type="button" class="lightbox-zoom-mode" data-lightbox-actual-size aria-label="${actualSize}" title="${actualSize} (1)" aria-keyshortcuts="1">100%</button>
+    </div>
+    <div class="lightbox-shortcut-hint" data-lightbox-shortcut-hint aria-label="${shortcuts}" aria-hidden="true">
+      <span><kbd>\u2190</kbd><kbd>\u2192</kbd>${switchImage}</span>
+      <span data-lightbox-task-shortcut><kbd>\u2191</kbd><kbd>\u2193</kbd>${switchTask}</span>
+      <span class="lightbox-shortcut-wheel">${wheelZoom}</span>
+    </div>
+  `;
+  }
+  function bindLightboxZoomChrome(root, bindings) {
+    root.querySelector("[data-lightbox-zoom-out]")?.addEventListener("click", bindings.zoomOut);
+    root.querySelector("[data-lightbox-zoom-in]")?.addEventListener("click", bindings.zoomIn);
+    root.querySelector("[data-lightbox-fit]")?.addEventListener("click", bindings.fit);
+    root.querySelector("[data-lightbox-actual-size]")?.addEventListener("click", bindings.actualSize);
+  }
+  function lightboxImageActualSizeScale(image) {
+    if (!image) return LIGHTBOX_FIT_SCALE;
+    return lightboxActualSizeScale(
+      image.naturalWidth,
+      image.naturalHeight,
+      image.clientWidth,
+      image.clientHeight
+    );
+  }
+  function updateLightboxZoomChrome(root, scale, image) {
+    if (!root) return;
+    const normalizedScale = normalizeLightboxScale(scale);
+    const actualSizeScale = lightboxImageActualSizeScale(image);
+    const value = root.querySelector("[data-lightbox-zoom-value]");
+    const zoomOut = root.querySelector("[data-lightbox-zoom-out]");
+    const zoomIn = root.querySelector("[data-lightbox-zoom-in]");
+    const fit = root.querySelector("[data-lightbox-fit]");
+    const actualSize = root.querySelector("[data-lightbox-actual-size]");
+    if (value) value.textContent = `${lightboxDisplayPercent(normalizedScale, actualSizeScale)}%`;
+    if (zoomOut) zoomOut.disabled = normalizedScale <= LIGHTBOX_MIN_SCALE;
+    if (zoomIn) zoomIn.disabled = normalizedScale >= LIGHTBOX_MAX_SCALE;
+    fit?.setAttribute("aria-pressed", isLightboxFitScale(normalizedScale) ? "true" : "false");
+    actualSize?.setAttribute(
+      "aria-pressed",
+      Math.abs(normalizedScale - actualSizeScale) <= LIGHTBOX_FIT_SNAP_EPSILON ? "true" : "false"
+    );
+  }
+  function showLightboxShortcutHint(root, hasTaskNavigation) {
+    if (!root) return;
+    const hint = root.querySelector("[data-lightbox-shortcut-hint]");
+    const taskShortcut = root.querySelector("[data-lightbox-task-shortcut]");
+    if (!hint) return;
+    taskShortcut?.toggleAttribute("hidden", !hasTaskNavigation);
+    const previousTimer = lightboxShortcutHintTimers.get(root);
+    if (previousTimer) window.clearTimeout(previousTimer);
+    hint.classList.remove("is-visible");
+    hint.setAttribute("aria-hidden", "false");
+    window.requestAnimationFrame(() => hint.classList.add("is-visible"));
+    const timer = window.setTimeout(() => {
+      hint.classList.remove("is-visible");
+      hint.setAttribute("aria-hidden", "true");
+      lightboxShortcutHintTimers.delete(root);
+    }, LIGHTBOX_SHORTCUT_HINT_DURATION_MS);
+    lightboxShortcutHintTimers.set(root, timer);
+  }
+  function hideLightboxShortcutHint(root) {
+    if (!root) return;
+    const timer = lightboxShortcutHintTimers.get(root);
+    if (timer) window.clearTimeout(timer);
+    lightboxShortcutHintTimers.delete(root);
+    const hint = root.querySelector("[data-lightbox-shortcut-hint]");
+    hint?.classList.remove("is-visible");
+    hint?.setAttribute("aria-hidden", "true");
+  }
+
+  // codex_image/webui/frontend/src/history-lightbox.ts
+  var historyLightboxEl = null;
+  var resetTouchGesture = () => {
+  };
+  var lightboxSession = 0;
+  var historyLightboxState = {
+    urls: [],
+    index: 0,
+    taskId: "",
+    onTaskNavigate: null,
+    onImageChange: null,
+    onClose: null,
+    scale: 1,
+    pointX: 0,
+    pointY: 0,
+    panning: false,
+    startX: 0,
+    startY: 0,
+    isTransitioning: false
+  };
+  function clampedHistoryLightboxIndex(index, count) {
+    return Math.min(Math.max(0, index), Math.max(0, count - 1));
+  }
+  function historyLightboxSlotIndexes(index, count) {
+    const current = clampedHistoryLightboxIndex(index, count);
+    return {
+      previous: current > 0 ? current - 1 : null,
+      current,
+      next: current + 1 < count ? current + 1 : null
+    };
+  }
+  function historyLightboxImage() {
+    return historyLightboxEl?.querySelector("[data-history-lightbox-image]") || null;
+  }
+  function historyLightboxSlot(slot) {
+    return historyLightboxEl?.querySelector(`[data-history-lightbox-slot="${slot}"]`) || null;
+  }
+  function bindHistoryLightboxSlots(index = historyLightboxState.index) {
+    if (!historyLightboxEl || !historyLightboxState.urls.length) return;
+    const slots = historyLightboxSlotIndexes(index, historyLightboxState.urls.length);
+    ["previous", "current", "next"].forEach((slotName) => {
+      const slot = historyLightboxSlot(slotName);
+      const image = slot?.querySelector("img") || null;
+      const slotIndex = slots[slotName];
+      const unavailable = slotIndex === null;
+      slot?.classList.toggle("is-unavailable", unavailable);
+      slot?.setAttribute("aria-hidden", unavailable ? "true" : "false");
+      if (slot instanceof HTMLButtonElement) {
+        slot.disabled = unavailable;
+        slot.tabIndex = unavailable ? -1 : 0;
+      }
+      if (!image) return;
+      if (unavailable) image.removeAttribute("src");
+      else image.src = historyLightboxState.urls[slotIndex] || "";
+    });
+    historyLightboxEl.classList.toggle("is-single", historyLightboxState.urls.length === 1);
+  }
+  async function decodeHistoryLightboxBoundSlots() {
+    if (!historyLightboxEl) return;
+    const images = Array.from(
+      historyLightboxEl.querySelectorAll("[data-history-lightbox-slot] img[src]")
+    );
+    await Promise.allSettled(images.map(async (image) => {
+      if (!image.complete || image.naturalWidth === 0) {
+        await new Promise((resolve, reject) => {
+          image.addEventListener("load", () => resolve(), { once: true });
+          image.addEventListener("error", () => reject(new Error("History lightbox slot failed to load")), { once: true });
+        });
+      }
+      if (typeof image.decode === "function") await image.decode();
+    }));
+  }
+  async function preloadHistoryLightboxImage(url) {
+    const image = new Image();
+    await new Promise((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error("History lightbox image failed to load"));
+      image.src = url;
+      if (image.complete && image.naturalWidth > 0) resolve();
+    });
+    if (typeof image.decode === "function") {
+      await image.decode().catch(() => void 0);
+    }
+    return image;
+  }
+  async function preloadHistoryLightboxSlotImages(index) {
+    const slots = historyLightboxSlotIndexes(index, historyLightboxState.urls.length);
+    const urls = Array.from(new Set(
+      Object.values(slots).filter((slotIndex) => slotIndex !== null).map((slotIndex) => historyLightboxState.urls[slotIndex]).filter((url) => Boolean(url))
+    ));
+    const results = await Promise.allSettled(urls.map(async (url) => [url, await preloadHistoryLightboxImage(url)]));
+    return new Map(
+      results.filter((result) => result.status === "fulfilled").map((result) => result.value)
+    );
+  }
+  function historyLightboxEdgeRect(side, image, peek) {
+    const peekRect = peek.getBoundingClientRect();
+    const ratio = Math.max(0.05, image.naturalWidth / Math.max(1, image.naturalHeight));
+    let height = peekRect.height;
+    let width = height * ratio;
+    const maxWidth = window.innerWidth * 0.62;
+    if (width > maxWidth) {
+      width = maxWidth;
+      height = width / ratio;
+    }
+    return {
+      left: side === "previous" ? peekRect.width - width : window.innerWidth - peekRect.width,
+      top: (window.innerHeight - height) / 2,
+      width,
+      height
+    };
+  }
+  function historyLightboxTransitionGhost(src, rect, opacity = 1) {
+    const ghost = document.createElement("img");
+    ghost.className = "history-lightbox-transition-ghost";
+    ghost.alt = "";
+    ghost.draggable = false;
+    ghost.src = src;
+    Object.assign(ghost.style, {
+      left: `${rect.left}px`,
+      top: `${rect.top}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
+      opacity: `${opacity}`
+    });
+    return ghost;
+  }
+  function historyLightboxGhostKeyframes(from, to, fromOpacity, toOpacity) {
+    const translateX = to.left - from.left;
+    const translateY = to.top - from.top;
+    return [
+      { opacity: fromOpacity, transform: "translate3d(0, 0, 0) scale(1)" },
+      {
+        opacity: toOpacity,
+        transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${to.width / from.width})`
+      }
+    ];
+  }
+  function historyLightboxIncomingGhostKeyframes(from, to, fromOpacity, toOpacity) {
+    const translateX = from.left - to.left;
+    const translateY = from.top - to.top;
+    return [
+      {
+        opacity: fromOpacity,
+        transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${from.width / to.width})`
+      },
+      { opacity: toOpacity, transform: "translate3d(0, 0, 0) scale(1)" }
+    ];
+  }
+  async function animateHistoryLightboxSwap(direction, targetImage, targetIndex) {
+    if (!historyLightboxEl) return null;
+    const currentImage = historyLightboxImage();
+    const targetPeek = historyLightboxSlot(direction);
+    const outgoingSide = direction === "next" ? "previous" : "next";
+    const outgoingPeek = historyLightboxSlot(outgoingSide);
+    if (!currentImage || !targetPeek || !outgoingPeek) return null;
+    const currentRect = currentImage.getBoundingClientRect();
+    const incomingEdgeRect = historyLightboxEdgeRect(direction, targetImage, targetPeek);
+    const outgoingEdgeRect = historyLightboxEdgeRect(outgoingSide, currentImage, outgoingPeek);
+    const incomingStartOpacity = Number.parseFloat(getComputedStyle(targetPeek).opacity) || 0.48;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const layer = document.createElement("div");
+    layer.className = "history-lightbox-transition-layer";
+    const outgoingGhost = historyLightboxTransitionGhost(currentImage.currentSrc || currentImage.src, currentRect);
+    layer.append(outgoingGhost);
+    historyLightboxEl.append(layer);
+    historyLightboxEl.classList.add("is-shared-switching");
+    bindHistoryLightboxSlots(targetIndex);
+    await decodeHistoryLightboxBoundSlots();
+    await nextHistoryLightboxFrame();
+    const centerRect = currentImage.getBoundingClientRect();
+    const incomingGhost = historyLightboxTransitionGhost(
+      targetImage.currentSrc || targetImage.src,
+      centerRect,
+      reduceMotion ? 0 : incomingStartOpacity
+    );
+    layer.append(incomingGhost);
+    const duration = reduceMotion ? 100 : 320;
+    const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
+    await Promise.all([
+      outgoingGhost.animate(
+        historyLightboxGhostKeyframes(
+          currentRect,
+          reduceMotion ? currentRect : outgoingEdgeRect,
+          1,
+          0
+        ),
+        { duration, easing, fill: "forwards" }
+      ).finished,
+      incomingGhost.animate(
+        historyLightboxIncomingGhostKeyframes(
+          reduceMotion ? centerRect : incomingEdgeRect,
+          centerRect,
+          reduceMotion ? 0 : incomingStartOpacity,
+          1
+        ),
+        { duration, easing, fill: "forwards" }
+      ).finished
+    ]);
+    return layer;
+  }
+  function nextHistoryLightboxFrame() {
+    return new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
+  }
+  async function settleHistoryLightboxSwap(layer, session) {
+    if (!historyLightboxEl) {
+      layer?.remove();
+      return;
+    }
+    historyLightboxEl.classList.add("is-shared-settling");
+    await nextHistoryLightboxFrame();
+    await nextHistoryLightboxFrame();
+    layer?.remove();
+    if (session !== lightboxSession) return;
+    historyLightboxEl.classList.remove("is-shared-switching");
+    await nextHistoryLightboxFrame();
+    if (session === lightboxSession) historyLightboxEl.classList.remove("is-shared-settling");
+  }
+  function isHistoryLightboxActive() {
+    return Boolean(historyLightboxEl && !historyLightboxEl.hidden);
+  }
+  function stopHistoryLightboxPanning() {
+    historyLightboxState.panning = false;
+    historyLightboxEl?.classList.toggle(
+      "is-zoomed",
+      !isLightboxAtOrBelowFitScale(historyLightboxState.scale)
+    );
+  }
+  function setHistoryLightboxTransform() {
+    const image = historyLightboxImage();
+    if (!image) return;
+    image.style.transform = `translate(${historyLightboxState.pointX}px, ${historyLightboxState.pointY}px) scale(${historyLightboxState.scale})`;
+    historyLightboxEl?.classList.toggle(
+      "is-zoomed",
+      !isLightboxAtOrBelowFitScale(historyLightboxState.scale) || historyLightboxState.panning
+    );
+    updateLightboxZoomChrome(historyLightboxEl, historyLightboxState.scale, image);
+  }
+  function setHistoryLightboxScale(scale) {
+    historyLightboxState.scale = normalizeLightboxScale(scale);
+    if (isLightboxAtOrBelowFitScale(historyLightboxState.scale)) {
+      historyLightboxState.pointX = 0;
+      historyLightboxState.pointY = 0;
+      historyLightboxState.panning = false;
+    }
+    setHistoryLightboxTransform();
+  }
+  function zoomHistoryLightbox(direction) {
+    setHistoryLightboxScale(lightboxSteppedScale(historyLightboxState.scale, direction));
+  }
+  function showHistoryLightboxActualSize() {
+    setHistoryLightboxScale(lightboxImageActualSizeScale(historyLightboxImage()));
+  }
+  function resetHistoryLightboxTransform() {
+    historyLightboxState.scale = 1;
+    historyLightboxState.pointX = 0;
+    historyLightboxState.pointY = 0;
+    stopHistoryLightboxPanning();
+    setHistoryLightboxTransform();
+  }
+  function updateHistoryLightboxControls() {
+    if (!historyLightboxEl) return;
+    const hasMultipleImages = historyLightboxState.urls.length > 1;
+    const counter = historyLightboxEl.querySelector("[data-history-lightbox-counter]");
+    counter?.classList.toggle("hidden", !hasMultipleImages);
+    if (counter) {
+      counter.textContent = hasMultipleImages ? `${historyLightboxState.index + 1} / ${historyLightboxState.urls.length}` : "";
+    }
+    updateLightboxZoomChrome(historyLightboxEl, historyLightboxState.scale, historyLightboxImage());
+  }
+  function showHistoryLightboxImage(index) {
+    if (!historyLightboxEl || !historyLightboxState.urls.length) return;
+    historyLightboxState.index = clampedHistoryLightboxIndex(index, historyLightboxState.urls.length);
+    bindHistoryLightboxSlots();
+    resetHistoryLightboxTransform();
+    updateHistoryLightboxControls();
+  }
+  async function transitionHistoryLightboxTo(index) {
+    if (!historyLightboxEl || !isHistoryLightboxActive() || historyLightboxState.isTransitioning) return;
+    const targetIndex = clampedHistoryLightboxIndex(index, historyLightboxState.urls.length);
+    if (targetIndex === historyLightboxState.index) return;
+    const direction = targetIndex > historyLightboxState.index ? "next" : "previous";
+    const session = lightboxSession;
+    historyLightboxState.isTransitioning = true;
+    try {
+      const targetUrl = historyLightboxState.urls[targetIndex] || "";
+      const preloadedImages = await preloadHistoryLightboxSlotImages(targetIndex);
+      const targetImage = preloadedImages.get(targetUrl) || await preloadHistoryLightboxImage(targetUrl);
+      if (session !== lightboxSession) return;
+      const animationIndex = historyLightboxState.urls.indexOf(targetUrl);
+      if (animationIndex === -1) return;
+      resetHistoryLightboxTransform();
+      const transitionLayer = await animateHistoryLightboxSwap(direction, targetImage, animationIndex);
+      if (session !== lightboxSession) {
+        transitionLayer?.remove();
+        return;
+      }
+      const currentIndex = historyLightboxState.urls.indexOf(targetUrl);
+      if (currentIndex === -1) return;
+      historyLightboxState.index = currentIndex;
+      bindHistoryLightboxSlots();
+      resetHistoryLightboxTransform();
+      updateHistoryLightboxControls();
+      historyLightboxState.onImageChange?.(targetUrl);
+      await settleHistoryLightboxSwap(transitionLayer, session);
+    } catch {
+      if (session === lightboxSession) bindHistoryLightboxSlots();
+    } finally {
+      if (session === lightboxSession) {
+        historyLightboxEl.classList.remove("is-shared-switching", "is-shared-settling");
+        historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
+        historyLightboxState.isTransitioning = false;
       }
     }
-    if (Array.isArray(task.outputs)) {
-      task.outputs.forEach((record4, fallbackIndex) => {
-        if (!taskOutputRecordIsDeleted(record4)) return;
-        indexes.add(positiveInt(record4?.index) || fallbackIndex + 1);
-      });
+  }
+  function showPreviousHistoryLightboxImage() {
+    if (!isHistoryLightboxActive() || historyLightboxState.urls.length < 2) return;
+    void transitionHistoryLightboxTo(historyLightboxState.index - 1);
+  }
+  function showNextHistoryLightboxImage() {
+    if (!isHistoryLightboxActive() || historyLightboxState.urls.length < 2) return;
+    void transitionHistoryLightboxTo(historyLightboxState.index + 1);
+  }
+  function navigateHistoryLightboxTask(direction) {
+    if (!isHistoryLightboxActive() || !historyLightboxState.onTaskNavigate) return;
+    void historyLightboxState.onTaskNavigate(direction, {
+      taskId: historyLightboxState.taskId,
+      imageIndex: historyLightboxState.index
+    });
+  }
+  function showPreviousHistoryTask() {
+    navigateHistoryLightboxTask("previous");
+  }
+  function showNextHistoryTask() {
+    navigateHistoryLightboxTask("next");
+  }
+  function ensureHistoryLightbox() {
+    if (historyLightboxEl) return historyLightboxEl;
+    historyLightboxEl = document.createElement("div");
+    historyLightboxEl.className = "history-lightbox";
+    historyLightboxEl.tabIndex = -1;
+    historyLightboxEl.hidden = true;
+    historyLightboxEl.setAttribute("role", "dialog");
+    historyLightboxEl.setAttribute("aria-modal", "true");
+    historyLightboxEl.setAttribute("aria-label", translate("lightbox.label"));
+    historyLightboxEl.innerHTML = `
+    <button class="history-lightbox-close" type="button" data-history-lightbox-close aria-label="${escapeHtml(translate("lightbox.close"))}">
+      <svg class="drawer-close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+    <button class="history-lightbox-peek history-lightbox-peek-previous" type="button" data-history-lightbox-slot="previous" aria-label="${escapeHtml(translate("lightbox.previous"))}">
+      <img alt="" draggable="false">
+      <span class="history-lightbox-peek-icon" aria-hidden="true">\u2039</span>
+    </button>
+    <div class="history-lightbox-track" data-history-lightbox-track>
+      <div class="history-lightbox-current-frame" data-history-lightbox-slot="current">
+        <img class="history-lightbox-current-image" alt="" draggable="false" data-history-lightbox-image>
+      </div>
+    </div>
+    <button class="history-lightbox-peek history-lightbox-peek-next" type="button" data-history-lightbox-slot="next" aria-label="${escapeHtml(translate("lightbox.next"))}">
+      <img alt="" draggable="false">
+      <span class="history-lightbox-peek-icon" aria-hidden="true">\u203A</span>
+    </button>
+    <div class="history-lightbox-counter" data-history-lightbox-counter aria-live="polite"></div>
+    ${lightboxZoomChromeHtml()}
+  `;
+    document.body.append(historyLightboxEl);
+    historyLightboxEl.querySelector("[data-history-lightbox-close]")?.addEventListener("click", closeHistoryLightbox);
+    historyLightboxSlot("previous")?.addEventListener("click", showPreviousHistoryLightboxImage);
+    historyLightboxSlot("next")?.addEventListener("click", showNextHistoryLightboxImage);
+    bindLightboxZoomChrome(historyLightboxEl, {
+      zoomOut: () => zoomHistoryLightbox("out"),
+      zoomIn: () => zoomHistoryLightbox("in"),
+      fit: resetHistoryLightboxTransform,
+      actualSize: showHistoryLightboxActualSize
+    });
+    historyLightboxEl.addEventListener("wheel", (event) => {
+      if (!isHistoryLightboxActive()) return;
+      event.preventDefault();
+      setHistoryLightboxScale(lightboxScaleFromWheel(historyLightboxState.scale, event.deltaY));
+    }, { passive: false });
+    historyLightboxEl.addEventListener("click", (event) => {
+      if (shouldCloseLightboxFromClick(event.target, historyLightboxEl)) closeHistoryLightbox();
+    });
+    const image = historyLightboxImage();
+    if (image) resetTouchGesture = bindImageTouchGestures(historyLightboxEl, image, {
+      tap: (target) => {
+        if (shouldCloseLightboxFromClick(target, historyLightboxEl)) closeHistoryLightbox();
+      },
+      read: () => ({ scale: historyLightboxState.scale, x: historyLightboxState.pointX, y: historyLightboxState.pointY }),
+      write: ({ scale, x, y }) => {
+        const maxX = Math.max(0, (image.clientWidth * scale - window.innerWidth) / 2);
+        const maxY = Math.max(0, (image.clientHeight * scale - window.innerHeight) / 2);
+        historyLightboxState.scale = scale;
+        historyLightboxState.pointX = Math.max(-maxX, Math.min(maxX, x));
+        historyLightboxState.pointY = Math.max(-maxY, Math.min(maxY, y));
+        setHistoryLightboxTransform();
+      },
+      navigate: (direction) => {
+        if (direction === "next") showNextHistoryLightboxImage();
+        else showPreviousHistoryLightboxImage();
+      }
+    });
+    image?.addEventListener("mousedown", (event) => {
+      if (event.button !== 0) {
+        stopHistoryLightboxPanning();
+        return;
+      }
+      if (isLightboxAtOrBelowFitScale(historyLightboxState.scale)) {
+        stopHistoryLightboxPanning();
+        return;
+      }
+      event.preventDefault();
+      historyLightboxState.panning = true;
+      historyLightboxState.startX = event.clientX - historyLightboxState.pointX;
+      historyLightboxState.startY = event.clientY - historyLightboxState.pointY;
+    });
+    image?.addEventListener("contextmenu", stopHistoryLightboxPanning);
+    image?.addEventListener("load", updateHistoryLightboxControls);
+    window.addEventListener("mousemove", (event) => {
+      if (!historyLightboxState.panning) return;
+      if (event.buttons !== void 0 && (event.buttons & 1) !== 1) {
+        stopHistoryLightboxPanning();
+        return;
+      }
+      historyLightboxState.pointX = event.clientX - historyLightboxState.startX;
+      historyLightboxState.pointY = event.clientY - historyLightboxState.startY;
+      setHistoryLightboxTransform();
+    });
+    window.addEventListener("mouseup", stopHistoryLightboxPanning);
+    window.addEventListener("blur", stopHistoryLightboxPanning);
+    window.addEventListener("keydown", (event) => {
+      if (!isHistoryLightboxActive()) return;
+      const action = lightboxActionForKey(event.key);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closeHistoryLightbox();
+      } else if (event.key === "ArrowLeft" && action === "previous-image") {
+        event.preventDefault();
+        event.stopPropagation();
+        showPreviousHistoryLightboxImage();
+      } else if (event.key === "ArrowRight" && action === "next-image") {
+        event.preventDefault();
+        event.stopPropagation();
+        showNextHistoryLightboxImage();
+      } else if (event.key === "ArrowUp" && action === "previous-task") {
+        event.preventDefault();
+        event.stopPropagation();
+        showPreviousHistoryTask();
+      } else if (event.key === "ArrowDown" && action === "next-task") {
+        event.preventDefault();
+        event.stopPropagation();
+        showNextHistoryTask();
+      } else if (event.key === "PageUp" && action === "previous-task") {
+        event.preventDefault();
+        event.stopPropagation();
+        showPreviousHistoryTask();
+      } else if (event.key === "PageDown" && action === "next-task") {
+        event.preventDefault();
+        event.stopPropagation();
+        showNextHistoryTask();
+      } else if (action === "zoom-in") {
+        event.preventDefault();
+        zoomHistoryLightbox("in");
+      } else if (action === "zoom-out") {
+        event.preventDefault();
+        zoomHistoryLightbox("out");
+      } else if (action === "fit") {
+        event.preventDefault();
+        resetHistoryLightboxTransform();
+      } else if (action === "actual-size") {
+        event.preventDefault();
+        showHistoryLightboxActualSize();
+      }
+    });
+    return historyLightboxEl;
+  }
+  function openHistoryLightbox(urls, index = 0, options = {}) {
+    const nextUrls = Array.isArray(urls) ? urls.filter(Boolean) : [];
+    if (!nextUrls.length) return;
+    const wasActive = isHistoryLightboxActive();
+    const lightbox = ensureHistoryLightbox();
+    lightboxSession++;
+    lightbox.classList.remove("is-shared-switching", "is-shared-settling");
+    lightbox.querySelector(".history-lightbox-transition-layer")?.remove();
+    historyLightboxState.urls = nextUrls;
+    historyLightboxState.index = clampedHistoryLightboxIndex(index, nextUrls.length);
+    historyLightboxState.taskId = String(options.taskId || "");
+    historyLightboxState.onTaskNavigate = options.onTaskNavigate || null;
+    historyLightboxState.onImageChange = options.onImageChange || null;
+    historyLightboxState.onClose = options.onClose || null;
+    historyLightboxState.isTransitioning = false;
+    showHistoryLightboxImage(historyLightboxState.index);
+    lightbox.hidden = false;
+    document.body.classList.add("history-lightbox-open");
+    lightbox.focus({ preventScroll: true });
+    updateHistoryLightboxControls();
+    if (!wasActive) {
+      if (!window.matchMedia("(pointer: coarse), (max-width: 600px)").matches) {
+        showLightboxShortcutHint(lightbox, Boolean(historyLightboxState.onTaskNavigate));
+      }
     }
-    return indexes;
+  }
+  function syncHistoryLightboxUrls(urls) {
+    if (!isHistoryLightboxActive() || !Array.isArray(urls) || !urls.length) return;
+    const currentUrl = historyLightboxState.urls[historyLightboxState.index];
+    if (!currentUrl) return;
+    const nextUrls = urls.filter(Boolean);
+    const nextIndex = nextUrls.indexOf(currentUrl);
+    if (nextIndex === -1) return;
+    historyLightboxState.urls = nextUrls;
+    historyLightboxState.index = nextIndex;
+    bindHistoryLightboxSlots();
+    updateHistoryLightboxControls();
+  }
+  function closeHistoryLightbox() {
+    if (!historyLightboxEl || historyLightboxEl.hidden) return;
+    lightboxSession++;
+    const onClose = historyLightboxState.onClose;
+    historyLightboxEl.hidden = true;
+    historyLightboxEl.querySelectorAll("img").forEach((image) => image.removeAttribute("src"));
+    historyLightboxEl.classList.remove(
+      "is-shared-switching",
+      "is-shared-settling",
+      "is-single",
+      "is-zoomed"
+    );
+    historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
+    stopHistoryLightboxPanning();
+    historyLightboxState.urls = [];
+    historyLightboxState.index = 0;
+    historyLightboxState.taskId = "";
+    historyLightboxState.onTaskNavigate = null;
+    historyLightboxState.onImageChange = null;
+    historyLightboxState.onClose = null;
+    historyLightboxState.isTransitioning = false;
+    hideLightboxShortcutHint(historyLightboxEl);
+    resetTouchGesture();
+    resetHistoryLightboxTransform();
+    document.body.classList.remove("history-lightbox-open");
+    onClose?.();
+  }
+
+  // codex_image/webui/frontend/src/preview-output-card.ts
+  function createPreviewOutputCard(key2, onImageLoad) {
+    const card = document.createElement("div");
+    card.className = "preview-card";
+    card.dataset.previewCardKey = key2;
+    const featuredLabel = translate("preview.featured");
+    const addFeaturedLabel = translate("preview.addFeatured");
+    const addReferenceLabel = translate("preview.addReference");
+    const stageLabel = translate("preview.stage");
+    const stageReferenceLabel = translate("preview.stageReference");
+    const promptLabel = translate("preview.prompt");
+    const downloadLabel = translate("preview.download");
+    const downloadImageLabel = translate("preview.downloadImage");
+    card.innerHTML = `
+    <span class="preview-index hidden"></span>
+    <span class="output-transparency-status hidden"></span>
+    <button type="button" class="preview-select-button" data-preview-select-output-index="" aria-pressed="false" aria-label="${addFeaturedLabel}" title="${addFeaturedLabel}" data-i18n-attr="aria-label:preview.addFeatured;title:preview.addFeatured" hidden disabled>
+      <svg class="preview-select-icon" data-ui-icon="check-circle" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#check-circle"/></svg>
+      <span class="preview-select-label" data-preview-select-label data-i18n="preview.featured">${featuredLabel}</span>
+    </button>
+    <img alt="" data-lightbox-url="">
+    <div class="preview-overlay">
+       <div class="prompt-action-row">
+         <button type="button" class="add-to-input-btn" data-add-input-url="" aria-label="${addReferenceLabel}" data-i18n="preview.addReference" data-i18n-attr="aria-label:preview.addReference">${addReferenceLabel}</button>
+         <button type="button" class="collect-input-btn" data-collect-input-url="" data-collect-output-index="" data-collect-output-name="" aria-label="${stageReferenceLabel}" title="${stageReferenceLabel}" data-i18n="preview.stage" data-i18n-attr="aria-label:preview.stageReference;title:preview.stageReference">${stageLabel}</button>
+         <button type="button" class="prompt-popover-button" data-prompt-popover-index="" data-i18n="preview.prompt">${promptLabel}</button>
+         <a class="preview-download-link" href="#" download="" data-download-output-url="" title="${downloadImageLabel}" aria-label="${downloadImageLabel}" data-i18n="preview.download" data-i18n-attr="aria-label:preview.downloadImage;title:preview.downloadImage">${downloadLabel}</a>
+       </div>
+    </div>
+  `;
+    if (onImageLoad) card.querySelector("img")?.addEventListener("load", onImageLoad);
+    return card;
+  }
+  function updatePreviewOutputActions(card, url, name, index) {
+    const addButton = card.querySelector("[data-add-input-url]");
+    const collectButton = card.querySelector("[data-collect-input-url]");
+    const downloadLink = card.querySelector("[data-download-output-url]");
+    if (addButton) addButton.dataset.addInputUrl = url;
+    if (collectButton) {
+      collectButton.dataset.collectInputUrl = url;
+      collectButton.dataset.collectOutputIndex = String(index);
+      collectButton.dataset.collectOutputName = name;
+    }
+    if (downloadLink) {
+      downloadLink.href = url;
+      downloadLink.download = name;
+      downloadLink.dataset.downloadOutputUrl = url;
+    }
+  }
+  function outputFilenameFromUrl(url) {
+    try {
+      const parsed = new URL(String(url || ""), window.location.origin);
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      return decodeURIComponent(parts[parts.length - 1] || "");
+    } catch {
+      const clean2 = (String(url || "").split("?")[0] || "").split("#")[0] || "";
+      const parts = clean2.split("/").filter(Boolean);
+      try {
+        return decodeURIComponent(parts[parts.length - 1] || "");
+      } catch {
+        return parts[parts.length - 1] || "";
+      }
+    }
+  }
+  function safeDownloadStem(value) {
+    return String(value || "image").replace(/[^\w.-]+/g, "-") || "image";
+  }
+
+  // codex_image/webui/frontend/src/task-recovery.ts
+  function taskRecoveryKind(task) {
+    const text = String(task?.error || task?.last_error || "").toLowerCase();
+    const statusMatch = text.match(/\bhttp(?:\s+(?:error|status))?\s*[:=]?\s*(\d{3})\b/) || text.match(/\bstatus(?:\s+code)?\s*[:=]\s*(\d{3})\b/);
+    const status = statusMatch ? Number(statusMatch[1]) : null;
+    if (status === 401 || status === 403) return "credentials";
+    if (status === 524) return "gateway_timeout";
+    if (status !== null && status >= 500 && status <= 599) return "temporary";
+    if (status === null && /invalid_api_key|authentication_error|unauthorized|incorrect api key/.test(text)) return "credentials";
+    if (/quota|usage limit|insufficient_quota|billing/.test(text)) return "quota";
+    if (status === 400 || status === 422) return "input";
+    if (status === null && /invalid[_ ](?:parameters?|value)|unsupported mime|base64-encoded data url/.test(text)) return "input";
+    return "temporary";
+  }
+  function taskRecoveryMessage(task) {
+    return translate(`ux.recovery.${taskRecoveryKind(task)}`);
+  }
+
+  // codex_image/webui/frontend/src/task-derived.ts
+  var RATIO_ORIENTATION2 = {
+    "1:1": "square",
+    "4:5": "portrait",
+    "5:4": "landscape",
+    "3:4": "portrait",
+    "4:3": "landscape",
+    "2:3": "portrait",
+    "3:2": "landscape",
+    "9:16": "portrait",
+    "16:9": "landscape",
+    "9:21": "portrait",
+    "21:9": "landscape"
+  };
+  var GPT_IMAGE_2_SIZE_PRESETS2 = {
+    standard: {
+      "1:1": [1024, 1024],
+      "4:5": [1024, 1280],
+      "5:4": [1280, 1024],
+      "3:4": [1152, 1536],
+      "4:3": [1536, 1152],
+      "2:3": [1024, 1536],
+      "3:2": [1536, 1024],
+      "9:16": [864, 1536],
+      "16:9": [1536, 864],
+      "9:21": [672, 1568],
+      "21:9": [1568, 672]
+    },
+    "2k": {
+      "1:1": [2048, 2048],
+      "4:5": [1600, 2e3],
+      "5:4": [2e3, 1600],
+      "3:4": [1536, 2048],
+      "4:3": [2048, 1536],
+      "2:3": [1344, 2016],
+      "3:2": [2016, 1344],
+      "9:16": [1152, 2048],
+      "16:9": [2048, 1152],
+      "9:21": [1152, 2688],
+      "21:9": [2688, 1152]
+    },
+    "4k": {
+      "1:1": [2880, 2880],
+      "4:5": [2560, 3200],
+      "5:4": [3200, 2560],
+      "3:4": [2448, 3264],
+      "4:3": [3264, 2448],
+      "2:3": [2336, 3504],
+      "3:2": [3504, 2336],
+      "9:16": [2160, 3840],
+      "16:9": [3840, 2160],
+      "9:21": [1632, 3808],
+      "21:9": [3808, 1632]
+    }
+  };
+  function legacyMethod14(name, ...args) {
+    const method = getLegacyBridge().methods[name];
+    if (typeof method !== "function") {
+      throw new Error("Legacy bridge method " + name + " is not available");
+    }
+    return method(...args);
+  }
+  function escapeHtml6(...args) {
+    return legacyMethod14("escapeHtml", ...args);
+  }
+  function taskRatio(task) {
+    const dimensions2 = taskSizeDimensions(task);
+    if (!dimensions2) return "";
+    const [width, height] = dimensions2;
+    for (const ratios of Object.values(GPT_IMAGE_2_SIZE_PRESETS2)) {
+      for (const [ratio, presetDimensions2] of Object.entries(ratios)) {
+        if (presetDimensions2[0] === width && presetDimensions2[1] === height) return ratio;
+      }
+    }
+    const divisor = greatestCommonDivisor(width, height);
+    const normalized = `${Math.round(width / divisor)}:${Math.round(height / divisor)}`;
+    if (normalized === "3:7") return "9:21";
+    if (normalized === "7:3") return "21:9";
+    return normalized;
+  }
+  function taskOrientation(task) {
+    const ratio = taskRatio(task);
+    if (RATIO_ORIENTATION2[ratio]) return RATIO_ORIENTATION2[ratio];
+    const dimensions2 = taskSizeDimensions(task);
+    if (!dimensions2) return "";
+    const [width, height] = dimensions2;
+    if (width === height) return "square";
+    return width > height ? "landscape" : "portrait";
+  }
+  function taskPromptFidelity(task) {
+    const value = String(task?.params?.prompt_fidelity || task?.request?.prompt_fidelity || "strict");
+    return ["original", "strict", "off"].includes(value) ? value : "strict";
+  }
+  function taskResolution(task) {
+    const dimensions2 = taskSizeDimensions(task);
+    if (!dimensions2) return "";
+    const [width, height] = dimensions2;
+    for (const [resolution, ratios] of Object.entries(GPT_IMAGE_2_SIZE_PRESETS2)) {
+      const matchesPreset = Object.values(ratios).some((presetDimensions2) => {
+        return presetDimensions2[0] === width && presetDimensions2[1] === height;
+      });
+      if (matchesPreset) return resolution;
+    }
+    return "";
+  }
+  function taskSizeDimensions(task) {
+    return parseTaskSizeDimensions(taskRequestedSize(task)) || parseTaskSizeDimensions(taskOutputSize(task));
+  }
+  function taskRequestedSize(task) {
+    return String(task?.params?.size || task?.request?.size || "").trim();
+  }
+  function taskOutputSize(task) {
+    return String(task?.output_size || "").trim();
+  }
+  function parseTaskSizeDimensions(size) {
+    const text = String(size || "").trim();
+    const match = text.match(/^(\d{2,5})x(\d{2,5})$/i);
+    if (!match) return null;
+    const width = Number.parseInt(match[1] || "", 10);
+    const height = Number.parseInt(match[2] || "", 10);
+    if (!width || !height) return null;
+    return [width, height];
+  }
+  function greatestCommonDivisor(left, right) {
+    let a = Math.abs(left);
+    let b = Math.abs(right);
+    while (b) {
+      const remainder = a % b;
+      a = b;
+      b = remainder;
+    }
+    return a || 1;
+  }
+  function taskInputUrls(task) {
+    if (Array.isArray(task.input_urls) && task.input_urls.length) {
+      return task.input_urls;
+    }
+    if (!Array.isArray(task.input_files) || !task.task_id) {
+      return [];
+    }
+    return task.input_files.map((filename) => `/inputs/${encodeURIComponent(filename)}`);
+  }
+  function taskInputThumbnailRoute(task, index) {
+    const inputIndex = positiveInt(index);
+    if (!task?.task_id || task.local_pending || inputIndex === null) return "";
+    return `/api/tasks/${encodeURIComponent(task.task_id)}/inputs/${inputIndex}/thumbnail`;
+  }
+  function taskInputThumbnailUrls(task) {
+    if (!task || task.local_pending) return [];
+    if (Array.isArray(task.input_thumbnail_urls) && task.input_thumbnail_urls.length) {
+      return task.input_thumbnail_urls.filter(Boolean);
+    }
+    return taskInputUrls(task).map((_, index) => taskInputThumbnailRoute(task, index + 1)).filter(Boolean);
+  }
+  function isLegacyOutputInputUrl(url) {
+    return typeof url === "string" && /^\/outputs\/[^/]+\/inputs\//.test(url);
+  }
+  function taskInputPreviewUrls(task) {
+    if (task?.local_pending) {
+      const sources = Array.isArray(task.input_sources) && task.input_sources.length ? task.input_sources : task.local_input_files;
+      return Array.isArray(sources) ? sources.map((source) => source?.previewUrl || source?.image_url).filter(Boolean) : [];
+    }
+    const thumbnailUrls = taskInputThumbnailUrls(task);
+    if (Array.isArray(task?.input_sources) && task.input_sources.length) {
+      const inputUrls = taskInputUrls(task);
+      let uploadInputIndex = 0;
+      return task.input_sources.map((source) => {
+        if (source?.kind !== "upload") return source?.image_url;
+        const fallbackUrl = inputUrls[uploadInputIndex];
+        const thumbnailUrl = source.thumbnail_url || thumbnailUrls[uploadInputIndex];
+        uploadInputIndex += 1;
+        if (thumbnailUrl) return thumbnailUrl;
+        if (fallbackUrl && isLegacyOutputInputUrl(source.image_url)) return fallbackUrl;
+        return source.image_url || fallbackUrl;
+      }).filter(Boolean);
+    }
+    return thumbnailUrls.length ? thumbnailUrls : taskInputUrls(task);
+  }
+  function outputFileUrl2(filename) {
+    const clean2 = String(filename || "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
+    return clean2 ? `/outputs/${clean2}` : "";
+  }
+  function taskThumbnailRoute(task, index) {
+    const outputIndex = positiveInt(index);
+    if (!task?.task_id || outputIndex === null) return "";
+    return `/api/tasks/${encodeURIComponent(task.task_id)}/outputs/${outputIndex}/thumbnail`;
+  }
+  function taskThumbnailUrls(task) {
+    if (!task) return [];
+    const deletedIndexes = taskDeletedOutputIndexes(task);
+    const urls = [];
+    const pushUrl = (url, index) => {
+      const clean2 = String(url || "").trim();
+      const outputIndex = positiveInt(index);
+      if (!clean2 || outputIndex !== null && deletedIndexes.has(outputIndex) || urls.includes(clean2)) return;
+      urls.push(clean2);
+    };
+    if (Array.isArray(task.thumbnail_urls) && task.thumbnail_urls.length) {
+      task.thumbnail_urls.forEach((url, fallbackIndex) => {
+        pushUrl(url, taskOutputIndexFromUrl(url) || fallbackIndex + 1);
+      });
+      if (urls.length) return urls;
+    }
+    if (Array.isArray(task?.outputs)) {
+      task.outputs.forEach((record4, fallbackIndex) => {
+        if (!record4 || typeof record4 !== "object" || taskOutputRecordIsDeleted(record4)) return;
+        const index = positiveInt(record4.index) || fallbackIndex + 1;
+        if (deletedIndexes.has(index) || record4.status !== "completed") return;
+        const recordUrl = record4.thumbnail_url || outputFileUrl2(record4.thumbnail_file) || (record4.url || record4.file ? taskThumbnailRoute(task, index) : "");
+        pushUrl(recordUrl, index);
+      });
+      if (urls.length) return urls;
+    }
+    taskOutputUrls(task).forEach((url, fallbackIndex) => {
+      const index = taskOutputIndexFromUrl(url) || fallbackIndex + 1;
+      pushUrl(taskThumbnailRoute(task, index), index);
+    });
+    return urls;
   }
   function taskOutputUrls(task) {
     if (!task) return [];
@@ -33522,117 +34595,630 @@
     });
     if (Array.isArray(task.output_urls)) {
       task.output_urls.forEach((url, fallbackIndex) => {
-        const record4 = structuredOutputs.find((item) => String(item?.url || "") === String(url || ""));
+        const record4 = structuredOutputs.find((item) => taskOutputRecordMatchesUrl(item, url));
         const index = positiveInt(record4?.index) || taskOutputIndexFromUrl(url) || fallbackIndex + 1;
         if (!taskOutputRecordIsDeleted(record4)) addUrl(url, index);
       });
     }
     const singleIndex = taskOutputIndexFromUrl(task.output_url) || 1;
     addUrl(task.output_url, singleIndex);
-    return [...urlsByIndex.entries()].sort(([left], [right]) => left - right).map(([index, url]) => ({ index, url }));
+    return [...urlsByIndex.entries()].sort(([left], [right]) => left - right).map(([, url]) => url);
   }
-  function outputFilenameFromUrl(url) {
+  function taskDeletedOutputIndexes(task) {
+    const indexes = /* @__PURE__ */ new Set();
+    if (Array.isArray(task?.deleted_output_indexes)) {
+      task.deleted_output_indexes.forEach((value) => {
+        const index = positiveInt(value);
+        if (index !== null) indexes.add(index);
+      });
+    }
+    if (Array.isArray(task?.outputs)) {
+      task.outputs.forEach((record4, fallbackIndex) => {
+        if (!taskOutputRecordIsDeleted(record4)) return;
+        const index = positiveInt(record4?.index) || fallbackIndex + 1;
+        indexes.add(index);
+      });
+    }
+    return indexes;
+  }
+  function taskSelectedOutputIndexes(task) {
+    const deletedIndexes = taskDeletedOutputIndexes(task);
+    const indexes = [];
+    if (!Array.isArray(task?.selected_output_indexes)) return indexes;
+    task.selected_output_indexes.forEach((value) => {
+      const index = positiveInt(value);
+      if (index === null || deletedIndexes.has(index) || indexes.includes(index)) return;
+      indexes.push(index);
+    });
+    return indexes.sort((left, right) => left - right);
+  }
+  function taskOutputSelected(task, outputIndex) {
+    const index = positiveInt(outputIndex);
+    if (index === null) return false;
+    return taskSelectedOutputIndexes(task).includes(index);
+  }
+  function taskOutputRecordIsDeleted(record4) {
+    if (!record4 || typeof record4 !== "object") return false;
+    return Boolean(record4.deleted) || record4.status === "deleted";
+  }
+  function taskOutputRecordMatchesUrl(record4, url) {
+    if (!record4 || typeof record4 !== "object") return false;
+    if (record4.url && String(record4.url) === String(url)) return true;
+    const recordIndex = positiveInt(record4.index);
+    const urlIndex = taskOutputIndexFromUrl(url);
+    return recordIndex !== null && urlIndex !== null && recordIndex === urlIndex;
+  }
+  function taskImageBlockStates(task) {
+    const total = taskTotalCount(task);
+    const records = taskOutputRecordsByIndex(task);
+    const status = String(task?.status || "");
+    const countStates = !records.size ? taskImageBlockStatesFromCounts(task, total, status) : [];
+    if (countStates.length) return countStates;
+    const states = [];
+    let runningAssigned = false;
+    const hasExplicitRunningRecords = Array.from(records.values()).some((record4) => record4?.status === "running");
+    for (let index = 1; index <= total; index += 1) {
+      const record4 = records.get(index);
+      if (record4?.status === "completed") {
+        states.push(taskOutputRecordHasDisplayableImage(record4) ? "completed" : "waiting");
+      } else if (record4?.status === "failed") {
+        states.push("failed");
+      } else if (record4?.status === "running" && (status === "failed" || status === "partial_failed")) {
+        states.push("failed");
+      } else if (record4?.status === "running") {
+        states.push("running");
+      } else if (record4?.status === "queued" || record4?.status === "waiting") {
+        states.push(record4.status);
+      } else if (status === "running" && !hasExplicitRunningRecords && !runningAssigned) {
+        states.push("running");
+        runningAssigned = true;
+      } else if (status === "queued" || status === "submitting") {
+        states.push("queued");
+      } else if (status === "failed" || status === "partial_failed") {
+        states.push("failed");
+      } else if (status === "completed") {
+        states.push("completed");
+      } else {
+        states.push("waiting");
+      }
+    }
+    return states;
+  }
+  function taskImageBlockStatesFromCounts(task, total, status) {
+    const generatedValue = nonnegativeInt(task?.generated_count);
+    const failedValue = nonnegativeInt(task?.failed_count);
+    if (generatedValue === null && failedValue === null) return [];
+    let completed = Math.min(total, generatedValue ?? 0);
+    let failed = Math.min(Math.max(0, total - completed), failedValue ?? 0);
+    let remaining = Math.max(0, total - completed - failed);
+    let running = 0;
+    let queued = 0;
+    let waiting = remaining;
+    if (status === "completed" && remaining) {
+      completed += remaining;
+      waiting = 0;
+    } else if ((status === "failed" || status === "partial_failed") && failed === 0 && remaining) {
+      failed = remaining;
+      waiting = 0;
+    } else if (status === "running" && remaining) {
+      running = 1;
+      waiting -= 1;
+    } else if (status === "queued" || status === "submitting") {
+      queued = remaining;
+      waiting = 0;
+    }
+    return [
+      ...Array(completed).fill("completed"),
+      ...Array(failed).fill("failed"),
+      ...Array(running).fill("running"),
+      ...Array(queued).fill("queued"),
+      ...Array(waiting).fill("waiting")
+    ];
+  }
+  function taskVisibleCompletedCount(task) {
+    if (!task) return 0;
+    const completedRecords = [...taskOutputRecordsByIndex(task).values()].filter((record4) => record4?.status === "completed" && taskOutputRecordHasDisplayableImage(record4)).length;
+    return Math.max(completedRecords, taskOutputUrls(task).length);
+  }
+  function taskRetrySuccessfulCount(task) {
+    return Math.max(taskVisibleCompletedCount(task), nonnegativeInt(task?.generated_count) ?? 0);
+  }
+  function taskOutputRecordHasDisplayableImage(record4) {
+    return Boolean(record4?.url);
+  }
+  function taskOutputRecordsByIndex(task) {
+    const records = /* @__PURE__ */ new Map();
+    const outputUrls = taskOutputUrls(task);
+    const structuredOutputs = Array.isArray(task?.outputs) ? task.outputs : [];
+    if (!structuredOutputs.length) {
+      outputUrls.forEach((url, index) => {
+        records.set(index + 1, { index: index + 1, status: "completed", url });
+      });
+      return records;
+    }
+    structuredOutputs.forEach((record4, fallbackIndex) => {
+      if (!record4 || typeof record4 !== "object") return;
+      if (taskOutputRecordIsDeleted(record4)) return;
+      const index = positiveInt(record4.index) || fallbackIndex + 1;
+      if (taskDeletedOutputIndexes(task).has(index)) return;
+      const previous = records.get(index) || {};
+      records.set(index, { ...previous, ...record4, url: record4.url || previous.url });
+    });
+    outputUrls.forEach((url, fallbackIndex) => {
+      if (!url) return;
+      const duplicateUrl = [...records.values()].some((record4) => record4?.url === url);
+      if (duplicateUrl) return;
+      const index = taskOutputIndexFromUrl(url) || fallbackIndex + 1;
+      const previous = records.get(index);
+      if (previous) {
+        records.set(index, { ...previous, status: previous.status || "completed", url: previous.url || url });
+      } else {
+        records.set(index, { index, status: "completed", url });
+      }
+    });
+    return records;
+  }
+  function taskOutputIndexFromUrl(url) {
+    const match = String(url || "").match(/-image-(\d+)(?=\.[a-z0-9]+(?:[?#].*)?$|$)/i);
+    return positiveInt(match?.[1]);
+  }
+  function compressTaskImageBlockStates(states) {
+    if (states.length <= 4) return states;
+    const compressed = [];
+    for (let index = 0; index < 4; index += 1) {
+      const start = Math.floor(index * states.length / 4);
+      const end = Math.max(start + 1, Math.floor((index + 1) * states.length / 4));
+      compressed.push(compressedTaskImageState(states.slice(start, end)));
+    }
+    return compressed;
+  }
+  function compressedTaskImageState(states) {
+    if (states.includes("failed")) return "failed";
+    if (states.includes("running")) return "running";
+    if (states.length && states.every((state24) => state24 === "completed")) return "completed";
+    if (states.includes("queued")) return "queued";
+    return "waiting";
+  }
+  function taskImageStatusCounts(states) {
+    return states.reduce((counts, state24) => {
+      counts[state24] = (counts[state24] || 0) + 1;
+      return counts;
+    }, { completed: 0, failed: 0, running: 0, queued: 0, waiting: 0 });
+  }
+  function positiveInt(value) {
+    const parsed = Number.parseInt(value ?? "", 10);
+    return !Number.isNaN(parsed) && parsed > 0 ? parsed : null;
+  }
+  function nonnegativeInt(value) {
+    const parsed = Number.parseInt(value ?? "", 10);
+    return !Number.isNaN(parsed) && parsed >= 0 ? parsed : null;
+  }
+  function taskFailureMessage(task) {
+    if (!task || task.status !== "failed" && task.status !== "partial_failed") return "";
+    if (taskWasCancelled(task)) return translate("queue.runningCancelled");
+    return String(task.error || task.last_error || "").trim();
+  }
+  function canRetryFailedTask(task) {
+    if (!task || task.local_pending) return false;
+    if (!["failed", "partial_failed"].includes(task.status)) return false;
+    if (taskHasNonRetryableError(task) && !taskPartialFailureCanRetryGenericInvalidRequest(task)) return false;
+    const states = taskImageBlockStates(task);
+    return states.includes("failed");
+  }
+  function canAcceptTaskSuccesses(task) {
+    if (!task || task.local_pending) return false;
+    if (!["failed", "partial_failed"].includes(task.status)) return false;
+    return taskOutputUrls(task).length > 0;
+  }
+  function taskRetryReasonText(task) {
+    const message = String(task?.last_error || task?.error || "").toLowerCase();
+    if (message.includes("usage limit") || message.includes("quota") || message.includes("rate limit")) {
+      return translate("taskDerived.usageLimited");
+    }
+    if (message.includes("incompleteread") || message.includes("timeout") || message.includes("network")) {
+      return formatTranslation("taskStatus.connectionInterrupted");
+    }
+    return formatTranslation("taskStatus.lastFailed");
+  }
+  function taskRetryStateText2(task) {
+    if (!task) return "";
+    const attempts = positiveInt(task.attempts) || 0;
+    const maxAttempts = positiveInt(task.max_attempts) || 0;
+    const retryingSlots = Array.isArray(task.retrying_failed_slots) ? task.retrying_failed_slots : [];
+    const manualRetryRequested = Boolean(task.retry_requested_at || retryingSlots.length);
+    const hasRetryContext = Boolean(task.last_error || task.error || manualRetryRequested);
+    if (!hasRetryContext || !maxAttempts) return "";
+    const reason = taskRetryReasonText(task);
+    if (task.status === "queued" && attempts < maxAttempts) {
+      return formatTranslation("taskStatus.waitingRetry", {
+        reason,
+        attempt: attempts + 1,
+        max: maxAttempts
+      });
+    }
+    if (task.status === "running") {
+      if (attempts <= 1 && !manualRetryRequested) return "";
+      return formatTranslation("taskStatus.retrying", {
+        reason,
+        attempt: Math.max(1, attempts),
+        max: maxAttempts
+      });
+    }
+    if (["failed", "partial_failed"].includes(task.status)) {
+      if (taskHasNonRetryableError(task) && !taskPartialFailureCanRetryGenericInvalidRequest(task)) {
+        return formatTranslation("taskStatus.nonRetryableAttempt", {
+          attempt: Math.max(1, attempts),
+          max: maxAttempts
+        });
+      }
+      if (attempts > 0) {
+        return formatTranslation("taskStatus.manualRetryAvailable");
+      }
+    }
+    return "";
+  }
+  function taskCardRetryStateText(task) {
+    if (!taskRetryStateText2(task)) return "";
+    if (task.status === "queued") return formatTranslation("taskStatus.waitingRetryShort");
+    if (task.status === "running") return formatTranslation("taskStatus.retryingShort");
+    if (["failed", "partial_failed"].includes(task.status)) {
+      if (canRetryFailedTask(task)) return formatTranslation("taskStatus.manualRetryShort");
+      if (taskHasNonRetryableError(task) && !taskPartialFailureCanRetryGenericInvalidRequest(task)) {
+        return formatTranslation("taskStatus.nonRetryableShort");
+      }
+      return formatTranslation("taskStatus.stoppedShort");
+    }
+    return "";
+  }
+  function taskHasNonRetryableError(task) {
+    const message = String(task?.error || task?.last_error || "").toLowerCase();
+    if (!message) return false;
+    if (["credentials", "quota", "input"].includes(taskRecoveryKind(task))) return true;
+    if (message.includes("usage limit") || message.includes("quota") || message.includes("rate limit")) return true;
+    if (!message.includes("http 400")) return false;
+    return [
+      "invalid_request_error",
+      "invalid_value",
+      "expected a base64-encoded data url",
+      "unsupported mime type"
+    ].some((token) => message.includes(token));
+  }
+  function taskPartialFailureCanRetryGenericInvalidRequest(task) {
+    if (!task || task.status !== "partial_failed") return false;
+    if (taskRetrySuccessfulCount(task) <= 0) return false;
+    const message = String(task?.error || task?.last_error || "").toLowerCase();
+    return message.includes("http 400") && message.includes("invalid_request_error") && !message.includes("invalid_value") && !message.includes("expected a base64-encoded data url") && !message.includes("unsupported mime type") && !message.includes("reference asset");
+  }
+  function taskDurationSeconds(task) {
+    if (!task || !["completed", "failed", "partial_failed"].includes(task.status)) return "";
+    const endedAt = timestampMs2(task.completed_at || task.terminal_at || task.updated_at);
+    const startedAt = taskDurationStartMs(task, endedAt);
+    if (startedAt === null || endedAt === null || endedAt < startedAt) return "";
+    return Math.floor((endedAt - startedAt) / 1e3);
+  }
+  function taskDurationStartMs(task, endedAt) {
+    const startedAt = timestampMs2(task.started_at);
+    const attemptStartedAt = timestampMs2(task.attempt_started_at);
+    if (attemptStartedAt !== null && (startedAt === null || attemptStartedAt > startedAt)) {
+      if (endedAt === null || attemptStartedAt <= endedAt) return attemptStartedAt;
+    }
+    return startedAt;
+  }
+  function taskDurationText(task) {
+    const seconds = taskDurationSeconds(task);
+    if (seconds === "") return "";
+    return formatTranslation("taskStatus.runtime", { duration: formatDuration2(seconds) });
+  }
+  function taskRuntimeText(task) {
+    const seconds = taskDurationSeconds(task);
+    if (seconds === "") return "";
+    const completion = taskCompletionTimestampText(task);
+    const duration = formatDuration2(seconds);
+    return completion ? formatTranslation("taskStatus.runtimeCompleted", { duration, time: completion.shortText }) : formatTranslation("taskStatus.runtime", { duration });
+  }
+  function taskCompletionTimestampText(task) {
+    const completedAt = taskCompletionTimestampMs(task);
+    if (completedAt === null) return null;
+    return { shortText: formatLocalTimestamp(completedAt, false) };
+  }
+  function taskCompletionTimestampTitle(task) {
+    const completedAt = taskCompletionTimestampMs(task);
+    if (completedAt === null) return "";
+    return formatTranslation("taskStatus.completedAt", { time: formatLocalTimestamp(completedAt, true) });
+  }
+  function taskCompletionTimestampMs(task) {
+    if (!task || !["completed", "failed", "partial_failed"].includes(task.status)) return null;
+    return timestampMs2(task.completed_at || task.terminal_at || task.updated_at);
+  }
+  function formatLocalTimestamp(timestamp, includeSeconds) {
+    const value = new Date(timestamp);
+    if (Number.isNaN(value.getTime())) return "";
+    const year = value.getFullYear();
+    const month = String(value.getMonth() + 1).padStart(2, "0");
+    const day = String(value.getDate()).padStart(2, "0");
+    const hours = String(value.getHours()).padStart(2, "0");
+    const minutes = String(value.getMinutes()).padStart(2, "0");
+    const seconds = String(value.getSeconds()).padStart(2, "0");
+    return includeSeconds ? `${year}-${month}-${day} ${hours}:${minutes}:${seconds}` : `${month}-${day} ${hours}:${minutes}`;
+  }
+  function timestampMs2(value) {
+    if (typeof value === "number" && Number.isFinite(value)) {
+      return value;
+    }
+    if (typeof value === "string" && value.trim()) {
+      const parsed = Date.parse(value);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+    return null;
+  }
+  function elapsedSecondsSince2(value) {
+    const startedAt = timestampMs2(value);
+    if (startedAt === null) return 0;
+    return Math.max(0, Math.floor((Date.now() - startedAt) / 1e3));
+  }
+  function elapsedMillisecondsSince2(value) {
+    const startedAt = timestampMs2(value);
+    if (startedAt === null) return 0;
+    return Math.max(0, Date.now() - startedAt);
+  }
+  function formatDuration2(totalSeconds) {
+    const safeSeconds = Number.isFinite(totalSeconds) && totalSeconds > 0 ? totalSeconds : 0;
+    const minutes = Math.floor(safeSeconds / 60);
+    const seconds = safeSeconds % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  }
+  function formatDurationParts2(totalMilliseconds) {
+    const safeMilliseconds = Number.isFinite(totalMilliseconds) && totalMilliseconds > 0 ? totalMilliseconds : 0;
+    const minutes = Math.floor(safeMilliseconds / 6e4);
+    const seconds = Math.floor(safeMilliseconds % 6e4 / 1e3);
+    const deciseconds = Math.floor(safeMilliseconds % 1e3 / 100);
+    const clock = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    const fraction = `.${deciseconds}`;
+    return { clock, fraction, text: `${clock}${fraction}` };
+  }
+  function formatDurationTenths2(totalMilliseconds) {
+    return formatDurationParts2(totalMilliseconds).text;
+  }
+  function elapsedWheelMarkup(char) {
+    const safeChar = escapeHtml6(char);
+    if (/^\d$/.test(char)) {
+      const digitStrip = "0123456789".split("").map((digit) => `<span>${digit}</span>`).join("");
+      return `<span class="elapsed-wheel" aria-hidden="true" data-elapsed-char="${safeChar}" data-elapsed-char-value="${safeChar}" style="--digit-offset: ${safeChar};"><span class="elapsed-wheel-strip">${digitStrip}</span></span>`;
+    }
+    return `<span class="elapsed-separator" aria-hidden="true" data-elapsed-char="${safeChar}" data-elapsed-char-value="${safeChar}">${safeChar}</span>`;
+  }
+  function elapsedPartMarkup2(text) {
+    return Array.from(text).map((char) => elapsedWheelMarkup(char)).join("");
+  }
+  function elapsedTimerMarkup2(totalMilliseconds) {
+    const elapsed = formatDurationParts2(totalMilliseconds);
+    return `<span class="elapsed-main">${elapsedPartMarkup2(elapsed.clock)}</span><span class="elapsed-ms">${elapsedPartMarkup2(elapsed.fraction)}</span>`;
+  }
+  function elapsedTimerSpan(kind, startValue) {
+    const elapsedMs = elapsedMillisecondsSince2(startValue);
+    const elapsed = formatDurationTenths2(elapsedMs);
+    return `<span class="elapsed-timer" aria-label="${elapsed}" data-preview-elapsed="${escapeHtml6(kind)}" data-preview-start="${escapeHtml6(startValue || "")}">${elapsedTimerMarkup2(elapsedMs)}</span>`;
+  }
+  function taskGeneratedCount(task, fallback = 0) {
+    const visibleCompleted = taskVisibleCompletedCount(task);
+    if (visibleCompleted || Array.isArray(task?.outputs) || Array.isArray(task?.output_urls) || task?.output_url) {
+      return visibleCompleted;
+    }
+    const value = Number.parseInt(task?.generated_count ?? "", 10);
+    if (!Number.isNaN(value)) return value;
+    return fallback;
+  }
+  function taskTotalCount(task) {
+    const value = Number.parseInt(task?.total_count ?? task?.params?.n ?? "", 10);
+    if (!Number.isNaN(value) && value > 0) return value;
+    return 1;
+  }
+  function taskOutputIndex(task, url, visibleIndex) {
+    const output = Array.isArray(task?.outputs) ? task.outputs.find((item) => item?.status === "completed" && item.url === url) : null;
+    const value = positiveInt(output?.index);
+    return value || taskOutputIndexFromUrl(url) || visibleIndex + 1;
+  }
+  function taskProgressStartValue2(task) {
+    if (!task) return "";
+    return task?.attempt_started_at || task?.started_at || "";
+  }
+  function initTaskDerivedFeature() {
+    Object.assign(getLegacyBridge().methods, {
+      taskRatio,
+      taskOrientation,
+      taskPromptFidelity,
+      taskResolution,
+      taskSizeDimensions,
+      greatestCommonDivisor,
+      taskInputUrls,
+      taskInputThumbnailUrls,
+      taskInputThumbnailRoute,
+      taskInputPreviewUrls,
+      taskThumbnailUrls,
+      taskThumbnailRoute,
+      taskOutputUrls,
+      taskDeletedOutputIndexes,
+      taskSelectedOutputIndexes,
+      taskOutputSelected,
+      taskImageBlockStates,
+      taskVisibleCompletedCount,
+      taskOutputRecordIsDeleted,
+      taskOutputRecordMatchesUrl,
+      taskOutputRecordHasDisplayableImage,
+      taskOutputRecordsByIndex,
+      taskOutputIndexFromUrl,
+      compressTaskImageBlockStates,
+      compressedTaskImageState,
+      taskImageStatusCounts,
+      positiveInt,
+      taskFailureMessage,
+      taskWasCancelled,
+      canRetryFailedTask,
+      canAcceptTaskSuccesses,
+      taskRetryReasonText,
+      taskRetryStateText: taskRetryStateText2,
+      taskCardRetryStateText,
+      taskHasNonRetryableError,
+      taskPartialFailureCanRetryGenericInvalidRequest,
+      taskDurationText,
+      taskRuntimeText,
+      taskCompletionTimestampText,
+      taskCompletionTimestampTitle,
+      timestampMs: timestampMs2,
+      elapsedSecondsSince: elapsedSecondsSince2,
+      elapsedMillisecondsSince: elapsedMillisecondsSince2,
+      formatDuration: formatDuration2,
+      formatDurationParts: formatDurationParts2,
+      formatDurationTenths: formatDurationTenths2,
+      elapsedWheelMarkup,
+      elapsedPartMarkup: elapsedPartMarkup2,
+      elapsedTimerMarkup: elapsedTimerMarkup2,
+      elapsedTimerSpan,
+      taskGeneratedCount,
+      taskTotalCount,
+      taskOutputIndex,
+      taskProgressStartValue: taskProgressStartValue2
+    });
+  }
+
+  // codex_image/webui/frontend/src/batch-result-viewer.ts
+  var SELECTION_STORAGE_KEY = "codex-image-batch-viewed-output";
+  function restoreSelection(batchId) {
     try {
-      const parsed = new URL(String(url || ""), window.location.origin);
-      const parts = parsed.pathname.split("/").filter(Boolean);
-      return decodeURIComponent(parts[parts.length - 1] || "");
+      const saved = JSON.parse(localStorage.getItem(SELECTION_STORAGE_KEY) || "null");
+      return saved?.batchId === batchId && typeof saved.key === "string" ? saved.key : "";
     } catch {
-      const clean2 = (String(url || "").split("?")[0] || "").split("#")[0] || "";
-      const parts = clean2.split("/").filter(Boolean);
-      try {
-        return decodeURIComponent(parts[parts.length - 1] || "");
-      } catch {
-        return parts[parts.length - 1] || "";
-      }
+      return "";
     }
   }
-  function safeDownloadStem(value) {
-    return String(value || "image").replace(/[^\w.-]+/g, "-") || "image";
-  }
-  function createResultsGrid(options) {
-    const root = options.root;
-    root.classList.add("preview-grid");
-    let tasks = [];
-    function createCard(key2) {
-      const card = document.createElement("div");
-      card.className = "preview-card";
-      card.setAttribute("data-preview-card-key", key2);
-      const downloadLabel = translate("preview.download");
-      const downloadImageLabel = translate("preview.downloadImage");
-      const stageLabel = translate("preview.stage");
-      const stageReferenceLabel = translate("preview.stageReference");
-      card.innerHTML = `
-      <span class="preview-index hidden"></span>
-      <button class="batch-result-preview" type="button" data-lightbox-url=""><img alt="" loading="lazy" /></button>
-      <div class="preview-overlay">
-        <div class="prompt-action-row">
-          ${options.onStageOutput ? `<button type="button" class="collect-input-btn" data-collect-input-url="" aria-label="${escapeHtml(stageReferenceLabel)}" title="${escapeHtml(stageReferenceLabel)}">${escapeHtml(stageLabel)}</button>` : ""}
-          <a class="preview-download-link" href="#" download="" data-download-output-url="" title="${escapeHtml(downloadImageLabel)}" aria-label="${escapeHtml(downloadImageLabel)}">${escapeHtml(downloadLabel)}</a>
-        </div>
-      </div>
-    `;
-      return card;
+  function rememberSelection(batchId, key2) {
+    try {
+      localStorage.setItem(SELECTION_STORAGE_KEY, JSON.stringify({ batchId, key: key2 }));
+    } catch {
     }
+  }
+  function batchOutputs(tasks) {
+    return tasks.flatMap((task) => taskOutputUrls(task).map((url, position) => {
+      const index = taskOutputIndex(task, url, position);
+      const output = task.outputs?.find((record4) => record4.url === url);
+      const name = outputFilenameFromUrl(output?.file || (url.endsWith("/image") ? "" : url)) || `${safeDownloadStem(task.task_id)}-image-${index}.png`;
+      return { key: JSON.stringify([task.task_id, output?.file || url]), url, index, name };
+    }));
+  }
+  function createBatchResultViewer(root, onStageOutput) {
+    const card = createPreviewOutputCard("batch-current");
+    const image = card.querySelector("img");
+    image.removeAttribute("data-lightbox-url");
+    const open = document.createElement("button");
+    open.className = "batch-result-preview";
+    open.type = "button";
+    image.before(open);
+    open.append(image);
+    card.querySelector("[data-add-input-url]")?.remove();
+    card.querySelector("[data-prompt-popover-index]")?.remove();
+    const stage = card.querySelector("[data-collect-input-url]");
+    const navigation = document.createElement("div");
+    navigation.className = "batch-result-navigation";
+    const previous = document.createElement("button");
+    const next = document.createElement("button");
+    for (const button of [previous, next]) {
+      button.type = "button";
+      button.className = "ghost-button icon-button";
+    }
+    previous.textContent = "\u2039";
+    next.textContent = "\u203A";
+    previous.setAttribute("data-batch-result-previous", "");
+    next.setAttribute("data-batch-result-next", "");
+    const counter = document.createElement("span");
+    counter.setAttribute("aria-live", "polite");
+    navigation.append(previous, counter, next);
+    const empty = document.createElement("div");
+    empty.className = "empty-preview";
+    root.replaceChildren(card, navigation, empty);
+    let batchId = null;
+    let entries = [];
+    let currentKey = "";
+    let currentIndex = 0;
+    let modalOpen = false;
     function render2() {
-      const existing = new Map([...root.querySelectorAll("[data-preview-card-key]")].map((card) => [card.dataset.previewCardKey, card]));
-      const entries = tasks.flatMap((task) => taskOutputUrls(task).map(({ index, url }) => ({ task, index, url })));
-      root.classList.toggle("multi-output", entries.length > 1);
-      if (!entries.length) {
-        root.innerHTML = `<div class="empty-preview">${escapeHtml(translate("preview.empty"))}</div>`;
-        return 0;
-      }
-      root.querySelector(".empty-preview")?.remove();
-      for (const [position, { task, index, url }] of entries.entries()) {
-        const key2 = `${task.task_id}-slot-${index}`;
-        const card = existing.get(key2) || createCard(key2);
-        existing.delete(key2);
-        if (root.children[position] !== card) root.insertBefore(card, root.children[position] || null);
-        const output = task.outputs?.find((record4) => record4?.url === url);
-        const preview = card.querySelector("[data-lightbox-url]");
-        const image = preview.querySelector("img");
-        const thumbnail = String(output?.thumbnail_url || url);
-        if (image.getAttribute("src") !== thumbnail) image.src = thumbnail;
-        preview.dataset.lightboxUrl = url;
-        const count = entries.length > 1 ? `${position + 1} / ${entries.length}` : "";
-        preview.setAttribute("aria-label", [translate("history.openPreview"), count].filter(Boolean).join(" \xB7 "));
-        const label = card.querySelector(".preview-index");
-        if (label.textContent !== count) label.textContent = count;
-        label.classList.toggle("hidden", !count);
-        const downloadName = outputFilenameFromUrl(output?.file || (url.endsWith("/image") ? "" : url)) || `${safeDownloadStem(task.task_id)}-image-${index}.png`;
-        const downloadLink = card.querySelector("[data-download-output-url]");
-        downloadLink.href = url;
-        downloadLink.download = downloadName;
-        const collectButton = card.querySelector("[data-collect-input-url]");
-        if (collectButton) {
-          collectButton.dataset.collectInputUrl = url;
-          collectButton.dataset.collectOutputName = downloadName;
-        }
-      }
-      for (const card of existing.values()) card.remove();
-      return entries.length;
-    }
-    function handleClick(event) {
-      const target = event.target instanceof Element ? event.target : null;
-      if (!target) return;
-      if (target.closest("[data-download-output-url]")) return;
-      const collectButton = target.closest("[data-collect-input-url]");
-      if (collectButton && options.onStageOutput) {
-        options.onStageOutput(collectButton.dataset.collectInputUrl || "", collectButton.dataset.collectOutputName || "");
+      const entry = entries[currentIndex];
+      card.hidden = !entry;
+      navigation.hidden = entries.length < 2;
+      empty.hidden = Boolean(entry);
+      if (!entry) {
+        image.removeAttribute("src");
         return;
       }
-      const preview = target.closest("[data-lightbox-url]");
-      const currentUrl = preview?.dataset.lightboxUrl;
-      if (!currentUrl) return;
-      const urls = [...root.querySelectorAll("[data-lightbox-url]")].map((button) => button.dataset.lightboxUrl || "");
-      window.openLightbox?.(currentUrl, urls);
+      if (!modalOpen && image.getAttribute("src") !== entry.url) image.src = entry.url;
+      open.dataset.lightboxUrl = entry.url;
+      const count = `${currentIndex + 1} / ${entries.length}`;
+      open.setAttribute("aria-label", `${translate("history.openPreview")} \xB7 ${count}`);
+      if (counter.textContent !== count) counter.textContent = count;
+      previous.setAttribute("aria-disabled", String(currentIndex === 0));
+      next.setAttribute("aria-disabled", String(currentIndex === entries.length - 1));
+      updatePreviewOutputActions(card, entry.url, entry.name, entry.index);
     }
-    root.addEventListener("click", handleClick);
-    const relocalize = () => render2();
+    function relocalize() {
+      previous.setAttribute("aria-label", translate("lightbox.previous"));
+      next.setAttribute("aria-label", translate("lightbox.next"));
+      empty.textContent = translate("preview.empty");
+      render2();
+    }
+    function select(index) {
+      currentIndex = Math.max(0, Math.min(index, entries.length - 1));
+      const key2 = entries[currentIndex]?.key;
+      if (key2 && key2 !== currentKey) {
+        currentKey = key2;
+        if (batchId) rememberSelection(batchId, key2);
+      }
+      render2();
+    }
+    previous.addEventListener("click", () => select(currentIndex - 1));
+    next.addEventListener("click", () => select(currentIndex + 1));
+    root.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || entries.length < 2) return;
+      const action = lightboxActionForKey(event.key);
+      if (action !== "previous-image" && action !== "next-image") return;
+      event.preventDefault();
+      select(currentIndex + (action === "previous-image" ? -1 : 1));
+    });
+    open.addEventListener("click", () => {
+      modalOpen = true;
+      openHistoryLightbox(entries.map((entry) => entry.url), currentIndex, {
+        onImageChange: (url) => {
+          const index = entries.findIndex((entry) => entry.url === url);
+          if (index >= 0) select(index);
+        },
+        onClose: () => {
+          modalOpen = false;
+          render2();
+          if (!card.hidden) open.focus({ preventScroll: true });
+        }
+      });
+    });
+    stage.addEventListener("click", () => {
+      const entry = entries[currentIndex];
+      if (entry) onStageOutput(entry.url, entry.name);
+    });
     document.addEventListener(LOCALE_CHANGE_EVENT, relocalize);
+    relocalize();
     return {
-      update(nextTasks) {
-        tasks = nextTasks;
-        return render2();
+      update(nextBatchId, tasks) {
+        const oldKey = currentKey;
+        const oldUrls = entries.map((entry) => entry.url);
+        if (nextBatchId !== batchId) {
+          batchId = nextBatchId;
+          currentKey = restoreSelection(batchId);
+          currentIndex = 0;
+        }
+        entries = batchOutputs(tasks);
+        const retainedIndex = entries.findIndex((entry) => entry.key === currentKey);
+        if (modalOpen && (retainedIndex < 0 || currentKey !== oldKey)) closeHistoryLightbox();
+        select(retainedIndex < 0 ? currentIndex : retainedIndex);
+        if (modalOpen && (oldUrls.length !== entries.length || entries.some((entry, index) => entry.url !== oldUrls[index]))) {
+          syncHistoryLightboxUrls(entries.map((entry) => entry.url));
+        }
+        return entries.length;
       }
     };
   }
@@ -33658,7 +35244,7 @@
   var groupSelectionSnapshot = null;
   var groupSelectionRequestSeq = 0;
   var groupSelectionPending = false;
-  function legacyMethod14(name, ...args) {
+  function legacyMethod15(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
@@ -33670,43 +35256,43 @@
     return error instanceof Error ? error.message || fallback : fallback;
   }
   function setStatus9(...args) {
-    return legacyMethod14("setStatus", ...args);
+    return legacyMethod15("setStatus", ...args);
   }
   function isTaskArchived(...args) {
-    return legacyMethod14("isTaskArchived", ...args);
+    return legacyMethod15("isTaskArchived", ...args);
   }
   function renderTasks3(...args) {
-    return legacyMethod14("renderTasks", ...args);
+    return legacyMethod15("renderTasks", ...args);
   }
   function setTaskArchiveState(...args) {
-    return legacyMethod14("setTaskArchiveState", ...args);
+    return legacyMethod15("setTaskArchiveState", ...args);
   }
   function replaceTask(...args) {
-    return legacyMethod14("replaceTask", ...args);
+    return legacyMethod15("replaceTask", ...args);
   }
   function firstVisibleTaskId(...args) {
-    return legacyMethod14("firstVisibleTaskId", ...args);
+    return legacyMethod15("firstVisibleTaskId", ...args);
   }
   function renderArchiveButton(...args) {
-    return legacyMethod14("renderArchiveButton", ...args);
+    return legacyMethod15("renderArchiveButton", ...args);
   }
   function renderArchiveModal(...args) {
-    return legacyMethod14("renderArchiveModal", ...args);
+    return legacyMethod15("renderArchiveModal", ...args);
   }
   function renderPreview3(...args) {
-    return legacyMethod14("renderPreview", ...args);
+    return legacyMethod15("renderPreview", ...args);
   }
   function openConfirmPopover4(...args) {
-    return legacyMethod14("openConfirmPopover", ...args);
+    return legacyMethod15("openConfirmPopover", ...args);
   }
   function runTaskCardRemovalTransition(...args) {
-    return legacyMethod14("runTaskCardRemovalTransition", ...args);
+    return legacyMethod15("runTaskCardRemovalTransition", ...args);
   }
   function refreshTasksAfterDeletion(...args) {
-    return legacyMethod14("refreshTasksAfterDeletion", ...args);
+    return legacyMethod15("refreshTasksAfterDeletion", ...args);
   }
   function taskFilterValues(...args) {
-    return legacyMethod14("taskFilterValues", ...args);
+    return legacyMethod15("taskFilterValues", ...args);
   }
   function activeTaskIds() {
     return [...state10.queue.running || [], ...state10.queue.waiting || []].map((task) => String(task?.task_id || "")).filter(Boolean);
@@ -33967,7 +35553,7 @@
       if (!response.ok) throw new Error(data.detail || formatTranslation("batch.cancelFailed"));
       resetBatchMode(state10);
       await window.refreshQueue?.();
-      await legacyMethod14("refreshTasks");
+      await legacyMethod15("refreshTasks");
       renderPreview3();
       const summary = data.summary || {};
       const statusType = Number(summary.failed || 0) > 0 ? "error" : "ok";
@@ -34216,11 +35802,11 @@
   function slice() {
     return bridge14().state;
   }
-  function legacyMethod15(name, ...args) {
+  function legacyMethod16(name, ...args) {
     return bridge14().methods[name]?.(...args);
   }
   function setStatus10(message, type) {
-    legacyMethod15("setStatus", message, type);
+    legacyMethod16("setStatus", message, type);
   }
   function batchCombinationPreviewText(styleCount, templateCount) {
     return formatTranslation("batch.ratioPreview", {
@@ -34234,7 +35820,7 @@
     return Array.isArray(items) ? items : [];
   }
   function categoryLabel2(categoryId) {
-    return String(legacyMethod15("categoryLabel", categoryId) || categoryId);
+    return String(legacyMethod16("categoryLabel", categoryId) || categoryId);
   }
   function promptInput() {
     return document.querySelector("#batchPromptInput");
@@ -34255,7 +35841,7 @@
       return null;
     }
   }
-  var resultsGrid = null;
+  var resultsViewer = null;
   var resultsStatus = null;
   var resultsError = false;
   var resultsLoaded = false;
@@ -34329,22 +35915,16 @@
   function resultsRoot() {
     return document.querySelector("#batchResultsGrid");
   }
-  function ensureResultsGrid() {
-    if (resultsGrid) return resultsGrid;
+  function ensureResultsViewer() {
     const root = resultsRoot();
-    if (!root) return null;
-    root.innerHTML = "";
-    resultsGrid = createResultsGrid({
-      root,
-      onStageOutput: (url, name) => {
-        void stageOutputIntoUploader(url, name);
-      }
-    });
-    return resultsGrid;
+    if (!resultsViewer && root) {
+      resultsViewer = createBatchResultViewer(root, (url, name) => void stageOutputIntoUploader(url, name));
+    }
+    return resultsViewer;
   }
   async function stageOutputIntoUploader(url, name) {
     try {
-      const file = await legacyMethod15("imageFileFromUrl", url, name);
+      const file = await legacyMethod16("imageFileFromUrl", url, name);
       await addBatchImageFiles([file]);
       setStatus10(formatTranslation("referenceCollector.added", { count: 1 }), "ok");
     } catch (error) {
@@ -34381,7 +35961,7 @@
         announcement.textContent = "";
       }
     }
-    const imageCount = ensureResultsGrid()?.update(status?.tasks ?? []) ?? 0;
+    const imageCount = ensureResultsViewer()?.update(status?.batch_id ?? null, status?.tasks ?? []) ?? 0;
     const root = resultsRoot();
     if (root) {
       root.hidden = !imageCount && (!resultsLoaded || resultsError || Boolean(status && (!terminal || status.failed || status.cancelled)));
@@ -34421,6 +36001,13 @@
       resultsPollTimerId = window.setTimeout(() => void pollResultsTasks(), RESULTS_POLL_MS);
     }
   }
+  function refreshSettledBatchResults() {
+    if (!resultsStatus || !batchGroupTerminal(resultsStatus) || resultsPollTimerId !== void 0) return;
+    resultsPollTimerId = window.setTimeout(() => {
+      resultsPollTimerId = void 0;
+      void pollResultsTasks();
+    }, 150);
+  }
   function showSubmittedBatch(batchId) {
     resultsRequest?.abort();
     resultsRequest = null;
@@ -34440,7 +36027,7 @@
     templateUploader?.clear();
   }
   function renderModelSelector() {
-    legacyMethod15("renderModelSelectors");
+    legacyMethod16("renderModelSelectors");
   }
   function renderParameterGrid() {
     renderCurrentModelParameters();
@@ -34584,7 +36171,7 @@
     const total = batchCombinationCount(slice());
     const submitButton = document.querySelector("#batchSubmitButton");
     if (total > BATCH_CONFIRM_THRESHOLD && submitButton) {
-      legacyMethod15("openConfirmPopover", submitButton, {
+      legacyMethod16("openConfirmPopover", submitButton, {
         title: translate("batch.confirmTitle"),
         message: formatTranslation("batch.confirmMessage", { total }),
         confirmText: translate("batch.submit"),
@@ -34685,24 +36272,24 @@
   var bridge15 = getLegacyBridge();
   var state11 = bridge15.state;
   var els17 = bridge15.els;
-  function legacyMethod16(name, ...args) {
+  function legacyMethod17(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
       throw new Error("Legacy bridge method " + name + " is not available");
     }
     return method(...args);
   }
-  var updateTaskInState2 = (...args) => legacyMethod16("updateTaskInState", ...args);
-  var cleanupSessionSelections = (...args) => legacyMethod16("cleanupSessionSelections", ...args);
-  var renderTasks4 = (...args) => legacyMethod16("renderTasks", ...args);
-  var renderArchiveButton2 = (...args) => legacyMethod16("renderArchiveButton", ...args);
-  var renderArchiveModal2 = (...args) => legacyMethod16("renderArchiveModal", ...args);
-  var renderPreview4 = (...args) => legacyMethod16("renderPreview", ...args);
-  var migrateLegacyArchivedTasks = (...args) => legacyMethod16("migrateLegacyArchivedTasks", ...args);
-  var revokeTaskUploadPreviewUrls2 = (...args) => legacyMethod16("revokeTaskUploadPreviewUrls", ...args);
-  var taskHasViewableUpdate = (...args) => legacyMethod16("taskHasViewableUpdate", ...args);
-  var markTaskViewed = (...args) => legacyMethod16("markTaskViewed", ...args);
-  var ensureSelectedTaskDetail = (...args) => legacyMethod16("ensureSelectedTaskDetail", ...args);
+  var updateTaskInState2 = (...args) => legacyMethod17("updateTaskInState", ...args);
+  var cleanupSessionSelections = (...args) => legacyMethod17("cleanupSessionSelections", ...args);
+  var renderTasks4 = (...args) => legacyMethod17("renderTasks", ...args);
+  var renderArchiveButton2 = (...args) => legacyMethod17("renderArchiveButton", ...args);
+  var renderArchiveModal2 = (...args) => legacyMethod17("renderArchiveModal", ...args);
+  var renderPreview4 = (...args) => legacyMethod17("renderPreview", ...args);
+  var migrateLegacyArchivedTasks = (...args) => legacyMethod17("migrateLegacyArchivedTasks", ...args);
+  var revokeTaskUploadPreviewUrls2 = (...args) => legacyMethod17("revokeTaskUploadPreviewUrls", ...args);
+  var taskHasViewableUpdate = (...args) => legacyMethod17("taskHasViewableUpdate", ...args);
+  var markTaskViewed = (...args) => legacyMethod17("markTaskViewed", ...args);
+  var ensureSelectedTaskDetail = (...args) => legacyMethod17("ensureSelectedTaskDetail", ...args);
   var TASK_SEARCH_HISTORY_LIMIT = 100;
   var TASK_SEARCH_HISTORY_DEBOUNCE_MS = 180;
   var TASK_SIDEBAR_GROUP_PAGE_SIZE = 50;
@@ -35014,7 +36601,7 @@
       activateTransientHistoryTaskReveal(reveal);
     }
     if (sequence !== state11.historyTaskRevealSeq || state11.historyTaskReveal !== reveal) return false;
-    legacyMethod16("setExpandedTaskGroupKey", reveal.groupKey, { immediate: true });
+    legacyMethod17("setExpandedTaskGroupKey", reveal.groupKey, { immediate: true });
     clearExpandedTaskGroupAnimationPending(state11);
     invalidateTasksRenderKey(state11);
     renderTasks4();
@@ -35059,6 +36646,8 @@
       summary_only: true,
       created_at: String(task.created_at || ""),
       updated_at: String(task.updated_at || ""),
+      started_at: String(task.started_at || ""),
+      attempt_started_at: String(task.attempt_started_at || ""),
       completed_at: String(task.completed_at || ""),
       terminal_at: String(task.terminal_at || task.completed_at || ""),
       status: String(task.status || ""),
@@ -35166,752 +36755,6 @@
       scrollHistoryTaskCardIntoView,
       refreshTasksAfterDeletion: refreshTasksAfterDeletion2,
       syncTaskSearchHistoryResults
-    });
-  }
-
-  // codex_image/webui/frontend/src/task-recovery.ts
-  function taskRecoveryKind(task) {
-    const text = String(task?.error || task?.last_error || "").toLowerCase();
-    const statusMatch = text.match(/\bhttp(?:\s+(?:error|status))?\s*[:=]?\s*(\d{3})\b/) || text.match(/\bstatus(?:\s+code)?\s*[:=]\s*(\d{3})\b/);
-    const status = statusMatch ? Number(statusMatch[1]) : null;
-    if (status === 401 || status === 403) return "credentials";
-    if (status === 524) return "gateway_timeout";
-    if (status !== null && status >= 500 && status <= 599) return "temporary";
-    if (status === null && /invalid_api_key|authentication_error|unauthorized|incorrect api key/.test(text)) return "credentials";
-    if (/quota|usage limit|insufficient_quota|billing/.test(text)) return "quota";
-    if (status === 400 || status === 422) return "input";
-    if (status === null && /invalid[_ ](?:parameters?|value)|unsupported mime|base64-encoded data url/.test(text)) return "input";
-    return "temporary";
-  }
-  function taskRecoveryMessage(task) {
-    return translate(`ux.recovery.${taskRecoveryKind(task)}`);
-  }
-
-  // codex_image/webui/frontend/src/task-derived.ts
-  var RATIO_ORIENTATION2 = {
-    "1:1": "square",
-    "4:5": "portrait",
-    "5:4": "landscape",
-    "3:4": "portrait",
-    "4:3": "landscape",
-    "2:3": "portrait",
-    "3:2": "landscape",
-    "9:16": "portrait",
-    "16:9": "landscape",
-    "9:21": "portrait",
-    "21:9": "landscape"
-  };
-  var GPT_IMAGE_2_SIZE_PRESETS2 = {
-    standard: {
-      "1:1": [1024, 1024],
-      "4:5": [1024, 1280],
-      "5:4": [1280, 1024],
-      "3:4": [1152, 1536],
-      "4:3": [1536, 1152],
-      "2:3": [1024, 1536],
-      "3:2": [1536, 1024],
-      "9:16": [864, 1536],
-      "16:9": [1536, 864],
-      "9:21": [672, 1568],
-      "21:9": [1568, 672]
-    },
-    "2k": {
-      "1:1": [2048, 2048],
-      "4:5": [1600, 2e3],
-      "5:4": [2e3, 1600],
-      "3:4": [1536, 2048],
-      "4:3": [2048, 1536],
-      "2:3": [1344, 2016],
-      "3:2": [2016, 1344],
-      "9:16": [1152, 2048],
-      "16:9": [2048, 1152],
-      "9:21": [1152, 2688],
-      "21:9": [2688, 1152]
-    },
-    "4k": {
-      "1:1": [2880, 2880],
-      "4:5": [2560, 3200],
-      "5:4": [3200, 2560],
-      "3:4": [2448, 3264],
-      "4:3": [3264, 2448],
-      "2:3": [2336, 3504],
-      "3:2": [3504, 2336],
-      "9:16": [2160, 3840],
-      "16:9": [3840, 2160],
-      "9:21": [1632, 3808],
-      "21:9": [3808, 1632]
-    }
-  };
-  function legacyMethod17(name, ...args) {
-    const method = getLegacyBridge().methods[name];
-    if (typeof method !== "function") {
-      throw new Error("Legacy bridge method " + name + " is not available");
-    }
-    return method(...args);
-  }
-  function escapeHtml6(...args) {
-    return legacyMethod17("escapeHtml", ...args);
-  }
-  function taskRatio(task) {
-    const dimensions2 = taskSizeDimensions(task);
-    if (!dimensions2) return "";
-    const [width, height] = dimensions2;
-    for (const ratios of Object.values(GPT_IMAGE_2_SIZE_PRESETS2)) {
-      for (const [ratio, presetDimensions2] of Object.entries(ratios)) {
-        if (presetDimensions2[0] === width && presetDimensions2[1] === height) return ratio;
-      }
-    }
-    const divisor = greatestCommonDivisor(width, height);
-    const normalized = `${Math.round(width / divisor)}:${Math.round(height / divisor)}`;
-    if (normalized === "3:7") return "9:21";
-    if (normalized === "7:3") return "21:9";
-    return normalized;
-  }
-  function taskOrientation(task) {
-    const ratio = taskRatio(task);
-    if (RATIO_ORIENTATION2[ratio]) return RATIO_ORIENTATION2[ratio];
-    const dimensions2 = taskSizeDimensions(task);
-    if (!dimensions2) return "";
-    const [width, height] = dimensions2;
-    if (width === height) return "square";
-    return width > height ? "landscape" : "portrait";
-  }
-  function taskPromptFidelity(task) {
-    const value = String(task?.params?.prompt_fidelity || task?.request?.prompt_fidelity || "strict");
-    return ["original", "strict", "off"].includes(value) ? value : "strict";
-  }
-  function taskResolution(task) {
-    const dimensions2 = taskSizeDimensions(task);
-    if (!dimensions2) return "";
-    const [width, height] = dimensions2;
-    for (const [resolution, ratios] of Object.entries(GPT_IMAGE_2_SIZE_PRESETS2)) {
-      const matchesPreset = Object.values(ratios).some((presetDimensions2) => {
-        return presetDimensions2[0] === width && presetDimensions2[1] === height;
-      });
-      if (matchesPreset) return resolution;
-    }
-    return "";
-  }
-  function taskSizeDimensions(task) {
-    return parseTaskSizeDimensions(taskRequestedSize(task)) || parseTaskSizeDimensions(taskOutputSize(task));
-  }
-  function taskRequestedSize(task) {
-    return String(task?.params?.size || task?.request?.size || "").trim();
-  }
-  function taskOutputSize(task) {
-    return String(task?.output_size || "").trim();
-  }
-  function parseTaskSizeDimensions(size) {
-    const text = String(size || "").trim();
-    const match = text.match(/^(\d{2,5})x(\d{2,5})$/i);
-    if (!match) return null;
-    const width = Number.parseInt(match[1] || "", 10);
-    const height = Number.parseInt(match[2] || "", 10);
-    if (!width || !height) return null;
-    return [width, height];
-  }
-  function greatestCommonDivisor(left, right) {
-    let a = Math.abs(left);
-    let b = Math.abs(right);
-    while (b) {
-      const remainder = a % b;
-      a = b;
-      b = remainder;
-    }
-    return a || 1;
-  }
-  function taskInputUrls(task) {
-    if (Array.isArray(task.input_urls) && task.input_urls.length) {
-      return task.input_urls;
-    }
-    if (!Array.isArray(task.input_files) || !task.task_id) {
-      return [];
-    }
-    return task.input_files.map((filename) => `/inputs/${encodeURIComponent(filename)}`);
-  }
-  function taskInputThumbnailRoute(task, index) {
-    const inputIndex = positiveInt2(index);
-    if (!task?.task_id || task.local_pending || inputIndex === null) return "";
-    return `/api/tasks/${encodeURIComponent(task.task_id)}/inputs/${inputIndex}/thumbnail`;
-  }
-  function taskInputThumbnailUrls(task) {
-    if (!task || task.local_pending) return [];
-    if (Array.isArray(task.input_thumbnail_urls) && task.input_thumbnail_urls.length) {
-      return task.input_thumbnail_urls.filter(Boolean);
-    }
-    return taskInputUrls(task).map((_, index) => taskInputThumbnailRoute(task, index + 1)).filter(Boolean);
-  }
-  function isLegacyOutputInputUrl(url) {
-    return typeof url === "string" && /^\/outputs\/[^/]+\/inputs\//.test(url);
-  }
-  function taskInputPreviewUrls(task) {
-    if (task?.local_pending) {
-      const sources = Array.isArray(task.input_sources) && task.input_sources.length ? task.input_sources : task.local_input_files;
-      return Array.isArray(sources) ? sources.map((source) => source?.previewUrl || source?.image_url).filter(Boolean) : [];
-    }
-    const thumbnailUrls = taskInputThumbnailUrls(task);
-    if (Array.isArray(task?.input_sources) && task.input_sources.length) {
-      const inputUrls = taskInputUrls(task);
-      let uploadInputIndex = 0;
-      return task.input_sources.map((source) => {
-        if (source?.kind !== "upload") return source?.image_url;
-        const fallbackUrl = inputUrls[uploadInputIndex];
-        const thumbnailUrl = source.thumbnail_url || thumbnailUrls[uploadInputIndex];
-        uploadInputIndex += 1;
-        if (thumbnailUrl) return thumbnailUrl;
-        if (fallbackUrl && isLegacyOutputInputUrl(source.image_url)) return fallbackUrl;
-        return source.image_url || fallbackUrl;
-      }).filter(Boolean);
-    }
-    return thumbnailUrls.length ? thumbnailUrls : taskInputUrls(task);
-  }
-  function outputFileUrl2(filename) {
-    const clean2 = String(filename || "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
-    return clean2 ? `/outputs/${clean2}` : "";
-  }
-  function taskThumbnailRoute(task, index) {
-    const outputIndex = positiveInt2(index);
-    if (!task?.task_id || outputIndex === null) return "";
-    return `/api/tasks/${encodeURIComponent(task.task_id)}/outputs/${outputIndex}/thumbnail`;
-  }
-  function taskThumbnailUrls(task) {
-    if (!task) return [];
-    const deletedIndexes = taskDeletedOutputIndexes2(task);
-    const urls = [];
-    const pushUrl = (url, index) => {
-      const clean2 = String(url || "").trim();
-      const outputIndex = positiveInt2(index);
-      if (!clean2 || outputIndex !== null && deletedIndexes.has(outputIndex) || urls.includes(clean2)) return;
-      urls.push(clean2);
-    };
-    if (Array.isArray(task.thumbnail_urls) && task.thumbnail_urls.length) {
-      task.thumbnail_urls.forEach((url, fallbackIndex) => {
-        pushUrl(url, taskOutputIndexFromUrl2(url) || fallbackIndex + 1);
-      });
-      if (urls.length) return urls;
-    }
-    if (Array.isArray(task?.outputs)) {
-      task.outputs.forEach((record4, fallbackIndex) => {
-        if (!record4 || typeof record4 !== "object" || taskOutputRecordIsDeleted2(record4)) return;
-        const index = positiveInt2(record4.index) || fallbackIndex + 1;
-        if (deletedIndexes.has(index) || record4.status !== "completed") return;
-        const recordUrl = record4.thumbnail_url || outputFileUrl2(record4.thumbnail_file) || (record4.url || record4.file ? taskThumbnailRoute(task, index) : "");
-        pushUrl(recordUrl, index);
-      });
-      if (urls.length) return urls;
-    }
-    taskOutputUrls2(task).forEach((url, fallbackIndex) => {
-      const index = taskOutputIndexFromUrl2(url) || fallbackIndex + 1;
-      pushUrl(taskThumbnailRoute(task, index), index);
-    });
-    return urls;
-  }
-  function taskOutputUrls2(task) {
-    if (!task) return [];
-    const deletedIndexes = taskDeletedOutputIndexes2(task);
-    const urlsByIndex = /* @__PURE__ */ new Map();
-    const seenUrls = /* @__PURE__ */ new Set();
-    const addUrl = (url, index) => {
-      const urlKey = String(url || "");
-      if (!urlKey || index === null || deletedIndexes.has(index) || urlsByIndex.has(index) || seenUrls.has(urlKey)) return;
-      urlsByIndex.set(index, url);
-      seenUrls.add(urlKey);
-    };
-    const structuredOutputs = Array.isArray(task.outputs) ? task.outputs : [];
-    structuredOutputs.forEach((record4, fallbackIndex) => {
-      if (!record4 || record4.status !== "completed" || taskOutputRecordIsDeleted2(record4)) return;
-      const index = positiveInt2(record4.index) || fallbackIndex + 1;
-      addUrl(record4.url, index);
-    });
-    if (Array.isArray(task.output_urls)) {
-      task.output_urls.forEach((url, fallbackIndex) => {
-        const record4 = Array.isArray(task?.outputs) ? task.outputs.find((item) => taskOutputRecordMatchesUrl(item, url)) : null;
-        const index = positiveInt2(record4?.index) || taskOutputIndexFromUrl2(url) || fallbackIndex + 1;
-        if (!taskOutputRecordIsDeleted2(record4)) addUrl(url, index);
-      });
-    }
-    const singleIndex = taskOutputIndexFromUrl2(task.output_url) || 1;
-    addUrl(task.output_url, singleIndex);
-    return [...urlsByIndex.entries()].sort(([left], [right]) => left - right).map(([, url]) => url);
-  }
-  function taskDeletedOutputIndexes2(task) {
-    const indexes = /* @__PURE__ */ new Set();
-    if (Array.isArray(task?.deleted_output_indexes)) {
-      task.deleted_output_indexes.forEach((value) => {
-        const index = positiveInt2(value);
-        if (index !== null) indexes.add(index);
-      });
-    }
-    if (Array.isArray(task?.outputs)) {
-      task.outputs.forEach((record4, fallbackIndex) => {
-        if (!taskOutputRecordIsDeleted2(record4)) return;
-        const index = positiveInt2(record4?.index) || fallbackIndex + 1;
-        indexes.add(index);
-      });
-    }
-    return indexes;
-  }
-  function taskSelectedOutputIndexes(task) {
-    const deletedIndexes = taskDeletedOutputIndexes2(task);
-    const indexes = [];
-    if (!Array.isArray(task?.selected_output_indexes)) return indexes;
-    task.selected_output_indexes.forEach((value) => {
-      const index = positiveInt2(value);
-      if (index === null || deletedIndexes.has(index) || indexes.includes(index)) return;
-      indexes.push(index);
-    });
-    return indexes.sort((left, right) => left - right);
-  }
-  function taskOutputSelected(task, outputIndex) {
-    const index = positiveInt2(outputIndex);
-    if (index === null) return false;
-    return taskSelectedOutputIndexes(task).includes(index);
-  }
-  function taskOutputRecordIsDeleted2(record4) {
-    if (!record4 || typeof record4 !== "object") return false;
-    return Boolean(record4.deleted) || record4.status === "deleted";
-  }
-  function taskOutputRecordMatchesUrl(record4, url) {
-    if (!record4 || typeof record4 !== "object") return false;
-    if (record4.url && String(record4.url) === String(url)) return true;
-    const recordIndex = positiveInt2(record4.index);
-    const urlIndex = taskOutputIndexFromUrl2(url);
-    return recordIndex !== null && urlIndex !== null && recordIndex === urlIndex;
-  }
-  function taskImageBlockStates(task) {
-    const total = taskTotalCount(task);
-    const records = taskOutputRecordsByIndex(task);
-    const status = String(task?.status || "");
-    const countStates = !records.size ? taskImageBlockStatesFromCounts(task, total, status) : [];
-    if (countStates.length) return countStates;
-    const states = [];
-    let runningAssigned = false;
-    const hasExplicitRunningRecords = Array.from(records.values()).some((record4) => record4?.status === "running");
-    for (let index = 1; index <= total; index += 1) {
-      const record4 = records.get(index);
-      if (record4?.status === "completed") {
-        states.push(taskOutputRecordHasDisplayableImage(record4) ? "completed" : "waiting");
-      } else if (record4?.status === "failed") {
-        states.push("failed");
-      } else if (record4?.status === "running" && (status === "failed" || status === "partial_failed")) {
-        states.push("failed");
-      } else if (record4?.status === "running") {
-        states.push("running");
-      } else if (record4?.status === "queued" || record4?.status === "waiting") {
-        states.push(record4.status);
-      } else if (status === "running" && !hasExplicitRunningRecords && !runningAssigned) {
-        states.push("running");
-        runningAssigned = true;
-      } else if (status === "queued" || status === "submitting") {
-        states.push("queued");
-      } else if (status === "failed" || status === "partial_failed") {
-        states.push("failed");
-      } else if (status === "completed") {
-        states.push("completed");
-      } else {
-        states.push("waiting");
-      }
-    }
-    return states;
-  }
-  function taskImageBlockStatesFromCounts(task, total, status) {
-    const generatedValue = nonnegativeInt(task?.generated_count);
-    const failedValue = nonnegativeInt(task?.failed_count);
-    if (generatedValue === null && failedValue === null) return [];
-    let completed = Math.min(total, generatedValue ?? 0);
-    let failed = Math.min(Math.max(0, total - completed), failedValue ?? 0);
-    let remaining = Math.max(0, total - completed - failed);
-    let running = 0;
-    let queued = 0;
-    let waiting = remaining;
-    if (status === "completed" && remaining) {
-      completed += remaining;
-      waiting = 0;
-    } else if ((status === "failed" || status === "partial_failed") && failed === 0 && remaining) {
-      failed = remaining;
-      waiting = 0;
-    } else if (status === "running" && remaining) {
-      running = 1;
-      waiting -= 1;
-    } else if (status === "queued" || status === "submitting") {
-      queued = remaining;
-      waiting = 0;
-    }
-    return [
-      ...Array(completed).fill("completed"),
-      ...Array(failed).fill("failed"),
-      ...Array(running).fill("running"),
-      ...Array(queued).fill("queued"),
-      ...Array(waiting).fill("waiting")
-    ];
-  }
-  function taskVisibleCompletedCount(task) {
-    if (!task) return 0;
-    const completedRecords = [...taskOutputRecordsByIndex(task).values()].filter((record4) => record4?.status === "completed" && taskOutputRecordHasDisplayableImage(record4)).length;
-    return Math.max(completedRecords, taskOutputUrls2(task).length);
-  }
-  function taskRetrySuccessfulCount(task) {
-    return Math.max(taskVisibleCompletedCount(task), nonnegativeInt(task?.generated_count) ?? 0);
-  }
-  function taskOutputRecordHasDisplayableImage(record4) {
-    return Boolean(record4?.url);
-  }
-  function taskOutputRecordsByIndex(task) {
-    const records = /* @__PURE__ */ new Map();
-    const outputUrls = taskOutputUrls2(task);
-    const structuredOutputs = Array.isArray(task?.outputs) ? task.outputs : [];
-    if (!structuredOutputs.length) {
-      outputUrls.forEach((url, index) => {
-        records.set(index + 1, { index: index + 1, status: "completed", url });
-      });
-      return records;
-    }
-    structuredOutputs.forEach((record4, fallbackIndex) => {
-      if (!record4 || typeof record4 !== "object") return;
-      if (taskOutputRecordIsDeleted2(record4)) return;
-      const index = positiveInt2(record4.index) || fallbackIndex + 1;
-      if (taskDeletedOutputIndexes2(task).has(index)) return;
-      const previous = records.get(index) || {};
-      records.set(index, { ...previous, ...record4, url: record4.url || previous.url });
-    });
-    outputUrls.forEach((url, fallbackIndex) => {
-      if (!url) return;
-      const duplicateUrl = [...records.values()].some((record4) => record4?.url === url);
-      if (duplicateUrl) return;
-      const index = taskOutputIndexFromUrl2(url) || fallbackIndex + 1;
-      const previous = records.get(index);
-      if (previous) {
-        records.set(index, { ...previous, status: previous.status || "completed", url: previous.url || url });
-      } else {
-        records.set(index, { index, status: "completed", url });
-      }
-    });
-    return records;
-  }
-  function taskOutputIndexFromUrl2(url) {
-    const match = String(url || "").match(/-image-(\d+)(?=\.[a-z0-9]+(?:[?#].*)?$|$)/i);
-    return positiveInt2(match?.[1]);
-  }
-  function compressTaskImageBlockStates(states) {
-    if (states.length <= 4) return states;
-    const compressed = [];
-    for (let index = 0; index < 4; index += 1) {
-      const start = Math.floor(index * states.length / 4);
-      const end = Math.max(start + 1, Math.floor((index + 1) * states.length / 4));
-      compressed.push(compressedTaskImageState(states.slice(start, end)));
-    }
-    return compressed;
-  }
-  function compressedTaskImageState(states) {
-    if (states.includes("failed")) return "failed";
-    if (states.includes("running")) return "running";
-    if (states.length && states.every((state24) => state24 === "completed")) return "completed";
-    if (states.includes("queued")) return "queued";
-    return "waiting";
-  }
-  function taskImageStatusCounts(states) {
-    return states.reduce((counts, state24) => {
-      counts[state24] = (counts[state24] || 0) + 1;
-      return counts;
-    }, { completed: 0, failed: 0, running: 0, queued: 0, waiting: 0 });
-  }
-  function positiveInt2(value) {
-    const parsed = Number.parseInt(value ?? "", 10);
-    return !Number.isNaN(parsed) && parsed > 0 ? parsed : null;
-  }
-  function nonnegativeInt(value) {
-    const parsed = Number.parseInt(value ?? "", 10);
-    return !Number.isNaN(parsed) && parsed >= 0 ? parsed : null;
-  }
-  function taskFailureMessage(task) {
-    if (!task || task.status !== "failed" && task.status !== "partial_failed") return "";
-    if (taskWasCancelled(task)) return translate("queue.runningCancelled");
-    return String(task.error || task.last_error || "").trim();
-  }
-  function canRetryFailedTask(task) {
-    if (!task || task.local_pending) return false;
-    if (!["failed", "partial_failed"].includes(task.status)) return false;
-    if (taskHasNonRetryableError(task) && !taskPartialFailureCanRetryGenericInvalidRequest(task)) return false;
-    const states = taskImageBlockStates(task);
-    return states.includes("failed");
-  }
-  function canAcceptTaskSuccesses(task) {
-    if (!task || task.local_pending) return false;
-    if (!["failed", "partial_failed"].includes(task.status)) return false;
-    return taskOutputUrls2(task).length > 0;
-  }
-  function taskRetryReasonText(task) {
-    const message = String(task?.last_error || task?.error || "").toLowerCase();
-    if (message.includes("usage limit") || message.includes("quota") || message.includes("rate limit")) {
-      return translate("taskDerived.usageLimited");
-    }
-    if (message.includes("incompleteread") || message.includes("timeout") || message.includes("network")) {
-      return formatTranslation("taskStatus.connectionInterrupted");
-    }
-    return formatTranslation("taskStatus.lastFailed");
-  }
-  function taskRetryStateText2(task) {
-    if (!task) return "";
-    const attempts = positiveInt2(task.attempts) || 0;
-    const maxAttempts = positiveInt2(task.max_attempts) || 0;
-    const retryingSlots = Array.isArray(task.retrying_failed_slots) ? task.retrying_failed_slots : [];
-    const manualRetryRequested = Boolean(task.retry_requested_at || retryingSlots.length);
-    const hasRetryContext = Boolean(task.last_error || task.error || manualRetryRequested);
-    if (!hasRetryContext || !maxAttempts) return "";
-    const reason = taskRetryReasonText(task);
-    if (task.status === "queued" && attempts < maxAttempts) {
-      return formatTranslation("taskStatus.waitingRetry", {
-        reason,
-        attempt: attempts + 1,
-        max: maxAttempts
-      });
-    }
-    if (task.status === "running") {
-      if (attempts <= 1 && !manualRetryRequested) return "";
-      return formatTranslation("taskStatus.retrying", {
-        reason,
-        attempt: Math.max(1, attempts),
-        max: maxAttempts
-      });
-    }
-    if (["failed", "partial_failed"].includes(task.status)) {
-      if (taskHasNonRetryableError(task) && !taskPartialFailureCanRetryGenericInvalidRequest(task)) {
-        return formatTranslation("taskStatus.nonRetryableAttempt", {
-          attempt: Math.max(1, attempts),
-          max: maxAttempts
-        });
-      }
-      if (attempts > 0) {
-        return formatTranslation("taskStatus.manualRetryAvailable");
-      }
-    }
-    return "";
-  }
-  function taskCardRetryStateText(task) {
-    if (!taskRetryStateText2(task)) return "";
-    if (task.status === "queued") return formatTranslation("taskStatus.waitingRetryShort");
-    if (task.status === "running") return formatTranslation("taskStatus.retryingShort");
-    if (["failed", "partial_failed"].includes(task.status)) {
-      if (canRetryFailedTask(task)) return formatTranslation("taskStatus.manualRetryShort");
-      if (taskHasNonRetryableError(task) && !taskPartialFailureCanRetryGenericInvalidRequest(task)) {
-        return formatTranslation("taskStatus.nonRetryableShort");
-      }
-      return formatTranslation("taskStatus.stoppedShort");
-    }
-    return "";
-  }
-  function taskHasNonRetryableError(task) {
-    const message = String(task?.error || task?.last_error || "").toLowerCase();
-    if (!message) return false;
-    if (["credentials", "quota", "input"].includes(taskRecoveryKind(task))) return true;
-    if (message.includes("usage limit") || message.includes("quota") || message.includes("rate limit")) return true;
-    if (!message.includes("http 400")) return false;
-    return [
-      "invalid_request_error",
-      "invalid_value",
-      "expected a base64-encoded data url",
-      "unsupported mime type"
-    ].some((token) => message.includes(token));
-  }
-  function taskPartialFailureCanRetryGenericInvalidRequest(task) {
-    if (!task || task.status !== "partial_failed") return false;
-    if (taskRetrySuccessfulCount(task) <= 0) return false;
-    const message = String(task?.error || task?.last_error || "").toLowerCase();
-    return message.includes("http 400") && message.includes("invalid_request_error") && !message.includes("invalid_value") && !message.includes("expected a base64-encoded data url") && !message.includes("unsupported mime type") && !message.includes("reference asset");
-  }
-  function taskDurationSeconds(task) {
-    if (!task || !["completed", "failed", "partial_failed"].includes(task.status)) return "";
-    const endedAt = timestampMs2(task.completed_at || task.updated_at);
-    const startedAt = taskDurationStartMs(task, endedAt);
-    if (startedAt === null || endedAt === null || endedAt < startedAt) return "";
-    return Math.floor((endedAt - startedAt) / 1e3);
-  }
-  function taskDurationStartMs(task, endedAt) {
-    const startedAt = timestampMs2(task.started_at || task.created_at);
-    const attemptStartedAt = timestampMs2(task.attempt_started_at);
-    if (startedAt !== null && attemptStartedAt !== null && attemptStartedAt > startedAt) {
-      if (endedAt === null || attemptStartedAt <= endedAt) return attemptStartedAt;
-    }
-    return startedAt;
-  }
-  function taskDurationText(task) {
-    const seconds = taskDurationSeconds(task);
-    if (seconds === "") return "";
-    return formatTranslation("taskStatus.runtime", { duration: formatDuration2(seconds) });
-  }
-  function taskRuntimeText(task) {
-    const seconds = taskDurationSeconds(task);
-    if (seconds === "") return "";
-    const completion = taskCompletionTimestampText(task);
-    const duration = formatDuration2(seconds);
-    return completion ? formatTranslation("taskStatus.runtimeCompleted", { duration, time: completion.shortText }) : formatTranslation("taskStatus.runtime", { duration });
-  }
-  function taskCompletionTimestampText(task) {
-    const completedAt = taskCompletionTimestampMs(task);
-    if (completedAt === null) return null;
-    return { shortText: formatLocalTimestamp(completedAt, false) };
-  }
-  function taskCompletionTimestampTitle(task) {
-    const completedAt = taskCompletionTimestampMs(task);
-    if (completedAt === null) return "";
-    return formatTranslation("taskStatus.completedAt", { time: formatLocalTimestamp(completedAt, true) });
-  }
-  function taskCompletionTimestampMs(task) {
-    if (!task || !["completed", "failed", "partial_failed"].includes(task.status)) return null;
-    return timestampMs2(task.completed_at || task.updated_at);
-  }
-  function formatLocalTimestamp(timestamp, includeSeconds) {
-    const value = new Date(timestamp);
-    if (Number.isNaN(value.getTime())) return "";
-    const year = value.getFullYear();
-    const month = String(value.getMonth() + 1).padStart(2, "0");
-    const day = String(value.getDate()).padStart(2, "0");
-    const hours = String(value.getHours()).padStart(2, "0");
-    const minutes = String(value.getMinutes()).padStart(2, "0");
-    const seconds = String(value.getSeconds()).padStart(2, "0");
-    return includeSeconds ? `${year}-${month}-${day} ${hours}:${minutes}:${seconds}` : `${month}-${day} ${hours}:${minutes}`;
-  }
-  function timestampMs2(value) {
-    if (typeof value === "number" && Number.isFinite(value)) {
-      return value;
-    }
-    if (typeof value === "string" && value.trim()) {
-      const parsed = Date.parse(value);
-      return Number.isFinite(parsed) ? parsed : null;
-    }
-    return null;
-  }
-  function elapsedSecondsSince2(value) {
-    const startedAt = timestampMs2(value);
-    if (startedAt === null) return 0;
-    return Math.max(0, Math.floor((Date.now() - startedAt) / 1e3));
-  }
-  function elapsedMillisecondsSince2(value) {
-    const startedAt = timestampMs2(value);
-    if (startedAt === null) return 0;
-    return Math.max(0, Date.now() - startedAt);
-  }
-  function formatDuration2(totalSeconds) {
-    const safeSeconds = Number.isFinite(totalSeconds) && totalSeconds > 0 ? totalSeconds : 0;
-    const minutes = Math.floor(safeSeconds / 60);
-    const seconds = safeSeconds % 60;
-    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-  }
-  function formatDurationParts2(totalMilliseconds) {
-    const safeMilliseconds = Number.isFinite(totalMilliseconds) && totalMilliseconds > 0 ? totalMilliseconds : 0;
-    const minutes = Math.floor(safeMilliseconds / 6e4);
-    const seconds = Math.floor(safeMilliseconds % 6e4 / 1e3);
-    const deciseconds = Math.floor(safeMilliseconds % 1e3 / 100);
-    const clock = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-    const fraction = `.${deciseconds}`;
-    return { clock, fraction, text: `${clock}${fraction}` };
-  }
-  function formatDurationTenths2(totalMilliseconds) {
-    return formatDurationParts2(totalMilliseconds).text;
-  }
-  function elapsedWheelMarkup(char) {
-    const safeChar = escapeHtml6(char);
-    if (/^\d$/.test(char)) {
-      const digitStrip = "0123456789".split("").map((digit) => `<span>${digit}</span>`).join("");
-      return `<span class="elapsed-wheel" aria-hidden="true" data-elapsed-char="${safeChar}" data-elapsed-char-value="${safeChar}" style="--digit-offset: ${safeChar};"><span class="elapsed-wheel-strip">${digitStrip}</span></span>`;
-    }
-    return `<span class="elapsed-separator" aria-hidden="true" data-elapsed-char="${safeChar}" data-elapsed-char-value="${safeChar}">${safeChar}</span>`;
-  }
-  function elapsedPartMarkup2(text) {
-    return Array.from(text).map((char) => elapsedWheelMarkup(char)).join("");
-  }
-  function elapsedTimerMarkup2(totalMilliseconds) {
-    const elapsed = formatDurationParts2(totalMilliseconds);
-    return `<span class="elapsed-main">${elapsedPartMarkup2(elapsed.clock)}</span><span class="elapsed-ms">${elapsedPartMarkup2(elapsed.fraction)}</span>`;
-  }
-  function elapsedTimerSpan(kind, startValue) {
-    const elapsedMs = elapsedMillisecondsSince2(startValue);
-    const elapsed = formatDurationTenths2(elapsedMs);
-    return `<span class="elapsed-timer" aria-label="${elapsed}" data-preview-elapsed="${escapeHtml6(kind)}" data-preview-start="${escapeHtml6(startValue || "")}">${elapsedTimerMarkup2(elapsedMs)}</span>`;
-  }
-  function taskGeneratedCount(task, fallback = 0) {
-    const visibleCompleted = taskVisibleCompletedCount(task);
-    if (visibleCompleted || Array.isArray(task?.outputs) || Array.isArray(task?.output_urls) || task?.output_url) {
-      return visibleCompleted;
-    }
-    const value = Number.parseInt(task?.generated_count ?? "", 10);
-    if (!Number.isNaN(value)) return value;
-    return fallback;
-  }
-  function taskTotalCount(task) {
-    const value = Number.parseInt(task?.total_count ?? task?.params?.n ?? "", 10);
-    if (!Number.isNaN(value) && value > 0) return value;
-    return 1;
-  }
-  function taskOutputIndex(task, url, visibleIndex) {
-    const output = Array.isArray(task?.outputs) ? task.outputs.find((item) => item?.status === "completed" && item?.url === url) : null;
-    const value = Number.parseInt(output?.index ?? "", 10);
-    if (!Number.isNaN(value) && value > 0) return value;
-    return visibleIndex + 1;
-  }
-  function taskProgressStartValue2(task) {
-    if (!task) return "";
-    if (task.status === "running" && taskRetryStateText2(task)) {
-      return task?.attempt_started_at || task?.updated_at || task?.retry_requested_at || task?.queued_at || task?.started_at || task?.created_at || "";
-    }
-    return task?.attempt_started_at || task?.started_at || task?.queued_at || task?.created_at || "";
-  }
-  function initTaskDerivedFeature() {
-    Object.assign(getLegacyBridge().methods, {
-      taskRatio,
-      taskOrientation,
-      taskPromptFidelity,
-      taskResolution,
-      taskSizeDimensions,
-      greatestCommonDivisor,
-      taskInputUrls,
-      taskInputThumbnailUrls,
-      taskInputThumbnailRoute,
-      taskInputPreviewUrls,
-      taskThumbnailUrls,
-      taskThumbnailRoute,
-      taskOutputUrls: taskOutputUrls2,
-      taskDeletedOutputIndexes: taskDeletedOutputIndexes2,
-      taskSelectedOutputIndexes,
-      taskOutputSelected,
-      taskImageBlockStates,
-      taskVisibleCompletedCount,
-      taskOutputRecordIsDeleted: taskOutputRecordIsDeleted2,
-      taskOutputRecordMatchesUrl,
-      taskOutputRecordHasDisplayableImage,
-      taskOutputRecordsByIndex,
-      taskOutputIndexFromUrl: taskOutputIndexFromUrl2,
-      compressTaskImageBlockStates,
-      compressedTaskImageState,
-      taskImageStatusCounts,
-      positiveInt: positiveInt2,
-      taskFailureMessage,
-      taskWasCancelled,
-      canRetryFailedTask,
-      canAcceptTaskSuccesses,
-      taskRetryReasonText,
-      taskRetryStateText: taskRetryStateText2,
-      taskCardRetryStateText,
-      taskHasNonRetryableError,
-      taskPartialFailureCanRetryGenericInvalidRequest,
-      taskDurationText,
-      taskRuntimeText,
-      taskCompletionTimestampText,
-      taskCompletionTimestampTitle,
-      timestampMs: timestampMs2,
-      elapsedSecondsSince: elapsedSecondsSince2,
-      elapsedMillisecondsSince: elapsedMillisecondsSince2,
-      formatDuration: formatDuration2,
-      formatDurationParts: formatDurationParts2,
-      formatDurationTenths: formatDurationTenths2,
-      elapsedWheelMarkup,
-      elapsedPartMarkup: elapsedPartMarkup2,
-      elapsedTimerMarkup: elapsedTimerMarkup2,
-      elapsedTimerSpan,
-      taskGeneratedCount,
-      taskTotalCount,
-      taskOutputIndex,
-      taskProgressStartValue: taskProgressStartValue2
     });
   }
 
@@ -38329,7 +39172,7 @@
 
   // codex_image/webui/frontend/src/task-card-view.ts
   function createTaskCardView(dependencies) {
-    const { getState: getState2, activeTaskSections: activeTaskSections2, compressTaskImageBlockStates: compressTaskImageBlockStates3, elapsedTimerSpan: elapsedTimerSpan3, escapeHtml: escapeHtml14, formatTaskCardStatus: formatTaskCardStatus3, formatTaskStatus: formatTaskStatus5, queueTaskIdsBySection: queueTaskIdsBySection2, taskApiProviderId: taskApiProviderId3, taskApiProviderLabel: taskApiProviderLabel3, taskCardRetryStateText: taskCardRetryStateText3, taskCompletionTimestampText: taskCompletionTimestampText3, taskCompletionTimestampTitle: taskCompletionTimestampTitle3, taskDurationText: taskDurationText3, taskGroupCount: taskGroupCount3, taskHasUnreadUpdate: taskHasUnreadUpdate2, taskImageBlockStates: taskImageBlockStates3, taskImageStatusCounts: taskImageStatusCounts3, taskInputPreviewUrls: taskInputPreviewUrls3, taskOutputUrls: taskOutputUrls5, taskProgressStartValue: taskProgressStartValue4, taskQueueSection: taskQueueSection2, taskRetryStateText: taskRetryStateText4, taskRuntimeText: taskRuntimeText3, taskThumbnailUrls: taskThumbnailUrls3, timestampMs: timestampMs4, waitingQueueIndex: waitingQueueIndex2, isQueueDispatchPending: isQueueDispatchPending2 } = dependencies;
+    const { getState: getState2, activeTaskSections: activeTaskSections2, compressTaskImageBlockStates: compressTaskImageBlockStates3, elapsedTimerSpan: elapsedTimerSpan3, escapeHtml: escapeHtml14, formatTaskCardStatus: formatTaskCardStatus3, formatTaskStatus: formatTaskStatus5, queueTaskIdsBySection: queueTaskIdsBySection2, taskApiProviderId: taskApiProviderId3, taskApiProviderLabel: taskApiProviderLabel3, taskCardRetryStateText: taskCardRetryStateText3, taskCompletionTimestampText: taskCompletionTimestampText3, taskCompletionTimestampTitle: taskCompletionTimestampTitle3, taskDurationText: taskDurationText3, taskGroupCount: taskGroupCount3, taskHasUnreadUpdate: taskHasUnreadUpdate2, taskImageBlockStates: taskImageBlockStates3, taskImageStatusCounts: taskImageStatusCounts3, taskInputPreviewUrls: taskInputPreviewUrls3, taskOutputUrls: taskOutputUrls4, taskProgressStartValue: taskProgressStartValue4, taskQueueSection: taskQueueSection2, taskRetryStateText: taskRetryStateText4, taskRuntimeText: taskRuntimeText3, taskThumbnailUrls: taskThumbnailUrls3, timestampMs: timestampMs4, waitingQueueIndex: waitingQueueIndex2, isQueueDispatchPending: isQueueDispatchPending2 } = dependencies;
     const TASK_THUMB_OUTER_SPIN_DURATION_MS = 1300;
     const TASK_THUMB_INNER_SPIN_DURATION_MS = 950;
     const TASK_THUMB_INNER_SPIN_OFFSET_MS = 280;
@@ -38672,7 +39515,7 @@
       return ` style="--task-spinner-outer-delay: ${outerDelay}ms; --task-spinner-inner-delay: ${innerDelay}ms"`;
     }
     function taskThumbHtml3(task, className = "task-thumb") {
-      const outputUrl = taskOutputUrls5(task)[0];
+      const outputUrl = taskOutputUrls4(task)[0];
       const outputThumbnailUrl = taskThumbnailUrls3(task)[0];
       const inputPreviewUrl = taskInputPreviewUrls3(task)[0];
       const loading = taskThumbShowsLoading2(task);
@@ -38814,7 +39657,7 @@
 
   // codex_image/webui/frontend/src/task-list-model.ts
   function createTaskListModel(dependencies) {
-    const { getState: getState2, taskArchived: taskArchived3, taskBackendLabel: taskBackendLabel3, taskFilterValues: taskFilterValues3, taskOrientation: taskOrientation3, taskOutputUrls: taskOutputUrls5, taskPromptFidelity: taskPromptFidelity3, taskRatio: taskRatio3, taskResolution: taskResolution3, timestampMs: timestampMs4 } = dependencies;
+    const { getState: getState2, taskArchived: taskArchived3, taskBackendLabel: taskBackendLabel3, taskFilterValues: taskFilterValues3, taskOrientation: taskOrientation3, taskOutputUrls: taskOutputUrls4, taskPromptFidelity: taskPromptFidelity3, taskRatio: taskRatio3, taskResolution: taskResolution3, timestampMs: timestampMs4 } = dependencies;
     let queueTaskIdsCacheKey = "";
     let queueTaskIdsCache = null;
     function taskAnchorLayout2(groups, expandedKey, query) {
@@ -38919,7 +39762,7 @@
     }
     function taskHasViewableUpdate3(task) {
       const status = String(task?.status || "");
-      return ["completed", "failed", "partial_failed"].includes(status) || taskOutputUrls5(task).length > 0;
+      return ["completed", "failed", "partial_failed"].includes(status) || taskOutputUrls4(task).length > 0;
     }
     function taskHistoryGroups2(tasks, query) {
       const state24 = getState2();
@@ -39049,6 +39892,7 @@
           task.completed_at,
           task.terminal_at,
           task.started_at,
+          task.attempt_started_at,
           task.prompt,
           task.mode,
           task.backend,
@@ -39422,7 +40266,7 @@
   var taskResolution2 = (...args) => legacyMethod21("taskResolution", ...args);
   var taskInputPreviewUrls2 = (...args) => legacyMethod21("taskInputPreviewUrls", ...args);
   var taskThumbnailUrls2 = (...args) => legacyMethod21("taskThumbnailUrls", ...args);
-  var taskOutputUrls3 = (...args) => legacyMethod21("taskOutputUrls", ...args);
+  var taskOutputUrls2 = (...args) => legacyMethod21("taskOutputUrls", ...args);
   var taskImageBlockStates2 = (...args) => legacyMethod21("taskImageBlockStates", ...args);
   var compressTaskImageBlockStates2 = (...args) => legacyMethod21("compressTaskImageBlockStates", ...args);
   var taskImageStatusCounts2 = (...args) => legacyMethod21("taskImageStatusCounts", ...args);
@@ -39441,7 +40285,7 @@
     taskBackendLabel: (...args) => taskBackendLabel2(...args),
     taskFilterValues: (...args) => taskFilterValues2(...args),
     taskOrientation: (...args) => taskOrientation2(...args),
-    taskOutputUrls: (...args) => taskOutputUrls3(...args),
+    taskOutputUrls: (...args) => taskOutputUrls2(...args),
     taskPromptFidelity: (...args) => taskPromptFidelity2(...args),
     taskRatio: (...args) => taskRatio2(...args),
     taskResolution: (...args) => taskResolution2(...args),
@@ -39467,7 +40311,7 @@
     taskImageBlockStates: (...args) => taskImageBlockStates2(...args),
     taskImageStatusCounts: (...args) => taskImageStatusCounts2(...args),
     taskInputPreviewUrls: (...args) => taskInputPreviewUrls2(...args),
-    taskOutputUrls: (...args) => taskOutputUrls3(...args),
+    taskOutputUrls: (...args) => taskOutputUrls2(...args),
     taskProgressStartValue: (...args) => taskProgressStartValue3(...args),
     taskQueueSection: (...args) => taskQueueSection(...args),
     taskRetryStateText: (...args) => taskRetryStateText3(...args),
@@ -42314,7 +43158,7 @@
   function taskInputUrls2(task) {
     return legacyMethod28("taskInputUrls", task);
   }
-  function taskOutputUrls4(task) {
+  function taskOutputUrls3(task) {
     return legacyMethod28("taskOutputUrls", task);
   }
   function uploadSource(file) {
@@ -42639,7 +43483,7 @@
       seen.add(taskId);
       const task = state23.tasks.find((item) => String(item.task_id) === taskId);
       if (!task) return false;
-      return taskOutputUrls4(task).length > 0 || Array.isArray(task.thumbnail_urls) && task.thumbnail_urls.length > 0 || Number(task.generated_count || 0) > 0;
+      return taskOutputUrls3(task).length > 0 || Array.isArray(task.thumbnail_urls) && task.thumbnail_urls.length > 0 || Number(task.generated_count || 0) > 0;
     });
   }
   async function openMainTaskLightboxByDirection(direction, context) {
@@ -42652,7 +43496,7 @@
       const taskId = taskIds[index];
       await selectTask3(taskId);
       const task = state23.tasks.find((item) => String(item.task_id) === taskId);
-      const urls = taskOutputUrls4(task);
+      const urls = taskOutputUrls3(task);
       if (!urls.length) continue;
       const imageIndex = Math.min(Math.max(0, Number(context?.imageIndex) || 0), urls.length - 1);
       window.openLightbox?.(urls[imageIndex], urls, imageIndex, {
@@ -42987,775 +43831,6 @@
       reconcileTaskParameterInspection,
       renderTaskParameterInspector
     });
-  }
-
-  // codex_image/webui/frontend/src/lightbox-touch.ts
-  function createImageTouchGesture(options) {
-    const points = /* @__PURE__ */ new Map();
-    let initial = options.read();
-    let start = { x: 0, y: 0 };
-    let distance = 0;
-    let multiTouch = false;
-    let moved = false;
-    const center = () => {
-      const [a, b] = [...points.values()];
-      return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : a;
-    };
-    const separation = () => {
-      const [a, b] = [...points.values()];
-      return b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
-    };
-    const rebase = () => {
-      initial = options.read();
-      start = center();
-      distance = separation();
-    };
-    return {
-      down(id, point) {
-        if (!points.size) {
-          moved = false;
-          multiTouch = false;
-        }
-        points.set(id, point);
-        if (points.size > 1) multiTouch = true;
-        rebase();
-      },
-      move(id, point) {
-        if (!points.has(id)) return;
-        points.set(id, point);
-        const current = center();
-        const dx = current.x - start.x, dy = current.y - start.y;
-        if (Math.hypot(dx, dy) > 8 || points.size > 1) moved = true;
-        if (points.size > 1 && distance > 0) {
-          const scale = Math.max(1, Math.min(5, initial.scale * separation() / distance));
-          const ratio = scale / initial.scale;
-          options.write({ scale, x: current.x - (start.x - initial.x) * ratio, y: current.y - (start.y - initial.y) * ratio });
-        } else if (initial.scale > 1.025) {
-          options.write({ scale: initial.scale, x: initial.x + dx, y: initial.y + dy });
-        }
-      },
-      up(id, cancelled = false) {
-        if (!points.has(id)) return false;
-        const end = points.get(id);
-        if (!cancelled && points.size === 1 && !multiTouch && initial.scale <= 1.025) {
-          const dx = end.x - start.x, dy = end.y - start.y;
-          if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) options.navigate(dx < 0 ? "next" : "previous");
-        }
-        points.delete(id);
-        const suppressClick = moved || multiTouch || cancelled;
-        if (points.size) rebase();
-        return suppressClick;
-      },
-      reset() {
-        points.clear();
-        moved = false;
-        multiTouch = false;
-      }
-    };
-  }
-  function bindImageTouchGestures(root, image, options) {
-    const gesture = createImageTouchGesture(options);
-    const targets = /* @__PURE__ */ new Map();
-    let suppressUntil = 0;
-    const localPoint = (event) => {
-      const rect = image.getBoundingClientRect();
-      const current = options.read();
-      return { x: event.clientX - (rect.x + rect.width / 2 - current.x), y: event.clientY - (rect.y + rect.height / 2 - current.y) };
-    };
-    root.addEventListener("pointerdown", (event) => {
-      if (event.pointerType === "mouse" || event.target.closest("button, a, [role=toolbar]")) return;
-      event.preventDefault();
-      targets.set(event.pointerId, event.target);
-      gesture.down(event.pointerId, localPoint(event));
-      root.setPointerCapture(event.pointerId);
-    });
-    root.addEventListener("pointermove", (event) => {
-      if (event.pointerType === "mouse" || !root.hasPointerCapture(event.pointerId)) return;
-      gesture.move(event.pointerId, localPoint(event));
-    });
-    const finish = (event) => {
-      if (event.pointerType === "mouse" || !targets.has(event.pointerId)) return;
-      const target = targets.get(event.pointerId);
-      targets.delete(event.pointerId);
-      if (event.type === "pointerup") gesture.move(event.pointerId, localPoint(event));
-      const consumed = gesture.up(event.pointerId, event.type !== "pointerup");
-      if (root.hasPointerCapture(event.pointerId)) root.releasePointerCapture(event.pointerId);
-      if (!consumed && event.type === "pointerup") options.tap(target);
-      suppressUntil = Date.now() + 500;
-    };
-    root.addEventListener("pointerup", finish);
-    root.addEventListener("pointercancel", finish);
-    root.addEventListener("lostpointercapture", finish);
-    root.addEventListener("click", (event) => {
-      if (Date.now() < suppressUntil && !event.target.closest("button, a, [role=toolbar]")) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      }
-    }, true);
-    return () => {
-      gesture.reset();
-      targets.clear();
-      suppressUntil = 0;
-    };
-  }
-
-  // codex_image/webui/frontend/src/lightbox-controls.ts
-  var LIGHTBOX_FIT_SCALE = 1;
-  var LIGHTBOX_MIN_SCALE = 0.1;
-  var LIGHTBOX_MAX_SCALE = 5;
-  var LIGHTBOX_ZOOM_STEP = 0.25;
-  var LIGHTBOX_FIT_SNAP_EPSILON = 0.025;
-  var LIGHTBOX_SHORTCUT_HINT_DURATION_MS = 3200;
-  var lightboxShortcutHintTimers = /* @__PURE__ */ new WeakMap();
-  function isLightboxFitScale(scale) {
-    return Math.abs(Number(scale) - LIGHTBOX_FIT_SCALE) <= LIGHTBOX_FIT_SNAP_EPSILON;
-  }
-  function isLightboxAtOrBelowFitScale(scale) {
-    const numericScale = Number(scale);
-    if (!Number.isFinite(numericScale)) return true;
-    return numericScale <= LIGHTBOX_FIT_SCALE + LIGHTBOX_FIT_SNAP_EPSILON;
-  }
-  function normalizeLightboxScale(scale) {
-    if (!Number.isFinite(scale)) return LIGHTBOX_FIT_SCALE;
-    const clamped = Math.min(Math.max(scale, LIGHTBOX_MIN_SCALE), LIGHTBOX_MAX_SCALE);
-    if (isLightboxFitScale(clamped)) return LIGHTBOX_FIT_SCALE;
-    return Math.round(clamped * 1e3) / 1e3;
-  }
-  function lightboxScaleFromWheel(scale, deltaY) {
-    return normalizeLightboxScale(scale + Number(deltaY || 0) * -5e-3);
-  }
-  function lightboxSteppedScale(scale, direction) {
-    return normalizeLightboxScale(scale + (direction === "in" ? LIGHTBOX_ZOOM_STEP : -LIGHTBOX_ZOOM_STEP));
-  }
-  function lightboxActualSizeScale(naturalWidth, naturalHeight, fittedWidth, fittedHeight) {
-    const widthScale = Number(naturalWidth) / Math.max(1, Number(fittedWidth));
-    const heightScale = Number(naturalHeight) / Math.max(1, Number(fittedHeight));
-    const scale = Math.max(widthScale || 0, heightScale || 0);
-    return normalizeLightboxScale(scale > 0 ? scale : LIGHTBOX_FIT_SCALE);
-  }
-  function lightboxDisplayPercent(scale, actualSizeScale) {
-    const actual = Math.max(LIGHTBOX_MIN_SCALE, Number(actualSizeScale) || LIGHTBOX_FIT_SCALE);
-    return Math.max(1, Math.round(normalizeLightboxScale(scale) / actual * 100));
-  }
-  function lightboxActionForKey(key2) {
-    if (key2 === "ArrowLeft") return "previous-image";
-    if (key2 === "ArrowRight") return "next-image";
-    if (key2 === "ArrowUp" || key2 === "PageUp") return "previous-task";
-    if (key2 === "ArrowDown" || key2 === "PageDown") return "next-task";
-    if (key2 === "+" || key2 === "=") return "zoom-in";
-    if (key2 === "-") return "zoom-out";
-    if (key2 === "0") return "fit";
-    if (key2 === "1") return "actual-size";
-    return null;
-  }
-  function shouldCloseLightboxFromClick(target, root) {
-    if (target === root) return true;
-    const candidate = target;
-    if (typeof candidate?.closest !== "function") return false;
-    return !candidate.closest("img, button, [data-lightbox-zoom-toolbar]");
-  }
-  function lightboxZoomChromeHtml() {
-    const zoomControls = escapeHtml(translate("lightbox.zoomControls"));
-    const zoomOut = escapeHtml(translate("lightbox.zoomOut"));
-    const zoomIn = escapeHtml(translate("lightbox.zoomIn"));
-    const fit = escapeHtml(translate("lightbox.fit"));
-    const fitPage = escapeHtml(translate("lightbox.fitPage"));
-    const actualSize = escapeHtml(translate("lightbox.actualSize"));
-    const shortcuts = escapeHtml(translate("lightbox.shortcuts"));
-    const switchImage = escapeHtml(translate("lightbox.switchImage"));
-    const switchTask = escapeHtml(translate("lightbox.switchTask"));
-    const wheelZoom = escapeHtml(translate("lightbox.wheelZoom"));
-    return `
-    <div class="lightbox-zoom-toolbar" data-lightbox-zoom-toolbar role="toolbar" aria-label="${zoomControls}">
-      <button type="button" class="lightbox-zoom-button" data-lightbox-zoom-out aria-label="${zoomOut}" title="${zoomOut}" aria-keyshortcuts="-">\u2212</button>
-      <output class="lightbox-zoom-value" data-lightbox-zoom-value aria-label="${zoomControls}">100%</output>
-      <button type="button" class="lightbox-zoom-button" data-lightbox-zoom-in aria-label="${zoomIn}" title="${zoomIn}" aria-keyshortcuts="+">+</button>
-      <span class="lightbox-zoom-divider" aria-hidden="true"></span>
-      <button type="button" class="lightbox-zoom-mode" data-lightbox-fit aria-label="${fitPage}" title="${fitPage} (0)" aria-keyshortcuts="0">${fit}</button>
-      <button type="button" class="lightbox-zoom-mode" data-lightbox-actual-size aria-label="${actualSize}" title="${actualSize} (1)" aria-keyshortcuts="1">100%</button>
-    </div>
-    <div class="lightbox-shortcut-hint" data-lightbox-shortcut-hint aria-label="${shortcuts}" aria-hidden="true">
-      <span><kbd>\u2190</kbd><kbd>\u2192</kbd>${switchImage}</span>
-      <span data-lightbox-task-shortcut><kbd>\u2191</kbd><kbd>\u2193</kbd>${switchTask}</span>
-      <span class="lightbox-shortcut-wheel">${wheelZoom}</span>
-    </div>
-  `;
-  }
-  function bindLightboxZoomChrome(root, bindings) {
-    root.querySelector("[data-lightbox-zoom-out]")?.addEventListener("click", bindings.zoomOut);
-    root.querySelector("[data-lightbox-zoom-in]")?.addEventListener("click", bindings.zoomIn);
-    root.querySelector("[data-lightbox-fit]")?.addEventListener("click", bindings.fit);
-    root.querySelector("[data-lightbox-actual-size]")?.addEventListener("click", bindings.actualSize);
-  }
-  function lightboxImageActualSizeScale(image) {
-    if (!image) return LIGHTBOX_FIT_SCALE;
-    return lightboxActualSizeScale(
-      image.naturalWidth,
-      image.naturalHeight,
-      image.clientWidth,
-      image.clientHeight
-    );
-  }
-  function updateLightboxZoomChrome(root, scale, image) {
-    if (!root) return;
-    const normalizedScale = normalizeLightboxScale(scale);
-    const actualSizeScale = lightboxImageActualSizeScale(image);
-    const value = root.querySelector("[data-lightbox-zoom-value]");
-    const zoomOut = root.querySelector("[data-lightbox-zoom-out]");
-    const zoomIn = root.querySelector("[data-lightbox-zoom-in]");
-    const fit = root.querySelector("[data-lightbox-fit]");
-    const actualSize = root.querySelector("[data-lightbox-actual-size]");
-    if (value) value.textContent = `${lightboxDisplayPercent(normalizedScale, actualSizeScale)}%`;
-    if (zoomOut) zoomOut.disabled = normalizedScale <= LIGHTBOX_MIN_SCALE;
-    if (zoomIn) zoomIn.disabled = normalizedScale >= LIGHTBOX_MAX_SCALE;
-    fit?.setAttribute("aria-pressed", isLightboxFitScale(normalizedScale) ? "true" : "false");
-    actualSize?.setAttribute(
-      "aria-pressed",
-      Math.abs(normalizedScale - actualSizeScale) <= LIGHTBOX_FIT_SNAP_EPSILON ? "true" : "false"
-    );
-  }
-  function showLightboxShortcutHint(root, hasTaskNavigation) {
-    if (!root) return;
-    const hint = root.querySelector("[data-lightbox-shortcut-hint]");
-    const taskShortcut = root.querySelector("[data-lightbox-task-shortcut]");
-    if (!hint) return;
-    taskShortcut?.toggleAttribute("hidden", !hasTaskNavigation);
-    const previousTimer = lightboxShortcutHintTimers.get(root);
-    if (previousTimer) window.clearTimeout(previousTimer);
-    hint.classList.remove("is-visible");
-    hint.setAttribute("aria-hidden", "false");
-    window.requestAnimationFrame(() => hint.classList.add("is-visible"));
-    const timer = window.setTimeout(() => {
-      hint.classList.remove("is-visible");
-      hint.setAttribute("aria-hidden", "true");
-      lightboxShortcutHintTimers.delete(root);
-    }, LIGHTBOX_SHORTCUT_HINT_DURATION_MS);
-    lightboxShortcutHintTimers.set(root, timer);
-  }
-  function hideLightboxShortcutHint(root) {
-    if (!root) return;
-    const timer = lightboxShortcutHintTimers.get(root);
-    if (timer) window.clearTimeout(timer);
-    lightboxShortcutHintTimers.delete(root);
-    const hint = root.querySelector("[data-lightbox-shortcut-hint]");
-    hint?.classList.remove("is-visible");
-    hint?.setAttribute("aria-hidden", "true");
-  }
-
-  // codex_image/webui/frontend/src/history-lightbox.ts
-  var historyLightboxEl = null;
-  var resetTouchGesture = () => {
-  };
-  var historyLightboxState = {
-    urls: [],
-    index: 0,
-    taskId: "",
-    onTaskNavigate: null,
-    scale: 1,
-    pointX: 0,
-    pointY: 0,
-    panning: false,
-    startX: 0,
-    startY: 0,
-    isTransitioning: false
-  };
-  function clampedHistoryLightboxIndex(index, count) {
-    return Math.min(Math.max(0, index), Math.max(0, count - 1));
-  }
-  function historyLightboxSlotIndexes(index, count) {
-    const current = clampedHistoryLightboxIndex(index, count);
-    return {
-      previous: current > 0 ? current - 1 : null,
-      current,
-      next: current + 1 < count ? current + 1 : null
-    };
-  }
-  function historyLightboxImage() {
-    return historyLightboxEl?.querySelector("[data-history-lightbox-image]") || null;
-  }
-  function historyLightboxSlot(slot) {
-    return historyLightboxEl?.querySelector(`[data-history-lightbox-slot="${slot}"]`) || null;
-  }
-  function bindHistoryLightboxSlots(index = historyLightboxState.index) {
-    if (!historyLightboxEl || !historyLightboxState.urls.length) return;
-    const slots = historyLightboxSlotIndexes(index, historyLightboxState.urls.length);
-    ["previous", "current", "next"].forEach((slotName) => {
-      const slot = historyLightboxSlot(slotName);
-      const image = slot?.querySelector("img") || null;
-      const slotIndex = slots[slotName];
-      const unavailable = slotIndex === null;
-      slot?.classList.toggle("is-unavailable", unavailable);
-      slot?.setAttribute("aria-hidden", unavailable ? "true" : "false");
-      if (slot instanceof HTMLButtonElement) {
-        slot.disabled = unavailable;
-        slot.tabIndex = unavailable ? -1 : 0;
-      }
-      if (!image) return;
-      if (unavailable) image.removeAttribute("src");
-      else image.src = historyLightboxState.urls[slotIndex] || "";
-    });
-    historyLightboxEl.classList.toggle("is-single", historyLightboxState.urls.length === 1);
-  }
-  async function decodeHistoryLightboxBoundSlots() {
-    if (!historyLightboxEl) return;
-    const images = Array.from(
-      historyLightboxEl.querySelectorAll("[data-history-lightbox-slot] img[src]")
-    );
-    await Promise.allSettled(images.map(async (image) => {
-      if (!image.complete || image.naturalWidth === 0) {
-        await new Promise((resolve, reject) => {
-          image.addEventListener("load", () => resolve(), { once: true });
-          image.addEventListener("error", () => reject(new Error("History lightbox slot failed to load")), { once: true });
-        });
-      }
-      if (typeof image.decode === "function") await image.decode();
-    }));
-  }
-  async function preloadHistoryLightboxImage(url) {
-    const image = new Image();
-    await new Promise((resolve, reject) => {
-      image.onload = () => resolve();
-      image.onerror = () => reject(new Error("History lightbox image failed to load"));
-      image.src = url;
-      if (image.complete && image.naturalWidth > 0) resolve();
-    });
-    if (typeof image.decode === "function") {
-      await image.decode().catch(() => void 0);
-    }
-    return image;
-  }
-  async function preloadHistoryLightboxSlotImages(index) {
-    const slots = historyLightboxSlotIndexes(index, historyLightboxState.urls.length);
-    const urls = Array.from(new Set(
-      Object.values(slots).filter((slotIndex) => slotIndex !== null).map((slotIndex) => historyLightboxState.urls[slotIndex]).filter((url) => Boolean(url))
-    ));
-    const results = await Promise.allSettled(urls.map(async (url) => [url, await preloadHistoryLightboxImage(url)]));
-    return new Map(
-      results.filter((result) => result.status === "fulfilled").map((result) => result.value)
-    );
-  }
-  function historyLightboxEdgeRect(side, image, peek) {
-    const peekRect = peek.getBoundingClientRect();
-    const ratio = Math.max(0.05, image.naturalWidth / Math.max(1, image.naturalHeight));
-    let height = peekRect.height;
-    let width = height * ratio;
-    const maxWidth = window.innerWidth * 0.62;
-    if (width > maxWidth) {
-      width = maxWidth;
-      height = width / ratio;
-    }
-    return {
-      left: side === "previous" ? peekRect.width - width : window.innerWidth - peekRect.width,
-      top: (window.innerHeight - height) / 2,
-      width,
-      height
-    };
-  }
-  function historyLightboxTransitionGhost(src, rect, opacity = 1) {
-    const ghost = document.createElement("img");
-    ghost.className = "history-lightbox-transition-ghost";
-    ghost.alt = "";
-    ghost.draggable = false;
-    ghost.src = src;
-    Object.assign(ghost.style, {
-      left: `${rect.left}px`,
-      top: `${rect.top}px`,
-      width: `${rect.width}px`,
-      height: `${rect.height}px`,
-      opacity: `${opacity}`
-    });
-    return ghost;
-  }
-  function historyLightboxGhostKeyframes(from, to, fromOpacity, toOpacity) {
-    const translateX = to.left - from.left;
-    const translateY = to.top - from.top;
-    return [
-      { opacity: fromOpacity, transform: "translate3d(0, 0, 0) scale(1)" },
-      {
-        opacity: toOpacity,
-        transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${to.width / from.width})`
-      }
-    ];
-  }
-  function historyLightboxIncomingGhostKeyframes(from, to, fromOpacity, toOpacity) {
-    const translateX = from.left - to.left;
-    const translateY = from.top - to.top;
-    return [
-      {
-        opacity: fromOpacity,
-        transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${from.width / to.width})`
-      },
-      { opacity: toOpacity, transform: "translate3d(0, 0, 0) scale(1)" }
-    ];
-  }
-  async function animateHistoryLightboxSwap(direction, targetImage, targetIndex) {
-    if (!historyLightboxEl) return null;
-    const currentImage = historyLightboxImage();
-    const targetPeek = historyLightboxSlot(direction);
-    const outgoingSide = direction === "next" ? "previous" : "next";
-    const outgoingPeek = historyLightboxSlot(outgoingSide);
-    if (!currentImage || !targetPeek || !outgoingPeek) return null;
-    const currentRect = currentImage.getBoundingClientRect();
-    const incomingEdgeRect = historyLightboxEdgeRect(direction, targetImage, targetPeek);
-    const outgoingEdgeRect = historyLightboxEdgeRect(outgoingSide, currentImage, outgoingPeek);
-    const incomingStartOpacity = Number.parseFloat(getComputedStyle(targetPeek).opacity) || 0.48;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const layer = document.createElement("div");
-    layer.className = "history-lightbox-transition-layer";
-    const outgoingGhost = historyLightboxTransitionGhost(currentImage.currentSrc || currentImage.src, currentRect);
-    layer.append(outgoingGhost);
-    historyLightboxEl.append(layer);
-    historyLightboxEl.classList.add("is-shared-switching");
-    bindHistoryLightboxSlots(targetIndex);
-    await decodeHistoryLightboxBoundSlots();
-    await nextHistoryLightboxFrame();
-    const centerRect = currentImage.getBoundingClientRect();
-    const incomingGhost = historyLightboxTransitionGhost(
-      targetImage.currentSrc || targetImage.src,
-      centerRect,
-      reduceMotion ? 0 : incomingStartOpacity
-    );
-    layer.append(incomingGhost);
-    const duration = reduceMotion ? 100 : 320;
-    const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
-    await Promise.all([
-      outgoingGhost.animate(
-        historyLightboxGhostKeyframes(
-          currentRect,
-          reduceMotion ? currentRect : outgoingEdgeRect,
-          1,
-          0
-        ),
-        { duration, easing, fill: "forwards" }
-      ).finished,
-      incomingGhost.animate(
-        historyLightboxIncomingGhostKeyframes(
-          reduceMotion ? centerRect : incomingEdgeRect,
-          centerRect,
-          reduceMotion ? 0 : incomingStartOpacity,
-          1
-        ),
-        { duration, easing, fill: "forwards" }
-      ).finished
-    ]);
-    return layer;
-  }
-  function nextHistoryLightboxFrame() {
-    return new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
-  }
-  async function settleHistoryLightboxSwap(layer) {
-    if (!historyLightboxEl) {
-      layer?.remove();
-      return;
-    }
-    historyLightboxEl.classList.add("is-shared-settling");
-    await nextHistoryLightboxFrame();
-    await nextHistoryLightboxFrame();
-    layer?.remove();
-    historyLightboxEl.classList.remove("is-shared-switching");
-    await nextHistoryLightboxFrame();
-    historyLightboxEl.classList.remove("is-shared-settling");
-  }
-  function isHistoryLightboxActive() {
-    return Boolean(historyLightboxEl && !historyLightboxEl.hidden);
-  }
-  function stopHistoryLightboxPanning() {
-    historyLightboxState.panning = false;
-    historyLightboxEl?.classList.toggle(
-      "is-zoomed",
-      !isLightboxAtOrBelowFitScale(historyLightboxState.scale)
-    );
-  }
-  function setHistoryLightboxTransform() {
-    const image = historyLightboxImage();
-    if (!image) return;
-    image.style.transform = `translate(${historyLightboxState.pointX}px, ${historyLightboxState.pointY}px) scale(${historyLightboxState.scale})`;
-    historyLightboxEl?.classList.toggle(
-      "is-zoomed",
-      !isLightboxAtOrBelowFitScale(historyLightboxState.scale) || historyLightboxState.panning
-    );
-    updateLightboxZoomChrome(historyLightboxEl, historyLightboxState.scale, image);
-  }
-  function setHistoryLightboxScale(scale) {
-    historyLightboxState.scale = normalizeLightboxScale(scale);
-    if (isLightboxAtOrBelowFitScale(historyLightboxState.scale)) {
-      historyLightboxState.pointX = 0;
-      historyLightboxState.pointY = 0;
-      historyLightboxState.panning = false;
-    }
-    setHistoryLightboxTransform();
-  }
-  function zoomHistoryLightbox(direction) {
-    setHistoryLightboxScale(lightboxSteppedScale(historyLightboxState.scale, direction));
-  }
-  function showHistoryLightboxActualSize() {
-    setHistoryLightboxScale(lightboxImageActualSizeScale(historyLightboxImage()));
-  }
-  function resetHistoryLightboxTransform() {
-    historyLightboxState.scale = 1;
-    historyLightboxState.pointX = 0;
-    historyLightboxState.pointY = 0;
-    stopHistoryLightboxPanning();
-    setHistoryLightboxTransform();
-  }
-  function updateHistoryLightboxControls() {
-    if (!historyLightboxEl) return;
-    const hasMultipleImages = historyLightboxState.urls.length > 1;
-    const counter = historyLightboxEl.querySelector("[data-history-lightbox-counter]");
-    counter?.classList.toggle("hidden", !hasMultipleImages);
-    if (counter) {
-      counter.textContent = hasMultipleImages ? `${historyLightboxState.index + 1} / ${historyLightboxState.urls.length}` : "";
-    }
-    updateLightboxZoomChrome(historyLightboxEl, historyLightboxState.scale, historyLightboxImage());
-  }
-  function showHistoryLightboxImage(index) {
-    if (!historyLightboxEl || !historyLightboxState.urls.length) return;
-    historyLightboxState.index = clampedHistoryLightboxIndex(index, historyLightboxState.urls.length);
-    bindHistoryLightboxSlots();
-    resetHistoryLightboxTransform();
-    updateHistoryLightboxControls();
-  }
-  async function transitionHistoryLightboxTo(index) {
-    if (!historyLightboxEl || !isHistoryLightboxActive() || historyLightboxState.isTransitioning) return;
-    const targetIndex = clampedHistoryLightboxIndex(index, historyLightboxState.urls.length);
-    if (targetIndex === historyLightboxState.index) return;
-    const direction = targetIndex > historyLightboxState.index ? "next" : "previous";
-    historyLightboxState.isTransitioning = true;
-    try {
-      const targetUrl = historyLightboxState.urls[targetIndex] || "";
-      const preloadedImages = await preloadHistoryLightboxSlotImages(targetIndex);
-      const targetImage = preloadedImages.get(targetUrl) || await preloadHistoryLightboxImage(targetUrl);
-      resetHistoryLightboxTransform();
-      const transitionLayer = await animateHistoryLightboxSwap(direction, targetImage, targetIndex);
-      historyLightboxState.index = targetIndex;
-      bindHistoryLightboxSlots();
-      resetHistoryLightboxTransform();
-      updateHistoryLightboxControls();
-      await settleHistoryLightboxSwap(transitionLayer);
-    } catch {
-      bindHistoryLightboxSlots();
-    } finally {
-      historyLightboxEl.classList.remove("is-shared-switching", "is-shared-settling");
-      historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
-      historyLightboxState.isTransitioning = false;
-    }
-  }
-  function showPreviousHistoryLightboxImage() {
-    if (!isHistoryLightboxActive() || historyLightboxState.urls.length < 2) return;
-    void transitionHistoryLightboxTo(historyLightboxState.index - 1);
-  }
-  function showNextHistoryLightboxImage() {
-    if (!isHistoryLightboxActive() || historyLightboxState.urls.length < 2) return;
-    void transitionHistoryLightboxTo(historyLightboxState.index + 1);
-  }
-  function navigateHistoryLightboxTask(direction) {
-    if (!isHistoryLightboxActive() || !historyLightboxState.onTaskNavigate) return;
-    void historyLightboxState.onTaskNavigate(direction, {
-      taskId: historyLightboxState.taskId,
-      imageIndex: historyLightboxState.index
-    });
-  }
-  function showPreviousHistoryTask() {
-    navigateHistoryLightboxTask("previous");
-  }
-  function showNextHistoryTask() {
-    navigateHistoryLightboxTask("next");
-  }
-  function ensureHistoryLightbox() {
-    if (historyLightboxEl) return historyLightboxEl;
-    historyLightboxEl = document.createElement("div");
-    historyLightboxEl.className = "history-lightbox";
-    historyLightboxEl.tabIndex = -1;
-    historyLightboxEl.hidden = true;
-    historyLightboxEl.setAttribute("role", "dialog");
-    historyLightboxEl.setAttribute("aria-modal", "true");
-    historyLightboxEl.setAttribute("aria-label", translate("lightbox.label"));
-    historyLightboxEl.innerHTML = `
-    <button class="history-lightbox-close" type="button" data-history-lightbox-close aria-label="${escapeHtml(translate("lightbox.close"))}">
-      <svg class="drawer-close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M6 6l12 12M18 6L6 18"></path>
-      </svg>
-    </button>
-    <button class="history-lightbox-peek history-lightbox-peek-previous" type="button" data-history-lightbox-slot="previous" aria-label="${escapeHtml(translate("lightbox.previous"))}">
-      <img alt="" draggable="false">
-      <span class="history-lightbox-peek-icon" aria-hidden="true">\u2039</span>
-    </button>
-    <div class="history-lightbox-track" data-history-lightbox-track>
-      <div class="history-lightbox-current-frame" data-history-lightbox-slot="current">
-        <img class="history-lightbox-current-image" alt="" draggable="false" data-history-lightbox-image>
-      </div>
-    </div>
-    <button class="history-lightbox-peek history-lightbox-peek-next" type="button" data-history-lightbox-slot="next" aria-label="${escapeHtml(translate("lightbox.next"))}">
-      <img alt="" draggable="false">
-      <span class="history-lightbox-peek-icon" aria-hidden="true">\u203A</span>
-    </button>
-    <div class="history-lightbox-counter" data-history-lightbox-counter aria-live="polite"></div>
-    ${lightboxZoomChromeHtml()}
-  `;
-    document.body.append(historyLightboxEl);
-    historyLightboxEl.querySelector("[data-history-lightbox-close]")?.addEventListener("click", closeHistoryLightbox);
-    historyLightboxSlot("previous")?.addEventListener("click", showPreviousHistoryLightboxImage);
-    historyLightboxSlot("next")?.addEventListener("click", showNextHistoryLightboxImage);
-    bindLightboxZoomChrome(historyLightboxEl, {
-      zoomOut: () => zoomHistoryLightbox("out"),
-      zoomIn: () => zoomHistoryLightbox("in"),
-      fit: resetHistoryLightboxTransform,
-      actualSize: showHistoryLightboxActualSize
-    });
-    historyLightboxEl.addEventListener("wheel", (event) => {
-      if (!isHistoryLightboxActive()) return;
-      event.preventDefault();
-      setHistoryLightboxScale(lightboxScaleFromWheel(historyLightboxState.scale, event.deltaY));
-    }, { passive: false });
-    historyLightboxEl.addEventListener("click", (event) => {
-      if (shouldCloseLightboxFromClick(event.target, historyLightboxEl)) closeHistoryLightbox();
-    });
-    const image = historyLightboxImage();
-    if (image) resetTouchGesture = bindImageTouchGestures(historyLightboxEl, image, {
-      tap: (target) => {
-        if (shouldCloseLightboxFromClick(target, historyLightboxEl)) closeHistoryLightbox();
-      },
-      read: () => ({ scale: historyLightboxState.scale, x: historyLightboxState.pointX, y: historyLightboxState.pointY }),
-      write: ({ scale, x, y }) => {
-        const maxX = Math.max(0, (image.clientWidth * scale - window.innerWidth) / 2);
-        const maxY = Math.max(0, (image.clientHeight * scale - window.innerHeight) / 2);
-        historyLightboxState.scale = scale;
-        historyLightboxState.pointX = Math.max(-maxX, Math.min(maxX, x));
-        historyLightboxState.pointY = Math.max(-maxY, Math.min(maxY, y));
-        setHistoryLightboxTransform();
-      },
-      navigate: (direction) => {
-        if (direction === "next") showNextHistoryLightboxImage();
-        else showPreviousHistoryLightboxImage();
-      }
-    });
-    image?.addEventListener("mousedown", (event) => {
-      if (event.button !== 0) {
-        stopHistoryLightboxPanning();
-        return;
-      }
-      if (isLightboxAtOrBelowFitScale(historyLightboxState.scale)) {
-        stopHistoryLightboxPanning();
-        return;
-      }
-      event.preventDefault();
-      historyLightboxState.panning = true;
-      historyLightboxState.startX = event.clientX - historyLightboxState.pointX;
-      historyLightboxState.startY = event.clientY - historyLightboxState.pointY;
-    });
-    image?.addEventListener("contextmenu", stopHistoryLightboxPanning);
-    image?.addEventListener("load", updateHistoryLightboxControls);
-    window.addEventListener("mousemove", (event) => {
-      if (!historyLightboxState.panning) return;
-      if (event.buttons !== void 0 && (event.buttons & 1) !== 1) {
-        stopHistoryLightboxPanning();
-        return;
-      }
-      historyLightboxState.pointX = event.clientX - historyLightboxState.startX;
-      historyLightboxState.pointY = event.clientY - historyLightboxState.startY;
-      setHistoryLightboxTransform();
-    });
-    window.addEventListener("mouseup", stopHistoryLightboxPanning);
-    window.addEventListener("blur", stopHistoryLightboxPanning);
-    window.addEventListener("keydown", (event) => {
-      if (!isHistoryLightboxActive()) return;
-      const action = lightboxActionForKey(event.key);
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        closeHistoryLightbox();
-      } else if (event.key === "ArrowLeft" && action === "previous-image") {
-        event.preventDefault();
-        event.stopPropagation();
-        showPreviousHistoryLightboxImage();
-      } else if (event.key === "ArrowRight" && action === "next-image") {
-        event.preventDefault();
-        event.stopPropagation();
-        showNextHistoryLightboxImage();
-      } else if (event.key === "ArrowUp" && action === "previous-task") {
-        event.preventDefault();
-        event.stopPropagation();
-        showPreviousHistoryTask();
-      } else if (event.key === "ArrowDown" && action === "next-task") {
-        event.preventDefault();
-        event.stopPropagation();
-        showNextHistoryTask();
-      } else if (event.key === "PageUp" && action === "previous-task") {
-        event.preventDefault();
-        event.stopPropagation();
-        showPreviousHistoryTask();
-      } else if (event.key === "PageDown" && action === "next-task") {
-        event.preventDefault();
-        event.stopPropagation();
-        showNextHistoryTask();
-      } else if (action === "zoom-in") {
-        event.preventDefault();
-        zoomHistoryLightbox("in");
-      } else if (action === "zoom-out") {
-        event.preventDefault();
-        zoomHistoryLightbox("out");
-      } else if (action === "fit") {
-        event.preventDefault();
-        resetHistoryLightboxTransform();
-      } else if (action === "actual-size") {
-        event.preventDefault();
-        showHistoryLightboxActualSize();
-      }
-    });
-    return historyLightboxEl;
-  }
-  function openHistoryLightbox(urls, index = 0, options = {}) {
-    const nextUrls = Array.isArray(urls) ? urls.filter(Boolean) : [];
-    if (!nextUrls.length) return;
-    const wasActive = isHistoryLightboxActive();
-    const lightbox = ensureHistoryLightbox();
-    historyLightboxState.urls = nextUrls;
-    historyLightboxState.index = clampedHistoryLightboxIndex(index, nextUrls.length);
-    historyLightboxState.taskId = String(options.taskId || "");
-    historyLightboxState.onTaskNavigate = options.onTaskNavigate || null;
-    historyLightboxState.isTransitioning = false;
-    showHistoryLightboxImage(historyLightboxState.index);
-    lightbox.hidden = false;
-    document.body.classList.add("history-lightbox-open");
-    lightbox.focus({ preventScroll: true });
-    updateHistoryLightboxControls();
-    if (!wasActive) {
-      if (!window.matchMedia("(pointer: coarse), (max-width: 600px)").matches) {
-        showLightboxShortcutHint(lightbox, Boolean(historyLightboxState.onTaskNavigate));
-      }
-    }
-  }
-  function syncHistoryLightboxUrls(urls) {
-    if (!isHistoryLightboxActive() || !Array.isArray(urls) || !urls.length) return;
-    const currentUrl = historyLightboxState.urls[historyLightboxState.index];
-    if (!currentUrl) return;
-    const nextUrls = urls.filter(Boolean);
-    const nextIndex = nextUrls.indexOf(currentUrl);
-    if (nextIndex === -1) return;
-    historyLightboxState.urls = nextUrls;
-    historyLightboxState.index = nextIndex;
-    bindHistoryLightboxSlots();
-    updateHistoryLightboxControls();
-  }
-  function closeHistoryLightbox() {
-    if (!historyLightboxEl || historyLightboxEl.hidden) return;
-    historyLightboxEl.hidden = true;
-    historyLightboxEl.querySelectorAll("img").forEach((image) => image.removeAttribute("src"));
-    historyLightboxEl.classList.remove(
-      "is-shared-switching",
-      "is-single",
-      "is-zoomed"
-    );
-    stopHistoryLightboxPanning();
-    historyLightboxState.urls = [];
-    historyLightboxState.index = 0;
-    historyLightboxState.taskId = "";
-    historyLightboxState.onTaskNavigate = null;
-    historyLightboxState.isTransitioning = false;
-    hideLightboxShortcutHint(historyLightboxEl);
-    resetTouchGesture();
-    resetHistoryLightboxTransform();
-    document.body.classList.remove("history-lightbox-open");
   }
 
   // codex_image/webui/frontend/src/lightbox.ts
@@ -44112,11 +44187,7 @@
     // bridging it for real keeps the provider-selection pipeline crashing no
     // longer and keeps semantics identical if batch ever mounts the tile.
     syncReferenceFileAvailability,
-    // Task-stream support functions with page-independent semantics. The batch
-    // results grid reads state.tasks populated through the realtime stream, so
-    // these must do their real work: preview-url revocation prevents blob-url
-    // leaks; archive migration + session-selection cleanup keep state consistent;
-    // imageFileFromUrl backs the lightbox "add to input" path.
+    // Shared task-stream cleanup and image staging.
     revokeTaskUploadPreviewUrls: revokeTaskUploadPreviewUrls3,
     revokeUploadPreviewUrls: revokeUploadPreviewUrls3,
     imageFileFromUrl,
@@ -44153,18 +44224,9 @@
     //
     // ── Deliberate no-ops: composer-only surfaces ──────────────────────────
     //
-    // Prompt editor, image strip, composer task list/preview pane and archive
-    // modal do not exist in batch.html. Rendering them is meaningless, so these
-    // stay noop — safe because their only effect is DOM writes into missing
-    // containers; state mutations happen in the real pipeline above.
     renderImageStrip: () => {
     },
-    // renderTasks is deliberately NOT stubbed: initTaskListRenderFeature below
-    // installs the real sidebar task-list renderer used by the left history
-    // column this page mounts. renderPreview stays a noop — the composer preview
-    // pane does not exist here; selecting a card navigates to /history instead.
-    renderPreview: () => {
-    },
+    renderPreview: refreshSettledBatchResults,
     renderArchiveButton: () => {
     },
     renderArchiveModal: () => {
@@ -44221,13 +44283,6 @@
     // currentTaskParams + the output-control writers are registered by
     // initFormControlsFeature below — the real implementations read the output
     // settings block this page mounts (#settingsGrid in batch.html).
-    // Card-view internals are closures inside the task-list-render feature,
-    // which never initializes here. The elapsed-tick helpers that call them
-    // iterate composer card DOM that does not exist, so a noop is unreachable
-    // in practice; they must still resolve so a stray call cannot throw.
-    taskCardRuntimeText: () => "",
-    taskMetaDetailsText: () => "",
-    taskStatusAccessibleLabel: () => "",
     finishBatchMarqueeSelection: () => {
     },
     handlePromptDocumentClick: () => {
@@ -44259,9 +44314,7 @@
     buildPreviewRequest: () => ({}),
     setExpandedTaskGroupKey: () => {
     },
-    // Task-stream methods come from the real tasks feature below: the results
-    // grid needs state.tasks populated by the realtime stream. Only the
-    // composer-coupled render surfaces stay stubbed.
+    // Task updates and snapshots use the shared sidebar pipeline.
     notifyTaskUpdate: () => {
     },
     // Prompt template/snippet insertion targets #batchPromptInput on this page;
@@ -44360,5 +44413,6 @@
     console.error(error);
   });
   initBatchOrchestratorPage();
+  startUiClock();
 })();
 //# sourceMappingURL=batch.js.map

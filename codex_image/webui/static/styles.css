@@ -2114,7 +2114,7 @@ button, input, select, textarea {
 .task-runtime {
   justify-self: end;
   min-width: 0;
-  max-width: 82px;
+  max-width: 108px;
   color: var(--text-secondary);
   font-size: 10.5px;
   white-space: nowrap;
@@ -7256,19 +7256,29 @@ select.themed-select-native {
 .batch-results-panel .batch-results-grid {
   flex: 1;
   min-height: 0;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: max-content;
   align-content: start;
   place-items: stretch;
   overflow-y: auto;
 }
 
-.batch-results-panel .batch-results-grid:has(> .preview-card:only-child) {
-  grid-auto-rows: minmax(0, 1fr);
+.batch-result-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.batch-result-navigation button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
 }
 
 #batchCancelCurrentButton[hidden],
 .batch-results-grid[hidden],
+.batch-results-grid > [hidden],
 .history-batch-progress [hidden] {
   display: none;
 }
@@ -7289,6 +7299,7 @@ select.themed-select-native {
 }
 
 .batch-result-preview {
+  position: relative;
   min-height: 0;
   aspect-ratio: 4 / 3;
 }

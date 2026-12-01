@@ -298,6 +298,7 @@ export function createTaskListModel(dependencies: TaskListModelDependencies) {
         task.completed_at,
         task.terminal_at,
         task.started_at,
+        task.attempt_started_at,
         task.prompt,
         task.mode,
         task.backend,

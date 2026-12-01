@@ -268,6 +268,7 @@ export interface WebUITask {
   output_url?: string;
   output_urls?: string[];
   outputs?: TaskOutputRecord[];
+  deleted_output_indexes?: number[];
   generated_count?: number;
   failed_count?: number;
   total_count?: number;

@@ -54823,6 +54823,7 @@ ${hint}` : hint);
           task.completed_at,
           task.terminal_at,
           task.started_at,
+          task.attempt_started_at,
           task.prompt,
           task.mode,
           task.backend,
@@ -59904,7 +59905,7 @@ ${hint}` : hint);
     const addUrl = (url, index) => {
       const urlKey = String(url || "");
       if (!urlKey || index === null || deletedIndexes.has(index) || urlsByIndex.has(index) || seenUrls.has(urlKey)) return;
-      urlsByIndex.set(index, url);
+      urlsByIndex.set(index, urlKey);
       seenUrls.add(urlKey);
     };
     const structuredOutputs = Array.isArray(task.outputs) ? task.outputs : [];
@@ -59915,7 +59916,7 @@ ${hint}` : hint);
     });
     if (Array.isArray(task.output_urls)) {
       task.output_urls.forEach((url, fallbackIndex) => {
-        const record5 = Array.isArray(task?.outputs) ? task.outputs.find((item) => taskOutputRecordMatchesUrl(item, url)) : null;
+        const record5 = structuredOutputs.find((item) => taskOutputRecordMatchesUrl(item, url));
         const index = positiveInt(record5?.index) || taskOutputIndexFromUrl(url) || fallbackIndex + 1;
         if (!taskOutputRecordIsDeleted(record5)) addUrl(url, index);
       });
@@ -60211,15 +60212,15 @@ ${hint}` : hint);
   }
   function taskDurationSeconds(task) {
     if (!task || !["completed", "failed", "partial_failed"].includes(task.status)) return "";
-    const endedAt = timestampMs3(task.completed_at || task.updated_at);
+    const endedAt = timestampMs3(task.completed_at || task.terminal_at || task.updated_at);
     const startedAt = taskDurationStartMs(task, endedAt);
     if (startedAt === null || endedAt === null || endedAt < startedAt) return "";
     return Math.floor((endedAt - startedAt) / 1e3);
   }
   function taskDurationStartMs(task, endedAt) {
-    const startedAt = timestampMs3(task.started_at || task.created_at);
+    const startedAt = timestampMs3(task.started_at);
     const attemptStartedAt = timestampMs3(task.attempt_started_at);
-    if (startedAt !== null && attemptStartedAt !== null && attemptStartedAt > startedAt) {
+    if (attemptStartedAt !== null && (startedAt === null || attemptStartedAt > startedAt)) {
       if (endedAt === null || attemptStartedAt <= endedAt) return attemptStartedAt;
     }
     return startedAt;
@@ -60248,7 +60249,7 @@ ${hint}` : hint);
   }
   function taskCompletionTimestampMs(task) {
     if (!task || !["completed", "failed", "partial_failed"].includes(task.status)) return null;
-    return timestampMs3(task.completed_at || task.updated_at);
+    return timestampMs3(task.completed_at || task.terminal_at || task.updated_at);
   }
   function formatLocalTimestamp(timestamp, includeSeconds) {
     const value = new Date(timestamp);
@@ -60334,17 +60335,13 @@ ${hint}` : hint);
     return 1;
   }
   function taskOutputIndex(task, url, visibleIndex) {
-    const output = Array.isArray(task?.outputs) ? task.outputs.find((item) => item?.status === "completed" && item?.url === url) : null;
-    const value = Number.parseInt(output?.index ?? "", 10);
-    if (!Number.isNaN(value) && value > 0) return value;
-    return visibleIndex + 1;
+    const output = Array.isArray(task?.outputs) ? task.outputs.find((item) => item?.status === "completed" && item.url === url) : null;
+    const value = positiveInt(output?.index);
+    return value || taskOutputIndexFromUrl(url) || visibleIndex + 1;
   }
   function taskProgressStartValue3(task) {
     if (!task) return "";
-    if (task.status === "running" && taskRetryStateText3(task)) {
-      return task?.attempt_started_at || task?.updated_at || task?.retry_requested_at || task?.queued_at || task?.started_at || task?.created_at || "";
-    }
-    return task?.attempt_started_at || task?.started_at || task?.queued_at || task?.created_at || "";
+    return task?.attempt_started_at || task?.started_at || "";
   }
   function initTaskDerivedFeature() {
     Object.assign(getLegacyBridge().methods, {
@@ -60418,6 +60415,74 @@ ${hint}` : hint);
       return { label: translate("preview.transparencyMissing"), hint: translate("preview.transparencyRetryHint") };
     }
     return null;
+  }
+
+  // codex_image/webui/frontend/src/preview-output-card.ts
+  function createPreviewOutputCard(key2, onImageLoad) {
+    const card = document.createElement("div");
+    card.className = "preview-card";
+    card.dataset.previewCardKey = key2;
+    const featuredLabel = translate("preview.featured");
+    const addFeaturedLabel = translate("preview.addFeatured");
+    const addReferenceLabel = translate("preview.addReference");
+    const stageLabel = translate("preview.stage");
+    const stageReferenceLabel = translate("preview.stageReference");
+    const promptLabel = translate("preview.prompt");
+    const downloadLabel = translate("preview.download");
+    const downloadImageLabel = translate("preview.downloadImage");
+    card.innerHTML = `
+    <span class="preview-index hidden"></span>
+    <span class="output-transparency-status hidden"></span>
+    <button type="button" class="preview-select-button" data-preview-select-output-index="" aria-pressed="false" aria-label="${addFeaturedLabel}" title="${addFeaturedLabel}" data-i18n-attr="aria-label:preview.addFeatured;title:preview.addFeatured" hidden disabled>
+      <svg class="preview-select-icon" data-ui-icon="check-circle" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#check-circle"/></svg>
+      <span class="preview-select-label" data-preview-select-label data-i18n="preview.featured">${featuredLabel}</span>
+    </button>
+    <img alt="" data-lightbox-url="">
+    <div class="preview-overlay">
+       <div class="prompt-action-row">
+         <button type="button" class="add-to-input-btn" data-add-input-url="" aria-label="${addReferenceLabel}" data-i18n="preview.addReference" data-i18n-attr="aria-label:preview.addReference">${addReferenceLabel}</button>
+         <button type="button" class="collect-input-btn" data-collect-input-url="" data-collect-output-index="" data-collect-output-name="" aria-label="${stageReferenceLabel}" title="${stageReferenceLabel}" data-i18n="preview.stage" data-i18n-attr="aria-label:preview.stageReference;title:preview.stageReference">${stageLabel}</button>
+         <button type="button" class="prompt-popover-button" data-prompt-popover-index="" data-i18n="preview.prompt">${promptLabel}</button>
+         <a class="preview-download-link" href="#" download="" data-download-output-url="" title="${downloadImageLabel}" aria-label="${downloadImageLabel}" data-i18n="preview.download" data-i18n-attr="aria-label:preview.downloadImage;title:preview.downloadImage">${downloadLabel}</a>
+       </div>
+    </div>
+  `;
+    if (onImageLoad) card.querySelector("img")?.addEventListener("load", onImageLoad);
+    return card;
+  }
+  function updatePreviewOutputActions(card, url, name, index) {
+    const addButton = card.querySelector("[data-add-input-url]");
+    const collectButton = card.querySelector("[data-collect-input-url]");
+    const downloadLink = card.querySelector("[data-download-output-url]");
+    if (addButton) addButton.dataset.addInputUrl = url;
+    if (collectButton) {
+      collectButton.dataset.collectInputUrl = url;
+      collectButton.dataset.collectOutputIndex = String(index);
+      collectButton.dataset.collectOutputName = name;
+    }
+    if (downloadLink) {
+      downloadLink.href = url;
+      downloadLink.download = name;
+      downloadLink.dataset.downloadOutputUrl = url;
+    }
+  }
+  function outputFilenameFromUrl(url) {
+    try {
+      const parsed = new URL(String(url || ""), window.location.origin);
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      return decodeURIComponent(parts[parts.length - 1] || "");
+    } catch {
+      const clean2 = (String(url || "").split("?")[0] || "").split("#")[0] || "";
+      const parts = clean2.split("/").filter(Boolean);
+      try {
+        return decodeURIComponent(parts[parts.length - 1] || "");
+      } catch {
+        return parts[parts.length - 1] || "";
+      }
+    }
+  }
+  function safeDownloadStem(value) {
+    return String(value || "image").replace(/[^\w.-]+/g, "-") || "image";
   }
 
   // codex_image/webui/frontend/src/task-preview.ts
@@ -60715,41 +60780,11 @@ ${hint}` : hint);
     return `slot-${taskOutputIndex2(task, url, index) || index + 1}`;
   }
   function ensurePreviewOutputCard(key2) {
-    const existing = [...els38.previewGrid.querySelectorAll(".preview-card[data-preview-card-key]")].find((card2) => {
-      return card2 instanceof HTMLElement && card2.dataset.previewCardKey === key2;
+    const existing = [...els38.previewGrid.querySelectorAll(".preview-card[data-preview-card-key]")].find((card) => {
+      return card instanceof HTMLElement && card.dataset.previewCardKey === key2;
     });
     if (existing instanceof HTMLElement) return existing;
-    const card = document.createElement("div");
-    card.className = "preview-card";
-    card.setAttribute("data-preview-card-key", key2);
-    const featuredLabel = translate("preview.featured");
-    const addFeaturedLabel = translate("preview.addFeatured");
-    const addReferenceLabel = translate("preview.addReference");
-    const stageLabel = translate("preview.stage");
-    const stageReferenceLabel = translate("preview.stageReference");
-    const promptLabel = translate("preview.prompt");
-    const downloadLabel = translate("preview.download");
-    const downloadImageLabel = translate("preview.downloadImage");
-    card.innerHTML = `
-    <span class="preview-index hidden"></span>
-    <span class="output-transparency-status hidden"></span>
-    <button type="button" class="preview-select-button" data-preview-select-output-index="" aria-pressed="false" aria-label="${addFeaturedLabel}" title="${addFeaturedLabel}" data-i18n-attr="aria-label:preview.addFeatured;title:preview.addFeatured" hidden disabled>
-      <svg class="preview-select-icon" data-ui-icon="check-circle" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#check-circle"/></svg>
-      <span class="preview-select-label" data-preview-select-label data-i18n="preview.featured">${featuredLabel}</span>
-    </button>
-    <img alt="" data-lightbox-url="">
-    <div class="preview-overlay">
-       <div class="prompt-action-row">
-         <button type="button" class="add-to-input-btn" data-add-input-url="" aria-label="${addReferenceLabel}" data-i18n="preview.addReference" data-i18n-attr="aria-label:preview.addReference">${addReferenceLabel}</button>
-         <button type="button" class="collect-input-btn" data-collect-input-url="" data-collect-output-index="" data-collect-output-name="" aria-label="${stageReferenceLabel}" title="${stageReferenceLabel}" data-i18n="preview.stage" data-i18n-attr="aria-label:preview.stageReference;title:preview.stageReference">${stageLabel}</button>
-         <button type="button" class="prompt-popover-button" data-prompt-popover-index="" data-i18n="preview.prompt">${promptLabel}</button>
-         <a class="preview-download-link" href="#" download="" data-download-output-url="" title="${downloadImageLabel}" aria-label="${downloadImageLabel}" data-i18n="preview.download" data-i18n-attr="aria-label:preview.downloadImage;title:preview.downloadImage">${downloadLabel}</a>
-       </div>
-    </div>
-  `;
-    const image = card.querySelector("img");
-    image?.addEventListener("load", syncPreviewImageOrientation);
-    return card;
+    return createPreviewOutputCard(key2, syncPreviewImageOrientation);
   }
   function updatePreviewOutputCard(card, task, url, index, totalCount, { preservePreviousImage = true, imageAlreadyLoaded = false } = {}) {
     const outputIndex = taskOutputIndex2(task, url, index);
@@ -60769,23 +60804,10 @@ ${hint}` : hint);
     card.dataset.previewTaskId = String(task?.task_id || "");
     updatePreviewIndexLabel(card, outputIndex, totalCount);
     updatePreviewImage(card, outputUrl, { preservePreviousImage, imageAlreadyLoaded });
-    const addButton = card.querySelector("[data-add-input-url]");
-    const collectButton = card.querySelector("[data-collect-input-url]");
+    updatePreviewOutputActions(card, outputUrl, downloadName, outputIndex);
     const promptButton = card.querySelector("[data-prompt-popover-index]");
-    const downloadLink = card.querySelector("[data-download-output-url]");
     const selectButton = card.querySelector("[data-preview-select-output-index]");
-    if (addButton) addButton.dataset.addInputUrl = outputUrl;
-    if (collectButton) {
-      collectButton.dataset.collectInputUrl = outputUrl;
-      collectButton.dataset.collectOutputIndex = String(outputIndex);
-      collectButton.dataset.collectOutputName = downloadName;
-    }
     if (promptButton) promptButton.dataset.promptPopoverIndex = String(index);
-    if (downloadLink) {
-      downloadLink.href = outputUrl;
-      downloadLink.download = downloadName;
-      downloadLink.dataset.downloadOutputUrl = outputUrl;
-    }
     if (selectButton) {
       const selectable = Number(totalCount) > 1;
       const selected = taskOutputSelected2(task, outputIndex);
@@ -61103,24 +61125,6 @@ ${hint}` : hint);
   }
   function outputDownloadFilename(task, url, index) {
     return outputFilenameFromUrl(url) || `${safeDownloadStem(task?.task_id || "image")}-image-${taskOutputIndex2(task, url, index)}.png`;
-  }
-  function outputFilenameFromUrl(url) {
-    try {
-      const parsed = new URL(String(url || ""), window.location.origin);
-      const parts = parsed.pathname.split("/").filter(Boolean);
-      return decodeURIComponent(parts[parts.length - 1] || "");
-    } catch {
-      const clean2 = (String(url || "").split("?")[0] || "").split("#")[0] || "";
-      const parts = clean2.split("/").filter(Boolean);
-      try {
-        return decodeURIComponent(parts[parts.length - 1] || "");
-      } catch {
-        return parts[parts.length - 1] || "";
-      }
-    }
-  }
-  function safeDownloadStem(value) {
-    return String(value || "image").replace(/[^\w.-]+/g, "-") || "image";
   }
   function clearPreviewGridLayout() {
     if (!els38.previewGrid) return;
@@ -61707,6 +61711,8 @@ ${hint}` : hint);
       summary_only: true,
       created_at: String(task.created_at || ""),
       updated_at: String(task.updated_at || ""),
+      started_at: String(task.started_at || ""),
+      attempt_started_at: String(task.attempt_started_at || ""),
       completed_at: String(task.completed_at || ""),
       terminal_at: String(task.terminal_at || task.completed_at || ""),
       status: String(task.status || ""),
@@ -63608,11 +63614,14 @@ ${hint}` : hint);
   var historyLightboxEl = null;
   var resetTouchGesture = () => {
   };
+  var lightboxSession = 0;
   var historyLightboxState = {
     urls: [],
     index: 0,
     taskId: "",
     onTaskNavigate: null,
+    onImageChange: null,
+    onClose: null,
     scale: 1,
     pointX: 0,
     pointY: 0,
@@ -63805,7 +63814,7 @@ ${hint}` : hint);
   function nextHistoryLightboxFrame() {
     return new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
   }
-  async function settleHistoryLightboxSwap(layer) {
+  async function settleHistoryLightboxSwap(layer, session) {
     if (!historyLightboxEl) {
       layer?.remove();
       return;
@@ -63814,9 +63823,10 @@ ${hint}` : hint);
     await nextHistoryLightboxFrame();
     await nextHistoryLightboxFrame();
     layer?.remove();
+    if (session !== lightboxSession) return;
     historyLightboxEl.classList.remove("is-shared-switching");
     await nextHistoryLightboxFrame();
-    historyLightboxEl.classList.remove("is-shared-settling");
+    if (session === lightboxSession) historyLightboxEl.classList.remove("is-shared-settling");
   }
   function isHistoryLightboxActive() {
     return Boolean(historyLightboxEl && !historyLightboxEl.hidden);
@@ -63882,24 +63892,37 @@ ${hint}` : hint);
     const targetIndex = clampedHistoryLightboxIndex(index, historyLightboxState.urls.length);
     if (targetIndex === historyLightboxState.index) return;
     const direction = targetIndex > historyLightboxState.index ? "next" : "previous";
+    const session = lightboxSession;
     historyLightboxState.isTransitioning = true;
     try {
       const targetUrl = historyLightboxState.urls[targetIndex] || "";
       const preloadedImages = await preloadHistoryLightboxSlotImages(targetIndex);
       const targetImage = preloadedImages.get(targetUrl) || await preloadHistoryLightboxImage(targetUrl);
+      if (session !== lightboxSession) return;
+      const animationIndex = historyLightboxState.urls.indexOf(targetUrl);
+      if (animationIndex === -1) return;
       resetHistoryLightboxTransform();
-      const transitionLayer = await animateHistoryLightboxSwap(direction, targetImage, targetIndex);
-      historyLightboxState.index = targetIndex;
+      const transitionLayer = await animateHistoryLightboxSwap(direction, targetImage, animationIndex);
+      if (session !== lightboxSession) {
+        transitionLayer?.remove();
+        return;
+      }
+      const currentIndex = historyLightboxState.urls.indexOf(targetUrl);
+      if (currentIndex === -1) return;
+      historyLightboxState.index = currentIndex;
       bindHistoryLightboxSlots();
       resetHistoryLightboxTransform();
       updateHistoryLightboxControls();
-      await settleHistoryLightboxSwap(transitionLayer);
+      historyLightboxState.onImageChange?.(targetUrl);
+      await settleHistoryLightboxSwap(transitionLayer, session);
     } catch {
-      bindHistoryLightboxSlots();
+      if (session === lightboxSession) bindHistoryLightboxSlots();
     } finally {
-      historyLightboxEl.classList.remove("is-shared-switching", "is-shared-settling");
-      historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
-      historyLightboxState.isTransitioning = false;
+      if (session === lightboxSession) {
+        historyLightboxEl.classList.remove("is-shared-switching", "is-shared-settling");
+        historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
+        historyLightboxState.isTransitioning = false;
+      }
     }
   }
   function showPreviousHistoryLightboxImage() {
@@ -64071,10 +64094,15 @@ ${hint}` : hint);
     if (!nextUrls.length) return;
     const wasActive = isHistoryLightboxActive();
     const lightbox = ensureHistoryLightbox();
+    lightboxSession++;
+    lightbox.classList.remove("is-shared-switching", "is-shared-settling");
+    lightbox.querySelector(".history-lightbox-transition-layer")?.remove();
     historyLightboxState.urls = nextUrls;
     historyLightboxState.index = clampedHistoryLightboxIndex(index, nextUrls.length);
     historyLightboxState.taskId = String(options.taskId || "");
     historyLightboxState.onTaskNavigate = options.onTaskNavigate || null;
+    historyLightboxState.onImageChange = options.onImageChange || null;
+    historyLightboxState.onClose = options.onClose || null;
     historyLightboxState.isTransitioning = false;
     showHistoryLightboxImage(historyLightboxState.index);
     lightbox.hidden = false;
@@ -64101,23 +64129,30 @@ ${hint}` : hint);
   }
   function closeHistoryLightbox() {
     if (!historyLightboxEl || historyLightboxEl.hidden) return;
+    lightboxSession++;
+    const onClose = historyLightboxState.onClose;
     historyLightboxEl.hidden = true;
     historyLightboxEl.querySelectorAll("img").forEach((image) => image.removeAttribute("src"));
     historyLightboxEl.classList.remove(
       "is-shared-switching",
+      "is-shared-settling",
       "is-single",
       "is-zoomed"
     );
+    historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
     stopHistoryLightboxPanning();
     historyLightboxState.urls = [];
     historyLightboxState.index = 0;
     historyLightboxState.taskId = "";
     historyLightboxState.onTaskNavigate = null;
+    historyLightboxState.onImageChange = null;
+    historyLightboxState.onClose = null;
     historyLightboxState.isTransitioning = false;
     hideLightboxShortcutHint(historyLightboxEl);
     resetTouchGesture();
     resetHistoryLightboxTransform();
     document.body.classList.remove("history-lightbox-open");
+    onClose?.();
   }
 
   // codex_image/webui/frontend/src/lightbox.ts
