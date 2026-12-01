@@ -7278,7 +7278,7 @@ select.themed-select-native {
 
 #batchCancelCurrentButton[hidden],
 .batch-results-grid[hidden],
-.batch-results-grid > [hidden],
+.batch-results-panel .batch-results-grid.preview-grid > [hidden],
 .history-batch-progress [hidden] {
   display: none;
 }

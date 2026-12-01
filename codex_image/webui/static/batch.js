@@ -35974,17 +35974,19 @@
     if (resultsRequest) return;
     clearTimeout(resultsPollTimerId);
     resultsPollTimerId = void 0;
-    const batchId = slice().batchLastBatchId;
+    const requestedBatchId = new URLSearchParams(window.location.search).get("batch_id");
+    const batchId = requestedBatchId || slice().batchLastBatchId;
     const request = new AbortController();
     resultsRequest = request;
     try {
       const path = batchId ? `/api/batch/${encodeURIComponent(batchId)}` : "/api/batch";
       let response = await fetch(path, { signal: request.signal });
-      if (response.status === 404 && batchId && !new URLSearchParams(window.location.search).has("batch_id")) {
+      if (response.status === 404 && batchId && !requestedBatchId) {
         response = await fetch("/api/batch", { signal: request.signal });
       }
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const summary = await response.json();
+      const missingRequestedBatch = Boolean(requestedBatchId && response.status === 404);
+      if (!response.ok && !missingRequestedBatch) throw new Error(`HTTP ${response.status}`);
+      const summary = missingRequestedBatch ? null : await response.json();
       if (request.signal.aborted) return;
       resultsStatus = summary;
       slice().batchLastBatchId = summary?.batch_id ?? null;

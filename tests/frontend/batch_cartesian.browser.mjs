@@ -112,6 +112,17 @@ async function checkBatchResultNavigation(page, origin) {
   await page.locator('#batchResultsRefreshButton').click();
   await waitForText(page, nav, '53 / 53');
   assert.equal(await image.getAttribute('src'), urls.at(-2));
+  const taskIds = batch.tasks.map(task => task.task_id).filter(taskId => taskId !== last.task_id);
+  const deleted = await page.request.post(`${origin}/api/tasks/delete-batch`, { data: { task_ids: taskIds } }).then(readJson);
+  assert.deepEqual(deleted.deleted, taskIds);
+  assert.equal((await page.request.get(batchUrl)).status(), 404);
+  const refresh = page.waitForResponse(response => response.url() === batchUrl && response.status() === 404);
+  await page.locator('#batchResultsRefreshButton').click();
+  await refresh;
+  await waitForText(page, '#batchResultsGrid .empty-preview', 'Your generated images will appear here');
+  await page.locator('#batchResultsGrid .empty-preview').waitFor();
+  await preview.waitFor({ state: 'hidden' });
+  await page.locator('#batchHistoryLink').waitFor({ state: 'hidden' });
 }
 
 export async function runBatchCartesian(page, origin) {
@@ -337,10 +348,16 @@ export async function runBatchCartesian(page, origin) {
   await cancelTasks.click();
   assert.equal(await page.locator('#batchManageButton').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('#batchSelectedCount').textContent(), '25 selected');
-  await page.locator('#batchCancelSelectedButton').click();
+  const cancellationConfirm = page.locator('.confirm-popover:not(.hidden) [data-confirm-popover-confirm]');
+  await page.locator('#batchCancelSelectedButton').press('Enter');
+  await cancellationConfirm.waitFor();
   await page.keyboard.press('Escape');
-  await page.locator('#batchCancelCurrentButton').click();
-  await page.locator('[data-confirm-popover-confirm]').click();
+  await cancellationConfirm.waitFor({ state: 'hidden' });
+  const cancelCurrent = page.locator('#batchCancelCurrentButton');
+  await cancelCurrent.waitFor();
+  await cancelCurrent.press('Enter');
+  await cancellationConfirm.waitFor();
+  await cancellationConfirm.press('Enter');
   await waitForText(page, '#batchResultsStatus', '25 cancelled');
   const cancelledStatus = await readJson(await page.request.get(`${origin}/api/batch/${active.batch_id}`));
   assert.equal(cancelledStatus.status, 'cancelled');
