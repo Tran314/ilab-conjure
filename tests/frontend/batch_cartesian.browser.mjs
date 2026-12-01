@@ -367,14 +367,19 @@ export async function runBatchCartesian(page, origin) {
   await manage.click();
   await page.locator(`[data-batch-select-task-id="${archivable.task_id}"]`).click();
   await page.locator('#batchArchiveButton').click();
+  await page.locator('#batchManageButton[aria-pressed="false"]').waitFor();
   await page.locator(`[data-task-id="${archivable.task_id}"]`).waitFor({ state: 'hidden' });
   const archived = await page.request.get(`${origin}/api/tasks/${archivable.task_id}`).then(readJson);
   assert.ok(archived.task.archived_at);
+  const deletableCard = page.locator(`.task-card[data-task-id="${deletable.task_id}"]`);
+  // A cancelled batch summary can arrive while its worker is still releasing queue slots.
+  await page.locator(`.task-card[data-task-id="${deletable.task_id}"]:not(.queue-running):not(.queue-waiting)`).waitFor();
   await manage.click();
-  await page.locator(`[data-batch-select-task-id="${deletable.task_id}"]`).click();
+  await deletableCard.getByRole('checkbox').click();
   await page.locator('#batchDeleteButton').click();
-  await page.locator('[data-confirm-popover-confirm]').click();
-  await page.locator(`[data-task-id="${deletable.task_id}"]`).waitFor({ state: 'hidden' });
+  const deleteConfirm = page.getByRole('dialog', { name: 'Delete 1 chats?' });
+  await deleteConfirm.getByRole('button', { name: 'Delete', exact: true }).press('Enter');
+  await deletableCard.waitFor({ state: 'hidden' });
   assert.equal((await page.request.get(`${origin}/api/tasks/${deletable.task_id}`)).status(), 404);
   await batchLink.click();
   await waitForText(page, '.history-batch-progress-value', '24 cancelled');
