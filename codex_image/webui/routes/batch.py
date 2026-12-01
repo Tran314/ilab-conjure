@@ -459,9 +459,11 @@ def register_batch_routes(app: FastAPI, ctx: WebUIContext) -> None:
                         return
                     if metadata.get("status") not in {"failed", "partial_failed"}:
                         return
+                    retry_slots = _retryable_failed_output_indexes(metadata)
+                    if not retry_slots:
+                        return
                     eligible = True
                     now = utc_now()
-                    retry_slots = _retryable_failed_output_indexes(metadata)
                     metadata["status"] = "queued"
                     metadata["queued_at"] = now
                     metadata["updated_at"] = now

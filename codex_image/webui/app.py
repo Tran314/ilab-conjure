@@ -501,7 +501,9 @@ def create_app(
                 if auth_checker is None
                 else {"auth_available": bool(check_auth())}
             ),
-            "queue_channels_for_source": lambda source: _queue_channels_with_pending(ctx, source),
+            "queue_channels_for_source": lambda source, pending_task_ids=(): _queue_channels_with_pending(
+                ctx, source, pending_task_ids,
+            ),
             "queue_max_attempts_for_channels": _queue_max_attempts_for_channels,
             "visible_running_task_ids": lambda: _visible_running_task_ids(app.state.active_task_ids, queue_storage),
             "queue_has_running_task": lambda task_id: _queue_has_running_task(queue_storage, task_id),

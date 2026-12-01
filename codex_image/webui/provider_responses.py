@@ -218,7 +218,7 @@ def append_provider_response(storage: Any, task_id: str, record: dict[str, Any])
 
 
 class RecordingTransport:
-    """Keep transport capabilities/retries/cancellation intact; observe replies only."""
+    """Keep transport behavior intact and capture the task's upstream replies."""
 
     _REQUEST_METHODS = frozenset({
         "request", "request_bounded", "request_same_origin_redirects",
@@ -229,6 +229,7 @@ class RecordingTransport:
         self._transport = transport
         self._storage = storage
         self._task_id = task_id
+        self.post_attempted = False
 
     def __getattr__(self, name: str) -> Any:
         method = getattr(self._transport, name)
@@ -236,6 +237,8 @@ class RecordingTransport:
             return method
 
         def request(**kwargs: Any) -> Any:
+            if str(kwargs.get("method") or "").upper() == "POST":
+                self.post_attempted = True
             response = method(**kwargs)
             try:
                 append_provider_response(self._storage, self._task_id, response_record(response, kwargs))

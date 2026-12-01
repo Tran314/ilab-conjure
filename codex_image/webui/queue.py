@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
-from typing import Awaitable, Callable
+from typing import AsyncIterator, Awaitable, Callable
 
 from .queue_storage import QueueStorageProtocol
 
@@ -14,6 +15,29 @@ class QueueChannel:
     account_id: str | None = None
     provider_id: str | None = None
     slot_index: int = 0
+
+
+class ProviderRequestGate:
+    """Keep active requests counted while the provider limit changes."""
+
+    def __init__(self) -> None:
+        self._active = 0
+        self._capacity_changed: asyncio.Event | None = None
+
+    @asynccontextmanager
+    async def slot(self, limit: Callable[[], int]) -> AsyncIterator[None]:
+        while self._active >= limit():
+            if self._capacity_changed is None:
+                self._capacity_changed = asyncio.Event()
+            await self._capacity_changed.wait()
+        self._active += 1
+        try:
+            yield
+        finally:
+            self._active -= 1
+            if self._capacity_changed is not None:
+                self._capacity_changed.set()
+                self._capacity_changed = None
 
 
 TaskExecutor = Callable[[str, QueueChannel, bool], Awaitable[None]]
