@@ -1354,7 +1354,7 @@
 .task-runtime {
   justify-self: end;
   min-width: 0;
-  max-width: 82px;
+  max-width: 108px;
   color: var(--text-secondary);
   font-size: 10.5px;
   white-space: nowrap;

@@ -441,6 +441,8 @@ function historyTaskSummaryToSidebarTask(task: any) {
     summary_only: true,
     created_at: String(task.created_at || ""),
     updated_at: String(task.updated_at || ""),
+    started_at: String(task.started_at || ""),
+    attempt_started_at: String(task.attempt_started_at || ""),
     completed_at: String(task.completed_at || ""),
     terminal_at: String(task.terminal_at || task.completed_at || ""),
     status: String(task.status || ""),

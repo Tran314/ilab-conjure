@@ -218,6 +218,7 @@
     "ux.recovery.quota": "Check the task provider\u2019s quota or account balance.",
     "ux.recovery.input": "Check the prompt, reference files and generation settings for unsupported inputs.",
     "ux.recovery.temporary": "Generation did not complete. Successful images are retained; retry failed images when available.",
+    "ux.recovery.gateway_timeout": "The gateway timed out (HTTP 524). Check the provider\u2019s task or billing history before retrying.",
     "ux.checkProvider": "Check provider settings",
     "ux.acceptDetail": "Keep successful images and finish the task without filling the failed slots.",
     "ux.editInputs": "Edit inputs and settings",
@@ -3021,6 +3022,7 @@
     "ux.recovery.input": "Prompt, Referenzdateien und Generierungseinstellungen auf nicht unterst\xFCtzte Eingaben pr\xFCfen.",
     "ux.recovery.quota": "Kontingent oder Kontostand des Aufgabenanbieters pr\xFCfen.",
     "ux.recovery.temporary": "Generierung nicht abgeschlossen. Erfolgreiche Bilder bleiben erhalten; fehlgeschlagene Bilder bei Verf\xFCgbarkeit erneut versuchen.",
+    "ux.recovery.gateway_timeout": "Das Gateway hat das Zeitlimit \xFCberschritten (HTTP 524). Pr\xFCfen Sie vor einem erneuten Versuch den Aufgaben- oder Abrechnungsverlauf beim Anbieter.",
     "ux.referenceAdded": "Zu den Referenzen dieser Aufgabe hinzugef\xFCgt",
     "ux.referenceFailed": "Referenz konnte nicht hinzugef\xFCgt werden. Erneut versuchen.",
     "ux.restoreDraft": "Eingaben wiederherstellen",
@@ -4490,6 +4492,7 @@
     "ux.recovery.input": "Revisa si el prompt, los archivos de referencia o los ajustes contienen entradas no compatibles.",
     "ux.recovery.quota": "Revisa la cuota o el saldo del proveedor de la tarea.",
     "ux.recovery.temporary": "La generaci\xF3n no se complet\xF3. Se conservan las im\xE1genes correctas; reintenta las fallidas cuando sea posible.",
+    "ux.recovery.gateway_timeout": "La puerta de enlace agot\xF3 el tiempo de espera (HTTP 524). Consulta el historial de tareas o de facturaci\xF3n del proveedor antes de reintentar.",
     "ux.referenceAdded": "A\xF1adido a las referencias de esta tarea",
     "ux.referenceFailed": "No se pudo a\xF1adir la referencia. Int\xE9ntalo de nuevo.",
     "ux.restoreDraft": "Restaurar entradas",
@@ -5959,6 +5962,7 @@
     "ux.recovery.input": "V\xE9rifiez les entr\xE9es non prises en charge dans le prompt, les fichiers de r\xE9f\xE9rence et les param\xE8tres.",
     "ux.recovery.quota": "V\xE9rifiez le quota ou le solde du fournisseur de la t\xE2che.",
     "ux.recovery.temporary": "G\xE9n\xE9ration incompl\xE8te. Les images r\xE9ussies sont conserv\xE9es ; relancez celles en \xE9chec si possible.",
+    "ux.recovery.gateway_timeout": "La passerelle a d\xE9pass\xE9 le d\xE9lai d\u2019attente (HTTP 524). Consultez l\u2019historique des t\xE2ches ou de facturation du fournisseur avant de r\xE9essayer.",
     "ux.referenceAdded": "Ajout\xE9 aux r\xE9f\xE9rences de cette t\xE2che",
     "ux.referenceFailed": "Impossible d\u2019ajouter la r\xE9f\xE9rence. R\xE9essayez.",
     "ux.restoreDraft": "Restaurer les entr\xE9es",
@@ -7428,6 +7432,7 @@
     "ux.recovery.input": "\u30D7\u30ED\u30F3\u30D7\u30C8\u3001\u53C2\u7167\u30D5\u30A1\u30A4\u30EB\u3001\u751F\u6210\u8A2D\u5B9A\u306B\u975E\u5BFE\u5FDC\u306E\u5165\u529B\u304C\u306A\u3044\u304B\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
     "ux.recovery.quota": "\u30BF\u30B9\u30AF\u306E\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u5229\u7528\u67A0\u3084\u6B8B\u9AD8\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
     "ux.recovery.temporary": "\u751F\u6210\u304C\u5B8C\u4E86\u3057\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u6210\u529F\u3057\u305F\u753B\u50CF\u306F\u4FDD\u6301\u3055\u308C\u307E\u3059\u3002\u5229\u7528\u53EF\u80FD\u306A\u5834\u5408\u306F\u5931\u6557\u5206\u3092\u518D\u8A66\u884C\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+    "ux.recovery.gateway_timeout": "\u30B2\u30FC\u30C8\u30A6\u30A7\u30A4\u304C\u30BF\u30A4\u30E0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F\uFF08HTTP 524\uFF09\u3002\u518D\u8A66\u884C\u3059\u308B\u524D\u306B\u3001\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u306E\u30BF\u30B9\u30AF\u5C65\u6B74\u307E\u305F\u306F\u8ACB\u6C42\u5C65\u6B74\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
     "ux.referenceAdded": "\u3053\u306E\u30BF\u30B9\u30AF\u306E\u53C2\u7167\u306B\u8FFD\u52A0\u3057\u307E\u3057\u305F",
     "ux.referenceFailed": "\u53C2\u7167\u3092\u8FFD\u52A0\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u518D\u8A66\u884C\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
     "ux.restoreDraft": "\u5165\u529B\u3092\u5FA9\u5143",
@@ -8897,6 +8902,7 @@
     "ux.recovery.input": "\uD504\uB86C\uD504\uD2B8, \uCC38\uC870 \uD30C\uC77C, \uC0DD\uC131 \uC124\uC815\uC5D0 \uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 \uC785\uB825\uC774 \uC788\uB294\uC9C0 \uD655\uC778\uD558\uC138\uC694.",
     "ux.recovery.quota": "\uC791\uC5C5 \uACF5\uAE09\uC790\uC758 \uC0AC\uC6A9 \uD55C\uB3C4\uB098 \uACC4\uC815 \uC794\uC561\uC744 \uD655\uC778\uD558\uC138\uC694.",
     "ux.recovery.temporary": "\uC0DD\uC131\uC774 \uC644\uB8CC\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uC131\uACF5\uD55C \uC774\uBBF8\uC9C0\uB294 \uC720\uC9C0\uB429\uB2C8\uB2E4. \uAC00\uB2A5\uD558\uBA74 \uC2E4\uD328\uD55C \uC774\uBBF8\uC9C0\uB97C \uB2E4\uC2DC \uC2DC\uB3C4\uD558\uC138\uC694.",
+    "ux.recovery.gateway_timeout": "\uAC8C\uC774\uD2B8\uC6E8\uC774 \uC751\uB2F5 \uC2DC\uAC04\uC774 \uCD08\uACFC\uB418\uC5C8\uC2B5\uB2C8\uB2E4(HTTP 524). \uB2E4\uC2DC \uC2DC\uB3C4\uD558\uAE30 \uC804\uC5D0 \uACF5\uAE09\uC790\uC758 \uC791\uC5C5 \uB610\uB294 \uACB0\uC81C \uB0B4\uC5ED\uC744 \uD655\uC778\uD558\uC138\uC694.",
     "ux.referenceAdded": "\uC774 \uC791\uC5C5\uC758 \uCC38\uC870\uC5D0 \uCD94\uAC00\uD588\uC2B5\uB2C8\uB2E4",
     "ux.referenceFailed": "\uCC38\uC870\uB97C \uCD94\uAC00\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uC2DC\uB3C4\uD558\uC138\uC694.",
     "ux.restoreDraft": "\uC785\uB825 \uBCF5\uC6D0",
@@ -10366,6 +10372,7 @@
     "ux.recovery.input": "Verifique entradas incompat\xEDveis no prompt, nos arquivos de refer\xEAncia e nas configura\xE7\xF5es.",
     "ux.recovery.quota": "Verifique a cota ou o saldo do fornecedor da tarefa.",
     "ux.recovery.temporary": "A gera\xE7\xE3o n\xE3o foi conclu\xEDda. As imagens geradas foram mantidas; tente novamente as que falharam quando poss\xEDvel.",
+    "ux.recovery.gateway_timeout": "O gateway excedeu o tempo limite (HTTP 524). Consulte o hist\xF3rico de tarefas ou de cobran\xE7a do provedor antes de tentar novamente.",
     "ux.referenceAdded": "Adicionado \xE0s refer\xEAncias desta tarefa",
     "ux.referenceFailed": "N\xE3o foi poss\xEDvel adicionar a refer\xEAncia. Tente novamente.",
     "ux.restoreDraft": "Restaurar entradas",
@@ -11835,6 +11842,7 @@
     "ux.recovery.input": "\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u043F\u0440\u043E\u043C\u043F\u0442, \u0444\u0430\u0439\u043B\u044B-\u043E\u0431\u0440\u0430\u0437\u0446\u044B \u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043D\u0430 \u043D\u0435\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u043C\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435.",
     "ux.recovery.quota": "\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u043A\u0432\u043E\u0442\u0443 \u0438\u043B\u0438 \u0431\u0430\u043B\u0430\u043D\u0441 \u0443 \u043F\u0440\u043E\u0432\u0430\u0439\u0434\u0435\u0440\u0430 \u0437\u0430\u0434\u0430\u0447\u0438.",
     "ux.recovery.temporary": "\u0413\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u044F \u043D\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0430. \u0423\u0441\u043F\u0435\u0448\u043D\u044B\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u044F \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B; \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043D\u0435\u0443\u0434\u0430\u0447\u043D\u044B\u0435, \u0435\u0441\u043B\u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E.",
+    "ux.recovery.gateway_timeout": "\u0412\u0440\u0435\u043C\u044F \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F \u043E\u0442\u0432\u0435\u0442\u0430 \u0448\u043B\u044E\u0437\u0430 \u0438\u0441\u0442\u0435\u043A\u043B\u043E (HTTP 524). \u041F\u0435\u0440\u0435\u0434 \u043F\u043E\u0432\u0442\u043E\u0440\u043E\u043C \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0438\u0441\u0442\u043E\u0440\u0438\u044E \u0437\u0430\u0434\u0430\u0447 \u0438\u043B\u0438 \u0441\u043F\u0438\u0441\u0430\u043D\u0438\u0439 \u0443 \u043F\u043E\u0441\u0442\u0430\u0432\u0449\u0438\u043A\u0430.",
     "ux.referenceAdded": "\u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u043E \u043A \u043E\u0431\u0440\u0430\u0437\u0446\u0430\u043C \u044D\u0442\u043E\u0439 \u0437\u0430\u0434\u0430\u0447\u0438",
     "ux.referenceFailed": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043E\u0431\u0440\u0430\u0437\u0435\u0446. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u043F\u044B\u0442\u043A\u0443.",
     "ux.restoreDraft": "\u0412\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0432\u0432\u043E\u0434",
@@ -13304,6 +13312,7 @@
     "ux.recovery.input": "Controlla che prompt, file di riferimento e impostazioni non contengano input non supportati.",
     "ux.recovery.quota": "Controlla la quota o il saldo del fornitore dell'attivit\xE0.",
     "ux.recovery.temporary": "Generazione incompleta. Le immagini riuscite sono conservate; riprova quelle non riuscite quando possibile.",
+    "ux.recovery.gateway_timeout": "Il gateway non ha risposto in tempo (HTTP 524). Controlla la cronologia delle attivit\xE0 o della fatturazione del fornitore prima di riprovare.",
     "ux.referenceAdded": "Aggiunto ai riferimenti dell'attivit\xE0",
     "ux.referenceFailed": "Impossibile aggiungere il riferimento. Riprova.",
     "ux.restoreDraft": "Ripristina input",
@@ -14773,6 +14782,7 @@
     "ux.recovery.input": "\u092A\u094D\u0930\u0949\u092E\u094D\u092A\u094D\u091F, \u0938\u0902\u0926\u0930\u094D\u092D \u092B\u093C\u093E\u0907\u0932\u094B\u0902 \u0914\u0930 \u091C\u0928\u0930\u0947\u0936\u0928 \u0938\u0947\u091F\u093F\u0902\u0917 \u092E\u0947\u0902 \u0905\u0938\u092E\u0930\u094D\u0925\u093F\u0924 \u0907\u0928\u092A\u0941\u091F \u091C\u093E\u0901\u091A\u0947\u0902\u0964",
     "ux.recovery.quota": "\u0915\u093E\u0930\u094D\u092F \u092A\u094D\u0930\u0926\u093E\u0924\u093E \u0915\u093E \u0915\u094B\u091F\u093E \u092F\u093E \u0916\u093E\u0924\u0947 \u0915\u093E \u0936\u0947\u0937 \u091C\u093E\u0901\u091A\u0947\u0902\u0964",
     "ux.recovery.temporary": "\u091C\u0928\u0930\u0947\u0936\u0928 \u092A\u0942\u0930\u093E \u0928\u0939\u0940\u0902 \u0939\u0941\u0906\u0964 \u0938\u092B\u0932 \u091A\u093F\u0924\u094D\u0930 \u0938\u0941\u0930\u0915\u094D\u0937\u093F\u0924 \u0939\u0948\u0902; \u0909\u092A\u0932\u092C\u094D\u0927 \u0939\u094B\u0928\u0947 \u092A\u0930 \u0935\u093F\u092B\u0932 \u091A\u093F\u0924\u094D\u0930 \u092B\u093F\u0930 \u092C\u0928\u093E\u090F\u0901\u0964",
+    "ux.recovery.gateway_timeout": "\u0917\u0947\u091F\u0935\u0947 \u0915\u093E \u0938\u092E\u092F \u0938\u092E\u093E\u092A\u094D\u0924 \u0939\u094B \u0917\u092F\u093E (HTTP 524)\u0964 \u0926\u094B\u092C\u093E\u0930\u093E \u0915\u094B\u0936\u093F\u0936 \u0915\u0930\u0928\u0947 \u0938\u0947 \u092A\u0939\u0932\u0947 \u092A\u094D\u0930\u0926\u093E\u0924\u093E \u0915\u093E \u0915\u093E\u0930\u094D\u092F \u092F\u093E \u092C\u093F\u0932\u093F\u0902\u0917 \u0907\u0924\u093F\u0939\u093E\u0938 \u0926\u0947\u0916\u0947\u0902\u0964",
     "ux.referenceAdded": "\u0907\u0938 \u0915\u093E\u0930\u094D\u092F \u0915\u0947 \u0938\u0902\u0926\u0930\u094D\u092D\u094B\u0902 \u092E\u0947\u0902 \u091C\u094B\u0921\u093C\u093E \u0917\u092F\u093E",
     "ux.referenceFailed": "\u0938\u0902\u0926\u0930\u094D\u092D \u0928\u0939\u0940\u0902 \u091C\u094B\u0921\u093C\u093E \u091C\u093E \u0938\u0915\u093E\u0964 \u092B\u093F\u0930 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902\u0964",
     "ux.restoreDraft": "\u0907\u0928\u092A\u0941\u091F \u092C\u0939\u093E\u0932 \u0915\u0930\u0947\u0902",
@@ -14908,6 +14918,7 @@
     "ux.recovery.quota": "Ki\u1EC3m tra h\u1EA1n m\u1EE9c ho\u1EB7c s\u1ED1 d\u01B0 t\xE0i kho\u1EA3n c\u1EE7a nh\xE0 cung c\u1EA5p.",
     "ux.recovery.input": "Ki\u1EC3m tra l\u1EDDi nh\u1EAFc, t\u1EC7p tham chi\u1EBFu v\xE0 th\xF4ng s\u1ED1 t\u1EA1o \u1EA3nh.",
     "ux.recovery.temporary": "T\u1EA1o \u1EA3nh ch\u01B0a ho\xE0n t\u1EA5t. \u1EA2nh th\xE0nh c\xF4ng \u0111\u01B0\u1EE3c gi\u1EEF l\u1EA1i; c\xF3 th\u1EC3 th\u1EED l\u1EA1i \u1EA3nh th\u1EA5t b\u1EA1i.",
+    "ux.recovery.gateway_timeout": "C\u1ED5ng k\u1EBFt n\u1ED1i \u0111\xE3 h\u1EBFt th\u1EDDi gian ch\u1EDD (HTTP 524). H\xE3y ki\u1EC3m tra l\u1ECBch s\u1EED t\xE1c v\u1EE5 ho\u1EB7c thanh to\xE1n c\u1EE7a nh\xE0 cung c\u1EA5p tr\u01B0\u1EDBc khi th\u1EED l\u1EA1i.",
     "ux.checkProvider": "Ki\u1EC3m tra nh\xE0 cung c\u1EA5p",
     "ux.acceptDetail": "Gi\u1EEF \u1EA3nh th\xE0nh c\xF4ng v\xE0 k\u1EBFt th\xFAc t\xE1c v\u1EE5 m\xE0 kh\xF4ng t\u1EA1o l\u1EA1i \u1EA3nh th\u1EA5t b\u1EA1i.",
     "ux.editInputs": "S\u1EEDa \u0111\u1EA7u v\xE0o v\xE0 thi\u1EBFt l\u1EADp",
@@ -16377,6 +16388,7 @@
     "ux.recovery.quota": "\u989D\u5EA6\u6216\u8D26\u6237\u4F59\u989D\u4E0D\u8DB3\u3002\u8BF7\u68C0\u67E5\u4EFB\u52A1\u4F9B\u5E94\u5546\u7684\u8D26\u6237\u9650\u5236\u3002",
     "ux.recovery.input": "\u8BF7\u6C42\u8F93\u5165\u4E0D\u53D7\u652F\u6301\u3002\u8BF7\u68C0\u67E5\u63D0\u793A\u8BCD\u3001\u53C2\u8003\u6587\u4EF6\u548C\u751F\u6210\u53C2\u6570\u3002",
     "ux.recovery.temporary": "\u751F\u6210\u672A\u5B8C\u6210\u3002\u5DF2\u6210\u529F\u7684\u56FE\u7247\u4F1A\u4FDD\u7559\uFF1B\u53EF\u91CD\u8BD5\u5931\u8D25\u56FE\u7247\u3002",
+    "ux.recovery.gateway_timeout": "\u7F51\u5173\u54CD\u5E94\u8D85\u65F6\uFF08HTTP 524\uFF09\u3002\u91CD\u8BD5\u524D\u8BF7\u6838\u5BF9\u4F9B\u5E94\u5546\u7684\u4EFB\u52A1\u6216\u6263\u8D39\u8BB0\u5F55\u3002",
     "ux.checkProvider": "\u68C0\u67E5\u4F9B\u5E94\u5546\u8BBE\u7F6E",
     "ux.acceptDetail": "\u4FDD\u7559\u5DF2\u6210\u529F\u56FE\u7247\u5E76\u7ED3\u675F\u4EFB\u52A1\uFF0C\u4E0D\u518D\u8865\u9F50\u5931\u8D25\u56FE\u7247\u3002",
     "ux.editInputs": "\u4FEE\u6539\u8F93\u5165\u4E0E\u53C2\u6570",
@@ -19191,6 +19203,7 @@
     "ux.recovery.input": "\u4E0D\u652F\u63F4\u6B64\u8ACB\u6C42\u8F38\u5165\u3002\u8ACB\u6AA2\u67E5\u63D0\u793A\u8A5E\u3001\u53C3\u8003\u6A94\u6848\u548C\u751F\u6210\u53C3\u6578\u3002",
     "ux.recovery.quota": "\u984D\u5EA6\u6216\u5E33\u6236\u9918\u984D\u4E0D\u8DB3\u3002\u8ACB\u6AA2\u67E5\u4EFB\u52D9\u4F9B\u61C9\u5546\u7684\u5E33\u6236\u9650\u5236\u3002",
     "ux.recovery.temporary": "\u751F\u6210\u672A\u5B8C\u6210\u3002\u5DF2\u6210\u529F\u7684\u5716\u7247\u6703\u4FDD\u7559\uFF1B\u53EF\u91CD\u8A66\u5931\u6557\u7684\u5716\u7247\u3002",
+    "ux.recovery.gateway_timeout": "\u9598\u9053\u56DE\u61C9\u903E\u6642\uFF08HTTP 524\uFF09\u3002\u91CD\u8A66\u524D\u8ACB\u6838\u5C0D\u4F9B\u61C9\u5546\u7684\u4EFB\u52D9\u6216\u6536\u8CBB\u7D00\u9304\u3002",
     "ux.referenceAdded": "\u5DF2\u52A0\u5165\u672C\u6B21\u53C3\u8003\u8F38\u5165",
     "ux.referenceFailed": "\u672A\u80FD\u52A0\u5165\u53C3\u8003\u5716\uFF0C\u8ACB\u91CD\u8A66\u3002",
     "ux.restoreDraft": "\u9084\u539F\u8F38\u5165",
@@ -20660,6 +20673,7 @@
     "ux.recovery.input": "\u4E0D\u652F\u63F4\u6B64\u8ACB\u6C42\u8F38\u5165\u3002\u8ACB\u6AA2\u67E5\u63D0\u793A\u8A5E\u3001\u53C3\u8003\u6A94\u6848\u548C\u751F\u6210\u53C3\u6578\u3002",
     "ux.recovery.quota": "\u984D\u5EA6\u6216\u5E33\u6236\u9918\u984D\u4E0D\u8DB3\u3002\u8ACB\u6AA2\u67E5\u4EFB\u52D9\u4F9B\u61C9\u5546\u7684\u5E33\u6236\u9650\u5236\u3002",
     "ux.recovery.temporary": "\u751F\u6210\u672A\u5B8C\u6210\u3002\u5DF2\u6210\u529F\u7684\u5716\u7247\u6703\u4FDD\u7559\uFF1B\u53EF\u91CD\u8A66\u5931\u6557\u7684\u5716\u7247\u3002",
+    "ux.recovery.gateway_timeout": "\u9598\u9053\u56DE\u61C9\u903E\u6642\uFF08HTTP 524\uFF09\u3002\u91CD\u8A66\u524D\u8ACB\u6838\u5C0D\u4F9B\u61C9\u5546\u7684\u4EFB\u52D9\u6216\u6263\u6B3E\u8A18\u9304\u3002",
     "ux.referenceAdded": "\u5DF2\u52A0\u5165\u672C\u6B21\u53C3\u8003\u8F38\u5165",
     "ux.referenceFailed": "\u672A\u80FD\u52A0\u5165\u53C3\u8003\u5716\uFF0C\u8ACB\u91CD\u8A66\u3002",
     "ux.restoreDraft": "\u9084\u539F\u8F38\u5165",
@@ -54809,6 +54823,7 @@ ${hint}` : hint);
           task.completed_at,
           task.terminal_at,
           task.started_at,
+          task.attempt_started_at,
           task.prompt,
           task.mode,
           task.backend,
@@ -59651,6 +59666,7 @@ ${hint}` : hint);
     const statusMatch = text.match(/\bhttp(?:\s+(?:error|status))?\s*[:=]?\s*(\d{3})\b/) || text.match(/\bstatus(?:\s+code)?\s*[:=]\s*(\d{3})\b/);
     const status = statusMatch ? Number(statusMatch[1]) : null;
     if (status === 401 || status === 403) return "credentials";
+    if (status === 524) return "gateway_timeout";
     if (status !== null && status >= 500 && status <= 599) return "temporary";
     if (status === null && /invalid_api_key|authentication_error|unauthorized|incorrect api key/.test(text)) return "credentials";
     if (/quota|usage limit|insufficient_quota|billing/.test(text)) return "quota";
@@ -59889,7 +59905,7 @@ ${hint}` : hint);
     const addUrl = (url, index) => {
       const urlKey = String(url || "");
       if (!urlKey || index === null || deletedIndexes.has(index) || urlsByIndex.has(index) || seenUrls.has(urlKey)) return;
-      urlsByIndex.set(index, url);
+      urlsByIndex.set(index, urlKey);
       seenUrls.add(urlKey);
     };
     const structuredOutputs = Array.isArray(task.outputs) ? task.outputs : [];
@@ -59900,7 +59916,7 @@ ${hint}` : hint);
     });
     if (Array.isArray(task.output_urls)) {
       task.output_urls.forEach((url, fallbackIndex) => {
-        const record5 = Array.isArray(task?.outputs) ? task.outputs.find((item) => taskOutputRecordMatchesUrl(item, url)) : null;
+        const record5 = structuredOutputs.find((item) => taskOutputRecordMatchesUrl(item, url));
         const index = positiveInt(record5?.index) || taskOutputIndexFromUrl(url) || fallbackIndex + 1;
         if (!taskOutputRecordIsDeleted(record5)) addUrl(url, index);
       });
@@ -60196,15 +60212,15 @@ ${hint}` : hint);
   }
   function taskDurationSeconds(task) {
     if (!task || !["completed", "failed", "partial_failed"].includes(task.status)) return "";
-    const endedAt = timestampMs3(task.completed_at || task.updated_at);
+    const endedAt = timestampMs3(task.completed_at || task.terminal_at || task.updated_at);
     const startedAt = taskDurationStartMs(task, endedAt);
     if (startedAt === null || endedAt === null || endedAt < startedAt) return "";
     return Math.floor((endedAt - startedAt) / 1e3);
   }
   function taskDurationStartMs(task, endedAt) {
-    const startedAt = timestampMs3(task.started_at || task.created_at);
+    const startedAt = timestampMs3(task.started_at);
     const attemptStartedAt = timestampMs3(task.attempt_started_at);
-    if (startedAt !== null && attemptStartedAt !== null && attemptStartedAt > startedAt) {
+    if (attemptStartedAt !== null && (startedAt === null || attemptStartedAt > startedAt)) {
       if (endedAt === null || attemptStartedAt <= endedAt) return attemptStartedAt;
     }
     return startedAt;
@@ -60233,7 +60249,7 @@ ${hint}` : hint);
   }
   function taskCompletionTimestampMs(task) {
     if (!task || !["completed", "failed", "partial_failed"].includes(task.status)) return null;
-    return timestampMs3(task.completed_at || task.updated_at);
+    return timestampMs3(task.completed_at || task.terminal_at || task.updated_at);
   }
   function formatLocalTimestamp(timestamp, includeSeconds) {
     const value = new Date(timestamp);
@@ -60319,17 +60335,13 @@ ${hint}` : hint);
     return 1;
   }
   function taskOutputIndex(task, url, visibleIndex) {
-    const output = Array.isArray(task?.outputs) ? task.outputs.find((item) => item?.status === "completed" && item?.url === url) : null;
-    const value = Number.parseInt(output?.index ?? "", 10);
-    if (!Number.isNaN(value) && value > 0) return value;
-    return visibleIndex + 1;
+    const output = Array.isArray(task?.outputs) ? task.outputs.find((item) => item?.status === "completed" && item.url === url) : null;
+    const value = positiveInt(output?.index);
+    return value || taskOutputIndexFromUrl(url) || visibleIndex + 1;
   }
   function taskProgressStartValue3(task) {
     if (!task) return "";
-    if (task.status === "running" && taskRetryStateText3(task)) {
-      return task?.attempt_started_at || task?.updated_at || task?.retry_requested_at || task?.queued_at || task?.started_at || task?.created_at || "";
-    }
-    return task?.attempt_started_at || task?.started_at || task?.queued_at || task?.created_at || "";
+    return task?.attempt_started_at || task?.started_at || "";
   }
   function initTaskDerivedFeature() {
     Object.assign(getLegacyBridge().methods, {
@@ -60403,6 +60415,74 @@ ${hint}` : hint);
       return { label: translate("preview.transparencyMissing"), hint: translate("preview.transparencyRetryHint") };
     }
     return null;
+  }
+
+  // codex_image/webui/frontend/src/preview-output-card.ts
+  function createPreviewOutputCard(key2, onImageLoad) {
+    const card = document.createElement("div");
+    card.className = "preview-card";
+    card.dataset.previewCardKey = key2;
+    const featuredLabel = translate("preview.featured");
+    const addFeaturedLabel = translate("preview.addFeatured");
+    const addReferenceLabel = translate("preview.addReference");
+    const stageLabel = translate("preview.stage");
+    const stageReferenceLabel = translate("preview.stageReference");
+    const promptLabel = translate("preview.prompt");
+    const downloadLabel = translate("preview.download");
+    const downloadImageLabel = translate("preview.downloadImage");
+    card.innerHTML = `
+    <span class="preview-index hidden"></span>
+    <span class="output-transparency-status hidden"></span>
+    <button type="button" class="preview-select-button" data-preview-select-output-index="" aria-pressed="false" aria-label="${addFeaturedLabel}" title="${addFeaturedLabel}" data-i18n-attr="aria-label:preview.addFeatured;title:preview.addFeatured" hidden disabled>
+      <svg class="preview-select-icon" data-ui-icon="check-circle" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#check-circle"/></svg>
+      <span class="preview-select-label" data-preview-select-label data-i18n="preview.featured">${featuredLabel}</span>
+    </button>
+    <img alt="" data-lightbox-url="">
+    <div class="preview-overlay">
+       <div class="prompt-action-row">
+         <button type="button" class="add-to-input-btn" data-add-input-url="" aria-label="${addReferenceLabel}" data-i18n="preview.addReference" data-i18n-attr="aria-label:preview.addReference">${addReferenceLabel}</button>
+         <button type="button" class="collect-input-btn" data-collect-input-url="" data-collect-output-index="" data-collect-output-name="" aria-label="${stageReferenceLabel}" title="${stageReferenceLabel}" data-i18n="preview.stage" data-i18n-attr="aria-label:preview.stageReference;title:preview.stageReference">${stageLabel}</button>
+         <button type="button" class="prompt-popover-button" data-prompt-popover-index="" data-i18n="preview.prompt">${promptLabel}</button>
+         <a class="preview-download-link" href="#" download="" data-download-output-url="" title="${downloadImageLabel}" aria-label="${downloadImageLabel}" data-i18n="preview.download" data-i18n-attr="aria-label:preview.downloadImage;title:preview.downloadImage">${downloadLabel}</a>
+       </div>
+    </div>
+  `;
+    if (onImageLoad) card.querySelector("img")?.addEventListener("load", onImageLoad);
+    return card;
+  }
+  function updatePreviewOutputActions(card, url, name, index) {
+    const addButton = card.querySelector("[data-add-input-url]");
+    const collectButton = card.querySelector("[data-collect-input-url]");
+    const downloadLink = card.querySelector("[data-download-output-url]");
+    if (addButton) addButton.dataset.addInputUrl = url;
+    if (collectButton) {
+      collectButton.dataset.collectInputUrl = url;
+      collectButton.dataset.collectOutputIndex = String(index);
+      collectButton.dataset.collectOutputName = name;
+    }
+    if (downloadLink) {
+      downloadLink.href = url;
+      downloadLink.download = name;
+      downloadLink.dataset.downloadOutputUrl = url;
+    }
+  }
+  function outputFilenameFromUrl(url) {
+    try {
+      const parsed = new URL(String(url || ""), window.location.origin);
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      return decodeURIComponent(parts[parts.length - 1] || "");
+    } catch {
+      const clean2 = (String(url || "").split("?")[0] || "").split("#")[0] || "";
+      const parts = clean2.split("/").filter(Boolean);
+      try {
+        return decodeURIComponent(parts[parts.length - 1] || "");
+      } catch {
+        return parts[parts.length - 1] || "";
+      }
+    }
+  }
+  function safeDownloadStem(value) {
+    return String(value || "image").replace(/[^\w.-]+/g, "-") || "image";
   }
 
   // codex_image/webui/frontend/src/task-preview.ts
@@ -60700,41 +60780,11 @@ ${hint}` : hint);
     return `slot-${taskOutputIndex2(task, url, index) || index + 1}`;
   }
   function ensurePreviewOutputCard(key2) {
-    const existing = [...els38.previewGrid.querySelectorAll(".preview-card[data-preview-card-key]")].find((card2) => {
-      return card2 instanceof HTMLElement && card2.dataset.previewCardKey === key2;
+    const existing = [...els38.previewGrid.querySelectorAll(".preview-card[data-preview-card-key]")].find((card) => {
+      return card instanceof HTMLElement && card.dataset.previewCardKey === key2;
     });
     if (existing instanceof HTMLElement) return existing;
-    const card = document.createElement("div");
-    card.className = "preview-card";
-    card.setAttribute("data-preview-card-key", key2);
-    const featuredLabel = translate("preview.featured");
-    const addFeaturedLabel = translate("preview.addFeatured");
-    const addReferenceLabel = translate("preview.addReference");
-    const stageLabel = translate("preview.stage");
-    const stageReferenceLabel = translate("preview.stageReference");
-    const promptLabel = translate("preview.prompt");
-    const downloadLabel = translate("preview.download");
-    const downloadImageLabel = translate("preview.downloadImage");
-    card.innerHTML = `
-    <span class="preview-index hidden"></span>
-    <span class="output-transparency-status hidden"></span>
-    <button type="button" class="preview-select-button" data-preview-select-output-index="" aria-pressed="false" aria-label="${addFeaturedLabel}" title="${addFeaturedLabel}" data-i18n-attr="aria-label:preview.addFeatured;title:preview.addFeatured" hidden disabled>
-      <svg class="preview-select-icon" data-ui-icon="check-circle" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#check-circle"/></svg>
-      <span class="preview-select-label" data-preview-select-label data-i18n="preview.featured">${featuredLabel}</span>
-    </button>
-    <img alt="" data-lightbox-url="">
-    <div class="preview-overlay">
-       <div class="prompt-action-row">
-         <button type="button" class="add-to-input-btn" data-add-input-url="" aria-label="${addReferenceLabel}" data-i18n="preview.addReference" data-i18n-attr="aria-label:preview.addReference">${addReferenceLabel}</button>
-         <button type="button" class="collect-input-btn" data-collect-input-url="" data-collect-output-index="" data-collect-output-name="" aria-label="${stageReferenceLabel}" title="${stageReferenceLabel}" data-i18n="preview.stage" data-i18n-attr="aria-label:preview.stageReference;title:preview.stageReference">${stageLabel}</button>
-         <button type="button" class="prompt-popover-button" data-prompt-popover-index="" data-i18n="preview.prompt">${promptLabel}</button>
-         <a class="preview-download-link" href="#" download="" data-download-output-url="" title="${downloadImageLabel}" aria-label="${downloadImageLabel}" data-i18n="preview.download" data-i18n-attr="aria-label:preview.downloadImage;title:preview.downloadImage">${downloadLabel}</a>
-       </div>
-    </div>
-  `;
-    const image = card.querySelector("img");
-    image?.addEventListener("load", syncPreviewImageOrientation);
-    return card;
+    return createPreviewOutputCard(key2, syncPreviewImageOrientation);
   }
   function updatePreviewOutputCard(card, task, url, index, totalCount, { preservePreviousImage = true, imageAlreadyLoaded = false } = {}) {
     const outputIndex = taskOutputIndex2(task, url, index);
@@ -60754,23 +60804,10 @@ ${hint}` : hint);
     card.dataset.previewTaskId = String(task?.task_id || "");
     updatePreviewIndexLabel(card, outputIndex, totalCount);
     updatePreviewImage(card, outputUrl, { preservePreviousImage, imageAlreadyLoaded });
-    const addButton = card.querySelector("[data-add-input-url]");
-    const collectButton = card.querySelector("[data-collect-input-url]");
+    updatePreviewOutputActions(card, outputUrl, downloadName, outputIndex);
     const promptButton = card.querySelector("[data-prompt-popover-index]");
-    const downloadLink = card.querySelector("[data-download-output-url]");
     const selectButton = card.querySelector("[data-preview-select-output-index]");
-    if (addButton) addButton.dataset.addInputUrl = outputUrl;
-    if (collectButton) {
-      collectButton.dataset.collectInputUrl = outputUrl;
-      collectButton.dataset.collectOutputIndex = String(outputIndex);
-      collectButton.dataset.collectOutputName = downloadName;
-    }
     if (promptButton) promptButton.dataset.promptPopoverIndex = String(index);
-    if (downloadLink) {
-      downloadLink.href = outputUrl;
-      downloadLink.download = downloadName;
-      downloadLink.dataset.downloadOutputUrl = outputUrl;
-    }
     if (selectButton) {
       const selectable = Number(totalCount) > 1;
       const selected = taskOutputSelected2(task, outputIndex);
@@ -61088,24 +61125,6 @@ ${hint}` : hint);
   }
   function outputDownloadFilename(task, url, index) {
     return outputFilenameFromUrl(url) || `${safeDownloadStem(task?.task_id || "image")}-image-${taskOutputIndex2(task, url, index)}.png`;
-  }
-  function outputFilenameFromUrl(url) {
-    try {
-      const parsed = new URL(String(url || ""), window.location.origin);
-      const parts = parsed.pathname.split("/").filter(Boolean);
-      return decodeURIComponent(parts[parts.length - 1] || "");
-    } catch {
-      const clean2 = (String(url || "").split("?")[0] || "").split("#")[0] || "";
-      const parts = clean2.split("/").filter(Boolean);
-      try {
-        return decodeURIComponent(parts[parts.length - 1] || "");
-      } catch {
-        return parts[parts.length - 1] || "";
-      }
-    }
-  }
-  function safeDownloadStem(value) {
-    return String(value || "image").replace(/[^\w.-]+/g, "-") || "image";
   }
   function clearPreviewGridLayout() {
     if (!els38.previewGrid) return;
@@ -61692,6 +61711,8 @@ ${hint}` : hint);
       summary_only: true,
       created_at: String(task.created_at || ""),
       updated_at: String(task.updated_at || ""),
+      started_at: String(task.started_at || ""),
+      attempt_started_at: String(task.attempt_started_at || ""),
       completed_at: String(task.completed_at || ""),
       terminal_at: String(task.terminal_at || task.completed_at || ""),
       status: String(task.status || ""),
@@ -63593,11 +63614,14 @@ ${hint}` : hint);
   var historyLightboxEl = null;
   var resetTouchGesture = () => {
   };
+  var lightboxSession = 0;
   var historyLightboxState = {
     urls: [],
     index: 0,
     taskId: "",
     onTaskNavigate: null,
+    onImageChange: null,
+    onClose: null,
     scale: 1,
     pointX: 0,
     pointY: 0,
@@ -63790,7 +63814,7 @@ ${hint}` : hint);
   function nextHistoryLightboxFrame() {
     return new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
   }
-  async function settleHistoryLightboxSwap(layer) {
+  async function settleHistoryLightboxSwap(layer, session) {
     if (!historyLightboxEl) {
       layer?.remove();
       return;
@@ -63799,9 +63823,10 @@ ${hint}` : hint);
     await nextHistoryLightboxFrame();
     await nextHistoryLightboxFrame();
     layer?.remove();
+    if (session !== lightboxSession) return;
     historyLightboxEl.classList.remove("is-shared-switching");
     await nextHistoryLightboxFrame();
-    historyLightboxEl.classList.remove("is-shared-settling");
+    if (session === lightboxSession) historyLightboxEl.classList.remove("is-shared-settling");
   }
   function isHistoryLightboxActive() {
     return Boolean(historyLightboxEl && !historyLightboxEl.hidden);
@@ -63867,24 +63892,37 @@ ${hint}` : hint);
     const targetIndex = clampedHistoryLightboxIndex(index, historyLightboxState.urls.length);
     if (targetIndex === historyLightboxState.index) return;
     const direction = targetIndex > historyLightboxState.index ? "next" : "previous";
+    const session = lightboxSession;
     historyLightboxState.isTransitioning = true;
     try {
       const targetUrl = historyLightboxState.urls[targetIndex] || "";
       const preloadedImages = await preloadHistoryLightboxSlotImages(targetIndex);
       const targetImage = preloadedImages.get(targetUrl) || await preloadHistoryLightboxImage(targetUrl);
+      if (session !== lightboxSession) return;
+      const animationIndex = historyLightboxState.urls.indexOf(targetUrl);
+      if (animationIndex === -1) return;
       resetHistoryLightboxTransform();
-      const transitionLayer = await animateHistoryLightboxSwap(direction, targetImage, targetIndex);
-      historyLightboxState.index = targetIndex;
+      const transitionLayer = await animateHistoryLightboxSwap(direction, targetImage, animationIndex);
+      if (session !== lightboxSession) {
+        transitionLayer?.remove();
+        return;
+      }
+      const currentIndex = historyLightboxState.urls.indexOf(targetUrl);
+      if (currentIndex === -1) return;
+      historyLightboxState.index = currentIndex;
       bindHistoryLightboxSlots();
       resetHistoryLightboxTransform();
       updateHistoryLightboxControls();
-      await settleHistoryLightboxSwap(transitionLayer);
+      historyLightboxState.onImageChange?.(targetUrl);
+      await settleHistoryLightboxSwap(transitionLayer, session);
     } catch {
-      bindHistoryLightboxSlots();
+      if (session === lightboxSession) bindHistoryLightboxSlots();
     } finally {
-      historyLightboxEl.classList.remove("is-shared-switching", "is-shared-settling");
-      historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
-      historyLightboxState.isTransitioning = false;
+      if (session === lightboxSession) {
+        historyLightboxEl.classList.remove("is-shared-switching", "is-shared-settling");
+        historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
+        historyLightboxState.isTransitioning = false;
+      }
     }
   }
   function showPreviousHistoryLightboxImage() {
@@ -64056,10 +64094,15 @@ ${hint}` : hint);
     if (!nextUrls.length) return;
     const wasActive = isHistoryLightboxActive();
     const lightbox = ensureHistoryLightbox();
+    lightboxSession++;
+    lightbox.classList.remove("is-shared-switching", "is-shared-settling");
+    lightbox.querySelector(".history-lightbox-transition-layer")?.remove();
     historyLightboxState.urls = nextUrls;
     historyLightboxState.index = clampedHistoryLightboxIndex(index, nextUrls.length);
     historyLightboxState.taskId = String(options.taskId || "");
     historyLightboxState.onTaskNavigate = options.onTaskNavigate || null;
+    historyLightboxState.onImageChange = options.onImageChange || null;
+    historyLightboxState.onClose = options.onClose || null;
     historyLightboxState.isTransitioning = false;
     showHistoryLightboxImage(historyLightboxState.index);
     lightbox.hidden = false;
@@ -64086,23 +64129,30 @@ ${hint}` : hint);
   }
   function closeHistoryLightbox() {
     if (!historyLightboxEl || historyLightboxEl.hidden) return;
+    lightboxSession++;
+    const onClose = historyLightboxState.onClose;
     historyLightboxEl.hidden = true;
     historyLightboxEl.querySelectorAll("img").forEach((image) => image.removeAttribute("src"));
     historyLightboxEl.classList.remove(
       "is-shared-switching",
+      "is-shared-settling",
       "is-single",
       "is-zoomed"
     );
+    historyLightboxEl.querySelector(".history-lightbox-transition-layer")?.remove();
     stopHistoryLightboxPanning();
     historyLightboxState.urls = [];
     historyLightboxState.index = 0;
     historyLightboxState.taskId = "";
     historyLightboxState.onTaskNavigate = null;
+    historyLightboxState.onImageChange = null;
+    historyLightboxState.onClose = null;
     historyLightboxState.isTransitioning = false;
     hideLightboxShortcutHint(historyLightboxEl);
     resetTouchGesture();
     resetHistoryLightboxTransform();
     document.body.classList.remove("history-lightbox-open");
+    onClose?.();
   }
 
   // codex_image/webui/frontend/src/lightbox.ts

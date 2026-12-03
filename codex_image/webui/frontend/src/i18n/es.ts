@@ -1438,6 +1438,7 @@ export const ES_DICTIONARY: TranslationDictionary = {
     "ux.recovery.input": "Revisa si el prompt, los archivos de referencia o los ajustes contienen entradas no compatibles.",
     "ux.recovery.quota": "Revisa la cuota o el saldo del proveedor de la tarea.",
     "ux.recovery.temporary": "La generación no se completó. Se conservan las imágenes correctas; reintenta las fallidas cuando sea posible.",
+    "ux.recovery.gateway_timeout": "La puerta de enlace agotó el tiempo de espera (HTTP 524). Consulta el historial de tareas o de facturación del proveedor antes de reintentar.",
     "ux.referenceAdded": "Añadido a las referencias de esta tarea",
     "ux.referenceFailed": "No se pudo añadir la referencia. Inténtalo de nuevo.",
     "ux.restoreDraft": "Restaurar entradas",

@@ -1438,6 +1438,7 @@ export const DE_DICTIONARY: TranslationDictionary = {
     "ux.recovery.input": "Prompt, Referenzdateien und Generierungseinstellungen auf nicht unterstützte Eingaben prüfen.",
     "ux.recovery.quota": "Kontingent oder Kontostand des Aufgabenanbieters prüfen.",
     "ux.recovery.temporary": "Generierung nicht abgeschlossen. Erfolgreiche Bilder bleiben erhalten; fehlgeschlagene Bilder bei Verfügbarkeit erneut versuchen.",
+    "ux.recovery.gateway_timeout": "Das Gateway hat das Zeitlimit überschritten (HTTP 524). Prüfen Sie vor einem erneuten Versuch den Aufgaben- oder Abrechnungsverlauf beim Anbieter.",
     "ux.referenceAdded": "Zu den Referenzen dieser Aufgabe hinzugefügt",
     "ux.referenceFailed": "Referenz konnte nicht hinzugefügt werden. Erneut versuchen.",
     "ux.restoreDraft": "Eingaben wiederherstellen",

@@ -7,6 +7,7 @@ import base64
 import json
 import sys
 import tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -238,6 +239,43 @@ def _seed_task(
     storage.write_metadata(task_id, metadata)
 
 
+def seed_batch_preview(app) -> str:
+    storage = app.state.storage
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    token = now.strftime("%Y%m%d%H%M%S")
+    batch_id = f"fixture-preview-{token}"
+    for index in range(54):
+        task_id = f"{token}-{0xab000000 + index:08x}"
+        count = {1: 2, 53: 0}.get(index, 1)
+        outputs = []
+        for slot in range(1, count + 1):
+            file = storage.output_file(storage.write_output(task_id, PNG_BYTES, "png", index=slot))
+            outputs.append({"index": slot, "status": "completed", "file": file, "url": f"/outputs/{file}", "format": "png"})
+        storage.write_metadata(task_id, {
+            "task_id": task_id,
+            "batch_id": batch_id,
+            "batch_index": index,
+            "batch_size": 54,
+            "created_at": (now - timedelta(seconds=300)).isoformat(),
+            "queued_at": (now - timedelta(seconds=260)).isoformat(),
+            "started_at": (now - timedelta(seconds=200)).isoformat(),
+            "attempt_started_at": (now - timedelta(seconds=30)).isoformat(),
+            "terminal_at": (now - timedelta(seconds=15)).isoformat(),
+            "updated_at": now.isoformat(),
+            "status": "completed" if count else "failed",
+            "mode": "generate",
+            "prompt": f"Batch preview fixture {index}",
+            "params": {"n": count or 1},
+            "generated_count": count,
+            "failed_count": 0 if count else 1,
+            "total_count": count or 1,
+            "output_files": [output["file"] for output in outputs],
+            "output_urls": [output["url"] for output in outputs],
+            "outputs": outputs,
+        })
+    return batch_id
+
+
 def seed_fixture_tasks(app) -> None:
     grounding = {
         "provider_metadata": {
@@ -378,6 +416,11 @@ def build_fixture_app(
     @app.get("/fixture/requests")
     def fixture_requests() -> dict[str, Any]:
         return {"requests": list(app.state.fixture_request_records)}
+
+    if batch_regression:
+        @app.post("/fixture/batch-preview")
+        def fixture_batch_preview() -> dict[str, str]:
+            return {"batch_id": seed_batch_preview(app)}
 
     @app.get("/mock/assets/fixture.png")
     def fixture_asset() -> Response:

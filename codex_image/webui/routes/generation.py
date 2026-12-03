@@ -243,16 +243,17 @@ def _preview_form_generation(
         raise _generation_request_error(exc) from exc
 
 
-def _configure_generation_queue(ctx: WebUIContext, auth_source: str) -> None:
-    if ctx.queue_manager is not None:
-        channels = ctx.route_helpers["queue_channels_for_source"](auth_source)
-        ctx.queue_manager.channels = channels
-        ctx.queue_manager.max_attempts = ctx.route_helpers["queue_max_attempts_for_channels"](channels)
-
-
 def enqueue_generation_tasks(ctx: WebUIContext, task_ids: list[str], auth_source: str) -> None:
-    _configure_generation_queue(ctx, auth_source)
-    ctx.queue_storage.enqueue_many(task_ids)
+    with ctx.queue_storage.exclusive():
+        manager = ctx.queue_manager
+        if manager is None:
+            ctx.queue_storage.enqueue_many(task_ids)
+            return
+        channels = ctx.route_helpers["queue_channels_for_source"](auth_source, task_ids)
+        max_attempts = ctx.route_helpers["queue_max_attempts_for_channels"](channels)
+        ctx.queue_storage.enqueue_many(task_ids)
+        manager.channels = channels
+        manager.max_attempts = max_attempts
 
 
 def prepare_generation_submission(
@@ -546,8 +547,7 @@ def persist_generation_submission(
         submission_metadata={**(submission_metadata or {}), "generation_snapshot": generation_snapshot(prepared.plan)},
     )
     if not defer_enqueue:
-        ctx.queue_storage.enqueue(task_id)
-        _configure_generation_queue(ctx, auth_source)
+        enqueue_generation_tasks(ctx, [task_id], auth_source)
         h["wake_queue_worker"]()
     return {
         "task": _with_file_urls(

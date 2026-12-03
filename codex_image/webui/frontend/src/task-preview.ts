@@ -8,6 +8,7 @@ import {
 } from "./task-list-state";
 import { formatTranslation, LOCALE_CHANGE_EVENT, translate } from "./i18n";
 import { groundingAttributionKey, syncGroundingAttribution } from "./grounding-attribution";
+import { createPreviewOutputCard, outputFilenameFromUrl, safeDownloadStem, updatePreviewOutputActions } from "./preview-output-card";
 
 const bridge = getLegacyBridge();
 const state = bridge.state;
@@ -308,37 +309,7 @@ function ensurePreviewOutputCard(key: string) {
     return card instanceof HTMLElement && card.dataset.previewCardKey === key;
   });
   if (existing instanceof HTMLElement) return existing;
-  const card = document.createElement("div");
-  card.className = "preview-card";
-  card.setAttribute("data-preview-card-key", key);
-  const featuredLabel = translate("preview.featured");
-  const addFeaturedLabel = translate("preview.addFeatured");
-  const addReferenceLabel = translate("preview.addReference");
-  const stageLabel = translate("preview.stage");
-  const stageReferenceLabel = translate("preview.stageReference");
-  const promptLabel = translate("preview.prompt");
-  const downloadLabel = translate("preview.download");
-  const downloadImageLabel = translate("preview.downloadImage");
-  card.innerHTML = `
-    <span class="preview-index hidden"></span>
-    <span class="output-transparency-status hidden"></span>
-    <button type="button" class="preview-select-button" data-preview-select-output-index="" aria-pressed="false" aria-label="${addFeaturedLabel}" title="${addFeaturedLabel}" data-i18n-attr="aria-label:preview.addFeatured;title:preview.addFeatured" hidden disabled>
-      <svg class="preview-select-icon" data-ui-icon="check-circle" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/static/icons/ui.svg?v=1#check-circle"/></svg>
-      <span class="preview-select-label" data-preview-select-label data-i18n="preview.featured">${featuredLabel}</span>
-    </button>
-    <img alt="" data-lightbox-url="">
-    <div class="preview-overlay">
-       <div class="prompt-action-row">
-         <button type="button" class="add-to-input-btn" data-add-input-url="" aria-label="${addReferenceLabel}" data-i18n="preview.addReference" data-i18n-attr="aria-label:preview.addReference">${addReferenceLabel}</button>
-         <button type="button" class="collect-input-btn" data-collect-input-url="" data-collect-output-index="" data-collect-output-name="" aria-label="${stageReferenceLabel}" title="${stageReferenceLabel}" data-i18n="preview.stage" data-i18n-attr="aria-label:preview.stageReference;title:preview.stageReference">${stageLabel}</button>
-         <button type="button" class="prompt-popover-button" data-prompt-popover-index="" data-i18n="preview.prompt">${promptLabel}</button>
-         <a class="preview-download-link" href="#" download="" data-download-output-url="" title="${downloadImageLabel}" aria-label="${downloadImageLabel}" data-i18n="preview.download" data-i18n-attr="aria-label:preview.downloadImage;title:preview.downloadImage">${downloadLabel}</a>
-       </div>
-    </div>
-  `;
-  const image = card.querySelector("img");
-  image?.addEventListener("load", syncPreviewImageOrientation);
-  return card;
+  return createPreviewOutputCard(key, syncPreviewImageOrientation);
 }
 
 function updatePreviewOutputCard(card: HTMLElement, task: any, url: any, index: any, totalCount: any, { preservePreviousImage = true, imageAlreadyLoaded = false }: any = {}) {
@@ -359,23 +330,10 @@ function updatePreviewOutputCard(card: HTMLElement, task: any, url: any, index: 
   card.dataset.previewTaskId = String(task?.task_id || "");
   updatePreviewIndexLabel(card, outputIndex, totalCount);
   updatePreviewImage(card, outputUrl, { preservePreviousImage, imageAlreadyLoaded });
-  const addButton = card.querySelector<HTMLElement>("[data-add-input-url]");
-  const collectButton = card.querySelector<HTMLElement>("[data-collect-input-url]");
+  updatePreviewOutputActions(card, outputUrl, downloadName, outputIndex);
   const promptButton = card.querySelector<HTMLElement>("[data-prompt-popover-index]");
-  const downloadLink = card.querySelector<HTMLAnchorElement>("[data-download-output-url]");
   const selectButton = card.querySelector<HTMLButtonElement>("[data-preview-select-output-index]");
-  if (addButton) addButton.dataset.addInputUrl = outputUrl;
-  if (collectButton) {
-    collectButton.dataset.collectInputUrl = outputUrl;
-    collectButton.dataset.collectOutputIndex = String(outputIndex);
-    collectButton.dataset.collectOutputName = downloadName;
-  }
   if (promptButton) promptButton.dataset.promptPopoverIndex = String(index);
-  if (downloadLink) {
-    downloadLink.href = outputUrl;
-    downloadLink.download = downloadName;
-    downloadLink.dataset.downloadOutputUrl = outputUrl;
-  }
   if (selectButton) {
     const selectable = Number(totalCount) > 1;
     const selected = taskOutputSelected(task, outputIndex);
@@ -723,26 +681,6 @@ async function deleteUnselectedOutputs(taskId: any) {
 
 function outputDownloadFilename(task: any, url: any, index: any) {
   return outputFilenameFromUrl(url) || `${safeDownloadStem(task?.task_id || "image")}-image-${taskOutputIndex(task, url, index)}.png`;
-}
-
-function outputFilenameFromUrl(url: any) {
-  try {
-    const parsed = new URL(String(url || ""), window.location.origin);
-    const parts = parsed.pathname.split("/").filter(Boolean);
-    return decodeURIComponent(parts[parts.length - 1] || "");
-  } catch {
-    const clean = (String(url || "").split("?")[0] || "").split("#")[0] || "";
-    const parts = clean.split("/").filter(Boolean);
-    try {
-      return decodeURIComponent(parts[parts.length - 1] || "");
-    } catch {
-      return parts[parts.length - 1] || "";
-    }
-  }
-}
-
-function safeDownloadStem(value: any) {
-  return String(value || "image").replace(/[^\w.-]+/g, "-") || "image";
 }
 
 function clearPreviewGridLayout() {

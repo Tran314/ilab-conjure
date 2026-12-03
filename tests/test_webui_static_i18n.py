@@ -756,7 +756,7 @@ class WebUIStaticI18nTests(WebUIStaticTestCase):
             "templates": Path("codex_image/webui/frontend/src/prompt-templates.ts").read_text(encoding="utf-8"),
             "gallery": Path("codex_image/webui/frontend/src/gallery-grid.ts").read_text(encoding="utf-8"),
             "gallery_categories": Path("codex_image/webui/frontend/src/gallery-categories.ts").read_text(encoding="utf-8"),
-            "preview": Path("codex_image/webui/frontend/src/task-preview.ts").read_text(encoding="utf-8"),
+            "preview_card": Path("codex_image/webui/frontend/src/preview-output-card.ts").read_text(encoding="utf-8"),
             "api_settings": Path("codex_image/webui/frontend/src/api-provider-settings.ts").read_text(encoding="utf-8"),
             "storage": Path("codex_image/webui/frontend/src/storage-settings.ts").read_text(encoding="utf-8"),
             "image_strip": Path("codex_image/webui/frontend/src/image-strip.ts").read_text(encoding="utf-8"),
@@ -885,8 +885,8 @@ class WebUIStaticI18nTests(WebUIStaticTestCase):
         self.assertIn('formatTranslation("gallery.drawerSubtitle"', runtime_sources["gallery"])
         self.assertIn('translate("gallery.use")', runtime_sources["gallery"])
         self.assertIn('defaultGalleryCategoryLabel', runtime_sources["gallery_categories"])
-        self.assertIn('translate("preview.addReference")', runtime_sources["preview"])
-        self.assertIn('translate("preview.stage")', runtime_sources["preview"])
+        self.assertIn('translate("preview.addReference")', runtime_sources["preview_card"])
+        self.assertIn('translate("preview.stage")', runtime_sources["preview_card"])
         self.assertIn('translate("apiSettings.modeImagesShort")', runtime_sources["api_settings"])
         self.assertRegex(Path("codex_image/webui/static/index.html").read_text(encoding="utf-8"), r'id="saveApiProviderEditButton"[^>]*data-i18n="action.save"')
         self.assertIn('translate("apiSettings.autoSaving")', runtime_sources["api_settings"])

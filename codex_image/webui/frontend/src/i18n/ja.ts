@@ -1438,6 +1438,7 @@ export const JA_DICTIONARY: TranslationDictionary = {
     "ux.recovery.input": "プロンプト、参照ファイル、生成設定に非対応の入力がないか確認してください。",
     "ux.recovery.quota": "タスクのプロバイダーの利用枠や残高を確認してください。",
     "ux.recovery.temporary": "生成が完了しませんでした。成功した画像は保持されます。利用可能な場合は失敗分を再試行してください。",
+    "ux.recovery.gateway_timeout": "ゲートウェイがタイムアウトしました（HTTP 524）。再試行する前に、プロバイダーのタスク履歴または請求履歴を確認してください。",
     "ux.referenceAdded": "このタスクの参照に追加しました",
     "ux.referenceFailed": "参照を追加できませんでした。再試行してください。",
     "ux.restoreDraft": "入力を復元",

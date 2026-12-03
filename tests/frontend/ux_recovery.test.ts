@@ -128,6 +128,10 @@ test("diagnostic numbers cannot hide retry actions for transient failures", asyn
       assert.equal(taskRecoveryKind(task), "temporary", error);
       assert.equal(methods.canRetryFailedTask(task), true, error);
     }
+    const timeout = "Upstream gateway timed out (HTTP 524) [host=relay.example, utc=2026-04-24T09:22:40Z]";
+    const task = { status: "failed", last_error: timeout, total_count: 1, outputs: [{ index: 1, status: "failed", error: timeout }] };
+    assert.equal(taskRecoveryKind(task), "gateway_timeout");
+    assert.equal(methods.canRetryFailedTask(task), true);
     for (const error of ['HTTP 400 invalid request parameters', 'HTTP status: 422', 'status code=400', 'HTTP 401 Unauthorized']) {
       const task = { status: "failed", error, total_count: 1, outputs: [{ index: 1, status: "failed", error }] };
       assert.equal(methods.canRetryFailedTask(task), false, error);

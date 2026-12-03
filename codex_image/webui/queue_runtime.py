@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import asyncio
-from contextlib import AsyncExitStack, asynccontextmanager
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
 import logging
-from typing import Any, AsyncContextManager, AsyncIterator, Awaitable, Callable
+from typing import Any, AsyncContextManager, Awaitable, Callable, Sequence
 
 from fastapi import FastAPI
 
@@ -57,11 +57,13 @@ from codex_image.webui.task_outputs import is_non_retryable_error as _is_non_ret
 from .execution_plan_client import ExecutionPlanImageClient
 from .queue import (
     NonRetryableTaskError,
+    ProviderRequestGate,
     QueueChannel,
     QueueManager,
     QueueTaskError,
     RetryableTaskError,
 )
+from .recovery import materialize_orphaned_running_failure
 from .reference_file_capabilities import (
     CapabilityKey,
     effective_reference_file_main_model,
@@ -94,6 +96,7 @@ class QueueExecutionContract:
     image_request_retry_count: int
     # Keep the actual request credentials in memory even if settings rotate.
     sensitive_values: tuple[str, ...] = field(default=(), repr=False)
+    recording_transport: RecordingTransport | None = None
 
 
 def _queue_channel_by_id(app_instance: FastAPI, channel_id: str) -> QueueChannel | None:
@@ -320,7 +323,9 @@ def queue_channel_available(ctx: WebUIContext, channel: QueueChannel) -> bool:
     return True
 
 
-def queue_channels_with_pending(ctx: WebUIContext, source: str) -> list[QueueChannel]:
+def queue_channels_with_pending(
+    ctx: WebUIContext, source: str, pending_task_ids: Sequence[str] = (),
+) -> list[QueueChannel]:
     configured_channels = list(
         _queue_channels_for_source(source, api_settings=ctx.api_settings)
     )
@@ -335,7 +340,7 @@ def queue_channels_with_pending(ctx: WebUIContext, source: str) -> list[QueueCha
         for item in (state.get("running") or {}).values()
         if isinstance(item, dict) and item.get("task_id")
     ]
-    task_ids = list(dict.fromkeys([*waiting, *running]))
+    task_ids = list(dict.fromkeys([*waiting, *running, *pending_task_ids]))
     if not task_ids:
         return configured_channels
 
@@ -649,8 +654,10 @@ def _queue_execution_contract(
 ) -> QueueExecutionContract:
     network_snapshot = ctx.network_egress_manager.snapshot()
     transport = ctx.network_egress_manager.transport(network_snapshot)
+    recording_transport = None
     if isinstance(metadata, dict) and metadata.get("task_id"):
-        transport = RecordingTransport(transport, ctx.storage, str(metadata["task_id"]))
+        recording_transport = RecordingTransport(transport, ctx.storage, str(metadata["task_id"]))
+        transport = recording_transport
     if isinstance(metadata, dict):
         metadata["network_egress"] = network_snapshot.task_metadata()
     params = metadata.get("params") if isinstance(metadata, dict) and isinstance(metadata.get("params"), dict) else {}
@@ -752,6 +759,7 @@ def _queue_execution_contract(
             ),
             image_request_retry_count=network_snapshot.image_request_retry_count,
             sensitive_values=(snapshot_plan.provider.api_key,),
+            recording_transport=recording_transport,
         )
     raise provider_error(
         "snapshot_manifest_incompatible",
@@ -772,75 +780,26 @@ def client_for_queue_channel(ctx: WebUIContext, channel: QueueChannel, metadata:
     ).client
 
 
-def _api_provider_request_context(ctx: WebUIContext, params: dict[str, Any]) -> AsyncContextManager[None]:
-    provider_id = str(params.get("api_provider_id") or DEFAULT_API_PROVIDER_ID).strip() or DEFAULT_API_PROVIDER_ID
-    limit = _normalize_api_images_concurrency(params.get("api_images_concurrency"))
-    record = ctx.api_request_semaphores.get(provider_id)
-    if not isinstance(record, dict) or record.get("limit") != limit:
-        record = {"limit": limit, "semaphore": asyncio.Semaphore(limit)}
-        ctx.api_request_semaphores[provider_id] = record
-    return record["semaphore"]
-
-
 def _task_request_context(
-    ctx: WebUIContext,
-    channel: QueueChannel,
-    metadata: TaskMetadata,
+    ctx: WebUIContext, channel: QueueChannel,
 ) -> Callable[[dict[str, Any]], AsyncContextManager[None]] | None:
-    """Per-call upstream request context for one queued task.
-
-    API tasks hold the provider's shared semaphore for each upstream call.
-    Batch tasks additionally hold their batch-wide gate, sized to the same
-    provider concurrency — the single-task cadence — so a batch never opens
-    more simultaneous upstream connections than one task would.
-    """
     if channel.auth_source != "api":
         return None
-    batch_id = str(metadata.get("batch_id") or "").strip()
-    if not batch_id:
-        return lambda params: _api_provider_request_context(ctx, params)
+    provider_id = channel.provider_id or DEFAULT_API_PROVIDER_ID
+    gate = ctx.api_request_gates.get(provider_id)
+    if gate is None:
+        gate = ctx.api_request_gates[provider_id] = ProviderRequestGate()
 
     def request_context(params: dict[str, Any]) -> AsyncContextManager[None]:
-        return _combined_request_context(
-            _api_provider_request_context(ctx, params),
-            _batch_upstream_gate(ctx, batch_id, _normalize_api_images_concurrency(params.get("api_images_concurrency"))),
-        )
+        def current_limit() -> int:
+            provider = _configured_provider_exact(ctx, provider_id)
+            return _normalize_api_images_concurrency(
+                provider["concurrency"] if provider is not None else params.get("api_images_concurrency")
+            )
+
+        return gate.slot(current_limit)
 
     return request_context
-
-
-def _batch_upstream_gate(ctx: WebUIContext, batch_id: str, limit: int) -> asyncio.Semaphore:
-    """Per-batch upstream gate, capped at the provider's configured concurrency.
-
-    Batch tasks fan out across provider channels, so without a gate their
-    upstream POSTs open provider_concurrency × N connections at once —
-    relays/CDNs answer that burst by closing the connection without a
-    response (RemoteProtocolError). Capping the batch at the same limit the
-    single-task path already uses keeps bursts to a proven-safe level
-    without dropping below single-task throughput. `limit` is re-normalized
-    per call so provider config changes take effect.
-    """
-    record = ctx.batch_upstream_gates.get(batch_id)
-    if not isinstance(record, dict) or record.get("limit") != limit:
-        # Bound the map: each finished batch leaves an inert semaphore behind.
-        # Once many accumulate, drop the oldest (dicts are insertion-ordered).
-        if not isinstance(record, dict) and len(ctx.batch_upstream_gates) >= 256:
-            ctx.batch_upstream_gates.pop(next(iter(ctx.batch_upstream_gates)), None)
-        record = {"limit": limit, "semaphore": asyncio.Semaphore(limit)}
-        ctx.batch_upstream_gates[batch_id] = record
-    else:
-        # Refresh recency so a still-draining batch isn't evicted under load.
-        ctx.batch_upstream_gates[batch_id] = ctx.batch_upstream_gates.pop(batch_id)
-    return record["semaphore"]
-
-
-@asynccontextmanager
-async def _combined_request_context(*contexts: AsyncContextManager[None]) -> AsyncIterator[None]:
-    async with AsyncExitStack() as stack:
-        for context in contexts:
-            if context is not None:
-                await stack.enter_async_context(context)
-        yield
 
 
 def _positive_int(value: Any, default: int = 1) -> int:
@@ -1051,7 +1010,7 @@ async def execute_task(
                 task_id=task_id,
                 client=execution_contract.client,
                 batch_delay_seconds=batch_delay_seconds,
-                request_context=_task_request_context(ctx, channel, metadata),
+                request_context=_task_request_context(ctx, channel),
                 image_request_timeout_seconds=(
                     execution_contract.image_request_timeout_seconds
                 ),
@@ -1075,6 +1034,12 @@ async def execute_task(
                 finalize_task_cancellation(ctx.storage, task_id)
                 if not externally_cancelled:
                     return
+            elif (execution_contract is not None and execution_contract.recording_transport is not None
+                  and execution_contract.recording_transport.post_attempted):
+                metadata = ctx.storage.read_metadata(task_id)
+                message = "The service stopped during generation. The provider may still complete the request."
+                metadata["last_error"] = message
+                materialize_orphaned_running_failure(ctx.storage, task_id, metadata)
             else:
                 requeue_task_after_shutdown(ctx.storage, task_id)
         except FileNotFoundError:
@@ -1138,6 +1103,13 @@ async def execute_task(
         ctx.active_task_ids.discard(task_id)
 
 
+def _should_requeue_cancelled(ctx: WebUIContext, task_id: str) -> bool:
+    try:
+        return ctx.storage.read_metadata(task_id).get("status") == "queued"
+    except FileNotFoundError:
+        return False
+
+
 def queue_max_attempts_for_channels(channels: list[QueueChannel]) -> int:
     retry_identities = {
         (channel.auth_source, channel.account_id, channel.provider_id)
@@ -1178,10 +1150,7 @@ def install_queue_runtime(
             None,
         ),
         task_channel_matches=task_channel_matches,
-        should_requeue_cancelled=lambda task_id: not _task_cancel_requested(
-            ctx.storage,
-            task_id,
-        ),
+        should_requeue_cancelled=lambda task_id: _should_requeue_cancelled(ctx, task_id),
         auto_retry=auto_retry,
     )
     ctx.install_on_app_state()

@@ -1438,6 +1438,7 @@ export const PT_DICTIONARY: TranslationDictionary = {
     "ux.recovery.input": "Verifique entradas incompatíveis no prompt, nos arquivos de referência e nas configurações.",
     "ux.recovery.quota": "Verifique a cota ou o saldo do fornecedor da tarefa.",
     "ux.recovery.temporary": "A geração não foi concluída. As imagens geradas foram mantidas; tente novamente as que falharam quando possível.",
+    "ux.recovery.gateway_timeout": "O gateway excedeu o tempo limite (HTTP 524). Consulte o histórico de tarefas ou de cobrança do provedor antes de tentar novamente.",
     "ux.referenceAdded": "Adicionado às referências desta tarefa",
     "ux.referenceFailed": "Não foi possível adicionar a referência. Tente novamente.",
     "ux.restoreDraft": "Restaurar entradas",

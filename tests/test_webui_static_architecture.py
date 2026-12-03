@@ -1293,8 +1293,8 @@ class FrontendArchitectureTests(WebUIStaticTestCase):
             "taskRuntimeText",
             "formatDuration",
         ]:
-            self.assertRegex(source, rf"\nfunction {function_name}\(")
-            self.assertNotRegex(task_source, rf"\nfunction {function_name}\(")
+            self.assertRegex(source, rf"\n(?:export )?function {function_name}\(")
+            self.assertNotRegex(task_source, rf"\n(?:export )?function {function_name}\(")
         self.assertIn("Object.assign(getLegacyBridge().methods", source)
 
     def test_task_selection_feature_has_typescript_source_contract(self) -> None:

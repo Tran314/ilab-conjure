@@ -23,7 +23,7 @@ from .prompt_template_assets import (
     PromptTemplateAssetStorage,
     PromptTemplateThumbnailResolver,
 )
-from .queue import QueueManager
+from .queue import ProviderRequestGate, QueueManager
 from .reference_files import ReferenceFileStorage
 from .settings_store import (
     AuthSettings,
@@ -164,9 +164,8 @@ class WebUIContext:
     queue_worker_health: QueueWorkerHealth = field(default_factory=QueueWorkerHealth)
     active_task_ids: set[str] = field(default_factory=set)
     running_worker_tasks: dict[str, Any] = field(default_factory=dict)
-    api_request_semaphores: dict[str, dict[str, Any]] = field(default_factory=dict)
+    api_request_gates: dict[str, ProviderRequestGate] = field(default_factory=dict)
     api_task_slot_reservations: dict[str, dict[str, Any]] = field(default_factory=dict)
-    batch_upstream_gates: dict[str, dict[str, Any]] = field(default_factory=dict)
     responses_file_unsupported_keys: set[tuple[str, str, str, str]] = field(default_factory=set)
     route_helpers: dict[str, Any] = field(default_factory=dict)
     history_backup_accepting_jobs: bool = False
@@ -214,7 +213,6 @@ class WebUIContext:
         self.app.state.active_task_ids = self.active_task_ids
         self.app.state.queue_worker_health = self.queue_worker_health
         self.app.state.running_worker_tasks = self.running_worker_tasks
-        self.app.state.api_request_semaphores = self.api_request_semaphores
         self.app.state.api_task_slot_reservations = self.api_task_slot_reservations
         self.app.state.responses_file_unsupported_keys = self.responses_file_unsupported_keys
         self.app.state.route_helpers = self.route_helpers

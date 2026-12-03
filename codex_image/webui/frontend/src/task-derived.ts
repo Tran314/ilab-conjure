@@ -2,6 +2,9 @@ import { taskRecoveryKind } from "./task-recovery";
 import { getLegacyBridge } from "./state";
 import { taskWasCancelled } from "./task-cancellation";
 import { formatTranslation, translate } from "./i18n";
+import type { WebUITask } from "./types";
+
+type TaskOutputs = Pick<WebUITask, "outputs" | "output_url" | "output_urls" | "deleted_output_indexes">;
 
 const RATIO_ORIENTATION: Record<string, string> = {
   "1:1": "square",
@@ -247,28 +250,26 @@ function taskThumbnailUrls(task: any) {
   return urls;
 }
 
-function taskOutputUrls(task: any) {
+export function taskOutputUrls(task: TaskOutputs | null | undefined): string[] {
   if (!task) return [];
   const deletedIndexes = taskDeletedOutputIndexes(task);
-  const urlsByIndex = new Map<number, any>();
+  const urlsByIndex = new Map<number, string>();
   const seenUrls = new Set<string>();
-  const addUrl = (url: any, index: number | null) => {
+  const addUrl = (url: unknown, index: number | null) => {
     const urlKey = String(url || "");
     if (!urlKey || index === null || deletedIndexes.has(index) || urlsByIndex.has(index) || seenUrls.has(urlKey)) return;
-    urlsByIndex.set(index, url);
+    urlsByIndex.set(index, urlKey);
     seenUrls.add(urlKey);
   };
   const structuredOutputs = Array.isArray(task.outputs) ? task.outputs : [];
-  structuredOutputs.forEach((record: any, fallbackIndex: number) => {
+  structuredOutputs.forEach((record, fallbackIndex) => {
     if (!record || record.status !== "completed" || taskOutputRecordIsDeleted(record)) return;
     const index = positiveInt(record.index) || fallbackIndex + 1;
     addUrl(record.url, index);
   });
   if (Array.isArray(task.output_urls)) {
-    task.output_urls.forEach((url: any, fallbackIndex: number) => {
-      const record = Array.isArray(task?.outputs)
-        ? task.outputs.find((item: any) => taskOutputRecordMatchesUrl(item, url))
-        : null;
+    task.output_urls.forEach((url, fallbackIndex) => {
+      const record = structuredOutputs.find(item => taskOutputRecordMatchesUrl(item, url));
       const index = positiveInt(record?.index) || taskOutputIndexFromUrl(url) || fallbackIndex + 1;
       if (!taskOutputRecordIsDeleted(record)) addUrl(url, index);
     });
@@ -601,16 +602,16 @@ function taskPartialFailureCanRetryGenericInvalidRequest(task: any) {
 
 function taskDurationSeconds(task: any) {
   if (!task || !["completed", "failed", "partial_failed"].includes(task.status)) return "";
-  const endedAt = timestampMs(task.completed_at || task.updated_at);
+  const endedAt = timestampMs(task.completed_at || task.terminal_at || task.updated_at);
   const startedAt = taskDurationStartMs(task, endedAt);
   if (startedAt === null || endedAt === null || endedAt < startedAt) return "";
   return Math.floor((endedAt - startedAt) / 1000);
 }
 
 function taskDurationStartMs(task: any, endedAt: any) {
-  const startedAt = timestampMs(task.started_at || task.created_at);
+  const startedAt = timestampMs(task.started_at);
   const attemptStartedAt = timestampMs(task.attempt_started_at);
-  if (startedAt !== null && attemptStartedAt !== null && attemptStartedAt > startedAt) {
+  if (attemptStartedAt !== null && (startedAt === null || attemptStartedAt > startedAt)) {
     if (endedAt === null || attemptStartedAt <= endedAt) return attemptStartedAt;
   }
   return startedAt;
@@ -646,7 +647,7 @@ function taskCompletionTimestampTitle(task: any) {
 
 function taskCompletionTimestampMs(task: any) {
   if (!task || !["completed", "failed", "partial_failed"].includes(task.status)) return null;
-  return timestampMs(task.completed_at || task.updated_at);
+  return timestampMs(task.completed_at || task.terminal_at || task.updated_at);
 }
 
 function formatLocalTimestamp(timestamp: number, includeSeconds: boolean) {
@@ -750,21 +751,17 @@ function taskTotalCount(task: any) {
   return 1;
 }
 
-function taskOutputIndex(task: any, url: any, visibleIndex: any) {
+export function taskOutputIndex(task: TaskOutputs | null | undefined, url: unknown, visibleIndex: number): number {
   const output = Array.isArray(task?.outputs)
-    ? task.outputs.find((item: any) => item?.status === "completed" && item?.url === url)
+    ? task.outputs.find(item => item?.status === "completed" && item.url === url)
     : null;
-  const value = Number.parseInt(output?.index ?? "", 10);
-  if (!Number.isNaN(value) && value > 0) return value;
-  return visibleIndex + 1;
+  const value = positiveInt(output?.index);
+  return value || taskOutputIndexFromUrl(url) || visibleIndex + 1;
 }
 
 function taskProgressStartValue(task: any) {
   if (!task) return "";
-  if (task.status === "running" && taskRetryStateText(task)) {
-    return task?.attempt_started_at || task?.updated_at || task?.retry_requested_at || task?.queued_at || task?.started_at || task?.created_at || "";
-  }
-  return task?.attempt_started_at || task?.started_at || task?.queued_at || task?.created_at || "";
+  return task?.attempt_started_at || task?.started_at || "";
 }
 
 export function initTaskDerivedFeature() {

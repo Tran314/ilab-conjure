@@ -83,7 +83,7 @@ try {
       console.log(`${suite}: ${report.assertions} assertions passed`);
     } catch (error) {
       failed.push(suite);
-      console.error(String(error));
+      console.error(error instanceof Error ? error.stack : String(error));
       if (batchOnly && errors.length) console.error(errors.join('\n'));
     } finally { await context.close(); }
   }

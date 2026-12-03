@@ -1553,10 +1553,9 @@ class WebUIStaticHistoryTests(unittest.TestCase):
 
         self.assertIn("await preloadHistoryLightboxSlotImages(targetIndex)", transition)
         self.assertIn("const transitionLayer = await animateHistoryLightboxSwap", transition)
-        self.assertIn("await settleHistoryLightboxSwap(transitionLayer)", transition)
         self.assertLess(
-            transition.index("historyLightboxState.index = targetIndex"),
-            transition.index("await settleHistoryLightboxSwap(transitionLayer)"),
+            transition.index("bindHistoryLightboxSlots()"),
+            transition.index("await settleHistoryLightboxSwap("),
         )
         self.assertIn("return layer", animate_swap)
         self.assertNotIn("layer.remove()", animate_swap)

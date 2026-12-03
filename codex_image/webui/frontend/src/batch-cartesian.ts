@@ -1,10 +1,5 @@
-// Batch cartesian page bootstrap: independent page at /batch that shares the
-// main composer's model/provider selection and parameter drafts through the
-// generation-catalog slice (localStorage persistence) — it never touches the
-// single-task composer inputs. Image input for both cartesian sides runs
-// through the reusable uploader component (same interaction as the main
-// composer's reference input); batch progress and retry live in the unified
-// history page, not here.
+// Batch cartesian page bootstrap. It shares generation settings and the task
+// sidebar with the main page, and mounts its own uploaders and batch preview.
 import "../legacy-app.js";
 import { initOverlayFocus } from "./overlay-focus";
 import { initOverlayPopoversFeature } from "./overlay-popovers";
@@ -31,9 +26,10 @@ import { initPromptModelFeature } from "./prompt-model";
 import { initPromptFidelityHelpFeature } from "./prompt-fidelity-help";
 import { initGalleryFeature } from "./gallery";
 import { initializeQueueFeature } from "./queue";
-import { addBatchImageFiles, addBatchRecentAsset, initBatchOrchestratorPage, refreshBatchUploaderGalleries, renderBatchOrchestrator } from "./batch-orchestrator";
+import { addBatchImageFiles, addBatchRecentAsset, initBatchOrchestratorPage, refreshBatchUploaderGalleries, refreshSettledBatchResults, renderBatchOrchestrator } from "./batch-orchestrator";
 import { initTaskFeature } from "./tasks";
 import { initTaskDerivedFeature } from "./task-derived";
+import { startUiClock } from "./runtime-feedback";
 // Main-page history sidebar (left column): the full task-list surface — render,
 // search/filters, batch-manage toolbar, card actions/context menu, swipe,
 import { initRecentAssetsFeature } from "./recent-assets";
@@ -93,11 +89,7 @@ Object.assign(methods, {
   // bridging it for real keeps the provider-selection pipeline crashing no
   // longer and keeps semantics identical if batch ever mounts the tile.
   syncReferenceFileAvailability,
-  // Task-stream support functions with page-independent semantics. The batch
-  // results grid reads state.tasks populated through the realtime stream, so
-  // these must do their real work: preview-url revocation prevents blob-url
-  // leaks; archive migration + session-selection cleanup keep state consistent;
-  // imageFileFromUrl backs the lightbox "add to input" path.
+  // Shared task-stream cleanup and image staging.
   revokeTaskUploadPreviewUrls,
   revokeUploadPreviewUrls,
   imageFileFromUrl,
@@ -136,16 +128,8 @@ Object.assign(methods, {
   //
   // ── Deliberate no-ops: composer-only surfaces ──────────────────────────
   //
-  // Prompt editor, image strip, composer task list/preview pane and archive
-  // modal do not exist in batch.html. Rendering them is meaningless, so these
-  // stay noop — safe because their only effect is DOM writes into missing
-  // containers; state mutations happen in the real pipeline above.
   renderImageStrip: () => {},
-  // renderTasks is deliberately NOT stubbed: initTaskListRenderFeature below
-  // installs the real sidebar task-list renderer used by the left history
-  // column this page mounts. renderPreview stays a noop — the composer preview
-  // pane does not exist here; selecting a card navigates to /history instead.
-  renderPreview: () => {},
+  renderPreview: refreshSettledBatchResults,
   renderArchiveButton: () => {},
   renderArchiveModal: () => {},
   refreshOutputSettingsLock: () => {},
@@ -182,13 +166,6 @@ Object.assign(methods, {
   // currentTaskParams + the output-control writers are registered by
   // initFormControlsFeature below — the real implementations read the output
   // settings block this page mounts (#settingsGrid in batch.html).
-  // Card-view internals are closures inside the task-list-render feature,
-  // which never initializes here. The elapsed-tick helpers that call them
-  // iterate composer card DOM that does not exist, so a noop is unreachable
-  // in practice; they must still resolve so a stray call cannot throw.
-  taskCardRuntimeText: () => "",
-  taskMetaDetailsText: () => "",
-  taskStatusAccessibleLabel: () => "",
   finishBatchMarqueeSelection: () => {},
   handlePromptDocumentClick: () => {},
   handleGalleryDocumentClick: () => {},
@@ -207,9 +184,7 @@ Object.assign(methods, {
   // request JSON preview pane.
   buildPreviewRequest: () => ({}),
   setExpandedTaskGroupKey: () => {},
-  // Task-stream methods come from the real tasks feature below: the results
-  // grid needs state.tasks populated by the realtime stream. Only the
-  // composer-coupled render surfaces stay stubbed.
+  // Task updates and snapshots use the shared sidebar pipeline.
   notifyTaskUpdate: () => {},
   // Prompt template/snippet insertion targets #batchPromptInput on this page;
   // getPromptText/setPromptText below bridge the real prompt-templates module.
@@ -226,9 +201,7 @@ Object.assign(methods, {
 // registration contract shared with pages that skip initFormControlsFeature.
 registerRunButtonLabelMethod();
 
-// Real task snapshot/update pipeline: writes state.tasks from the realtime
-// stream, re-rendering the results grid after each application. The sidebar /
-// preview / archive renders are composer surfaces and remain no-ops here.
+// Real task snapshot/update pipeline and sidebar timing helpers.
 initTaskDerivedFeature();
 initTaskFeature();
 // Full task-history sidebar on /batch: same feature set, same init order as
@@ -337,3 +310,4 @@ void methods.refreshPromptTemplates?.()?.catch?.((error: unknown) => {
 });
 
 initBatchOrchestratorPage();
+startUiClock();

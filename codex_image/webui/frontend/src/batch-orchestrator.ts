@@ -12,7 +12,7 @@ import {
   type BatchSourceRef,
 } from "./batch-cartesian-state";
 import { createImageUploader, uploaderAssetSource, type ImageUploaderHandle, type ImageUploaderSource, type UploaderDrawerElements, type UploaderDrawerContext } from "./image-uploader";
-import { createResultsGrid, type ResultsGridHandle } from "./results-grid";
+import { createBatchResultViewer, type BatchResultViewer } from "./batch-result-viewer";
 import { currentGenerationSelection } from "./generation-request";
 import { confirmTaskBatchCancellation } from "./task-batch-controls";
 import { renderCurrentModelParameters } from "./model-parameters";
@@ -75,7 +75,7 @@ function restoreLastBatchId(): string | null {
   }
 }
 
-let resultsGrid: ResultsGridHandle | null = null;
+let resultsViewer: BatchResultViewer | null = null;
 let resultsStatus: BatchGroupStatus | null = null;
 let resultsError = false;
 let resultsLoaded = false;
@@ -171,20 +171,12 @@ function resultsRoot(): HTMLElement | null {
   return document.querySelector<HTMLElement>("#batchResultsGrid");
 }
 
-function ensureResultsGrid(): ResultsGridHandle | null {
-  if (resultsGrid) return resultsGrid;
+function ensureResultsViewer(): BatchResultViewer | null {
   const root = resultsRoot();
-  if (!root) return null;
-  root.innerHTML = "";
-  resultsGrid = createResultsGrid({
-    root,
-    onStageOutput: (url, name) => {
-      // Stage an output as a new style-side reference input: the batch page has
-      // no composer collector, so the natural target is the style uploader.
-      void stageOutputIntoUploader(url, name);
-    },
-  });
-  return resultsGrid;
+  if (!resultsViewer && root) {
+    resultsViewer = createBatchResultViewer(root, (url, name) => void stageOutputIntoUploader(url, name));
+  }
+  return resultsViewer;
 }
 
 async function stageOutputIntoUploader(url: string, name: string): Promise<void> {
@@ -232,7 +224,7 @@ function renderBatchResults(): void {
     }
   }
 
-  const imageCount = ensureResultsGrid()?.update(status?.tasks ?? []) ?? 0;
+  const imageCount = ensureResultsViewer()?.update(status?.batch_id ?? null, status?.tasks ?? []) ?? 0;
   const root = resultsRoot();
   if (root) {
     root.hidden = !imageCount && (!resultsLoaded || resultsError || Boolean(status && (!terminal || status.failed || status.cancelled)));
@@ -246,17 +238,19 @@ async function pollResultsTasks(): Promise<void> {
   if (resultsRequest) return;
   clearTimeout(resultsPollTimerId);
   resultsPollTimerId = undefined;
-  const batchId = slice().batchLastBatchId;
+  const requestedBatchId = new URLSearchParams(window.location.search).get("batch_id");
+  const batchId = requestedBatchId || slice().batchLastBatchId;
   const request = new AbortController();
   resultsRequest = request;
   try {
     const path = batchId ? `/api/batch/${encodeURIComponent(batchId)}` : "/api/batch";
     let response = await fetch(path, { signal: request.signal });
-    if (response.status === 404 && batchId && !new URLSearchParams(window.location.search).has("batch_id")) {
+    if (response.status === 404 && batchId && !requestedBatchId) {
       response = await fetch("/api/batch", { signal: request.signal });
     }
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const summary = await response.json() as BatchGroupStatus | null;
+    const missingRequestedBatch = Boolean(requestedBatchId && response.status === 404);
+    if (!response.ok && !missingRequestedBatch) throw new Error(`HTTP ${response.status}`);
+    const summary = missingRequestedBatch ? null : await response.json() as BatchGroupStatus | null;
     if (request.signal.aborted) return;
     resultsStatus = summary;
     slice().batchLastBatchId = summary?.batch_id ?? null;
@@ -272,6 +266,14 @@ async function pollResultsTasks(): Promise<void> {
   if (resultsStatus && !batchGroupTerminal(resultsStatus)) {
     resultsPollTimerId = window.setTimeout(() => void pollResultsTasks(), RESULTS_POLL_MS);
   }
+}
+
+export function refreshSettledBatchResults(): void {
+  if (!resultsStatus || !batchGroupTerminal(resultsStatus) || resultsPollTimerId !== undefined) return;
+  resultsPollTimerId = window.setTimeout(() => {
+    resultsPollTimerId = undefined;
+    void pollResultsTasks();
+  }, 150);
 }
 
 function showSubmittedBatch(batchId: string): void {
