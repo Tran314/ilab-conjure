@@ -107,6 +107,27 @@ class HTTPConnectionRetryTests(unittest.TestCase):
                 self.assertNotIn("ENOEXEC", str(failure))
                 self.assertNotIn("private", str(failure))
 
+    def test_ssl_io_context_does_not_mask_a_socket_reset(self):
+        for pending in (ssl.SSLWantReadError, ssl.SSLWantWriteError):
+            reset = ConnectionResetError(errno.ECONNRESET, "private socket details")
+            reset.__context__ = pending("private pending TLS I/O")
+            error = httpx.ConnectError("private endpoint")
+            error.__cause__ = reset
+            failure = HTTPTransportFailure(phase="upstream_request", hostname="origin.example",
+                                           route="system", attempts=1, error=error)
+            self.assertIn("reason=ConnectError/ECONNRESET", str(failure))
+            self.assertNotIn("private", str(failure))
+
+    def test_tls_protocol_alert_includes_only_the_symbolic_reason(self):
+        tls_error = ssl.SSLError(ssl.SSL_ERROR_SSL, "private TLS details")
+        tls_error.reason = "TLSV1_ALERT_PROTOCOL_VERSION"
+        error = httpx.ConnectError("private endpoint")
+        error.__cause__ = tls_error
+        failure = HTTPTransportFailure(phase="upstream_request", hostname="origin.example",
+                                       route="system", attempts=1, error=error)
+        self.assertIn("reason=TLS_HANDSHAKE_FAILED, tls_reason=TLSV1_ALERT_PROTOCOL_VERSION", str(failure))
+        self.assertNotIn("private", str(failure))
+
     def test_redirect_destination_failure_does_not_replay_original_post(self):
         for status in (302, 307):
             calls = []

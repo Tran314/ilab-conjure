@@ -1,5 +1,6 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
+import os
 import select
 import socket
 import ssl
@@ -205,6 +206,15 @@ class AssetURLSecurityTests(unittest.TestCase):
                 return original(host, port, *args, **kwargs)
 
             try:
+                with patch("socket.getaddrinfo", side_effect=resolve), patch.dict(
+                    os.environ, {"NO_PROXY": "*", "SSL_CERT_FILE": str(cert)}, clear=True,
+                ):
+                    transport = HttpxTransport(proxy_map={"https": f"http://127.0.0.1:{proxy.server_port}"})
+                    url = f"https://asset.test:{server.server_port}/image"
+                    response = transport.request(method="GET", url=url, headers={}, body=b"")
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(connect_targets, [f"asset.test:{server.server_port}"])
+                    connect_targets.clear()
                 with patch("socket.getaddrinfo", side_effect=resolve), patch(
                     "codex_image.http.https_ssl_context", return_value=ssl.create_default_context(cafile=str(cert))
                 ), patch(
