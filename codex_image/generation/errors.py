@@ -5,6 +5,8 @@ import re
 from typing import Any
 import unicodedata
 
+from codex_image.http_connection import transport_failure
+
 
 class GenerationOutcomeUnknownError(RuntimeError):
     """Submission may have succeeded; automatic generation replay is unsafe."""
@@ -65,6 +67,12 @@ def sanitize_generation_error_text(
     text = "".join(" " if unicodedata.category(char).startswith("C") else char for char in text)
     text = re.sub(r"\s+", " ", text).strip()
     return text[: max(0, int(limit))]
+
+
+def transport_failure_message(exc: BaseException) -> str | None:
+    """Return the transport's redacted diagnostic when one is available."""
+    failure = transport_failure(exc)
+    return str(failure) if failure is not None else None
 
 
 @dataclass(frozen=True)

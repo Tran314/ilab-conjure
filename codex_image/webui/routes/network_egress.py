@@ -7,7 +7,7 @@ from urllib.parse import urlsplit, urlunsplit
 from fastapi import Body, FastAPI, HTTPException
 
 from codex_image.client_types import DEFAULT_CODEX_IMAGES_BASE_URL
-from codex_image.http_connection import transport_failure
+from codex_image.generation.errors import transport_failure_message
 from codex_image.webui.context import WebUIContext
 
 NETWORK_EGRESS_TEST_TIMEOUT_SECONDS = 10.0
@@ -118,14 +118,14 @@ def register_network_egress_routes(app: FastAPI, ctx: WebUIContext) -> None:
                 body=b"",
             )
         except Exception as exc:
-            failure = transport_failure(exc)
+            detail = transport_failure_message(exc)
             return {
                 "ok": False,
                 "provider_id": provider_id,
                 "target": target,
                 "elapsed_ms": round((time.monotonic() - started_at) * 1_000),
                 "error": type(exc).__name__,
-                **({"detail": str(failure)} if failure is not None else {}),
+                **({"detail": detail} if detail is not None else {}),
                 "resolved": {
                     "mode": snapshot.mode,
                     "route": snapshot.route,
