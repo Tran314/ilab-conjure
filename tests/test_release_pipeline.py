@@ -191,10 +191,10 @@ class ReleasePipelineTests(unittest.TestCase):
             process = MagicMock()
             process.poll.return_value = None
             opener = MagicMock()
-            # Health succeeds, but the served version disagrees with the verified package.
+            # A correct version number cannot hide a bad display label.
             from io import BytesIO
             opener.open.side_effect = [BytesIO(b'{"ok":true}'), BytesIO(b'<html>ok</html>'),
-                                       BytesIO(b'{"current_version":"0.9.8"}')]
+                                       BytesIO(b'{"current_version":"1.0.0","current_version_label":"1.0.0"}')]
             inventory = json.dumps({'python': '3.14.10', 'arch': 'AMD64', 'app': '1.0.0'})
             with patch.object(smoke, 'verify_windows_executable'), \
                     patch.object(smoke.subprocess, 'check_output', return_value=inventory), \

@@ -369,6 +369,14 @@ pub(super) fn version_label_from_raw(value: &str) -> String {
 }
 
 pub(super) fn is_semver_like(value: &str) -> bool {
+    let value = match value.split_once("-beta.") {
+        Some((core, number))
+            if !number.is_empty() && number.bytes().all(|byte| byte.is_ascii_digit()) =>
+        {
+            core
+        }
+        _ => value,
+    };
     let mut parts = value.split('.');
     let Some(major) = parts.next() else {
         return false;

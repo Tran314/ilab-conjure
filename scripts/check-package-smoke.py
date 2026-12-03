@@ -115,14 +115,20 @@ print(json.dumps({'python': platform.python_version(), 'arch': platform.machine(
                 except OSError:
                     pass
                 time.sleep(.2)
-            for route in ('/', '/api/app-version', '/api/generation-catalog', '/static/app.js', '/static/styles.css'):
+            expected_version = inventory['app'] if version.startswith('dev-') else version
+            routes = ('/', '/api/app-version', '/api/generation-catalog', '/static/app.js',
+                      '/static/styles.css', '/static/batch.html', '/static/batch.js')
+            for route in routes:
                 with opener.open(f'http://127.0.0.1:{port}{route}', timeout=10) as response:
                     data = response.read()
                     if not data:
                         raise ValueError(f'Empty packaged response: {route}')
-                    expected_version = inventory['app'] if version.startswith('dev-') else version
-                    if route == '/api/app-version' and json.loads(data)['current_version'] != expected_version:
-                        raise ValueError('Packaged application version mismatch')
+                    if route == '/api/app-version':
+                        payload = json.loads(data)
+                        if (payload.get('current_version'), payload.get('current_version_label')) != (
+                            expected_version, 'v' + expected_version
+                        ):
+                            raise ValueError('Packaged application version mismatch')
                     if route == '/api/generation-catalog' and not json.loads(data).get('models'):
                         raise ValueError('Packaged model catalog is empty')
         finally:

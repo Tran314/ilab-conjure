@@ -15,20 +15,22 @@ POST_UPDATE_ONBOARDING_FILENAME = "post-update-onboarding.json"
 STANDARD_APP_TRANSITION_KIND = "portable_standard_app_transition"
 STANDARD_APP_TRANSITION_VERSION = "0.5.5"
 RELEASES_URL = "https://github.com/Tran314/ilab-conjure/releases"
+_VERSION_PREFIX = re.compile(r"^[vV]?(\d+)\.(\d+)\.(\d+)(-beta\.[0-9]+$)?")
 
 
 def _parse_semver(value: str | None) -> tuple[int, int, int] | None:
-    match = re.match(r"^[vV]?(\d+)\.(\d+)\.(\d+)", str(value or "").strip())
+    match = _VERSION_PREFIX.match(str(value or "").strip())
     if not match:
         return None
-    return tuple(int(part) for part in match.groups())
+    return tuple(int(part) for part in match.groups()[:3])
 
 
 def _normalize_version(value: str | None) -> str:
-    parts = _parse_semver(value)
-    if not parts:
+    match = _VERSION_PREFIX.match(str(value or "").strip())
+    if not match:
         return APP_VERSION
-    return ".".join(str(part) for part in parts)
+    core = ".".join(str(int(part)) for part in match.groups()[:3])
+    return core + (match[4] or "")
 
 
 def _optional_version(value: str | None) -> str | None:
