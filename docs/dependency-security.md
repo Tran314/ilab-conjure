@@ -21,12 +21,15 @@ configuration, not the contents of previously published or installed packages.
 - certifi is a direct application dependency pinned to **2026.10.23**, including
   wheel/editable installations as well as the runtime lock, after the
   [emSign trust-store correction](https://github.com/certifi/python-certifi/security/advisories/GHSA-6q48-6c7w-9gw2).
-  The application uses it for default outbound HTTPS verification. Explicit
-  `SSL_CERT_FILE` / `SSL_CERT_DIR` settings retain their existing behavior;
-  owners of custom CA bundles must maintain those bundles separately.
-  Certificate and hostname verification are not disabled.
+  HTTPX uses it for upstream HTTPS by default. All upstream routes honor
+  `SSL_CERT_FILE` or `SSL_CERT_DIR` for origin verification. A file takes
+  precedence over an OpenSSL-hashed directory. Custom bundles must carry
+  the roots needed by the origin and be maintained separately. Certificate
+  and hostname verification remain required.
   Portable startup scripts only supply a default CA when neither explicit SSL
   setting is present; an explicit Requests CA bundle is also preserved.
+  `REQUESTS_CA_BUNDLE` is a Requests setting. For WebUI upstream requests,
+  the Windows proxy configuration and the TLS trust configuration are independent.
 
 ## Runtime and build baseline
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import ssl
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,6 +12,7 @@ from urllib import request
 
 from codex_image.http import UrllibTransport
 from codex_image.http import HTTPResponse
+from codex_image.http_connection import HTTPTransportFailure
 from codex_image.webui.network_egress import NetworkEgressManager, NetworkEgressSettings
 
 
@@ -1065,6 +1067,35 @@ class NetworkEgressApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["ok"])
         self.assertEqual(response.json()["status_code"], 503)
+
+    def test_network_test_returns_a_redacted_tls_diagnostic(self) -> None:
+        from fastapi.testclient import TestClient
+
+        from codex_image.webui.app import create_app
+
+        cause = ssl.SSLCertVerificationError(ssl.SSL_ERROR_SSL, "private TLS message")
+        cause.reason = "CERTIFICATE_VERIFY_FAILED"
+        cause.verify_code = 20
+        failure = HTTPTransportFailure(phase="upstream_request", hostname="localhost", route="system",
+                                       attempts=1, error=cause)
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            app = create_app(output_root=root, auth_settings_path=root / "auth.json",
+                             api_settings_path=root / "api.json", network_egress_settings_path=root / "network.json",
+                             auth_checker=lambda: True, auto_start_queue=False)
+            app.state.auth_settings.write_source("api")
+            app.state.api_settings.write({"base_url": "https://localhost", "api_key": "synthetic"})
+            with patch("codex_image.httpx_transport.HttpxTransport.request", side_effect=failure):
+                response = TestClient(app).post("/api/network-egress/test", json={"mode": "system"})
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertFalse(payload["ok"])
+        self.assertEqual(payload["error"], "HTTPTransportFailure")
+        self.assertIn("TLS_CERTIFICATE_VERIFY_FAILED", payload["detail"])
+        self.assertIn("verify_code=20", payload["detail"])
+        self.assertNotIn("private TLS message", response.text)
+        self.assertNotIn("synthetic", response.text)
 
 
 if __name__ == "__main__":
