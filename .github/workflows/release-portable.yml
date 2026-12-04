@@ -16,6 +16,11 @@ on:
         description: Optional existing vMAJOR.MINOR.PATCH tag to publish
         required: false
         default: ""
+      package_beta:
+        description: Build the checked-out beta version as Windows artifacts for manual release
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -55,6 +60,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+          PACKAGE_BETA: ${{ inputs.package_beta }}
         run: |
           set -euo pipefail
           git fetch --tags --force
@@ -88,7 +94,18 @@ jobs:
           fi
 
           python scripts/check-release-contracts.py
-          if [[ -n "$tag" ]]; then
+          if [[ "$PACKAGE_BETA" == "true" ]]; then
+            if [[ "$EVENT_NAME" != "workflow_dispatch" || -n "$tag" ]]; then
+              echo "Beta artifact builds require manual dispatch for an untagged commit." >&2
+              exit 1
+            fi
+            version="$(python -I -c 'import runpy; print(runpy.run_path("codex_image/version.py")["APP_VERSION"])')"
+            if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]; then
+              echo "The checked-out application does not declare a beta version." >&2
+              exit 1
+            fi
+            python scripts/check-release-contracts.py --release-tag "v$version"
+          elif [[ -n "$tag" ]]; then
             RELEASE_TAG="$tag"
             python scripts/check-release-contracts.py --release-tag "$RELEASE_TAG"
             version="${tag#v}"

@@ -15,7 +15,6 @@ from urllib.parse import quote, urlsplit
 
 from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
-from fastapi.staticfiles import StaticFiles
 
 from codex_image.client import (
     DEFAULT_IMAGE_MODEL,
@@ -158,6 +157,7 @@ from .routes import register_webui_routes
 from .routes.history_backup import (
     shutdown_history_backup_services,
 )
+from .static_files import WebUIStaticFiles
 from .plan_executor import (
     call_image_client as _call_image_client,
     debug_sse_path as _debug_sse_path,
@@ -185,17 +185,6 @@ ClientFactory = Callable[[], Any]
 AuthChecker = Callable[[], bool]
 DEFAULT_IMAGE_REQUEST_TIMEOUT_SECONDS = 600.0
 EVENT_STREAM_CHECK_INTERVAL_SECONDS = 1.0
-
-
-class NoCacheStaticFiles(StaticFiles):
-    async def get_response(self, path: str, scope: dict[str, Any]) -> Response:
-        response = await super().get_response(path, scope)
-        if isinstance(response, FileResponse) and Path(response.path).suffix.lower() == ".svg":
-            # Windows MIME registrations can map SVG files to a non-image type.
-            response.media_type = "image/svg+xml"
-            response.headers["Content-Type"] = response.media_type
-        response.headers["Cache-Control"] = "no-store"
-        return response
 
 
 def _single_instance_guard(builder: Callable[..., FastAPI]) -> Callable[..., FastAPI]:
@@ -435,33 +424,34 @@ def create_app(
         auto_retry=auto_retry,
         client_factory_overridden=client_factory is not None,
     )
-    app.mount("/static", NoCacheStaticFiles(directory=static_path, check_dir=False), name="static")
+    static_files = WebUIStaticFiles(directory=static_path, check_dir=False)
+    app.mount("/static", static_files, name="static")
 
     @app.get("/", response_model=None)
-    def index() -> Response:
+    async def index(request: Request) -> Response:
         index_path = static_path / "index.html"
         if index_path.exists():
-            return FileResponse(index_path, headers={"Cache-Control": "no-store"})
+            return await static_files.get_response("index.html", request.scope)
         return HTMLResponse(
             "<!doctype html><title>iLab CONJURE</title><h1>iLab CONJURE</h1>",
             headers={"Cache-Control": "no-store"},
         )
 
     @app.get("/history", response_model=None)
-    def history() -> Response:
+    async def history(request: Request) -> Response:
         history_path = static_path / "history.html"
         if history_path.exists():
-            return FileResponse(history_path, headers={"Cache-Control": "no-store"})
+            return await static_files.get_response("history.html", request.scope)
         return HTMLResponse(
             "<!doctype html><title>History - iLab CONJURE</title><h1>History</h1>",
             headers={"Cache-Control": "no-store"},
         )
 
     @app.get("/batch", response_model=None)
-    def batch() -> Response:
+    async def batch(request: Request) -> Response:
         batch_path = static_path / "batch.html"
         if batch_path.exists():
-            return FileResponse(batch_path, headers={"Cache-Control": "no-store"})
+            return await static_files.get_response("batch.html", request.scope)
         return HTMLResponse(
             "<!doctype html><title>Batch - iLab CONJURE</title><h1>Batch</h1>",
             headers={"Cache-Control": "no-store"},

@@ -690,14 +690,14 @@ class WebUIGenerationTests(unittest.TestCase):
                 files={"reference_images": ("input.png", self._png_bytes(), "image/png")},
             )
             task = response.json()["task"]
-            list_response = client.get("/api/tasks")
+            detail = client.get(f"/api/tasks/{task['task_id']}").json()["task"]
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(task["input_files"], [])
         self.assertEqual(task["input_urls"], [])
         self.assertEqual(task["input_sources"][0]["kind"], "asset")
         self.assertEqual(task["reference_assets"][0]["filename"], "input.png")
-        self.assertEqual(list_response.json()["tasks"][0]["reference_assets"], task["reference_assets"])
+        self.assertEqual(detail["reference_assets"], task["reference_assets"])
     def test_generate_route_dedupes_duplicate_reference_uploads_into_one_asset(self) -> None:
         from codex_image.webui.app import create_app
 

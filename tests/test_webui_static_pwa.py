@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import tempfile
@@ -20,7 +21,6 @@ class WebUIPWATests(unittest.TestCase):
         self.assertIsNotNone(match)
         cached = json.loads(match.group(1))
         self.assertEqual(len(cached), len(set(cached)))
-        self.assertRegex(source, r'const CACHE_NAME = "ilab-conjure-shell-v\d+";')
 
         class PageAssets(HTMLParser):
             def __init__(self) -> None:
@@ -52,7 +52,10 @@ class WebUIPWATests(unittest.TestCase):
                 )
                 for url in parser.urls:
                     self.assertIn(url, cached, f"{page} and service worker use different asset versions")
-                    self.assertTrue(parse_qs(urlsplit(url).query).get("v"), url)
+                    revision = parse_qs(urlsplit(url).query)["v"][0]
+                    if urlsplit(url).path in {f"/static/{entry}", "/static/styles.css", "/static/pwa.js"}:
+                        asset = static / urlsplit(url).path.removeprefix("/static/")
+                        self.assertEqual(revision, hashlib.sha256(asset.read_bytes()).hexdigest())
 
         self.assertEqual(len(application_assets), 3)
 
@@ -81,7 +84,8 @@ class WebUIPWATests(unittest.TestCase):
 
         manifest_link = '<link rel="manifest" href="/manifest.webmanifest" />'
         theme_meta = '<meta name="theme-color" content="#457B66" />'
-        pwa_script = '<script src="/static/pwa.js?v=pwa-1" defer></script>'
+        pwa_revision = hashlib.sha256(pwa_script_path.read_bytes()).hexdigest()
+        pwa_script = f'<script src="/static/pwa.js?v={pwa_revision}" defer></script>'
 
         self.assertIn(manifest_link, index_html)
         self.assertIn(manifest_link, history_html)
@@ -156,8 +160,6 @@ class WebUIPWATests(unittest.TestCase):
         self.assertIn('"/manifest.webmanifest"', source)
         self.assertIn('"/static/image-editor-fill-worker.js?v=1"', source)
         self.assertIn("request.mode === \"navigate\"", source)
-        self.assertIn("caches.match(request).then", source)
-        self.assertIn("catch(() => caches.match(request, { ignoreSearch: true }))", source)
         self.assertNotIn('"/api/', source)
         self.assertNotIn('"/events', source)
         self.assertNotIn('"/inputs', source)

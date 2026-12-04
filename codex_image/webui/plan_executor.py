@@ -15,6 +15,7 @@ import errno
 import hashlib
 import http.client
 import json
+import logging
 import mimetypes
 import os
 import re
@@ -82,6 +83,7 @@ from .task_metadata_schema import TaskMetadata
 from codex_image.webui.task_outputs import append_output_record_state as _append_output_record_state, finalize_generated_task as _finalize_generated_task, is_non_retryable_error as _is_non_retryable_error, output_file_from_url as _output_file_from_url, output_thumbnail_fields as _output_thumbnail_fields, output_url as _output_url, positive_int as _positive_int, write_progress_metadata as _write_progress_metadata
 from codex_image.webui.task_enrichment import dedupe_preserve_order as _dedupe_preserve_order, gallery_ref_response as _gallery_ref_response, reference_asset_response as _reference_asset_response
 from .task_outputs import save_generated_output as _save_generated_output
+from .thumbnails import inspect_image_transparency
 
 MAX_TRANSIENT_IMAGE_REQUEST_ATTEMPTS = DEFAULT_IMAGE_REQUEST_RETRY_COUNT + 1
 TRANSIENT_IMAGE_RETRY_BASE_DELAY_SECONDS = 0.5
@@ -366,13 +368,37 @@ _PIL_FORMAT_MIME_TYPES = {
 }
 
 
+_data_url_cache: dict[str, tuple[int, int, str]] = {}
+_DATA_URL_CACHE_LIMIT = 64
+
+
 def file_to_data_url(path: Path, *, mime_type: str | None = None) -> str:
+    """Encode a local image as a data URL, memoized by (path, size, mtime).
+
+    Reference assets and gallery images are content-addressed or immutable
+    while referenced, so repeat encodes of the same bytes across batch tasks
+    are pure waste: each base64 pass costs megabytes of copy per output slot.
+    """
+    try:
+        stat = path.stat()
+    except OSError:
+        stat = None
+    cache_key = str(path)
+    if stat is not None:
+        cached = _data_url_cache.get(cache_key)
+        if cached is not None and cached[0] == stat.st_size and cached[1] == stat.st_mtime_ns:
+            return cached[2]
     data = path.read_bytes()
-    return bytes_to_data_url(
+    encoded = bytes_to_data_url(
         data,
         filename=path.name,
         mime_type=mime_type,
     )
+    if stat is not None:
+        if len(_data_url_cache) >= _DATA_URL_CACHE_LIMIT:
+            _data_url_cache.clear()
+        _data_url_cache[cache_key] = (stat.st_size, stat.st_mtime_ns, encoded)
+    return encoded
 
 
 def bytes_to_data_url(
@@ -589,6 +615,55 @@ def task_cancel_requested(storage: TaskStorage, task_id: str) -> bool:
 def raise_if_task_cancelled(storage: TaskStorage, task_id: str) -> None:
     if task_cancel_requested(storage, task_id):
         raise asyncio.CancelledError()
+
+
+def _deferred_thumbnail_fields(
+    storage: TaskStorage, task_id: str, output_index: int, output_path: Path
+) -> dict[str, Any]:
+    """Thumbnail fields without generating pixels on the caller's critical path.
+
+    Fast paths only: the transparency probe and any already-cached derivative
+    files are cheap; the resize/encode work stays with the background flush in
+    flush_deferred_thumbnails() or, worst case, the lazy serving routes.
+    """
+    if output_path.suffix.lower() in {".svg", ".gif"}:
+        return {
+            "thumbnail_file": storage.output_file(output_path),
+            "thumbnail_url": _output_url(storage, output_path),
+            "sidebar_thumbnail_file": storage.output_file(output_path),
+            "sidebar_thumbnail_url": _output_url(storage, output_path),
+        }
+    fields: dict[str, Any] = {}
+    has_transparency = inspect_image_transparency(output_path)
+    if has_transparency is not None:
+        fields["has_transparency"] = has_transparency
+    thumbnail_path = storage.output_thumbnail_path(task_id, output_index)
+    if has_transparency:
+        thumbnail_path = thumbnail_path.with_suffix(".webp")
+    if thumbnail_path.exists():
+        fields["thumbnail_file"] = storage.output_file(thumbnail_path)
+        fields["thumbnail_url"] = _output_url(storage, thumbnail_path)
+    sidebar_thumbnail_path = storage.output_sidebar_thumbnail_path(task_id, output_index)
+    if sidebar_thumbnail_path.exists():
+        fields["sidebar_thumbnail_file"] = storage.output_file(sidebar_thumbnail_path)
+        fields["sidebar_thumbnail_url"] = _output_url(storage, sidebar_thumbnail_path)
+    return fields
+
+
+async def _generate_output_thumbnails(
+    storage: TaskStorage,
+    task_id: str,
+    output_index: int,
+    output_path: Path,
+    output_record: dict[str, Any],
+) -> None:
+    """Fill the deferred thumbnail fields of one record off the critical path.
+
+    The serving routes can produce the same derivatives lazily, so a failure
+    here degrades to on-demand generation rather than missing thumbnails.
+    """
+    fields = await asyncio.to_thread(_output_thumbnail_fields, storage, task_id, output_index, output_path)
+    output_record.update(fields)
 
 
 def restore_completed_output_progress(
@@ -857,6 +932,12 @@ async def execute_stored_task(
             return await client.call_output(lambda: call_image_client(*args, **kwargs))
         return await call_image_client(*args, **kwargs)
 
+    # Thumbnails generate in per-output background tasks started at slot
+    # completion, so their decode/encode overlaps the remaining upstream
+    # responses instead of the slot critical path. The terminal write must
+    # carry their fields: consumers read completed records directly.
+    thumbnail_flush_tasks: list[asyncio.Task[None]] = []
+
     if direct_images_concurrent_enabled(client, assigned_auth_source, effective_api_mode) and remaining_output_numbers:
         concurrency_limit = _normalize_api_images_concurrency(params.get("api_images_concurrency"))
         semaphore = asyncio.Semaphore(concurrency_limit)
@@ -880,6 +961,24 @@ async def execute_stored_task(
                 params=params,
                 output_records=output_records,
             )
+        slot_slots_pending = len(remaining_output_numbers)
+
+        def slot_finished() -> bool:
+            """Count down live slot coroutines; True only for the last one."""
+            nonlocal slot_slots_pending
+            slot_slots_pending -= 1
+            return slot_slots_pending <= 0
+
+        def coalesced_completion_write() -> None:
+            """Simultaneous completions share one write; staggered ones do not.
+
+            Slots that finish while others are still running must publish
+            their completion promptly (progressive visibility); slots that
+            finish together with the last one are persisted by the terminal
+            write moments later, making a duplicate progress write pure cost.
+            """
+            if not slot_finished():
+                write_progress_metadata()
 
         async def run_single_output(output_number: int) -> dict[str, Any]:
             slot_started_at = utc_now()
@@ -906,7 +1005,11 @@ async def execute_stored_task(
                     "elapsed_seconds": elapsed_seconds,
                 }
                 _append_output_record_state(output_records, failed_record)
+                # Failures publish unconditionally: when every output fails the
+                # task raises instead of finalizing, so there is no terminal
+                # write to carry the record.
                 write_progress_metadata()
+                slot_finished()
                 if _is_non_retryable_error(exc) or is_usage_limit_error(exc):
                     return {"index": output_number, "fatal_error": exc, "failed_record": failed_record}
                 return {"index": output_number, "failed_record": failed_record}
@@ -983,7 +1086,10 @@ async def execute_stored_task(
                             raise_if_task_cancelled(storage, task_id)
                             if not isinstance(result, ImageResult):
                                 return {"index": output_number}
-                            output_path = _save_generated_output(
+                            # Image bytes hit disk off the event loop so other
+                            # slots and queue workers keep their provider slots busy.
+                            output_path = await asyncio.to_thread(
+                                _save_generated_output,
                                 storage,
                                 task_id,
                                 result,
@@ -1018,10 +1124,22 @@ async def execute_stored_task(
                                     "elapsed_seconds": _elapsed_seconds(slot_started_monotonic),
                                 }
                             )
-                            output_record.update(_output_thumbnail_fields(storage, task_id, output_number, output_path))
+                            # Thumbnails are deterministic derivatives of the
+                            # output bytes; their decode/encode runs in a
+                            # background task instead of this slot's critical
+                            # path. The terminal write still carries the fields
+                            # because the flush is awaited before finalizing.
+                            output_record.update(
+                                _deferred_thumbnail_fields(storage, task_id, output_number, output_path)
+                            )
+                            thumbnail_flush_tasks.append(
+                                asyncio.create_task(
+                                    _generate_output_thumbnails(storage, task_id, output_number, output_path, output_record)
+                                )
+                            )
                             _append_output_record_state(output_records, output_record)
                             completed_output_numbers.add(output_number)
-                            write_progress_metadata()
+                            coalesced_completion_write()
                             return {"index": output_number}
                         except Exception as exc:
                             if is_explicit_file_input_rejection(exc) or is_reference_file_missing_error(exc):
@@ -1219,9 +1337,19 @@ async def execute_stored_task(
                     "elapsed_seconds": _elapsed_seconds(slot_started_monotonic),
                 }
             )
-            output_record.update(_output_thumbnail_fields(storage, task_id, output_number, output_path))
+            output_record.update(
+                _deferred_thumbnail_fields(storage, task_id, output_number, output_path)
+            )
+            thumbnail_flush_tasks.append(
+                asyncio.create_task(
+                    _generate_output_thumbnails(storage, task_id, output_number, output_path, output_record)
+                )
+            )
             output_records.append(output_record)
             completed_output_numbers.add(output_number)
+            # Progressive visibility is contractual for sequential slots: each
+            # output must publish the moment its own upstream response lands.
+            # Only the thumbnail pixels are deferred; the record is complete.
             _write_progress_metadata(
                 storage,
                 task_id,
@@ -1241,6 +1369,7 @@ async def execute_stored_task(
                 output_records=output_records,
             )
 
+
     if not results and any(record.get("status") == "failed" for record in output_records):
         failure_messages = [str(record.get("error") or "") for record in output_records if record.get("status") == "failed"]
         error = RuntimeError("; ".join(message for message in failure_messages if message) or "All outputs failed")
@@ -1251,6 +1380,12 @@ async def execute_stored_task(
                             output_failures[0])
             raise error from terminal
         raise error
+
+    for flush_task in thumbnail_flush_tasks:
+        try:
+            await flush_task
+        except Exception:
+            logging.getLogger(__name__).debug("deferred thumbnail generation failed for task %s", task_id, exc_info=True)
 
     return _finalize_generated_task(
         storage,
