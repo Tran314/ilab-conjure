@@ -65,7 +65,7 @@ from .reference_files import (
 from .history_organizer import HistoryOrganization, HistoryOrganizer
 from .history_query import HistoryQueryService
 from .history_types import TERMINAL_TASK_STATUSES
-from .task_index import SQLiteTaskIndex, project_task_generation_snapshot
+from .task_index import SQLiteTaskIndex
 from .storage_utils import (
     guess_mime_type as _guess_mime_type,
     safe_extension as _safe_extension,
@@ -807,16 +807,7 @@ class TaskStorage:
         limit_per_group: int = 50,
         now: datetime | None = None,
     ) -> dict[str, Any]:
-        indexed = self.task_index.generation_sidebar_groups(limit_per_group=limit_per_group, now=now)
-        return {
-            "groups": [
-                {
-                    **group,
-                    "tasks": [_sidebar_task_card(task) for task in group.get("tasks", [])],
-                }
-                for group in indexed.get("groups", [])
-            ]
-        }
+        return self.task_index.generation_sidebar_groups(limit_per_group=limit_per_group, now=now)
 
     def generation_sidebar_group(
         self,
@@ -831,7 +822,7 @@ class TaskStorage:
         resolution: str = "",
         now: datetime | None = None,
     ) -> dict[str, Any]:
-        group = self.task_index.generation_sidebar_group(
+        return self.task_index.generation_sidebar_group(
             key,
             offset=offset,
             limit=limit,
@@ -842,10 +833,6 @@ class TaskStorage:
             resolution=resolution,
             now=now,
         )
-        return {
-            **group,
-            "tasks": [_sidebar_task_card(task) for task in group.get("tasks", [])],
-        }
 
     def generation_sidebar_group_task_position(
         self,

@@ -111,23 +111,6 @@ def _write_task_output_archive(
 def register_task_routes(app: FastAPI, ctx: WebUIContext) -> None:
     h = ctx.route_helpers
 
-    @app.get("/api/tasks")
-    def list_tasks() -> dict[str, Any]:
-        active_ids = h["visible_running_task_ids"]()
-        return {
-            "tasks": [
-                _with_file_urls(
-                    task,
-                    active_ids,
-                    ctx.gallery_storage,
-                    ctx.reference_asset_storage,
-                    ctx.reference_file_storage,
-                    include_request=False,
-                )
-                for task in ctx.storage.list_tasks()
-            ]
-        }
-
     @app.get("/api/tasks/recent")
     def list_recent_tasks(limit: int = Query(200, ge=1, le=500)) -> dict[str, Any]:
         tasks = ctx.storage.list_recent_task_cards(limit=limit)

@@ -1,0 +1,3 @@
+codex_image/webui/static/*.html text eol=lf
+codex_image/webui/static/*.js text eol=lf
+codex_image/webui/static/styles.css text eol=lf

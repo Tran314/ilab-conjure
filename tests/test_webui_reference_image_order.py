@@ -310,10 +310,10 @@ class ReferenceImageOrderTests(unittest.TestCase):
                     self.assertIn("Image 4: E", call["prompt"])
                     self.assertEqual(call["prompt"].count("Reference instructions:"), 1)
 
-    def test_task_list_preserves_order_through_index_projection(self):
+    def test_task_detail_preserves_reference_order(self):
         task = self.submit("generate", "DACBE").json()["task"]
-        listed = next(item for item in self.client.get("/api/tasks").json()["tasks"] if item["task_id"] == task["task_id"])
-        self.assertEqual(self.source_names(listed["input_sources"]), list("DACBE"))
+        detail = self.client.get(f"/api/tasks/{task['task_id']}").json()["task"]
+        self.assertEqual(self.source_names(detail["input_sources"]), list("DACBE"))
 
     def test_execution_without_snapshot_preserves_order(self):
         for mode in ("generate", "edit"):

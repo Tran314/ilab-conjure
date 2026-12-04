@@ -4,11 +4,8 @@ import json
 import sqlite3
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
-from math import gcd
 from pathlib import Path
 from typing import Any, Iterator
-
-from codex_image.generation.catalog import GPT_IMAGE_MODEL_IDS
 
 from .history_organizer import HistoryOrganizer
 from .history_types import TERMINAL_TASK_STATUSES
@@ -18,7 +15,14 @@ from .history_query import (
     RATIO_OTHER_VALUE,
     encode_history_cursor as _encode_cursor,
 )
-
+from .task_card_projection import (
+    KNOWN_RATIO_ORIENTATIONS,
+    known_ratio_from_size,
+    normalize_canvas_size,
+    project_task_generation_snapshot,
+    sidebar_task_card,
+    size_dimensions,
+)
 
 SUMMARY_KEYS = {
     "task_id",
@@ -98,68 +102,7 @@ SUMMARY_KEYS = {
     "assigned_auth_source",
 }
 
-TASK_INDEX_SCHEMA_VERSION = 10
-TASK_CARD_PARAMETER_KEYS = ("canvas.aspect_ratio", "canvas.resolution")
-KNOWN_RATIO_ORIENTATIONS = {
-    "1:1": "square",
-    "4:5": "portrait",
-    "5:4": "landscape",
-    "3:4": "portrait",
-    "4:3": "landscape",
-    "2:3": "portrait",
-    "3:2": "landscape",
-    "9:16": "portrait",
-    "16:9": "landscape",
-    "9:21": "portrait",
-    "21:9": "landscape",
-}
-GPT_IMAGE_2_PRESET_SIZES_BY_RESOLUTION = {
-    "1K": frozenset(
-        {
-            "1024x1024",
-            "1024x1280",
-            "1280x1024",
-            "1152x1536",
-            "1536x1152",
-            "1024x1536",
-            "1536x1024",
-            "864x1536",
-            "1536x864",
-            "672x1568",
-            "1568x672",
-        }
-    ),
-    "2K": frozenset(
-        {
-            "2048x2048",
-            "1600x2000",
-            "2000x1600",
-            "1536x2048",
-            "2048x1536",
-            "1344x2016",
-            "2016x1344",
-            "1152x2048",
-            "2048x1152",
-            "1152x2688",
-            "2688x1152",
-        }
-    ),
-    "4K": frozenset(
-        {
-            "2880x2880",
-            "2560x3200",
-            "3200x2560",
-            "2448x3264",
-            "3264x2448",
-            "2336x3504",
-            "3504x2336",
-            "2160x3840",
-            "3840x2160",
-            "1632x3808",
-            "3808x1632",
-        }
-    ),
-}
+TASK_INDEX_SCHEMA_VERSION = 11
 
 
 class SQLiteTaskIndex:
@@ -200,6 +143,9 @@ class SQLiteTaskIndex:
         columns = {
             "completed_at": "text not null default ''",
             "terminal_at": "text not null default ''",
+            "started_at": "text not null default ''",
+            "attempt_started_at": "text not null default ''",
+            "cancelled_at": "text not null default ''",
             "activity_at": "text not null default ''",
             "month_key": "text not null default ''",
             "mode": "text not null default ''",
@@ -222,6 +168,7 @@ class SQLiteTaskIndex:
             "batch_index": "integer not null default 0",
             "batch_size": "integer not null default 0",
             "schema_version": "integer not null default 0",
+            "sidebar_json": "text not null default ''",
             "repair_version": "integer not null default 0",
         }
         for name, definition in columns.items():
@@ -306,7 +253,8 @@ class SQLiteTaskIndex:
                 update task_index
                 set completed_at = ?, terminal_at = ?, activity_at = ?, month_key = ?, mode = ?, size = ?, quality = ?, prompt_mode = ?, ratio = ?, orientation = ?, resolution = ?,
                     backend = ?, provider = ?, archived_at = ?, generated_count = ?, failed_count = ?,
-                    total_count = ?, thumbnail_url = ?, prompt_preview = ?, batch_id = ?, batch_index = ?, batch_size = ?, search_text = ?, schema_version = ?
+                    total_count = ?, thumbnail_url = ?, prompt_preview = ?, batch_id = ?, batch_index = ?, batch_size = ?,
+                    search_text = ?, schema_version = ?, sidebar_json = ?, started_at = ?, attempt_started_at = ?, cancelled_at = ?
                 where task_id = ?
                 """,
                 (
@@ -334,6 +282,10 @@ class SQLiteTaskIndex:
                     fields["batch_size"],
                     fields["search_text"],
                     TASK_INDEX_SCHEMA_VERSION,
+                    json.dumps(sidebar_task_card(summary, terminal_at=fields["terminal_at"]), ensure_ascii=False),
+                    fields["started_at"],
+                    fields["attempt_started_at"],
+                    fields["cancelled_at"],
                     str(row["task_id"]),
                 ),
             )
@@ -344,6 +296,7 @@ class SQLiteTaskIndex:
         if not task_id:
             return
         summary = _summary_for_metadata(metadata)
+        # Project from the indexed summary, as sidebar reads did before schema 11.
         fields = _history_fields_for_metadata(metadata)
         created_at = str(metadata.get("created_at") or "")
         updated_at = str(metadata.get("updated_at") or "")
@@ -357,9 +310,10 @@ class SQLiteTaskIndex:
                         task_id, created_at, updated_at, status, prompt, summary_json,
                         completed_at, terminal_at, activity_at, month_key, mode, size, quality, prompt_mode, ratio, orientation, resolution, backend, provider,
                         archived_at, generated_count, failed_count, total_count, thumbnail_url,
-                        prompt_preview, batch_id, batch_index, batch_size, search_text, schema_version, repair_version
+                        prompt_preview, batch_id, batch_index, batch_size, search_text, schema_version, repair_version,
+                        sidebar_json, started_at, attempt_started_at, cancelled_at
                     )
-                    values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     on conflict(task_id) do update set
                         created_at = excluded.created_at,
                         updated_at = excluded.updated_at,
@@ -390,7 +344,11 @@ class SQLiteTaskIndex:
                         batch_size = excluded.batch_size,
                         search_text = excluded.search_text,
                         schema_version = excluded.schema_version,
-                        repair_version = excluded.repair_version
+                        repair_version = excluded.repair_version,
+                        sidebar_json = excluded.sidebar_json,
+                        started_at = excluded.started_at,
+                        attempt_started_at = excluded.attempt_started_at,
+                        cancelled_at = excluded.cancelled_at
                     """,
                     (
                         task_id,
@@ -424,6 +382,10 @@ class SQLiteTaskIndex:
                         fields["search_text"],
                         TASK_INDEX_SCHEMA_VERSION,
                         int(repair_attempted),
+                        json.dumps(sidebar_task_card(summary, terminal_at=fields["terminal_at"]), ensure_ascii=False),
+                        fields["started_at"],
+                        fields["attempt_started_at"],
+                        fields["cancelled_at"],
                     ),
                 )
                 self._upsert_fts_row(connection, task_id, fields["search_text"])
@@ -546,7 +508,7 @@ class SQLiteTaskIndex:
             )
             rows = connection.execute(
                 f"""
-                select summary_json, completed_at, terminal_at from task_index
+                select sidebar_json from task_index
                 where {' and '.join(where)}
                 order by activity_at desc, created_at desc, task_id desc
                 limit ? offset ?
@@ -555,18 +517,14 @@ class SQLiteTaskIndex:
             ).fetchall()
         tasks = []
         for row in rows:
+            if not row["sidebar_json"]:
+                continue
             try:
-                summary = json.loads(str(row["summary_json"]))
+                card = json.loads(row["sidebar_json"])
             except json.JSONDecodeError:
                 continue
-            if not isinstance(summary, dict):
-                continue
-            if not summary.get("completed_at") and row["completed_at"]:
-                summary["completed_at"] = str(row["completed_at"])
-            if not summary.get("terminal_at") and row["terminal_at"]:
-                summary["terminal_at"] = str(row["terminal_at"])
-            summary["reference_file_count"] = _nonnegative_int(summary.get("reference_file_count"))
-            tasks.append(summary)
+            if isinstance(card, dict):
+                tasks.append(card)
         return {
             "key": key,
             "count": count,
@@ -823,50 +781,6 @@ class SQLiteTaskIndex:
             self.fts_enabled = False
 
 
-def safe_task_canvas_parameters(generation_snapshot: object) -> dict[str, str]:
-    if not isinstance(generation_snapshot, dict):
-        return {}
-    requested_parameters = generation_snapshot.get("requested_parameters")
-    if not isinstance(requested_parameters, dict):
-        return {}
-    safe: dict[str, str] = {}
-    for key in TASK_CARD_PARAMETER_KEYS:
-        value = requested_parameters.get(key)
-        if isinstance(value, str) and value.strip():
-            safe[key] = value.strip()
-    if str(generation_snapshot.get("canonical_model_id") or "").strip() in GPT_IMAGE_MODEL_IDS:
-        for key, value in _gpt_image_2_card_canvas_parameters(requested_parameters).items():
-            safe.setdefault(key, value)
-    return safe
-
-
-def _gpt_image_2_card_canvas_parameters(requested_parameters: dict[str, Any]) -> dict[str, str]:
-    size = _normalize_dimension_size(requested_parameters.get("canvas.size"))
-    if not size:
-        return {}
-    parameters: dict[str, str] = {}
-    ratio = _known_ratio_from_size(size)
-    if ratio:
-        parameters["canvas.aspect_ratio"] = ratio
-    for resolution, preset_sizes in GPT_IMAGE_2_PRESET_SIZES_BY_RESOLUTION.items():
-        if size in preset_sizes:
-            parameters["canvas.resolution"] = resolution
-            break
-    return parameters
-
-
-def project_task_generation_snapshot(generation_snapshot: object) -> dict[str, Any]:
-    if not isinstance(generation_snapshot, dict):
-        return {}
-    projected: dict[str, Any] = {}
-    canonical_model_id = str(generation_snapshot.get("canonical_model_id") or "").strip()
-    if canonical_model_id:
-        projected["canonical_model_id"] = canonical_model_id
-    requested_parameters = safe_task_canvas_parameters(generation_snapshot)
-    if requested_parameters:
-        projected["requested_parameters"] = requested_parameters
-    return projected
-
 
 def _summary_for_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
     summary = {key: metadata[key] for key in SUMMARY_KEYS if key in metadata}
@@ -904,6 +818,9 @@ def _history_fields_for_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
     return {
         "completed_at": str(metadata.get("completed_at") or ""),
         "terminal_at": terminal_at,
+        "started_at": _history_timing_value(metadata.get("started_at")),
+        "attempt_started_at": _history_timing_value(metadata.get("attempt_started_at")),
+        "cancelled_at": _history_timing_value(metadata.get("cancelled_at")),
         "activity_at": _normalized_utc_timestamp(
             terminal_at or metadata.get("updated_at") or metadata.get("created_at")
         ),
@@ -932,6 +849,16 @@ def _history_fields_for_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
             if value
         ),
     }
+
+
+def _history_timing_value(value: Any) -> str:
+    # Older summaries could contain non-string JSON values. Keep the history
+    # response equivalent to SQLite json_extract followed by string conversion.
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    if value is True:
+        return "1"
+    return str(value or "")
 
 
 def _terminal_timestamp_for_metadata(metadata: dict[str, Any]) -> str:
@@ -984,7 +911,7 @@ def _normalized_utc_timestamp(value: object) -> str:
 
 
 def _history_ratio(params: dict[str, Any], size: str) -> str:
-    known = _known_ratio_from_size(size)
+    known = known_ratio_from_size(size)
     if known:
         return known
     explicit = str(params.get("ratio") or "").strip()
@@ -1012,33 +939,16 @@ def _history_display_size(metadata: dict[str, Any], params: dict[str, Any]) -> s
         _first_output_value(metadata, "size"),
         params.get("size"),
     ):
-        size = _normalize_dimension_size(value)
+        size = normalize_canvas_size(value)
         if size:
             return size
     requested_size = str(params.get("size") or "")
     return requested_size if requested_size and not requested_size.isdigit() else ""
 
 
-def _normalize_dimension_size(value: Any) -> str:
-    text = str(value or "").strip().lower()
-    dimensions = _size_dimensions(text)
-    if dimensions is None:
-        return ""
-    return f"{dimensions[0]}x{dimensions[1]}"
-
-
-def _known_ratio_from_size(size: str) -> str:
-    dimensions = _size_dimensions(size)
-    if dimensions is None:
-        return ""
-    width, height = dimensions
-    divisor = gcd(width, height)
-    ratio = f"{width // divisor}:{height // divisor}"
-    return ratio if ratio in KNOWN_RATIO_ORIENTATIONS else ""
-
 
 def _orientation_from_size(size: str) -> str:
-    dimensions = _size_dimensions(size)
+    dimensions = size_dimensions(size)
     if dimensions is None:
         return ""
     width, height = dimensions
@@ -1047,18 +957,6 @@ def _orientation_from_size(size: str) -> str:
     return "landscape" if width > height else "portrait"
 
 
-def _size_dimensions(size: str) -> tuple[int, int] | None:
-    if "x" not in size:
-        return None
-    raw_width, raw_height = size.lower().split("x", 1)
-    try:
-        width = int(raw_width)
-        height = int(raw_height)
-    except ValueError:
-        return None
-    if width <= 0 or height <= 0:
-        return None
-    return width, height
 
 
 def _completed_output_count(metadata: dict[str, Any]) -> int:
