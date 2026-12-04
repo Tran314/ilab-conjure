@@ -45,7 +45,7 @@ uv venv .venv --python 3.12 && uv pip install -q -r requirements-webui.txt pytes
 
 | 上游延迟(每张) | 基线 ae064d87(中位) | 本分支(中位) | 比值 | 绝对收益 |
 |---|---|---|---|---|
-| 0.1s(本地耗时主导,剖析用) | 7.52s(40 上游调用) | 4.36s(40 上游调用) | **1.72x** | −3.16s |
+| 0.1s(本地耗时主导,剖析用) | 7.52s(40 上游调用) | 4.54s(40 上游调用) | **1.66x** | −2.98s |
 | 1.5s(现实中端延迟) | 25.49s | 25.52s | 1.00x | ±0(噪声内) |
 
 ## 为什么到不了 100x:硬上限推导
@@ -73,7 +73,8 @@ uv venv .venv --python 3.12 && uv pip install -q -r requirements-webui.txt pytes
 
 - **wire batching(n>1 单请求)**:2.3x @ 0.1s latency,但破坏失败隔离与渐进可见性契约,回退。
 - **通道流水线(channel pipelining)**:上游完成后提前释放队列通道,重叠下波上游与上波落盘。实测墙钟反而变差(3.3s→3.8s):GIL 下总 CPU 是固定预算,重叠只是重排争用。回退。
-- **写消除的极限**:元数据写已降到每任务 ~6-8 次;剩余每次 ~5ms 为 fsync+JSON+SQLite 索引,进一步合并需要跨任务批量落盘,与崩溃一致性粒度冲突,不值。
+- **写消除的极限**:元数据写已降到最低可行;失败记录必须即时落盘(全失败时任务直接 raise,无终态写可携带),running 可见性与渐进可见性同为契约(test_api_images_queue_worker_publishes_active_running_slots)。剩余每次 ~5ms 为 fsync+JSON+SQLite 索引,进一步合并需要跨任务批量落盘,与崩溃一致性粒度冲突,不值。
+- **门闸收窄(失败)**:曾把 provider gate 从整个槽位收窄到上游请求本身,让共享批结果的等待不占并发额度。实测超额占用并发(test_api_responses_provider_concurrency_fills_remaining_slots_from_larger_next_task):等待中的跟随槽位提前释放额度会让其他任务的上游请求超发。并发计数语义是每槽位而非每请求,已回退。
 
 ## 剩余本地耗时的构成(0.1s latency 剖析)
 
@@ -93,4 +94,4 @@ uv venv .venv --python 3.12 && uv pip install -q -r requirements-webui.txt pytes
 
 ## 结论
 
-指标定义下的上限是 ~1.1-1.9x(取决于上游延迟),实测交付 **1.72x @ 0.1s latency**;现实延迟(1.5s/张)下上游占 97%+,本地优化不可见。百倍目标在该指标定义下不可达,差距的构成已如上量化。若上游供应商支持单请求多图且延迟不随张数线性增长,或支持 partial_images 流式逐图交付,wired batching 可重新启用并保留全部契约——这是唯一通往数量级收益的路径,且属于供应商能力而非本地优化。
+指标定义下的上限是 ~1.1-1.9x(取决于上游延迟),实测交付 **1.66x @ 0.1s latency**;现实延迟(1.5s/张)下上游占 97%+,本地优化不可见。百倍目标在该指标定义下不可达,差距的构成已如上量化。若上游供应商支持单请求多图且延迟不随张数线性增长,或支持 partial_images 流式逐图交付,wired batching 可重新启用并保留全部契约——这是唯一通往数量级收益的路径,且属于供应商能力而非本地优化。

@@ -962,15 +962,6 @@ async def execute_stored_task(
                 output_records=output_records,
             )
         slot_slots_pending = len(remaining_output_numbers)
-        slot_slots_armed = 0
-
-        def slot_armed() -> bool:
-            # Count up armed slots; True only once every slot is running.
-            # Batched slots arm together: only the final arm pays the running
-            # metadata write, recording every slot in one pass instead of n.
-            nonlocal slot_slots_armed
-            slot_slots_armed += 1
-            return slot_slots_armed >= len(remaining_output_numbers)
 
         def slot_finished() -> bool:
             """Count down live slot coroutines; True only for the last one."""
@@ -1014,7 +1005,11 @@ async def execute_stored_task(
                     "elapsed_seconds": elapsed_seconds,
                 }
                 _append_output_record_state(output_records, failed_record)
-                coalesced_completion_write()
+                # Failures publish unconditionally: when every output fails the
+                # task raises instead of finalizing, so there is no terminal
+                # write to carry the record.
+                write_progress_metadata()
+                slot_finished()
                 if _is_non_retryable_error(exc) or is_usage_limit_error(exc):
                     return {"index": output_number, "fatal_error": exc, "failed_record": failed_record}
                 return {"index": output_number, "failed_record": failed_record}
@@ -1022,139 +1017,134 @@ async def execute_stored_task(
             try:
                 async with semaphore:
                     raise_if_task_cancelled(storage, task_id)
-                    # The provider gate wraps only the upstream request itself
-                    # (inside call_image_client), not this slot's wait for the
-                    # shared batch result. Wrapping the wait would count one
-                    # upstream request once per output slot.
-                    slot_started_at = utc_now()
-                    slot_started_monotonic = time.monotonic()
-                    try:
-                        _append_output_record_state(
-                            output_records,
-                            {"index": output_number, "status": "running", "started_at": slot_started_at},
-                        )
-                        if slot_armed():
-                            write_progress_metadata()
-                        prompt_kwargs = image_prompt_kwargs()
-                        response_input_files = []
+                    request_slot = request_context(params) if request_context is not None else noop_request_context()
+                    async with request_slot:
+                        slot_started_at = utc_now()
+                        slot_started_monotonic = time.monotonic()
                         try:
-                            response_file_kwargs: dict[str, Any] = {}
-                            if effective_api_mode == "responses":
-                                _, response_input_files = resolve_reference_files(
-                                    reference_file_storage,
-                                    raw_reference_files,
-                                )
-                                response_file_kwargs["reference_files"] = response_input_files
-                            if mode == "edit":
-                                result = await run_queued_image_call(
-                                    request_context,
-                                    params,
-                                    client.edit_image,
-                                    timeout_seconds=effective_image_request_timeout_seconds,
-                                    retry_count=image_request_retry_count,
-                                    prompt=transport_prompt,
-                                    images=data_urls,
-                                    mask_image=mask_data_url,
-                                    **prompt_kwargs,
-                                    **response_file_kwargs,
-                                    main_model=params.get("main_model", DEFAULT_MAIN_MODEL),
-                                    model=params.get("model", "gpt-image-2"),
-                                    size=params.get("size"),
-                                    quality=params.get("quality"),
-                                    background=params.get("background"),
-                                    output_format=params.get("output_format", "png"),
-                                    input_fidelity=params.get("input_fidelity"),
-                                    moderation=params.get("moderation"),
-                                    output_compression=params.get("output_compression"),
-                                    debug_sse_path=debug_sse_file,
-                                )
-                            else:
-                                result = await run_queued_image_call(
-                                    request_context,
-                                    params,
-                                    client.generate_image,
-                                    timeout_seconds=effective_image_request_timeout_seconds,
-                                    retry_count=image_request_retry_count,
-                                    prompt=transport_prompt,
-                                    **prompt_kwargs,
-                                    **response_file_kwargs,
-                                    main_model=params.get("main_model", DEFAULT_MAIN_MODEL),
-                                    model=params.get("model", "gpt-image-2"),
-                                    reference_images=data_urls,
-                                    size=params.get("size"),
-                                    quality=params.get("quality"),
-                                    background=params.get("background"),
-                                    output_format=params.get("output_format", "png"),
-                                    moderation=params.get("moderation"),
-                                    output_compression=params.get("output_compression"),
-                                    debug_sse_path=debug_sse_file,
-                                )
-                        finally:
-                            response_input_files.clear()
-                        raise_if_task_cancelled(storage, task_id)
-                        if not isinstance(result, ImageResult):
-                            return {"index": output_number}
-                        # Image bytes hit disk and thumbnails decode/encode
-                        # megapixels: keep both off the event loop so other
-                        # slots and queue workers keep their provider slots busy.
-                        output_path = await asyncio.to_thread(
-                            _save_generated_output,
-                            storage,
-                            task_id,
-                            result,
-                            result.output_format or str(params.get("output_format") or "png"),
-                            index=output_number,
-                        )
-                        results.append(result)
-                        output_paths.append(output_path)
-                        output_record = {
-                            "index": output_number,
-                            "status": "completed",
-                            "file": storage.output_file(output_path),
-                            "url": _output_url(storage, output_path),
-                            "size": result.size,
-                            "format": result.output_format,
-                            "quality": result.quality,
-                            "background": result.background,
-                            "revised_prompt": result.revised_prompt,
-                            "usage": result.usage,
-                        }
-                        request_attempts = _image_request_attempts(result)
-                        if request_attempts > 1:
-                            output_record["attempts"] = request_attempts
-                        if result.tool_usage:
-                            output_record["tool_usage"] = result.tool_usage
-                        completed_at = utc_now()
-                        output_record.update(
-                            {
-                                "started_at": slot_started_at,
-                                "updated_at": completed_at,
-                                "completed_at": completed_at,
-                                "elapsed_seconds": _elapsed_seconds(slot_started_monotonic),
-                            }
-                        )
-                        # Thumbnails are deterministic derivatives of the output
-                        # bytes, generated lazily by the serving routes whenever a
-                        # reader arrives first. Keep their megapixel decode/encode
-                        # off the slot critical path: the output is already durable,
-                        # and the deferred pass only fills in thumbnail fields once
-                        # all slots finish (before the terminal metadata write).
-                        output_record.update(
-                            _deferred_thumbnail_fields(storage, task_id, output_number, output_path)
-                        )
-                        thumbnail_flush_tasks.append(
-                            asyncio.create_task(
-                                _generate_output_thumbnails(storage, task_id, output_number, output_path, output_record)
+                            _append_output_record_state(
+                                output_records,
+                                {"index": output_number, "status": "running", "started_at": slot_started_at},
                             )
-                        )
-                        _append_output_record_state(output_records, output_record)
-                        completed_output_numbers.add(output_number)
-                        coalesced_completion_write()
-                        return {"index": output_number}
-                    except Exception as exc:
-                        if is_explicit_file_input_rejection(exc) or is_reference_file_missing_error(exc):
-                            return {"index": output_number, "fatal_error": exc}
-                        return failed_output(exc)
+                            write_progress_metadata()
+                            prompt_kwargs = image_prompt_kwargs()
+                            response_input_files = []
+                            try:
+                                response_file_kwargs: dict[str, Any] = {}
+                                if effective_api_mode == "responses":
+                                    _, response_input_files = resolve_reference_files(
+                                        reference_file_storage,
+                                        raw_reference_files,
+                                    )
+                                    response_file_kwargs["reference_files"] = response_input_files
+                                if mode == "edit":
+                                    result = await run_queued_image_call(
+                                        None,
+                                        params,
+                                        client.edit_image,
+                                        timeout_seconds=effective_image_request_timeout_seconds,
+                                        retry_count=image_request_retry_count,
+                                        prompt=transport_prompt,
+                                        images=data_urls,
+                                        mask_image=mask_data_url,
+                                        **prompt_kwargs,
+                                        **response_file_kwargs,
+                                        main_model=params.get("main_model", DEFAULT_MAIN_MODEL),
+                                        model=params.get("model", "gpt-image-2"),
+                                        size=params.get("size"),
+                                        quality=params.get("quality"),
+                                        background=params.get("background"),
+                                        output_format=params.get("output_format", "png"),
+                                        input_fidelity=params.get("input_fidelity"),
+                                        moderation=params.get("moderation"),
+                                        output_compression=params.get("output_compression"),
+                                        debug_sse_path=debug_sse_file,
+                                    )
+                                else:
+                                    result = await run_queued_image_call(
+                                        None,
+                                        params,
+                                        client.generate_image,
+                                        timeout_seconds=effective_image_request_timeout_seconds,
+                                        retry_count=image_request_retry_count,
+                                        prompt=transport_prompt,
+                                        **prompt_kwargs,
+                                        **response_file_kwargs,
+                                        main_model=params.get("main_model", DEFAULT_MAIN_MODEL),
+                                        model=params.get("model", "gpt-image-2"),
+                                        reference_images=data_urls,
+                                        size=params.get("size"),
+                                        quality=params.get("quality"),
+                                        background=params.get("background"),
+                                        output_format=params.get("output_format", "png"),
+                                        moderation=params.get("moderation"),
+                                        output_compression=params.get("output_compression"),
+                                        debug_sse_path=debug_sse_file,
+                                    )
+                            finally:
+                                response_input_files.clear()
+                            raise_if_task_cancelled(storage, task_id)
+                            if not isinstance(result, ImageResult):
+                                return {"index": output_number}
+                            # Image bytes hit disk off the event loop so other
+                            # slots and queue workers keep their provider slots busy.
+                            output_path = await asyncio.to_thread(
+                                _save_generated_output,
+                                storage,
+                                task_id,
+                                result,
+                                result.output_format or str(params.get("output_format") or "png"),
+                                index=output_number,
+                            )
+                            results.append(result)
+                            output_paths.append(output_path)
+                            output_record = {
+                                "index": output_number,
+                                "status": "completed",
+                                "file": storage.output_file(output_path),
+                                "url": _output_url(storage, output_path),
+                                "size": result.size,
+                                "format": result.output_format,
+                                "quality": result.quality,
+                                "background": result.background,
+                                "revised_prompt": result.revised_prompt,
+                                "usage": result.usage,
+                            }
+                            request_attempts = _image_request_attempts(result)
+                            if request_attempts > 1:
+                                output_record["attempts"] = request_attempts
+                            if result.tool_usage:
+                                output_record["tool_usage"] = result.tool_usage
+                            completed_at = utc_now()
+                            output_record.update(
+                                {
+                                    "started_at": slot_started_at,
+                                    "updated_at": completed_at,
+                                    "completed_at": completed_at,
+                                    "elapsed_seconds": _elapsed_seconds(slot_started_monotonic),
+                                }
+                            )
+                            # Thumbnails are deterministic derivatives of the
+                            # output bytes; their decode/encode runs in a
+                            # background task instead of this slot's critical
+                            # path. The terminal write still carries the fields
+                            # because the flush is awaited before finalizing.
+                            output_record.update(
+                                _deferred_thumbnail_fields(storage, task_id, output_number, output_path)
+                            )
+                            thumbnail_flush_tasks.append(
+                                asyncio.create_task(
+                                    _generate_output_thumbnails(storage, task_id, output_number, output_path, output_record)
+                                )
+                            )
+                            _append_output_record_state(output_records, output_record)
+                            completed_output_numbers.add(output_number)
+                            coalesced_completion_write()
+                            return {"index": output_number}
+                        except Exception as exc:
+                            if is_explicit_file_input_rejection(exc) or is_reference_file_missing_error(exc):
+                                return {"index": output_number, "fatal_error": exc}
+                            return failed_output(exc)
             except Exception as exc:
                 return failed_output(exc)
 
