@@ -1303,6 +1303,7 @@ console.log(JSON.stringify({{
                 const taskCardRuntimeText = () => "";
                 const taskRuntimeText = () => "";
                 const taskCompletionTimestampTitle = () => "";
+                const taskTimingTitle = () => "";
                 const queueTaskIdsBySection = () => ({});
                 const taskQueueSection = () => "";
                 const waitingQueueIndex = () => -1;
@@ -2261,7 +2262,7 @@ console.log(JSON.stringify({{
         self.assertIn("return taskDurationText(task);", script)
         self.assertNotIn("if (completion?.shortText) return completion.shortText;", script)
         self.assertIn("const runtimeFullText = taskRuntimeText(task)", script)
-        self.assertIn('const runtimeTitleText = [runtimeFullText, completionTitle].filter(Boolean).join(" · ");', script)
+        self.assertIn('const runtimeTitleText = [timingTitle || runtimeFullText, completionTitle].filter(Boolean).join(" · ");', script)
         self.assertIn('class="task-runtime"', script)
         self.assertIn('data-task-completed-at-id="${taskId}"', script)
         self.assertIn('title="${escapeHtml(runtimeTitleText)}"', script)

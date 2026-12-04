@@ -32,6 +32,7 @@ export interface TaskCardViewDependencies {
   taskQueueSection: (task: any, queueIds?: QueueTaskIdSections) => string;
   taskRetryStateText: (task: any) => string;
   taskRuntimeText: (task: any) => string;
+  taskTimingTitle: (task: any) => string;
   taskThumbnailUrls: (task: any) => string[];
   timestampMs: (value: any) => number | null;
   waitingQueueIndex: (taskId: any, queueIds?: QueueTaskIdSections) => number;
@@ -39,7 +40,7 @@ export interface TaskCardViewDependencies {
 }
 
 export function createTaskCardView(dependencies: TaskCardViewDependencies) {
-  const { getState, activeTaskSections, compressTaskImageBlockStates, elapsedTimerSpan, escapeHtml, formatTaskCardStatus, formatTaskStatus, queueTaskIdsBySection, taskApiProviderId, taskApiProviderLabel, taskCardRetryStateText, taskCompletionTimestampText, taskCompletionTimestampTitle, taskDurationText, taskGroupCount, taskHasUnreadUpdate, taskImageBlockStates, taskImageStatusCounts, taskInputPreviewUrls, taskOutputUrls, taskProgressStartValue, taskQueueSection, taskRetryStateText, taskRuntimeText, taskThumbnailUrls, timestampMs, waitingQueueIndex, isQueueDispatchPending } = dependencies;
+  const { getState, activeTaskSections, compressTaskImageBlockStates, elapsedTimerSpan, escapeHtml, formatTaskCardStatus, formatTaskStatus, queueTaskIdsBySection, taskApiProviderId, taskApiProviderLabel, taskCardRetryStateText, taskCompletionTimestampText, taskCompletionTimestampTitle, taskDurationText, taskGroupCount, taskHasUnreadUpdate, taskImageBlockStates, taskImageStatusCounts, taskInputPreviewUrls, taskOutputUrls, taskProgressStartValue, taskQueueSection, taskRetryStateText, taskRuntimeText, taskThumbnailUrls, taskTimingTitle, timestampMs, waitingQueueIndex, isQueueDispatchPending } = dependencies;
   const TASK_THUMB_OUTER_SPIN_DURATION_MS = 1300;
   const TASK_THUMB_INNER_SPIN_DURATION_MS = 950;
   const TASK_THUMB_INNER_SPIN_OFFSET_MS = 280;
@@ -277,7 +278,8 @@ export function createTaskCardView(dependencies: TaskCardViewDependencies) {
     const runtime = taskCardRuntimeText(task);
     const runtimeFullText = taskRuntimeText(task);
     const completionTitle = taskCompletionTimestampTitle(task);
-    const runtimeTitleText = [runtimeFullText, completionTitle].filter(Boolean).join(" · ");
+    const timingTitle = taskTimingTitle(task);
+    const runtimeTitleText = [timingTitle || runtimeFullText, completionTitle].filter(Boolean).join(" · ");
     const runtimeTitle = runtimeTitleText ? ` title="${escapeHtml(runtimeTitleText)}"` : "";
     const runtimeHtml = runtime ? `<span class="task-runtime" data-task-runtime-id="${taskId}" data-task-completed-at-id="${taskId}"${runtimeTitle}>${escapeHtml(runtime)}</span>` : "";
     const topTimeHtml = runningTimerHtml || runtimeHtml;

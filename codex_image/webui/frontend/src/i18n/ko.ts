@@ -167,6 +167,8 @@ export const KO_DICTIONARY: TranslationDictionary = {
     "taskStatus.stoppedShort": "중지됨",
     "taskStatus.runtime": "소요 시간 {duration}",
     "taskStatus.runtimeCompleted": "소요 시간 {duration} · 완료 {time}",
+    "taskStatus.queueWait": "대기 {duration}",
+    "taskStatus.totalDuration": "총 {duration}",
     "taskStatus.completedAt": "완료됨{time}",
     "taskCard.count": "이미지 {count}개",
     "taskCard.successCount": "성공 {count}",

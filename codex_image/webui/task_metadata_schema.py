@@ -142,6 +142,7 @@ class _TaskMetadataFields(BaseModel):
     deleted_output_indexes: Any = None
 
     # Error / retry state
+    execution_count: int | None = None
     error: str | None = None
     last_error: str | None = None
     generation_error: dict[str, Any] | None = None

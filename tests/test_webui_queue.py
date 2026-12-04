@@ -1752,6 +1752,44 @@ raise SystemExit(1)
         self.assertEqual(getattr(raised.exception, "task_id", None), task_id)
         self.assertEqual(getattr(raised.exception, "error_code", None), "upstream_error")
         self.assertTrue(getattr(raised.exception, "retryable", False))
+    def test_execution_count_stays_monotonic_across_manual_retry(self) -> None:
+        # execution_count is the key upstream observations correlate against; a
+        # manual retry resets the retry budget but must never rewind this counter,
+        # otherwise records from two executions alias the same attempt number.
+        from codex_image.webui.app import create_app
+
+        class FailsFirstThenSucceedsImageClient(FakeImageClient):
+            def generate_image(self, **kwargs: Any):
+                if not self.generate_calls:
+                    self.generate_calls.append(kwargs)
+                    raise RuntimeError("temporary server failure")
+                return super().generate_image(**kwargs)
+
+        fake = FailsFirstThenSucceedsImageClient()
+        with tempfile.TemporaryDirectory() as tmp:
+            app = create_app(
+                output_root=Path(tmp),
+                client_factory=lambda: fake,
+                auth_checker=lambda: True,
+                batch_delay_seconds=0,
+                auto_start_queue=False,
+            )
+            client = TestClient(app)
+            created = client.post("/api/generate", data={"prompt": "correlation counter", "size": "1024x1024", "quality": "low"})
+            task_id = created.json()["task"]["task_id"]
+
+            with self.assertRaisesRegex(RuntimeError, "temporary server failure"):
+                asyncio.run(app.state.queue_manager.run_available_once())
+            failed = client.get(f"/api/tasks/{task_id}").json()["task"]
+
+            client.post(f"/api/tasks/{task_id}/retry-failed")
+            asyncio.run(app.state.queue_manager.run_available_once())
+            completed = client.get(f"/api/tasks/{task_id}").json()["task"]
+
+        self.assertEqual(failed["execution_count"], 1)
+        self.assertEqual(completed["execution_count"], 2)
+        self.assertEqual(completed["status"], "completed")
+
     def test_queue_worker_preserves_partial_outputs_when_usage_limit_stops_queue(self) -> None:
         from codex_image.webui.app import create_app
         from codex_image.webui.queue import QueueChannel

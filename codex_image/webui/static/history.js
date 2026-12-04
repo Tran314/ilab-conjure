@@ -633,6 +633,8 @@
     "taskStatus.stoppedShort": "Stopped",
     "taskStatus.runtime": "Duration {duration}",
     "taskStatus.runtimeCompleted": "Duration {duration} \xB7 completed {time}",
+    "taskStatus.queueWait": "Queue wait {duration}",
+    "taskStatus.totalDuration": "Total {duration}",
     "taskStatus.completedAt": "Completed {time}",
     "taskCard.count": "{count} images",
     "taskCard.successCount": "succeeded {count}",
@@ -2035,6 +2037,8 @@
     "taskStatus.stoppedShort": "Angehalten",
     "taskStatus.runtime": "Dauer {duration}",
     "taskStatus.runtimeCompleted": "Dauer {duration} \xB7 abgeschlossen {time}",
+    "taskStatus.queueWait": "Wartezeit {duration}",
+    "taskStatus.totalDuration": "Gesamt {duration}",
     "taskStatus.completedAt": "Abgeschlossen {time}",
     "taskCard.count": "{count} Bilder",
     "taskCard.successCount": "erfolgreich {count}",
@@ -3505,6 +3509,8 @@
     "taskStatus.stoppedShort": "Detenido",
     "taskStatus.runtime": "Duraci\xF3n {duration}",
     "taskStatus.runtimeCompleted": "Duraci\xF3n {duration} \xB7 completado {time}",
+    "taskStatus.queueWait": "Espera {duration}",
+    "taskStatus.totalDuration": "Total {duration}",
     "taskStatus.completedAt": "Completado {time}",
     "taskCard.count": "{count} im\xE1genes",
     "taskCard.successCount": "tuvo \xE9xito {count}",
@@ -4975,6 +4981,8 @@
     "taskStatus.stoppedShort": "Arr\xEAt\xE9",
     "taskStatus.runtime": "Dur\xE9e {duration}",
     "taskStatus.runtimeCompleted": "Dur\xE9e {duration} \xB7 compl\xE9t\xE9 {time}",
+    "taskStatus.queueWait": "Attente {duration}",
+    "taskStatus.totalDuration": "Total {duration}",
     "taskStatus.completedAt": "Termin\xE9 {time}",
     "taskCard.count": "Images {count}",
     "taskCard.successCount": "r\xE9ussi {count}",
@@ -6445,6 +6453,8 @@
     "taskStatus.stoppedShort": "\u505C\u6B62",
     "taskStatus.runtime": "\u6240\u8981\u6642\u9593 {duration}",
     "taskStatus.runtimeCompleted": "\u6240\u8981\u6642\u9593 {duration} \xB7 \u5B8C\u4E86 {time}",
+    "taskStatus.queueWait": "\u5F85\u6A5F {duration}",
+    "taskStatus.totalDuration": "\u5408\u8A08 {duration}",
     "taskStatus.completedAt": "\u5B8C\u4E86{time}",
     "taskCard.count": "\u753B\u50CF {count} \u679A",
     "taskCard.successCount": "\u6210\u529F {count}",
@@ -7915,6 +7925,8 @@
     "taskStatus.stoppedShort": "\uC911\uC9C0\uB428",
     "taskStatus.runtime": "\uC18C\uC694 \uC2DC\uAC04 {duration}",
     "taskStatus.runtimeCompleted": "\uC18C\uC694 \uC2DC\uAC04 {duration} \xB7 \uC644\uB8CC {time}",
+    "taskStatus.queueWait": "\uB300\uAE30 {duration}",
+    "taskStatus.totalDuration": "\uCD1D {duration}",
     "taskStatus.completedAt": "\uC644\uB8CC\uB428{time}",
     "taskCard.count": "\uC774\uBBF8\uC9C0 {count}\uAC1C",
     "taskCard.successCount": "\uC131\uACF5 {count}",
@@ -9385,6 +9397,8 @@
     "taskStatus.stoppedShort": "Parado",
     "taskStatus.runtime": "Dura\xE7\xE3o {duration}",
     "taskStatus.runtimeCompleted": "Dura\xE7\xE3o {duration} \xB7 conclu\xEDdo {time}",
+    "taskStatus.queueWait": "Espera {duration}",
+    "taskStatus.totalDuration": "Total {duration}",
     "taskStatus.completedAt": "Conclu\xEDdo {time}",
     "taskCard.count": "{count} imagens",
     "taskCard.successCount": "bem sucedido {count}",
@@ -10855,6 +10869,8 @@
     "taskStatus.stoppedShort": "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043E",
     "taskStatus.runtime": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C {duration}",
     "taskStatus.runtimeCompleted": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C {duration} \xB7 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u043E {time}",
+    "taskStatus.queueWait": " {duration}",
+    "taskStatus.totalDuration": " {duration}",
     "taskStatus.completedAt": "\u0417\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u043E {time}",
     "taskCard.count": "{count} images",
     "taskCard.successCount": "\u0443\u0434\u0430\u043B\u043E\u0441\u044C {count}",
@@ -12325,6 +12341,8 @@
     "taskStatus.stoppedShort": "Fermato",
     "taskStatus.runtime": "Durata {duration}",
     "taskStatus.runtimeCompleted": "Durata {duration} \xB7 completato {time}",
+    "taskStatus.queueWait": "Attesa {duration}",
+    "taskStatus.totalDuration": "Totale {duration}",
     "taskStatus.completedAt": "Completato {time}",
     "taskCard.count": "{count} images",
     "taskCard.successCount": "riuscito {count}",
@@ -13795,6 +13813,8 @@
     "taskStatus.stoppedShort": "\u0930\u0941\u0915\u093E \u0939\u0941\u0906",
     "taskStatus.runtime": "\u0905\u0935\u0927\u093F {duration}",
     "taskStatus.runtimeCompleted": "\u0905\u0935\u0927\u093F {duration} \xB7 \u092A\u0942\u0930\u094D\u0923 {time}",
+    "taskStatus.queueWait": "\u092A\u094D\u0930\u0924\u0940\u0915\u094D\u0937\u093E {duration}",
+    "taskStatus.totalDuration": "\u0915\u0941\u0932 {duration}",
     "taskStatus.completedAt": "\u092A\u0942\u0930\u094D\u0923 {time}",
     "taskCard.count": "{count} \u091A\u093F\u0924\u094D\u0930",
     "taskCard.successCount": "\u0938\u092B\u0932 {count}",
@@ -15333,6 +15353,8 @@
     "taskStatus.stoppedShort": "\u0110\xE3 d\u1EEBng",
     "taskStatus.runtime": "Th\u1EDDi l\u01B0\u1EE3ng {duration}",
     "taskStatus.runtimeCompleted": "Th\u1EDDi l\u01B0\u1EE3ng {duration} \xB7 \u0111\xE3 ho\xE0n th\xE0nh {time}",
+    "taskStatus.queueWait": "Ch\u1EDD {duration}",
+    "taskStatus.totalDuration": "T\u1ED5ng {duration}",
     "taskStatus.completedAt": "\u0110\xE3 ho\xE0n th\xE0nh {time}",
     "taskCard.count": "{count} h\xECnh \u1EA3nh",
     "taskCard.successCount": "{count} th\xE0nh c\xF4ng",
@@ -16803,6 +16825,8 @@
     "taskStatus.stoppedShort": "\u5DF2\u505C\u6B62",
     "taskStatus.runtime": "\u8017\u65F6 {duration}",
     "taskStatus.runtimeCompleted": "\u8017\u65F6 {duration} \xB7 \u5B8C\u6210 {time}",
+    "taskStatus.queueWait": "\u6392\u961F {duration}",
+    "taskStatus.totalDuration": "\u603B\u5386\u65F6 {duration}",
     "taskStatus.completedAt": "\u5B8C\u6210 {time}",
     "taskCard.count": "{count} \u5F20",
     "taskCard.successCount": "\u6210\u529F {count}",
@@ -18236,6 +18260,8 @@
     "taskStatus.stoppedShort": "\u5DF2\u505C\u6B62",
     "taskStatus.runtime": "\u8017\u6642 {duration}",
     "taskStatus.runtimeCompleted": "\u8017\u6642 {duration} \xB7 \u5B8C\u6210 {time}",
+    "taskStatus.queueWait": "\u6392\u968A {duration}",
+    "taskStatus.totalDuration": "\u7E3D\u6B77\u6642 {duration}",
     "taskStatus.completedAt": "\u5B8C\u6210{time}",
     "taskCard.count": "{count}\u5F35",
     "taskCard.successCount": "\u6210\u529F{count}",
@@ -19706,6 +19732,8 @@
     "taskStatus.stoppedShort": "\u5DF2\u505C\u6B62",
     "taskStatus.runtime": "\u8017\u6642 {duration}",
     "taskStatus.runtimeCompleted": "\u8017\u6642 {duration} \xB7 \u5B8C\u6210 {time}",
+    "taskStatus.queueWait": "\u6392\u968A {duration}",
+    "taskStatus.totalDuration": "\u7E3D\u6B77\u6642 {duration}",
     "taskStatus.completedAt": "\u5B8C\u6210{time}",
     "taskCard.count": "{count}\u5F35",
     "taskCard.successCount": "\u6210\u529F{count}",
@@ -27804,7 +27832,10 @@
     if (task.status === "submitting") return translate("taskStatus.submitting");
     if (task.status === "running") {
       const progressStartedAt = taskProgressStartValue(task);
-      return progressStartedAt ? formatTranslation("taskStatus.runningWithElapsed", { elapsed: formatDuration(elapsedSecondsSince(progressStartedAt)) }) : translate("taskStatus.running");
+      const elapsedSeconds = elapsedSecondsSince(progressStartedAt);
+      if (!progressStartedAt) return translate("taskStatus.running");
+      if (elapsedSeconds === null) return translate("taskStatus.running");
+      return formatTranslation("taskStatus.runningWithElapsed", { elapsed: formatDuration(elapsedSeconds) });
     }
     if (task.status === "completed") return translate("taskStatus.completed");
     if (task.status === "partial_failed") return translate("taskStatus.partialFailed");
@@ -27900,6 +27931,7 @@
     });
   }
   function updateElapsedTimerElement(element, totalMilliseconds) {
+    if (totalMilliseconds === null) return;
     const elapsed = formatDurationParts(totalMilliseconds);
     element.setAttribute("aria-label", elapsed.text);
     const main = element.querySelector(".elapsed-main");

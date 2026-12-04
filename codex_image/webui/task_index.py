@@ -56,6 +56,7 @@ SUMMARY_KEYS = {
     "failed_count",
     "total_count",
     "original_total_count",
+    "execution_count",
     "cleared_failed_count",
     "partial_failure_cleared_at",
     "pruned_output_count",

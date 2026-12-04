@@ -759,7 +759,7 @@ function runningProgressCard(task: any, visibleOutputCount: any) {
 }
 
 function waitingProgressCard(task: any, visibleOutputCount: any) {
-  const elapsedFrom = task.queued_at || task.updated_at || task.created_at;
+  const elapsedFrom = task.queued_at || task.created_at;
   const elapsed = elapsedTimerSpan("waiting", elapsedFrom);
   const generated = taskGeneratedCount(task, visibleOutputCount);
   const total = taskTotalCount(task);
@@ -857,7 +857,7 @@ function renderRunningPreview(task: any) {
 function renderWaitingPreview(task: any) {
   clearPreviewGridLayout();
   const submitting = task.status === "submitting";
-  const elapsedFrom = task.started_at || task.queued_at || task.created_at;
+  const elapsedFrom = task.queued_at || task.created_at;
   const elapsed = elapsedTimerSpan("waiting", elapsedFrom);
   const size = previewSizeMetaHtml(task);
   const title = submitting ? translate("preview.submittingTitle") : translate("preview.queuedTitle");
