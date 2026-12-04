@@ -21,6 +21,7 @@ _HISTORY_SELECT_SQL = (
     "prompt_preview, batch_id, batch_index, batch_size, "
     "json_extract(summary_json, '$.started_at') as started_at, "
     "json_extract(summary_json, '$.attempt_started_at') as attempt_started_at, "
+    "json_extract(summary_json, '$.queued_at') as queued_at, "
     "json_extract(summary_json, '$.cancelled_at') as cancelled_at from task_index"
 )
 
@@ -647,6 +648,7 @@ def _history_row_response(row: sqlite3.Row) -> dict[str, Any]:
         "created_at": str(row["created_at"]),
         "updated_at": str(row["updated_at"]),
         "started_at": str(row["started_at"] or ""),
+        "queued_at": str(row["queued_at"] or ""),
         "attempt_started_at": str(row["attempt_started_at"] or ""),
         "completed_at": str(row["completed_at"]),
         "terminal_at": str(row["terminal_at"]),

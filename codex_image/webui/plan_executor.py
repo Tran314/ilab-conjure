@@ -75,6 +75,7 @@ from .reference_files import (
     validate_reference_file_total,
 )
 from .reference_image_order import ordered_reference_data_urls
+from .provider_responses import EXECUTION_REQUEST_CONTEXT
 from .storage import GalleryStorage, ReferenceAssetStorage, TaskStorage
 from .storage_utils import utc_now
 from .task_metadata_schema import TaskMetadata
@@ -918,6 +919,14 @@ async def execute_stored_task(
                     async with request_slot:
                         slot_started_at = utc_now()
                         slot_started_monotonic = time.monotonic()
+                        # Correlate this slot's upstream observations in the
+                        # provider-response sidecar. The contextvar reaches the
+                        # sync transport through asyncio.to_thread unchanged.
+                        EXECUTION_REQUEST_CONTEXT.set({
+                            "attempt": int(metadata.get("execution_count") or metadata.get("attempts") or 1),
+                            "output_slot": output_number,
+                            "channel_id": str(metadata.get("assigned_account_id") or metadata.get("assigned_auth_source") or ""),
+                        })
                         try:
                             _append_output_record_state(
                                 output_records,
@@ -1003,6 +1012,7 @@ async def execute_stored_task(
                                 "background": result.background,
                                 "revised_prompt": result.revised_prompt,
                                 "usage": result.usage,
+                                "saved_at": utc_now(),
                             }
                             request_attempts = _image_request_attempts(result)
                             if request_attempts > 1:
@@ -1070,6 +1080,11 @@ async def execute_stored_task(
             for attempt in range(1, max_output_attempts + 1):
                 slot_started_at = utc_now()
                 slot_started_monotonic = time.monotonic()
+                EXECUTION_REQUEST_CONTEXT.set({
+                    "attempt": int(metadata.get("execution_count") or metadata.get("attempts") or 1),
+                    "output_slot": output_number,
+                    "channel_id": str(metadata.get("assigned_account_id") or metadata.get("assigned_auth_source") or ""),
+                })
                 try:
                     prompt_kwargs = image_prompt_kwargs()
                     response_input_files = []
@@ -1204,6 +1219,7 @@ async def execute_stored_task(
                 "background": result.background,
                 "revised_prompt": result.revised_prompt,
                 "usage": result.usage,
+                "saved_at": utc_now(),
             }
             request_attempts = _image_request_attempts(result)
             if request_attempts > 1:

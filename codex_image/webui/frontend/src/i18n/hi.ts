@@ -167,6 +167,8 @@ export const HI_DICTIONARY: TranslationDictionary = {
     "taskStatus.stoppedShort": "रुका हुआ",
     "taskStatus.runtime": "अवधि {duration}",
     "taskStatus.runtimeCompleted": "अवधि {duration} · पूर्ण {time}",
+    "taskStatus.queueWait": "प्रतीक्षा {duration}",
+    "taskStatus.totalDuration": "कुल {duration}",
     "taskStatus.completedAt": "पूर्ण {time}",
     "taskCard.count": "{count} चित्र",
     "taskCard.successCount": "सफल {count}",

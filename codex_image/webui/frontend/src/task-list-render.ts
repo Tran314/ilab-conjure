@@ -59,6 +59,7 @@ const taskProgressStartValue = (...args: any[]) => legacyMethod("taskProgressSta
 const elapsedTimerSpan = (...args: any[]) => legacyMethod("elapsedTimerSpan", ...args);
 const taskCompletionTimestampText = (...args: any[]) => legacyMethod("taskCompletionTimestampText", ...args);
 const taskCompletionTimestampTitle = (...args: any[]) => legacyMethod("taskCompletionTimestampTitle", ...args);
+const taskTimingTitle = (...args: any[]) => legacyMethod("taskTimingTitle", ...args);
 const timestampMs = (...args: any[]) => legacyMethod("timestampMs", ...args);
 
 
@@ -100,6 +101,7 @@ const { expandedTaskGroupHeaderHtml, renderExpandedTaskGroupBodyShellHtml, rende
   taskQueueSection: (...args: Parameters<typeof taskQueueSection>) => taskQueueSection(...args),
   taskRetryStateText: (...args: Parameters<typeof taskRetryStateText>) => taskRetryStateText(...args),
   taskRuntimeText: (...args: Parameters<typeof taskRuntimeText>) => taskRuntimeText(...args),
+  taskTimingTitle: (...args: Parameters<typeof taskTimingTitle>) => taskTimingTitle(...args),
   taskThumbnailUrls: (...args: Parameters<typeof taskThumbnailUrls>) => taskThumbnailUrls(...args),
   timestampMs: (...args: Parameters<typeof timestampMs>) => timestampMs(...args),
   waitingQueueIndex: (...args: Parameters<typeof waitingQueueIndex>) => waitingQueueIndex(...args),

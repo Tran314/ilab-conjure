@@ -167,6 +167,8 @@ export const IT_DICTIONARY: TranslationDictionary = {
     "taskStatus.stoppedShort": "Fermato",
     "taskStatus.runtime": "Durata {duration}",
     "taskStatus.runtimeCompleted": "Durata {duration} · completato {time}",
+    "taskStatus.queueWait": "Attesa {duration}",
+    "taskStatus.totalDuration": "Totale {duration}",
     "taskStatus.completedAt": "Completato {time}",
     "taskCard.count": "{count} images",
     "taskCard.successCount": "riuscito {count}",

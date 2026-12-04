@@ -25,7 +25,11 @@ export type HistoryTask = HistoryOrganization & {
   task_id: string;
   created_at: string;
   updated_at: string;
-  completed_at: string;
+  started_at?: string;
+  attempt_started_at?: string;
+  queued_at?: string;
+  terminal_at?: string;
+  completed_at?: string;
   status: string;
   cancelled_at?: string;
   mode: string;

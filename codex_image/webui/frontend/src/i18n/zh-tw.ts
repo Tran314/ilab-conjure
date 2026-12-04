@@ -198,6 +198,8 @@ export const ZH_TW_DICTIONARY: TranslationDictionary = {
     "taskStatus.stoppedShort": "已停止",
     "taskStatus.runtime": "耗時 {duration}",
     "taskStatus.runtimeCompleted": "耗時 {duration} · 完成 {time}",
+    "taskStatus.queueWait": "排隊 {duration}",
+    "taskStatus.totalDuration": "總歷時 {duration}",
     "taskStatus.completedAt": "完成{time}",
     "taskCard.count": "{count}張",
     "taskCard.successCount": "成功{count}",

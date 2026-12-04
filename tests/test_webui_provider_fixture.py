@@ -92,7 +92,7 @@ class ProviderFixtureTests(unittest.TestCase):
             self.assertIn("gpt-only", providers)
 
             assert_no_api_key(self, payload)
-            self.assertEqual(len(recent.json()["tasks"]), 3)
+            self.assertEqual(len(recent.json()["tasks"]), 4)
 
             index_bytes = (root / "source-data" / "webui-task-index.db").read_bytes()
             self.assertNotIn(module.PNG_B64.encode(), index_bytes)

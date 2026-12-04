@@ -167,6 +167,8 @@ export const RU_DICTIONARY: TranslationDictionary = {
     "taskStatus.stoppedShort": "Остановлено",
     "taskStatus.runtime": "Продолжительность {duration}",
     "taskStatus.runtimeCompleted": "Продолжительность {duration} · завершено {time}",
+    "taskStatus.queueWait": " {duration}",
+    "taskStatus.totalDuration": " {duration}",
     "taskStatus.completedAt": "Завершено {time}",
     "taskCard.count": "{count} images",
     "taskCard.successCount": "удалось {count}",

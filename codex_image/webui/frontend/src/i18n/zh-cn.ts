@@ -235,6 +235,8 @@ export const ZH_CN_DICTIONARY: TranslationDictionary = {
     "taskStatus.stoppedShort": "已停止",
     "taskStatus.runtime": "耗时 {duration}",
     "taskStatus.runtimeCompleted": "耗时 {duration} · 完成 {time}",
+    "taskStatus.queueWait": "排队 {duration}",
+    "taskStatus.totalDuration": "总历时 {duration}",
     "taskStatus.completedAt": "完成 {time}",
     "taskCard.count": "{count} 张",
     "taskCard.successCount": "成功 {count}",

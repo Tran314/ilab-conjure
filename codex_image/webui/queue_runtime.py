@@ -989,6 +989,12 @@ async def execute_task(
         metadata["assigned_auth_source"] = channel.auth_source
         metadata["assigned_account_id"] = channel.account_id
         metadata["attempts"] = int(metadata.get("attempts") or 0) + 1
+        # Monotonic across manual requeues that reset the retry counter: this is
+        # the key upstream observations correlate against, so it never rewinds.
+        metadata["execution_count"] = max(
+            int(metadata.get("execution_count") or 0) + 1,
+            int(metadata.get("attempts") or 0),
+        )
         ctx.storage.write_metadata(task_id, metadata)
 
         execution_contract = _queue_execution_contract(

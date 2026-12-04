@@ -251,6 +251,8 @@
     "taskStatus.stoppedShort": "Stopped",
     "taskStatus.runtime": "Duration {duration}",
     "taskStatus.runtimeCompleted": "Duration {duration} \xB7 completed {time}",
+    "taskStatus.queueWait": "Queue wait {duration}",
+    "taskStatus.totalDuration": "Total {duration}",
     "taskStatus.completedAt": "Completed {time}",
     "taskCard.count": "{count} images",
     "taskCard.successCount": "succeeded {count}",
@@ -1653,6 +1655,8 @@
     "taskStatus.stoppedShort": "Angehalten",
     "taskStatus.runtime": "Dauer {duration}",
     "taskStatus.runtimeCompleted": "Dauer {duration} \xB7 abgeschlossen {time}",
+    "taskStatus.queueWait": "Wartezeit {duration}",
+    "taskStatus.totalDuration": "Gesamt {duration}",
     "taskStatus.completedAt": "Abgeschlossen {time}",
     "taskCard.count": "{count} Bilder",
     "taskCard.successCount": "erfolgreich {count}",
@@ -3123,6 +3127,8 @@
     "taskStatus.stoppedShort": "Detenido",
     "taskStatus.runtime": "Duraci\xF3n {duration}",
     "taskStatus.runtimeCompleted": "Duraci\xF3n {duration} \xB7 completado {time}",
+    "taskStatus.queueWait": "Espera {duration}",
+    "taskStatus.totalDuration": "Total {duration}",
     "taskStatus.completedAt": "Completado {time}",
     "taskCard.count": "{count} im\xE1genes",
     "taskCard.successCount": "tuvo \xE9xito {count}",
@@ -4593,6 +4599,8 @@
     "taskStatus.stoppedShort": "Arr\xEAt\xE9",
     "taskStatus.runtime": "Dur\xE9e {duration}",
     "taskStatus.runtimeCompleted": "Dur\xE9e {duration} \xB7 compl\xE9t\xE9 {time}",
+    "taskStatus.queueWait": "Attente {duration}",
+    "taskStatus.totalDuration": "Total {duration}",
     "taskStatus.completedAt": "Termin\xE9 {time}",
     "taskCard.count": "Images {count}",
     "taskCard.successCount": "r\xE9ussi {count}",
@@ -6063,6 +6071,8 @@
     "taskStatus.stoppedShort": "\u505C\u6B62",
     "taskStatus.runtime": "\u6240\u8981\u6642\u9593 {duration}",
     "taskStatus.runtimeCompleted": "\u6240\u8981\u6642\u9593 {duration} \xB7 \u5B8C\u4E86 {time}",
+    "taskStatus.queueWait": "\u5F85\u6A5F {duration}",
+    "taskStatus.totalDuration": "\u5408\u8A08 {duration}",
     "taskStatus.completedAt": "\u5B8C\u4E86{time}",
     "taskCard.count": "\u753B\u50CF {count} \u679A",
     "taskCard.successCount": "\u6210\u529F {count}",
@@ -7533,6 +7543,8 @@
     "taskStatus.stoppedShort": "\uC911\uC9C0\uB428",
     "taskStatus.runtime": "\uC18C\uC694 \uC2DC\uAC04 {duration}",
     "taskStatus.runtimeCompleted": "\uC18C\uC694 \uC2DC\uAC04 {duration} \xB7 \uC644\uB8CC {time}",
+    "taskStatus.queueWait": "\uB300\uAE30 {duration}",
+    "taskStatus.totalDuration": "\uCD1D {duration}",
     "taskStatus.completedAt": "\uC644\uB8CC\uB428{time}",
     "taskCard.count": "\uC774\uBBF8\uC9C0 {count}\uAC1C",
     "taskCard.successCount": "\uC131\uACF5 {count}",
@@ -9003,6 +9015,8 @@
     "taskStatus.stoppedShort": "Parado",
     "taskStatus.runtime": "Dura\xE7\xE3o {duration}",
     "taskStatus.runtimeCompleted": "Dura\xE7\xE3o {duration} \xB7 conclu\xEDdo {time}",
+    "taskStatus.queueWait": "Espera {duration}",
+    "taskStatus.totalDuration": "Total {duration}",
     "taskStatus.completedAt": "Conclu\xEDdo {time}",
     "taskCard.count": "{count} imagens",
     "taskCard.successCount": "bem sucedido {count}",
@@ -10473,6 +10487,8 @@
     "taskStatus.stoppedShort": "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043E",
     "taskStatus.runtime": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C {duration}",
     "taskStatus.runtimeCompleted": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C {duration} \xB7 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u043E {time}",
+    "taskStatus.queueWait": " {duration}",
+    "taskStatus.totalDuration": " {duration}",
     "taskStatus.completedAt": "\u0417\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u043E {time}",
     "taskCard.count": "{count} images",
     "taskCard.successCount": "\u0443\u0434\u0430\u043B\u043E\u0441\u044C {count}",
@@ -11943,6 +11959,8 @@
     "taskStatus.stoppedShort": "Fermato",
     "taskStatus.runtime": "Durata {duration}",
     "taskStatus.runtimeCompleted": "Durata {duration} \xB7 completato {time}",
+    "taskStatus.queueWait": "Attesa {duration}",
+    "taskStatus.totalDuration": "Totale {duration}",
     "taskStatus.completedAt": "Completato {time}",
     "taskCard.count": "{count} images",
     "taskCard.successCount": "riuscito {count}",
@@ -13413,6 +13431,8 @@
     "taskStatus.stoppedShort": "\u0930\u0941\u0915\u093E \u0939\u0941\u0906",
     "taskStatus.runtime": "\u0905\u0935\u0927\u093F {duration}",
     "taskStatus.runtimeCompleted": "\u0905\u0935\u0927\u093F {duration} \xB7 \u092A\u0942\u0930\u094D\u0923 {time}",
+    "taskStatus.queueWait": "\u092A\u094D\u0930\u0924\u0940\u0915\u094D\u0937\u093E {duration}",
+    "taskStatus.totalDuration": "\u0915\u0941\u0932 {duration}",
     "taskStatus.completedAt": "\u092A\u0942\u0930\u094D\u0923 {time}",
     "taskCard.count": "{count} \u091A\u093F\u0924\u094D\u0930",
     "taskCard.successCount": "\u0938\u092B\u0932 {count}",
@@ -14951,6 +14971,8 @@
     "taskStatus.stoppedShort": "\u0110\xE3 d\u1EEBng",
     "taskStatus.runtime": "Th\u1EDDi l\u01B0\u1EE3ng {duration}",
     "taskStatus.runtimeCompleted": "Th\u1EDDi l\u01B0\u1EE3ng {duration} \xB7 \u0111\xE3 ho\xE0n th\xE0nh {time}",
+    "taskStatus.queueWait": "Ch\u1EDD {duration}",
+    "taskStatus.totalDuration": "T\u1ED5ng {duration}",
     "taskStatus.completedAt": "\u0110\xE3 ho\xE0n th\xE0nh {time}",
     "taskCard.count": "{count} h\xECnh \u1EA3nh",
     "taskCard.successCount": "{count} th\xE0nh c\xF4ng",
@@ -16421,6 +16443,8 @@
     "taskStatus.stoppedShort": "\u5DF2\u505C\u6B62",
     "taskStatus.runtime": "\u8017\u65F6 {duration}",
     "taskStatus.runtimeCompleted": "\u8017\u65F6 {duration} \xB7 \u5B8C\u6210 {time}",
+    "taskStatus.queueWait": "\u6392\u961F {duration}",
+    "taskStatus.totalDuration": "\u603B\u5386\u65F6 {duration}",
     "taskStatus.completedAt": "\u5B8C\u6210 {time}",
     "taskCard.count": "{count} \u5F20",
     "taskCard.successCount": "\u6210\u529F {count}",
@@ -17854,6 +17878,8 @@
     "taskStatus.stoppedShort": "\u5DF2\u505C\u6B62",
     "taskStatus.runtime": "\u8017\u6642 {duration}",
     "taskStatus.runtimeCompleted": "\u8017\u6642 {duration} \xB7 \u5B8C\u6210 {time}",
+    "taskStatus.queueWait": "\u6392\u968A {duration}",
+    "taskStatus.totalDuration": "\u7E3D\u6B77\u6642 {duration}",
     "taskStatus.completedAt": "\u5B8C\u6210{time}",
     "taskCard.count": "{count}\u5F35",
     "taskCard.successCount": "\u6210\u529F{count}",
@@ -19324,6 +19350,8 @@
     "taskStatus.stoppedShort": "\u5DF2\u505C\u6B62",
     "taskStatus.runtime": "\u8017\u6642 {duration}",
     "taskStatus.runtimeCompleted": "\u8017\u6642 {duration} \xB7 \u5B8C\u6210 {time}",
+    "taskStatus.queueWait": "\u6392\u968A {duration}",
+    "taskStatus.totalDuration": "\u7E3D\u6B77\u6642 {duration}",
     "taskStatus.completedAt": "\u5B8C\u6210{time}",
     "taskCard.count": "{count}\u5F35",
     "taskCard.successCount": "\u6210\u529F{count}",
@@ -22085,7 +22113,10 @@
     if (task.status === "submitting") return translate("taskStatus.submitting");
     if (task.status === "running") {
       const progressStartedAt = taskProgressStartValue(task);
-      return progressStartedAt ? formatTranslation("taskStatus.runningWithElapsed", { elapsed: formatDuration(elapsedSecondsSince(progressStartedAt)) }) : translate("taskStatus.running");
+      const elapsedSeconds = elapsedSecondsSince(progressStartedAt);
+      if (!progressStartedAt) return translate("taskStatus.running");
+      if (elapsedSeconds === null) return translate("taskStatus.running");
+      return formatTranslation("taskStatus.runningWithElapsed", { elapsed: formatDuration(elapsedSeconds) });
     }
     if (task.status === "completed") return translate("taskStatus.completed");
     if (task.status === "partial_failed") return translate("taskStatus.partialFailed");
@@ -22181,6 +22212,7 @@
     });
   }
   function updateElapsedTimerElement(element2, totalMilliseconds) {
+    if (totalMilliseconds === null) return;
     const elapsed = formatDurationParts(totalMilliseconds);
     element2.setAttribute("aria-label", elapsed.text);
     const main = element2.querySelector(".elapsed-main");
@@ -34951,14 +34983,61 @@
     }
     return null;
   }
+  function taskTiming(task) {
+    const queuedAt = timestampMs2(task?.queued_at);
+    const startedAt = timestampMs2(task?.started_at);
+    const attemptStartedAt = timestampMs2(task?.attempt_started_at);
+    const terminalAt = timestampMs2(task?.terminal_at || task?.completed_at || "");
+    const isTerminal = ["completed", "failed", "partial_failed"].includes(String(task?.status || ""));
+    const endedAt = isTerminal ? terminalAt !== null ? terminalAt : timestampMs2(task?.updated_at) : null;
+    const executionStartedAt = taskDurationStartMs(task, endedAt);
+    const executionEnd = endedAt !== null ? endedAt : Date.now();
+    const executionSeconds = executionStartedAt === null ? null : Math.max(0, (executionEnd - executionStartedAt) / 1e3);
+    const waitStartedAt = queuedAt !== null ? queuedAt : timestampMs2(task?.created_at);
+    let waitEndedAt = null;
+    if (startedAt !== null) {
+      waitEndedAt = startedAt;
+    } else if (!isTerminal) {
+      waitEndedAt = executionStartedAt !== null ? executionStartedAt : Date.now();
+    }
+    const queueWaitSeconds = waitStartedAt === null || waitEndedAt === null ? null : Math.max(0, (waitEndedAt - waitStartedAt) / 1e3);
+    const totalStartedAt = timestampMs2(task?.created_at) ?? waitStartedAt;
+    const totalSeconds = totalStartedAt === null || endedAt === null ? null : Math.max(0, (endedAt - totalStartedAt) / 1e3);
+    return {
+      queuedAt,
+      startedAt,
+      attemptStartedAt,
+      endedAt,
+      executionSeconds,
+      queueWaitSeconds,
+      totalSeconds,
+      isTerminal
+    };
+  }
+  function taskTimingTitle(task) {
+    const timing = taskTiming(task);
+    const parts = [];
+    if (timing.executionSeconds !== null) {
+      parts.push(formatTranslation("taskStatus.runtime", { duration: formatDuration2(Math.floor(timing.executionSeconds)) }));
+    }
+    if (timing.isTerminal) {
+      if (timing.queueWaitSeconds !== null && timing.queueWaitSeconds >= 1) {
+        parts.push(formatTranslation("taskStatus.queueWait", { duration: formatDuration2(Math.floor(timing.queueWaitSeconds)) }));
+      }
+      if (timing.totalSeconds !== null) {
+        parts.push(formatTranslation("taskStatus.totalDuration", { duration: formatDuration2(Math.floor(timing.totalSeconds)) }));
+      }
+    }
+    return parts.filter(Boolean).join(" \xB7 ");
+  }
   function elapsedSecondsSince2(value) {
     const startedAt = timestampMs2(value);
-    if (startedAt === null) return 0;
+    if (startedAt === null) return null;
     return Math.max(0, Math.floor((Date.now() - startedAt) / 1e3));
   }
   function elapsedMillisecondsSince2(value) {
     const startedAt = timestampMs2(value);
-    if (startedAt === null) return 0;
+    if (startedAt === null) return null;
     return Math.max(0, Date.now() - startedAt);
   }
   function formatDuration2(totalSeconds) {
@@ -34995,6 +35074,9 @@
     return `<span class="elapsed-main">${elapsedPartMarkup2(elapsed.clock)}</span><span class="elapsed-ms">${elapsedPartMarkup2(elapsed.fraction)}</span>`;
   }
   function elapsedTimerSpan(kind, startValue) {
+    if (timestampMs2(startValue) === null) {
+      return `<span class="elapsed-timer elapsed-timer-unknown" data-preview-elapsed="${escapeHtml6(kind)}" data-preview-start="">--:--.-</span>`;
+    }
     const elapsedMs = elapsedMillisecondsSince2(startValue);
     const elapsed = formatDurationTenths2(elapsedMs);
     return `<span class="elapsed-timer" aria-label="${elapsed}" data-preview-elapsed="${escapeHtml6(kind)}" data-preview-start="${escapeHtml6(startValue || "")}">${elapsedTimerMarkup2(elapsedMs)}</span>`;
@@ -35064,6 +35146,8 @@
       taskRuntimeText,
       taskCompletionTimestampText,
       taskCompletionTimestampTitle,
+      taskTiming,
+      taskTimingTitle,
       timestampMs: timestampMs2,
       elapsedSecondsSince: elapsedSecondsSince2,
       elapsedMillisecondsSince: elapsedMillisecondsSince2,
@@ -36648,6 +36732,7 @@
       summary_only: true,
       created_at: String(task.created_at || ""),
       updated_at: String(task.updated_at || ""),
+      queued_at: String(task.queued_at || ""),
       started_at: String(task.started_at || ""),
       attempt_started_at: String(task.attempt_started_at || ""),
       completed_at: String(task.completed_at || ""),
@@ -39174,7 +39259,7 @@
 
   // codex_image/webui/frontend/src/task-card-view.ts
   function createTaskCardView(dependencies) {
-    const { getState: getState2, activeTaskSections: activeTaskSections2, compressTaskImageBlockStates: compressTaskImageBlockStates3, elapsedTimerSpan: elapsedTimerSpan3, escapeHtml: escapeHtml14, formatTaskCardStatus: formatTaskCardStatus3, formatTaskStatus: formatTaskStatus5, queueTaskIdsBySection: queueTaskIdsBySection2, taskApiProviderId: taskApiProviderId3, taskApiProviderLabel: taskApiProviderLabel3, taskCardRetryStateText: taskCardRetryStateText3, taskCompletionTimestampText: taskCompletionTimestampText3, taskCompletionTimestampTitle: taskCompletionTimestampTitle3, taskDurationText: taskDurationText3, taskGroupCount: taskGroupCount3, taskHasUnreadUpdate: taskHasUnreadUpdate2, taskImageBlockStates: taskImageBlockStates3, taskImageStatusCounts: taskImageStatusCounts3, taskInputPreviewUrls: taskInputPreviewUrls3, taskOutputUrls: taskOutputUrls4, taskProgressStartValue: taskProgressStartValue4, taskQueueSection: taskQueueSection2, taskRetryStateText: taskRetryStateText4, taskRuntimeText: taskRuntimeText3, taskThumbnailUrls: taskThumbnailUrls3, timestampMs: timestampMs4, waitingQueueIndex: waitingQueueIndex2, isQueueDispatchPending: isQueueDispatchPending2 } = dependencies;
+    const { getState: getState2, activeTaskSections: activeTaskSections2, compressTaskImageBlockStates: compressTaskImageBlockStates3, elapsedTimerSpan: elapsedTimerSpan3, escapeHtml: escapeHtml14, formatTaskCardStatus: formatTaskCardStatus3, formatTaskStatus: formatTaskStatus5, queueTaskIdsBySection: queueTaskIdsBySection2, taskApiProviderId: taskApiProviderId3, taskApiProviderLabel: taskApiProviderLabel3, taskCardRetryStateText: taskCardRetryStateText3, taskCompletionTimestampText: taskCompletionTimestampText3, taskCompletionTimestampTitle: taskCompletionTimestampTitle3, taskDurationText: taskDurationText3, taskGroupCount: taskGroupCount3, taskHasUnreadUpdate: taskHasUnreadUpdate2, taskImageBlockStates: taskImageBlockStates3, taskImageStatusCounts: taskImageStatusCounts3, taskInputPreviewUrls: taskInputPreviewUrls3, taskOutputUrls: taskOutputUrls4, taskProgressStartValue: taskProgressStartValue4, taskQueueSection: taskQueueSection2, taskRetryStateText: taskRetryStateText4, taskRuntimeText: taskRuntimeText3, taskThumbnailUrls: taskThumbnailUrls3, taskTimingTitle: taskTimingTitle3, timestampMs: timestampMs4, waitingQueueIndex: waitingQueueIndex2, isQueueDispatchPending: isQueueDispatchPending2 } = dependencies;
     const TASK_THUMB_OUTER_SPIN_DURATION_MS = 1300;
     const TASK_THUMB_INNER_SPIN_DURATION_MS = 950;
     const TASK_THUMB_INNER_SPIN_OFFSET_MS = 280;
@@ -39387,7 +39472,8 @@
       const runtime = taskCardRuntimeText3(task);
       const runtimeFullText = taskRuntimeText3(task);
       const completionTitle = taskCompletionTimestampTitle3(task);
-      const runtimeTitleText = [runtimeFullText, completionTitle].filter(Boolean).join(" \xB7 ");
+      const timingTitle = taskTimingTitle3(task);
+      const runtimeTitleText = [timingTitle || runtimeFullText, completionTitle].filter(Boolean).join(" \xB7 ");
       const runtimeTitle = runtimeTitleText ? ` title="${escapeHtml14(runtimeTitleText)}"` : "";
       const runtimeHtml = runtime ? `<span class="task-runtime" data-task-runtime-id="${taskId}" data-task-completed-at-id="${taskId}"${runtimeTitle}>${escapeHtml14(runtime)}</span>` : "";
       const topTimeHtml = runningTimerHtml || runtimeHtml;
@@ -40280,6 +40366,7 @@
   var elapsedTimerSpan2 = (...args) => legacyMethod21("elapsedTimerSpan", ...args);
   var taskCompletionTimestampText2 = (...args) => legacyMethod21("taskCompletionTimestampText", ...args);
   var taskCompletionTimestampTitle2 = (...args) => legacyMethod21("taskCompletionTimestampTitle", ...args);
+  var taskTimingTitle2 = (...args) => legacyMethod21("taskTimingTitle", ...args);
   var timestampMs3 = (...args) => legacyMethod21("timestampMs", ...args);
   var { taskAnchorLayout, taskSearchHistoryResultMatches, taskMatchesSearch, taskMatchesFilters, activeTaskSections, activeTaskGroup, taskQueueSection, waitingQueueIndex, taskHasUnreadUpdate, taskHasViewableUpdate: taskHasViewableUpdate2, taskHistoryGroups, isAlwaysVisibleTask, queueTaskIdsBySection, activeTaskOrderIndex, activeTasksForGroup, taskHistoryActivityTimestamp, taskDateBucket, taskGroupCount, taskListRenderKey, activeQueueTaskListRenderKey } = createTaskListModel({
     getState: () => ({ activeTaskGroupCollapsed: state15.activeTaskGroupCollapsed, batchMode: state15.batchMode, batchSelectedTaskIds: state15.batchSelectedTaskIds, expandedTaskGroupKey: state15.expandedTaskGroupKey, historyTaskReveal: state15.historyTaskReveal, queue: state15.queue, selectedTaskId: state15.selectedTaskId, taskSearchHistoryResultIds: state15.taskSearchHistoryResultIds, taskSearchHistoryResultQuery: state15.taskSearchHistoryResultQuery, taskSidebarGroupCounts: state15.taskSidebarGroupCounts, tasks: state15.tasks }),
@@ -40318,6 +40405,7 @@
     taskQueueSection: (...args) => taskQueueSection(...args),
     taskRetryStateText: (...args) => taskRetryStateText3(...args),
     taskRuntimeText: (...args) => taskRuntimeText2(...args),
+    taskTimingTitle: (...args) => taskTimingTitle2(...args),
     taskThumbnailUrls: (...args) => taskThumbnailUrls2(...args),
     timestampMs: (...args) => timestampMs3(...args),
     waitingQueueIndex: (...args) => waitingQueueIndex(...args),
