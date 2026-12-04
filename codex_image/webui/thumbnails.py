@@ -35,10 +35,17 @@ def create_image_thumbnail(
     *,
     max_edge: int = THUMBNAIL_MAX_EDGE,
     quality: int = THUMBNAIL_QUALITY,
+    decoded: Image.Image | None = None,
 ) -> Path | None:
+    # ``decoded`` lets callers doing more than one pass over the same output
+    # (main + sidebar thumbnails) pay a single full megapixel decode.
     try:
-        with Image.open(source_path) as image:
-            image = ImageOps.exif_transpose(image)
+        if decoded is not None:
+            source = decoded.copy()
+        else:
+            source = Image.open(source_path)
+        try:
+            image = ImageOps.exif_transpose(source)
             image.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
             thumbnail_path.parent.mkdir(parents=True, exist_ok=True)
             if thumbnail_path.suffix.lower() == ".webp":
@@ -47,14 +54,20 @@ def create_image_thumbnail(
                 thumbnail = _flatten_for_jpeg(image)
                 thumbnail.save(thumbnail_path, "JPEG", quality=quality, optimize=True)
             return thumbnail_path
+        finally:
+            source.close()
     except (OSError, UnidentifiedImageError, ValueError):
         return None
 
 
-def create_sidebar_thumbnail(source_path: Path, thumbnail_path: Path) -> Path | None:
+def create_sidebar_thumbnail(source_path: Path, thumbnail_path: Path, *, decoded: Image.Image | None = None) -> Path | None:
     try:
-        with Image.open(source_path) as image:
-            image = ImageOps.exif_transpose(image)
+        if decoded is not None:
+            source = decoded.copy()
+        else:
+            source = Image.open(source_path)
+        try:
+            image = ImageOps.exif_transpose(source)
             image.thumbnail(
                 (SIDEBAR_THUMBNAIL_MAX_EDGE, SIDEBAR_THUMBNAIL_MAX_EDGE),
                 Image.Resampling.LANCZOS,
@@ -71,6 +84,8 @@ def create_sidebar_thumbnail(source_path: Path, thumbnail_path: Path) -> Path | 
                 method=4,
             )
             return thumbnail_path
+        finally:
+            source.close()
     except (OSError, UnidentifiedImageError, ValueError, Image.DecompressionBombError):
         return None
 
