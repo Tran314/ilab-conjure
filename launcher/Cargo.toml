@@ -1,6 +1,6 @@
 [package]
 name = "ilab-conjure-launcher"
-version = "0.9.11"
+version = "0.9.12-beta.3"
 edition = "2021"
 rust-version = "1.73"
 description = "System tray launcher for iLab CONJURE."
