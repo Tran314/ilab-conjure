@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import mimetypes
 import tempfile
 import unittest
@@ -74,3 +75,36 @@ class WebUIStaticServingTests(unittest.TestCase):
         self.assertEqual(missing.status_code, 404)
         self.assertEqual(missing.headers["content-type"], "application/json")
         self.assertEqual(unsupported.status_code, 405)
+
+    def test_versioned_css_negotiates_gzip_without_mixing_validators_or_ranges(self) -> None:
+        content = (self.static_root / "styles.css").read_bytes()
+        version = hashlib.sha256(content).hexdigest()
+        url = f"/static/styles.css?v={version}"
+        compressed = self.client.get(url, headers={"Accept-Encoding": "br, gzip"})
+        raw = self.client.get(url, headers={"Accept-Encoding": "*;q=1, gzip;q=0"})
+        self.assertEqual(compressed.content, content)
+        self.assertEqual(raw.content, content)
+        self.assertEqual(compressed.headers["Content-Encoding"], "gzip")
+        self.assertLess(int(compressed.headers["Content-Length"]), len(content))
+        self.assertNotIn("Content-Encoding", raw.headers)
+        self.assertNotEqual(raw.headers["ETag"], compressed.headers["ETag"])
+        self.assertIn("immutable", compressed.headers["Cache-Control"])
+        self.assertEqual(self.client.get("/static/styles.css?v=old").headers["Cache-Control"], "no-store")
+
+        validators = {"Accept-Encoding": "gzip", "If-None-Match": compressed.headers["ETag"]}
+        cached = self.client.get(url, headers=validators)
+        self.assertEqual(cached.status_code, 304)
+        self.assertEqual(cached.headers["Vary"], "Accept-Encoding")
+        self.assertEqual(cached.headers["Cache-Control"], compressed.headers["Cache-Control"])
+        validators["Accept-Encoding"] = "identity"
+        self.assertEqual(self.client.get(url, headers=validators).status_code, 200)
+
+        partial = self.client.get(url, headers={"Accept-Encoding": "gzip", "Range": "bytes=0-31"})
+        self.assertEqual(partial.status_code, 206)
+        self.assertEqual(partial.content, content[:32])
+        self.assertEqual(partial.headers["Vary"], "Accept-Encoding")
+        head = self.client.head(url, headers={"Accept-Encoding": "gzip"})
+        self.assertEqual(head.headers["Content-Length"], compressed.headers["Content-Length"])
+        self.assertEqual(head.content, b"")
+        excluded = self.client.get(url, headers={"Accept-Encoding": "*;q=0"})
+        self.assertEqual(excluded.status_code, 406)

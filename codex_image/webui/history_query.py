@@ -19,9 +19,7 @@ _HISTORY_SELECT_SQL = (
     "ratio, orientation, backend, provider, archived_at, "
     "generated_count, failed_count, total_count, thumbnail_url, "
     "prompt_preview, batch_id, batch_index, batch_size, "
-    "json_extract(summary_json, '$.started_at') as started_at, "
-    "json_extract(summary_json, '$.attempt_started_at') as attempt_started_at, "
-    "json_extract(summary_json, '$.cancelled_at') as cancelled_at from task_index"
+    "started_at, attempt_started_at, cancelled_at from task_index"
 )
 
 
