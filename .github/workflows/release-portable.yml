@@ -99,7 +99,7 @@ jobs:
               echo "Beta artifact builds require manual dispatch for an untagged commit." >&2
               exit 1
             fi
-            version="$(python -c 'from codex_image.version import APP_VERSION; print(APP_VERSION)')"
+            version="$(python -I -c 'import runpy; print(runpy.run_path("codex_image/version.py")["APP_VERSION"])')"
             if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]; then
               echo "The checked-out application does not declare a beta version." >&2
               exit 1
