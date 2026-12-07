@@ -70,6 +70,26 @@ The scanner processes protocol XML during Linux Wayland compilation; it does
 not parse uploaded images or provider responses. Its current parser uses
 `Reader`, not the `NsReader` API described by the second advisory.
 
+`serde_json` was updated to **1.0.157**, addressing
+[RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html) and
+[RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html). The
+launcher does deserialize update manifests as JSON, so these parser fixes are
+applied as a direct patch upgrade.
+
+`curve25519-dalek` remains at **4.1.3** with
+[RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620.html)
+suppressed by a single-ID `--ignore` in the dependency-audit workflow, backed
+by this reachability assessment rather than a blanket policy. On crate
+versions 4.0.x the vulnerable AVX-512 backend engages only when compiling
+with a nightly Rust toolchain; the launcher is built exclusively on stable
+Rust without `curve25519_dalek_backend` cfgs, so the affected backend is
+never compiled in and no launcher input can reach it. The advisory's stated
+worst case for `ed25519-dalek` is a false signature rejection, not acceptance
+of a forged signature. The fix requires curve25519-dalek 5.x, which the
+current `ed25519-dalek` 2.x line does not accept, so a patch-level upgrade is
+not available; the ignore must be revisited when upstream publishes a
+compatible ed25519-dalek release.
+
 The following warnings remain visible to cargo-audit; no blanket ignores were
 added:
 
@@ -84,6 +104,11 @@ added:
   and **ttf-parser**, [RUSTSEC-2026-0192](https://rustsec.org/advisories/RUSTSEC-2026-0192.html):
   unmaintained-package notices, not demonstrated application vulnerabilities.
   Replacement depends on the upstream Linux GUI dependency graph.
+- **rustix 1.1.4**, [RUSTSEC-2026-0486](https://rustsec.org/advisories/RUSTSEC-2026-0486.html):
+  an unsound xattr buffer-initialization issue. It is pulled transitively by
+  the Linux-only GTK/tray path; no launcher code calls the affected xattr
+  functions, and rustix is absent from the Windows and macOS release targets
+  this project ships.
 
 The release workflow currently packages macOS arm64/x64 and Windows x64, not
 Linux. A future Linux release must revisit these warnings. A clean vulnerability
