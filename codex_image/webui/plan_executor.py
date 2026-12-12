@@ -42,6 +42,7 @@ from codex_image.client import (
 )
 from codex_image.generation.errors import (
     GenerationOutcomeUnknownError,
+    GenerationProviderError,
     GenerationTimeoutError,
     sanitize_generation_error_text,
 )
@@ -164,6 +165,11 @@ def _is_ambiguous_image_error(exc: BaseException) -> bool:
     # A 404 or gateway timeout can arrive after the generation POST was accepted.
     if isinstance(exc, (OpenAIImagesRequestError, ResponsesRequestError)) and exc.status in {404, 524}:
         return True
+    # A structured provider failure already carries the definitive upstream
+    # response. Its diagnostic suffix ("upstream HTTP 503") is correlation
+    # data, not evidence that the generation POST went unanswered.
+    if isinstance(exc, GenerationProviderError) and exc.detail.upstream_status is not None:
+        return False
     message = "\n".join(str(item).lower() for item in chain)
     if re.search(r"\bhttp(?:\s+(?:error|status))?\s*[:=]?\s*5\d\d\b", message):
         return True

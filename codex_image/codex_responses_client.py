@@ -173,6 +173,7 @@ class CodexImageClient:
                 self._format_http_error(response),
                 status=response.status,
                 body=body_text,
+                headers=dict(response.headers),
                 sensitive_values=_collect_responses_file_data_values(payload),
             )
         return self.parse_sse_response(
@@ -231,6 +232,7 @@ class CodexImageClient:
                 self._format_http_error(response),
                 status=response.status,
                 body=body_text,
+                headers=dict(response.headers),
                 sensitive_values=_collect_responses_file_data_values(payload),
             )
         return self.parse_sse_response(

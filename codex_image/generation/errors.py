@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+import json
 import re
-from typing import Any
+from typing import Any, Mapping
 import unicodedata
 
-from codex_image.http_connection import transport_failure
+from codex_image.http_connection import exception_chain, transport_failure
 
 
 class GenerationOutcomeUnknownError(RuntimeError):
@@ -73,6 +74,168 @@ def transport_failure_message(exc: BaseException) -> str | None:
     """Return the transport's redacted diagnostic when one is available."""
     failure = transport_failure(exc)
     return str(failure) if failure is not None else None
+
+
+_REQUEST_ID_HEADERS = (
+    "x-request-id",
+    "request-id",
+    "x-oneapi-request-id",
+    "x-newapi-request-id",
+    "x-amzn-requestid",
+    "cf-ray",
+)
+
+
+def upstream_request_id_from_headers(
+    headers: Any,
+    *,
+    sensitive_values: tuple[str, ...] = (),
+    prompt_values: tuple[str, ...] = (),
+    limit: int = 200,
+) -> str | None:
+    """Extract a sanitized upstream correlation id from response headers."""
+    if not isinstance(headers, Mapping):
+        return None
+    by_name = {str(key).lower(): value for key, value in headers.items()}
+    for name in _REQUEST_ID_HEADERS:
+        value = str(by_name.get(name) or "").strip()
+        if not value:
+            continue
+        safe = sanitize_generation_error_text(
+            value, sensitive_values=sensitive_values, prompt_values=prompt_values, limit=limit
+        )
+        if safe:
+            return safe
+    return None
+
+
+def upstream_message_from_body(
+    body: Any,
+    *,
+    sensitive_values: tuple[str, ...] = (),
+    prompt_values: tuple[str, ...] = (),
+    limit: int = 300,
+    structured_only: bool = False,
+) -> str | None:
+    """Extract a short, sanitized diagnostic from an upstream response body.
+
+    Error envelopes are preferred over raw text. For successful HTTP responses
+    that still failed locally (no image, safety block, text-only answer), the
+    Gemini/OpenAI status fields are surfaced instead of dumping the payload, so
+    a multi-megabyte base64 body never reaches the error message.
+    """
+    if body is None:
+        return None
+    if isinstance(body, (bytes, bytearray, memoryview)):
+        raw = bytes(body)
+    else:
+        raw = str(body).encode("utf-8", errors="replace")
+    if not raw:
+        return None
+    text = raw[:65536].decode("utf-8", errors="replace")
+    try:
+        payload = json.loads(text)
+    except (ValueError, RecursionError):
+        payload = None
+
+    candidate: Any = None
+    if isinstance(payload, Mapping):
+        error = payload.get("error")
+        error_map = error if isinstance(error, Mapping) else {}
+        containers = [payload]
+        nested = payload.get("data")
+        if isinstance(nested, Mapping):
+            containers.append(nested)
+        for container in containers:
+            container_error = container.get("error")
+            container_error_map = (
+                container_error if isinstance(container_error, Mapping) else {}
+            )
+            for value in (
+                container_error_map.get("message"),
+                container.get("message"),
+                container.get("detail"),
+                container_error if isinstance(container_error, str) else None,
+                container_error_map.get("status"),
+            ):
+                if isinstance(value, str) and value.strip():
+                    candidate = value
+                    break
+            if candidate is not None:
+                break
+        if candidate is None:
+            fields: list[str] = []
+            feedback = payload.get("promptFeedback")
+            if isinstance(feedback, Mapping):
+                block_reason = feedback.get("blockReason") or feedback.get("block_reason")
+                if isinstance(block_reason, str) and block_reason.strip():
+                    fields.append(f"promptFeedback.blockReason={block_reason.strip()}")
+            candidates = payload.get("candidates")
+            if isinstance(candidates, list):
+                for item in candidates:
+                    if not isinstance(item, Mapping):
+                        continue
+                    reason = item.get("finishReason") or item.get("finish_reason")
+                    if isinstance(reason, str) and reason.strip():
+                        fields.append(f"finishReason={reason.strip()}")
+            if fields:
+                candidate = ", ".join(dict.fromkeys(fields))
+        if candidate is None and not structured_only:
+            candidate = text
+    else:
+        # Non-JSON error bodies (gateway HTML, proxy text) still describe the
+        # upstream failure; a JSON success payload does not.
+        candidate = text
+
+    if candidate is None:
+        return None
+    safe = sanitize_generation_error_text(
+        candidate, sensitive_values=sensitive_values, prompt_values=prompt_values, limit=limit
+    )
+    return safe or None
+
+
+def _exception_upstream_diagnostics(
+    exc: BaseException,
+    *,
+    sensitive_values: tuple[str, ...],
+    prompt_values: tuple[str, ...],
+) -> dict[str, Any]:
+    # Output aggregation re-raises a plain RuntimeError chained from the
+    # provider's HTTP exception; the response attributes live on the cause.
+    carrier = next(
+        (item for item in exception_chain(exc) if getattr(item, "body", None) is not None),
+        None,
+    )
+    if carrier is None:
+        return {}
+    carrier_sensitive = getattr(carrier, "sensitive_values", ())
+    if carrier_sensitive:
+        sensitive_values = tuple(
+            dict.fromkeys((*sensitive_values, *(str(value) for value in carrier_sensitive if value)))
+        )
+    body = carrier.body
+    diagnostics: dict[str, Any] = {}
+    try:
+        status = int(getattr(carrier, "status", getattr(carrier, "status_code", 0)))
+    except (TypeError, ValueError):
+        status = 0
+    if 100 <= status <= 599 and status != 200:
+        # A synthetic status 200 means the transport succeeded and the error
+        # arrived inside the response stream; the stream text is the detail.
+        diagnostics["upstream_status"] = status
+    diagnostics["upstream_request_id"] = upstream_request_id_from_headers(
+        getattr(carrier, "headers", None),
+        sensitive_values=sensitive_values,
+        prompt_values=prompt_values,
+    )
+    diagnostics["upstream_message"] = upstream_message_from_body(
+        body,
+        sensitive_values=sensitive_values,
+        prompt_values=prompt_values,
+        limit=300,
+    )
+    return diagnostics
 
 
 @dataclass(frozen=True)
@@ -146,6 +309,8 @@ def provider_error_from_exception(
     provider_id: str,
     canonical_model_id: str,
     protocol_profile: str,
+    sensitive_values: tuple[str, ...] = (),
+    prompt_values: tuple[str, ...] = (),
 ) -> GenerationProviderError:
     text = str(exc).lower()
     http_status = _explicit_http_status(exc, text)
@@ -176,6 +341,11 @@ def provider_error_from_exception(
         canonical_model_id=canonical_model_id,
         protocol_profile=protocol_profile,
         status_code=status,
+        **_exception_upstream_diagnostics(
+            exc,
+            sensitive_values=sensitive_values,
+            prompt_values=prompt_values,
+        ),
     )
 
 
@@ -211,4 +381,6 @@ __all__ = (
     "provider_error",
     "provider_error_from_exception",
     "sanitize_generation_error_text",
+    "upstream_message_from_body",
+    "upstream_request_id_from_headers",
 )

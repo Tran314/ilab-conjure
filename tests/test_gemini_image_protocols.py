@@ -475,6 +475,40 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
             self._execute(body=body)
         self.assertEqual(raised.exception.detail.code, "upstream_error")
 
+    def test_native_adapter_success_body_without_image_reports_finish_reason(self) -> None:
+        from codex_image.providers.gemini import GeminiGenerateContentAdapter
+        from tests.helpers import FakeResponse, FakeTransport
+
+        body = json.dumps(
+            {
+                "candidates": [
+                    {
+                        "content": {"parts": []},
+                        "finishReason": "IMAGE_SAFETY",
+                    }
+                ]
+            }
+        ).encode()
+        transport = FakeTransport([
+            FakeResponse(status=200, body=body, headers={"X-Request-Id": "req-safety-200"}),
+        ])
+        plan = _plan(
+            profile="gemini_generate_content",
+            codec="gemini_generate_content_image",
+            base_url="https://relay.example/v1beta",
+        )
+        with self.assertRaises(GenerationProviderError) as raised:
+            GeminiGenerateContentAdapter(transport=transport).execute(plan)
+
+        detail = raised.exception.detail
+        self.assertEqual(detail.code, "upstream_error")
+        self.assertEqual(detail.upstream_status, 200)
+        self.assertEqual(detail.upstream_request_id, "req-safety-200")
+        self.assertEqual(detail.upstream_message, "finishReason=IMAGE_SAFETY")
+        self.assertIn("upstream HTTP 200", detail.message)
+        self.assertIn("req-safety-200", detail.message)
+        self.assertIn("IMAGE_SAFETY", detail.message)
+
     def test_native_adapter_rejects_invalid_non_thought_image_bytes(self) -> None:
         body = json.dumps(
             {
@@ -743,6 +777,35 @@ class GeminiOpenAIAdapterTests(unittest.TestCase):
         self.assertEqual(raised.exception.detail.code, "invalid_parameters")
         self.assertFalse(raised.exception.detail.retryable)
 
+    def test_openai_compatible_http_error_carries_upstream_diagnostics(self) -> None:
+        from codex_image.providers.openai import OpenAIImagesAdapter
+        from tests.helpers import FakeResponse, FakeTransport
+
+        transport = FakeTransport([
+            FakeResponse(
+                status=502,
+                body=b'{"error":{"message":"channel overloaded"}}',
+                headers={"x-oneapi-request-id": "oneapi-502-xyz"},
+            )
+        ])
+        with self.assertRaises(GenerationProviderError) as raised:
+            OpenAIImagesAdapter(transport=transport).execute(
+                _plan(
+                    profile="openai_images",
+                    codec="gemini_openai_images",
+                    base_url="https://relay.example/v1",
+                )
+            )
+
+        detail = raised.exception.detail
+        self.assertEqual(detail.code, "upstream_error")
+        self.assertEqual(detail.upstream_status, 502)
+        self.assertEqual(detail.upstream_request_id, "oneapi-502-xyz")
+        self.assertEqual(detail.upstream_message, "channel overloaded")
+        self.assertIn("upstream HTTP 502", detail.message)
+        self.assertIn("oneapi-502-xyz", detail.message)
+        self.assertIn("channel overloaded", detail.message)
+
     def test_openrouter_media_type_is_preserved_for_base64_results(self) -> None:
         from codex_image.providers.openai import OpenAIImagesAdapter
         from tests.helpers import FakeResponse, FakeTransport
@@ -808,6 +871,36 @@ class GeminiT8AdapterTests(unittest.TestCase):
         self.assertEqual(transport.requests[1]["url"], "https://ai.t8star.org/v1/images/tasks/task-123")
         self.assertEqual(transport.requests[1]["headers"]["Authorization"], "Bearer gemini-secret-key")
         self.assertEqual(sleeps, [10.0])
+
+    def test_async_task_failure_envelope_carries_upstream_diagnostics(self) -> None:
+        from codex_image.providers.t8 import T8ImagesAdapter
+        from tests.helpers import FakeResponse, FakeTransport
+
+        transport = FakeTransport([
+            FakeResponse(status=200, body=b'{"task_id":"task-failed"}'),
+            FakeResponse(
+                status=200,
+                body=b'{"data":{"status":"FAILED","error":"channel rejected the job"}}',
+                headers={"X-Request-Id": "t8-poll-req-1"},
+            ),
+        ])
+        plan = _plan(
+            profile="t8_images",
+            codec="gemini_t8_images",
+            base_url="https://ai.t8star.org/v1",
+        )
+        with self.assertRaises(GenerationProviderError) as raised:
+            T8ImagesAdapter(
+                transport=transport,
+                sleep=lambda _seconds: None,
+                poll_attempts=1,
+            ).execute(plan)
+
+        detail = raised.exception.detail
+        self.assertEqual(detail.code, "upstream_error")
+        self.assertEqual(detail.upstream_status, 200)
+        self.assertEqual(detail.upstream_request_id, "t8-poll-req-1")
+        self.assertIn("channel rejected the job", detail.upstream_message or "")
 
     def test_async_task_accepts_t8_data_url_in_b64_json(self) -> None:
         from codex_image.providers.t8 import T8ImagesAdapter

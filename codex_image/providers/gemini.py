@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import time
 from concurrent.futures import CancelledError
-from dataclasses import replace
 from typing import Any, Callable, Mapping
 from urllib.parse import urlsplit, urlunsplit
 
@@ -11,13 +10,19 @@ from codex_image.client_types import OPENAI_COMPATIBLE_USER_AGENT
 from codex_image.generation.errors import (
     GenerationProviderError,
     provider_error,
-    provider_error_from_exception,
     sanitize_generation_error_text,
+    upstream_message_from_body,
 )
 from codex_image.generation.types import GeneratedAsset, GenerationResult
 from codex_image.generation.partial_results import PartialGenerationError
 from codex_image.providers.auth import auth_scheme_for_protocol
 from codex_image.providers.contracts import ExecutionPlan
+from codex_image.providers.error_diagnostics import (
+    plan_error_values,
+    provider_http_error,
+    provider_transport_error,
+    response_diagnostics,
+)
 from codex_image.providers.result_assets import (
     AssetLoadError,
     LoadedAsset,
@@ -82,7 +87,20 @@ def parse_gemini_generate_content_response(
     canonical_model_id: str,
     protocol_profile: str,
     url_loader: Callable[[str], LoadedAsset | bytes] | None = None,
+    upstream_status: int | None = None,
+    upstream_request_id: str | None = None,
+    sensitive_values: tuple[str, ...] = (),
+    prompt_values: tuple[str, ...] = (),
 ) -> GenerationResult:
+    def failure_message(*, structured_only: bool) -> str | None:
+        return upstream_message_from_body(
+            body,
+            sensitive_values=sensitive_values,
+            prompt_values=prompt_values,
+            limit=300,
+            structured_only=structured_only,
+        )
+
     try:
         payload = json.loads(body.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError) as exc:
@@ -92,6 +110,9 @@ def parse_gemini_generate_content_response(
             canonical_model_id=canonical_model_id,
             protocol_profile=protocol_profile,
             retryable=False,
+            upstream_status=upstream_status,
+            upstream_request_id=upstream_request_id,
+            upstream_message=failure_message(structured_only=False),
         ) from exc
 
     assets: list[GeneratedAsset] = []
@@ -160,10 +181,20 @@ def parse_gemini_generate_content_response(
                 grounding.append(item)
 
     if not assets and outcomes:
+        cause = outcomes[0]
+        detail = cause.__cause__ if getattr(cause, "__cause__", None) is not None else cause
         raise provider_error(
             "asset_download_failed", provider_id=provider_id,
             canonical_model_id=canonical_model_id, protocol_profile=protocol_profile,
             retryable=False,
+            upstream_status=upstream_status,
+            upstream_request_id=upstream_request_id,
+            upstream_message=sanitize_generation_error_text(
+                detail,
+                sensitive_values=sensitive_values,
+                prompt_values=prompt_values,
+                limit=300,
+            ) or None,
         ) from outcomes[0]
     if not assets:
         raise provider_error(
@@ -172,6 +203,9 @@ def parse_gemini_generate_content_response(
             canonical_model_id=canonical_model_id,
             protocol_profile=protocol_profile,
             retryable=False,
+            upstream_status=upstream_status,
+            upstream_request_id=upstream_request_id,
+            upstream_message=failure_message(structured_only=True),
         )
 
     usage = _mapping(_field(payload, "usageMetadata", "usage_metadata"))
@@ -190,71 +224,6 @@ def parse_gemini_generate_content_response(
     )
 
 
-_REQUEST_ID_HEADERS = (
-    "x-request-id",
-    "request-id",
-    "x-oneapi-request-id",
-    "x-newapi-request-id",
-    "x-amzn-requestid",
-    "cf-ray",
-)
-
-
-def _header(headers: Mapping[str, str], name: str) -> str:
-    wanted = str(name).lower()
-    for key, value in headers.items():
-        if str(key).lower() == wanted:
-            return str(value)
-    return ""
-
-
-def _error_text(plan: ExecutionPlan, value: Any, *, limit: int) -> str:
-    prompt = str(plan.command.prompt or "")
-    # Short prompts (``"x"``, ``"cat"``) are substrings of unrelated identifiers such as
-    # model names or error codes; replacing them corrupts the upstream detail while
-    # revealing nothing sensitive. Credentials are redacted regardless of length.
-    prompt_values = (prompt,) if len(prompt.strip()) >= 8 else ()
-    return sanitize_generation_error_text(
-        value,
-        sensitive_values=(plan.provider.api_key,),
-        prompt_values=prompt_values,
-        limit=limit,
-    )
-
-
-def _response_request_id(plan: ExecutionPlan, headers: Mapping[str, str]) -> str | None:
-    for name in _REQUEST_ID_HEADERS:
-        value = _header(headers, name).strip()
-        if value:
-            return _error_text(plan, value, limit=200) or None
-    return None
-
-
-def _upstream_message(plan: ExecutionPlan, body: bytes) -> str | None:
-    raw = body if isinstance(body, (bytes, bytearray)) else str(body or "").encode("utf-8")
-    if not raw:
-        return None
-    text = bytes(raw[:65536]).decode("utf-8", errors="replace")
-    candidate: Any = text
-    try:
-        payload = json.loads(text)
-    except json.JSONDecodeError:
-        payload = None
-    if isinstance(payload, Mapping):
-        error = _mapping(payload.get("error"))
-        for value in (
-            error.get("message"),
-            payload.get("message"),
-            error.get("status"),
-            payload.get("detail"),
-            payload.get("error"),
-        ):
-            if isinstance(value, str) and value.strip():
-                candidate = value
-                break
-    return _error_text(plan, candidate, limit=300) or None
-
-
 def _http_error(plan: ExecutionPlan, response: Any) -> GenerationProviderError:
     status = int(response.status)
     if status in {400, 404, 422}:
@@ -265,33 +234,17 @@ def _http_error(plan: ExecutionPlan, response: Any) -> GenerationProviderError:
         code, public_status = "rate_limited", 503
     else:
         code, public_status = "upstream_error", 502
-    return provider_error(
+    return provider_http_error(
+        plan,
         code,
-        provider_id=plan.provider.id,
-        canonical_model_id=plan.model.id,
-        protocol_profile=plan.binding.protocol_profile,
         status_code=public_status,
         retryable=False if status >= 500 or code == "invalid_parameters" else None,
-        upstream_status=status,
-        upstream_request_id=_response_request_id(plan, response.headers),
-        upstream_message=_upstream_message(plan, response.body),
+        response=response,
     )
 
 
 def _transport_error(plan: ExecutionPlan, exc: Exception) -> GenerationProviderError:
-    error = provider_error_from_exception(
-        exc,
-        provider_id=plan.provider.id,
-        canonical_model_id=plan.model.id,
-        protocol_profile=plan.binding.protocol_profile,
-    )
-    detail_text = _error_text(plan, exc, limit=300)
-    if not detail_text or detail_text == error.detail.message:
-        return error
-    return GenerationProviderError(
-        replace(error.detail, message=f"{error.detail.message} Detail: {detail_text}"),
-        status_code=error.status_code,
-    )
+    return provider_transport_error(plan, exc)
 
 
 class GeminiGenerateContentAdapter:
@@ -342,12 +295,20 @@ class GeminiGenerateContentAdapter:
                 authorization=None,
             )
 
+        sensitive_values, prompt_values = plan_error_values(plan)
+        # The parser extracts a structured reason (finishReason/blockReason) from
+        # the success body; do not scan the multi-megabyte image payload here.
+        response_info = response_diagnostics(plan, response, include_message=False)
         return parse_gemini_generate_content_response(
             response.body,
             provider_id=plan.provider.id,
             canonical_model_id=plan.model.id,
             protocol_profile=plan.binding.protocol_profile,
             url_loader=load_url,
+            upstream_status=response_info["upstream_status"],
+            upstream_request_id=response_info["upstream_request_id"],
+            sensitive_values=sensitive_values,
+            prompt_values=prompt_values,
         )
 
     def _request_url(self, plan: ExecutionPlan) -> str:
