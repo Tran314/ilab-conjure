@@ -13,10 +13,43 @@ from .client_types import (
     DEFAULT_MAIN_MODEL,
     AuthProvider,
     ImageResult,
+    collect_responses_file_data_values,
 )
 from .codex_responses_client import CODEX_ORIGINATOR, CODEX_USER_AGENT
 from .http import HTTPResponse, Transport, UrllibTransport
 from .openai_images_client import OpenAIImagesImageClient
+
+
+def _request_sensitive_values(payload: dict[str, Any]) -> tuple[str, ...]:
+    values: list[str] = []
+    for item in payload.get("images") or ():
+        if isinstance(item, dict) and item.get("image_url"):
+            values.append(str(item["image_url"]))
+    for key in ("mask", "markup"):
+        item = payload.get(key)
+        if isinstance(item, dict) and item.get("image_url"):
+            values.append(str(item["image_url"]))
+    expanded: list[str] = []
+    for value in values:
+        expanded.extend(collect_responses_file_data_values({"file_data": value}))
+    return tuple(dict.fromkeys(value for value in expanded if value))
+
+
+class CodexImagesRequestError(RuntimeError):
+    """Codex images HTTP failure that keeps upstream diagnostics for the boundary."""
+
+    def __init__(
+        self,
+        response: HTTPResponse,
+        message: str,
+        *,
+        sensitive_values: tuple[str, ...] = (),
+    ) -> None:
+        super().__init__(message)
+        self.status = response.status
+        self.body = response.body
+        self.headers = dict(response.headers)
+        self.sensitive_values = tuple(sensitive_values)
 
 
 class CodexImagesImageClient(OpenAIImagesImageClient):
@@ -47,7 +80,11 @@ class CodexImagesImageClient(OpenAIImagesImageClient):
         request_payload = self._json_request_payload(payload)
         response = self._images_request_with_auth_retry(url, request_payload)
         if response.status < 200 or response.status >= 300:
-            raise RuntimeError(self._format_http_error(response))
+            raise CodexImagesRequestError(
+                response,
+                self._format_http_error(response),
+                sensitive_values=_request_sensitive_values(request_payload),
+            )
         return self.parse_response_json_items(response.body, request_payload=payload, url_fetcher=self._fetch_image_url)
 
     def _images_request(self, url: str, payload: dict[str, Any]) -> HTTPResponse:

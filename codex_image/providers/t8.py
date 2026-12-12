@@ -6,10 +6,11 @@ from collections.abc import Mapping
 from typing import Any, Callable
 from urllib.parse import quote
 
-from codex_image.generation.errors import (
-    GenerationProviderError,
-    provider_error,
-    provider_error_from_exception,
+from codex_image.generation.errors import GenerationProviderError, provider_error
+from codex_image.providers.error_diagnostics import (
+    provider_http_error,
+    provider_transport_error,
+    response_diagnostics,
 )
 from codex_image.generation.types import GenerationResult
 from codex_image.generation.partial_results import PartialGenerationError
@@ -27,7 +28,8 @@ _SUCCESS_STATUSES = frozenset({"completed", "success", "done", "finished"})
 _FAILURE_STATUSES = frozenset({"failed", "failure", "error", "cancelled", "canceled"})
 
 
-def _http_error(plan: ExecutionPlan, status: int, *, generation_request: bool = False) -> GenerationProviderError:
+def _http_error(plan: ExecutionPlan, response: Any, *, generation_request: bool = False) -> GenerationProviderError:
+    status = int(response.status)
     if status in {400, 422}:
         code, public_status, retryable = "invalid_parameters", 400, False
     elif status in {401, 403}:
@@ -40,13 +42,12 @@ def _http_error(plan: ExecutionPlan, status: int, *, generation_request: bool = 
         code, public_status, retryable = "upstream_error", 502, False
     if generation_request and status >= 500:
         retryable = False
-    return provider_error(
+    return provider_http_error(
+        plan,
         code,
-        provider_id=plan.provider.id,
-        canonical_model_id=plan.model.id,
-        protocol_profile=plan.binding.protocol_profile,
         status_code=public_status,
         retryable=retryable,
+        response=response,
     )
 
 
@@ -147,7 +148,7 @@ class T8ImagesAdapter:
                     body=body,
                 )
                 if not 200 <= response.status < 300:
-                    raise _http_error(plan, response.status, generation_request=True)
+                    raise _http_error(plan, response, generation_request=True)
                 submitted = _json_object(response.body)
                 task_id = str(submitted.get("task_id") or "").strip()
                 if not task_id:
@@ -167,12 +168,7 @@ class T8ImagesAdapter:
         except GenerationProviderError:
             raise
         except Exception as exc:
-            raise provider_error_from_exception(
-                exc,
-                provider_id=plan.provider.id,
-                canonical_model_id=plan.model.id,
-                protocol_profile=plan.binding.protocol_profile,
-            ) from exc
+            raise provider_transport_error(plan, exc) from exc
 
     def _poll(
         self,
@@ -195,7 +191,7 @@ class T8ImagesAdapter:
                 body=b"",
             )
             if not 200 <= response.status < 300:
-                raise _http_error(plan, response.status)
+                raise _http_error(plan, response)
             payload = _json_object(response.body)
             envelope = payload.get("data")
             if not isinstance(envelope, Mapping):
@@ -211,6 +207,7 @@ class T8ImagesAdapter:
                     canonical_model_id=plan.model.id,
                     protocol_profile=plan.binding.protocol_profile,
                     retryable=False,
+                    **response_diagnostics(plan, response),
                 )
             if status in _SUCCESS_STATUSES or result_payload is not None:
                 if result_payload is None:

@@ -82,12 +82,20 @@ class ResponsesRequestError(RuntimeError):
         *,
         status: int,
         body: str,
+        headers: Any = None,
         sensitive_values: Any = None,
     ) -> None:
         body_text = str(body)
         outbound_sensitive: set[str] = set()
         for value in _iter_responses_string_values(sensitive_values):
             outbound_sensitive.update(_responses_sensitive_variants(value))
+        try:
+            parsed_body = json.loads(body_text)
+        except (json.JSONDecodeError, TypeError, ValueError):
+            body_sensitive: set[str] = set()
+        else:
+            body_sensitive = collect_responses_file_data_values(parsed_body)
+        outbound_sensitive.update(body_sensitive)
         safe_message = _redact_responses_message_from_body(
             str(message),
             body_text,
@@ -98,6 +106,8 @@ class ResponsesRequestError(RuntimeError):
         super().__init__(safe_message)
         self.status = int(status)
         self.body = body_text
+        self.headers = dict(headers) if isinstance(headers, dict) else {}
+        self.sensitive_values = tuple(outbound_sensitive)
 
 
 def _iter_responses_string_values(value: Any):

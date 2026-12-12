@@ -245,6 +245,7 @@ class OpenAIResponsesImageClient:
                 safe_responses_error_message(response.status, body_text),
                 status=response.status,
                 body=body_text,
+                headers=dict(response.headers),
                 sensitive_values=_collect_responses_file_data_values(payload),
             )
         return self.parse_sse_response(

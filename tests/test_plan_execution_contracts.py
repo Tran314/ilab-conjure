@@ -310,6 +310,30 @@ class PlanExecutionContractTests(unittest.TestCase):
         )
         self.assertEqual(responses_result.assets[0].image_bytes, TEST_PNG_BYTES)
 
+    def test_responses_adapter_annotates_transport_failure_detail(self) -> None:
+        from codex_image.generation.errors import GenerationProviderError
+
+        class _TimingOutTransport:
+            def request(self, **_kwargs: Any) -> Any:
+                raise TimeoutError(
+                    "HTTP request timed out after 30s (timeout limit 30s): read timed out"
+                )
+
+        request = ProtocolRequest(
+            method="POST",
+            path="/responses",
+            content_type="application/json",
+            json_body={"model": "main", "input": [], "tools": []},
+        )
+        plan = _plan(request, profile="openai_responses", codec="custom_responses")
+        with self.assertRaises(GenerationProviderError) as raised:
+            OpenAIResponsesAdapter(transport=_TimingOutTransport()).execute(plan)
+
+        detail = raised.exception.detail
+        self.assertEqual(detail.code, "request_timeout")
+        self.assertIn("Detail: HTTP request timed out after 30s", detail.message)
+        self.assertNotIn("test-secret-key", detail.message)
+
     def test_openai_images_client_and_adapter_share_identical_http_error_handling(self) -> None:
         from codex_image.openai_images_client import (
             OpenAIImagesImageClient,

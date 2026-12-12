@@ -1198,6 +1198,60 @@ class WebUIProviderRoutingTests(unittest.TestCase):
                 self.assertTrue(error.detail.retryable)
                 self.assertEqual(error.status_code, 502)
 
+    def test_structured_error_reads_http_attributes_from_exception_chain(self) -> None:
+        from codex_image.client_types import ResponsesRequestError
+        from codex_image.generation.errors import provider_error_from_exception
+
+        inner = ResponsesRequestError(
+            'Responses request failed: HTTP 502: {"error":{"message":"model overloaded"}}',
+            status=502,
+            body='{"error":{"message":"model overloaded"}}',
+            headers={"X-Request-Id": "chain-req-502"},
+            sensitive_values=("relay-secret",),
+        )
+        outer = RuntimeError(str(inner))
+        outer.__cause__ = inner
+
+        error = provider_error_from_exception(
+            outer,
+            provider_id="relay",
+            canonical_model_id="gpt-image-2",
+            protocol_profile="openai_responses",
+            sensitive_values=("relay-secret",),
+            prompt_values=("hidden synthetic prompt",),
+        )
+        self.assertEqual(error.detail.code, "upstream_error")
+        self.assertEqual(error.detail.upstream_status, 502)
+        self.assertEqual(error.detail.upstream_request_id, "chain-req-502")
+        self.assertEqual(error.detail.upstream_message, "model overloaded")
+        self.assertIn("upstream HTTP 502", error.detail.message)
+
+    def test_structured_error_extracts_http_error_response_attributes(self) -> None:
+        from codex_image.generation.errors import provider_error_from_exception
+        from codex_image.openai_images_client import OpenAIImagesRequestError
+        from tests.helpers import FakeResponse
+
+        exc = OpenAIImagesRequestError(
+            FakeResponse(
+                status=502,
+                body=b'{"error":{"message":"relay channel overloaded"}}',
+                headers={"X-Request-Id": "relay-req-502"},
+            ),
+            url="https://relay.example/v1/images/generations",
+        )
+        error = provider_error_from_exception(
+            exc,
+            provider_id="relay",
+            canonical_model_id="nano-banana-2",
+            protocol_profile="openai_images",
+        )
+        self.assertEqual(error.detail.code, "upstream_error")
+        self.assertEqual(error.detail.upstream_status, 502)
+        self.assertEqual(error.detail.upstream_request_id, "relay-req-502")
+        self.assertEqual(error.detail.upstream_message, "relay channel overloaded")
+        self.assertIn("upstream HTTP 502", error.detail.message)
+        self.assertIn("relay-req-502", error.detail.message)
+
     def test_persisted_worker_error_removes_controls_auth_tokens_and_prompt(self) -> None:
         import asyncio
 

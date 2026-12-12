@@ -48,6 +48,8 @@ def build_openai_images_headers(api_key: str, *, content_type: str) -> dict[str,
 class OpenAIImagesRequestError(RuntimeError):
     def __init__(self, response: HTTPResponse, *, url: str) -> None:
         self.status = response.status
+        self.body = response.body
+        self.headers = dict(response.headers)
         if self.status == 524:
             message = _gateway_timeout_message(response, url)
         else:

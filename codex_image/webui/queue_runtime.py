@@ -906,26 +906,6 @@ def _structured_task_error(
     ctx: WebUIContext, metadata: TaskMetadata, exc: BaseException,
     *, sensitive_values: tuple[str, ...] = (),
 ):
-    snapshot = metadata.get("generation_snapshot")
-    provider_failure = next((item for item in exception_chain(exc) if isinstance(item, GenerationProviderError)), None)
-    if isinstance(snapshot, dict) and provider_failure is not None:
-        error: GenerationProviderError | None = provider_failure
-    elif isinstance(snapshot, dict):
-        error = provider_error_from_exception(
-            exc,
-            provider_id=str(snapshot.get("provider_id") or ""),
-            canonical_model_id=str(snapshot.get("canonical_model_id") or ""),
-            protocol_profile=str(snapshot.get("protocol_profile") or ""),
-        )
-    else:
-        error = None
-    if error is not None and (_is_non_retryable_error(exc) or transport_failure(exc) is not None):
-        if asset_load_failure(exc) is not None:
-            error = provider_error("asset_download_failed", provider_id=error.detail.provider_id,
-                                   canonical_model_id=error.detail.canonical_model_id,
-                                   protocol_profile=error.detail.protocol_profile, retryable=False)
-        else:
-            error = GenerationProviderError(replace(error.detail, retryable=False), status_code=error.status_code)
     credentials = list(sensitive_values)
     try:
         for provider in ctx.api_settings.read_connections():
@@ -944,6 +924,33 @@ def _structured_task_error(
         )
         if isinstance(item, str) and item
     )
+    snapshot = metadata.get("generation_snapshot")
+    provider_failure = next((item for item in exception_chain(exc) if isinstance(item, GenerationProviderError)), None)
+    if isinstance(snapshot, dict) and provider_failure is not None:
+        error: GenerationProviderError | None = provider_failure
+    elif isinstance(snapshot, dict):
+        error = provider_error_from_exception(
+            exc,
+            provider_id=str(snapshot.get("provider_id") or ""),
+            canonical_model_id=str(snapshot.get("canonical_model_id") or ""),
+            protocol_profile=str(snapshot.get("protocol_profile") or ""),
+            sensitive_values=tuple(credentials),
+            prompt_values=prompts,
+        )
+    else:
+        error = None
+    if error is not None and (_is_non_retryable_error(exc) or transport_failure(exc) is not None):
+        if asset_load_failure(exc) is not None:
+            error = provider_error(
+                "asset_download_failed", provider_id=error.detail.provider_id,
+                canonical_model_id=error.detail.canonical_model_id,
+                protocol_profile=error.detail.protocol_profile, retryable=False,
+                upstream_status=error.detail.upstream_status,
+                upstream_request_id=error.detail.upstream_request_id,
+                upstream_message=error.detail.upstream_message,
+            )
+        else:
+            error = GenerationProviderError(replace(error.detail, retryable=False), status_code=error.status_code)
     safe = sanitize_generation_error_text(
         transport_failure(exc) or exc,
         sensitive_values=tuple(credentials),

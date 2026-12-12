@@ -8,11 +8,15 @@ from codex_image.generation.types import GeneratedAsset, GenerationResult
 from codex_image.generation.partial_results import PartialGenerationError
 from codex_image.generation.errors import (
     GenerationProviderError,
-    provider_error,
     provider_error_from_exception,
 )
 from codex_image.openai_images_client import OpenAIImagesImageClient, PartialImageResultsError, build_multipart_body
 from codex_image.openai_responses_client import OpenAIResponsesImageClient
+from codex_image.providers.error_diagnostics import (
+    plan_error_values,
+    provider_http_error,
+    provider_transport_error,
+)
 from codex_image.providers.gpt_client_execution import use_client_kwargs_execution
 from codex_image.providers.contracts import ExecutionPlan
 
@@ -109,7 +113,7 @@ class OpenAIImagesAdapter:
                 body=body,
             )
             if canonical_error_contract and response.status != 524 and not 200 <= response.status < 300:
-                raise _canonical_openai_images_http_error(plan, response.status)
+                raise _canonical_openai_images_http_error(plan, response)
             openai_images_transport.raise_for_openai_images_response(response, url=url)
             results = client.parse_response_json_items(
                 response.body,
@@ -128,12 +132,17 @@ class OpenAIImagesAdapter:
                 raise
             if isinstance(exc, openai_images_transport.OpenAIImagesRequestError) and exc.status == 524:
                 raise
-            raise provider_error_from_exception(
-                exc,
-                provider_id=plan.provider.id,
-                canonical_model_id=plan.model.id,
-                protocol_profile=plan.binding.protocol_profile,
-            ) from exc
+            if isinstance(exc, openai_images_transport.OpenAIImagesRequestError):
+                sensitive_values, prompt_values = plan_error_values(plan)
+                raise provider_error_from_exception(
+                    exc,
+                    provider_id=plan.provider.id,
+                    canonical_model_id=plan.model.id,
+                    protocol_profile=plan.binding.protocol_profile,
+                    sensitive_values=sensitive_values,
+                    prompt_values=prompt_values,
+                ) from exc
+            raise provider_transport_error(plan, exc) from exc
         generation = image_results_to_generation(results, asset_outcomes=outcomes)
         if not canonical_error_contract:
             return generation
@@ -156,7 +165,8 @@ class OpenAIImagesAdapter:
         )
 
 
-def _canonical_openai_images_http_error(plan: ExecutionPlan, status: int):
+def _canonical_openai_images_http_error(plan: ExecutionPlan, response):
+    status = int(response.status)
     if status in {400, 422}:
         code, public_status, retryable = "invalid_parameters", 400, False
     elif status in {401, 403}:
@@ -167,13 +177,12 @@ def _canonical_openai_images_http_error(plan: ExecutionPlan, status: int):
         code, public_status, retryable = "upstream_error", 502, False
     else:
         code, public_status, retryable = "upstream_error", 502, False
-    return provider_error(
+    return provider_http_error(
+        plan,
         code,
-        provider_id=plan.provider.id,
-        canonical_model_id=plan.model.id,
-        protocol_profile=plan.binding.protocol_profile,
         status_code=public_status,
         retryable=retryable,
+        response=response,
     )
 
 
@@ -200,12 +209,15 @@ class OpenAIResponsesAdapter:
         client = self._client_for(plan)
         payload = dict(plan.protocol_request.json_body or {})
         body = json.dumps(client._json_request_payload(payload)).encode("utf-8")
-        response = client.transport.request(
-            method=plan.protocol_request.method,
-            url=f"{client.base_url}{plan.protocol_request.path}",
-            headers=client._build_headers(),
-            body=body,
-        )
+        try:
+            response = client.transport.request(
+                method=plan.protocol_request.method,
+                url=f"{client.base_url}{plan.protocol_request.path}",
+                headers=client._build_headers(),
+                body=body,
+            )
+        except Exception as exc:
+            raise provider_transport_error(plan, exc) from exc
         if response.status < 200 or response.status >= 300:
             body_text = response.body.decode("utf-8", errors="replace")
             from codex_image.client_types import ResponsesRequestError, safe_responses_error_message
@@ -214,6 +226,7 @@ class OpenAIResponsesAdapter:
                 safe_responses_error_message(response.status, body_text),
                 status=response.status,
                 body=body_text,
+                headers=dict(response.headers),
                 sensitive_values=_collect_responses_file_data_values(payload),
             )
         result = client.parse_sse_response(
