@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 from contextlib import asynccontextmanager
 import errno
+import re
 import socket
 import ssl
 
@@ -24,12 +25,12 @@ def exception_chain(exc: BaseException) -> list[BaseException]:
     return result
 
 
-def _certificate_failure(exc: BaseException) -> bool:
+def _certificate_failure(chain: list[BaseException]) -> bool:
     return any(
         isinstance(item, ssl.SSLCertVerificationError)
         or "certificate_verify_failed" in str(item).lower()
         or "certificate verify failed" in str(item).lower()
-        for item in exception_chain(exc)
+        for item in chain
     )
 
 
@@ -47,11 +48,18 @@ class HTTPTransportFailure(RuntimeError):
             if isinstance(item, OSError) and not isinstance(item, (ssl.SSLError, socket.gaierror, socket.herror))
             and item.errno in errno.errorcode
         ))
-        if _certificate_failure(error):
+        certificate = next((item for item in chain if isinstance(item, ssl.SSLCertVerificationError)), None)
+        eof = next((item for item in chain if isinstance(item, ssl.SSLEOFError)), None)
+        # SSLWantRead/Write can appear in the context of a socket reset.
+        tls_error = certificate or eof or next((
+            item for item in chain if isinstance(item, ssl.SSLError)
+            and not isinstance(item, (ssl.SSLWantReadError, ssl.SSLWantWriteError))
+        ), None)
+        if certificate is not None or _certificate_failure(chain):
             reason = "TLS_CERTIFICATE_VERIFY_FAILED"
-        elif any(isinstance(item, ssl.SSLEOFError) for item in chain):
+        elif eof is not None:
             reason = "TLS_UNEXPECTED_EOF"
-        elif any(isinstance(item, ssl.SSLError) for item in chain):
+        elif tls_error is not None:
             reason = "TLS_HANDSHAKE_FAILED"
         elif dns_error := next((item for item in chain if isinstance(item, socket.gaierror)), None):
             dns_name = next((name for name in dir(socket) if name.startswith("EAI_")
@@ -59,9 +67,16 @@ class HTTPTransportFailure(RuntimeError):
             reason = f"DNS_{dns_name}"
         else:
             reason = "/".join([type(error).__name__, *codes])
-        # Never interpolate exception messages, URLs, query strings, headers or request bodies.
+        # Only include OpenSSL's symbolic reason and numeric verify code.
+        details = ""
+        tls_reason = getattr(tls_error, "reason", None)
+        if isinstance(tls_reason, str) and re.fullmatch(r"[A-Z][A-Z0-9_]{0,79}", tls_reason):
+            details += f", tls_reason={tls_reason}"
+        verify_code = getattr(certificate, "verify_code", None)
+        if isinstance(verify_code, int):
+            details += f", verify_code={verify_code}"
         super().__init__(f"HTTP request failed [stage={phase}, host={hostname}, route={route}, "
-                         f"attempts={attempts}, reason={reason}]")
+                         f"attempts={attempts}, reason={reason}{details}]")
 
 
 def transport_failure(exc: BaseException) -> HTTPTransportFailure | None:
@@ -90,7 +105,8 @@ async def stream_with_connection_retries(
                 if opened:
                     raise HTTPTransportFailure(phase=phase, hostname=hostname, route=route,
                                                attempts=attempts, error=exc) from exc
-                if _certificate_failure(exc) or (round_index == retry_count and index == len(urls) - 1):
+                exhausted = round_index == retry_count and index == len(urls) - 1
+                if exhausted or _certificate_failure(exception_chain(exc)):
                     raise HTTPTransportFailure(phase=phase, hostname=hostname, route=route,
                                                attempts=attempts, error=exc) from exc
             except httpx.RequestError as exc:

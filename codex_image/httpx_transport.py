@@ -253,7 +253,6 @@ class HttpxTransport:
             port = parsed.port or (443 if parsed.scheme == "https" else 80)
             proxy = None if proxy_bypass(f"{authority}:{port}") else (proxies.get(parsed.scheme) or proxies.get("all"))
             trust_env = False
-            options["verify"] = _https_ssl_context() or True
         if asset and proxy and urlsplit(proxy).scheme.lower() in {"http", "https"}:
             options["transport"] = AssetProxyTransport(
                 proxy=proxy, verify=_https_ssl_context() or ssl.create_default_context(),
@@ -262,6 +261,12 @@ class HttpxTransport:
             proxy_for_client = None
         else:
             proxy_for_client = proxy
+            if asset and self.proxy_map is None:
+                options["verify"] = _https_ssl_context() or True
+            elif self.proxy_map is not None:
+                # trust_env=False controls proxy selection. Explicit CA settings
+                # must still apply to HTTPS on direct and custom routes.
+                options["verify"] = httpx.create_ssl_context()
         return httpx.AsyncClient(
             timeout=httpx.Timeout(self.timeout), proxy=proxy_for_client,
             trust_env=trust_env, follow_redirects=False, **options,
