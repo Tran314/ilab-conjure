@@ -8,6 +8,7 @@ import uuid
 from urllib.parse import quote, unquote, urlsplit
 
 from fastapi import HTTPException
+from PIL import Image, UnidentifiedImageError
 
 from codex_image.client import ImageResult
 from codex_image.generation.errors import GenerationOutcomeUnknownError, GenerationProviderError, GenerationTimeoutError
@@ -373,14 +374,27 @@ def output_thumbnail_fields(storage: TaskStorage, task_id: str, output_index: in
         sidebar_thumbnail_path = sidebar_thumbnail_path.with_name(
             sidebar_thumbnail_path.name.replace("-sidebar.", f"-source-{source_index}-sidebar.")
         )
-    if thumbnail_needs_refresh(output_path, thumbnail_path):
-        create_image_thumbnail(output_path, thumbnail_path)
-    if thumbnail_needs_refresh(
+    needs_main = thumbnail_needs_refresh(output_path, thumbnail_path)
+    needs_sidebar = thumbnail_needs_refresh(
         output_path,
         sidebar_thumbnail_path,
         max_edge=SIDEBAR_THUMBNAIL_MAX_EDGE,
-    ):
-        create_sidebar_thumbnail(output_path, sidebar_thumbnail_path)
+    )
+    if needs_main or needs_sidebar:
+        # One decode feeds both variants: a full megapixel decode is the
+        # dominant cost and used to run once per variant.
+        decoded: Image.Image | None = None
+        try:
+            decoded = Image.open(output_path)
+            decoded.load()
+        except (OSError, UnidentifiedImageError, ValueError, Image.DecompressionBombError):
+            decoded = None
+        if needs_main:
+            create_image_thumbnail(output_path, thumbnail_path, decoded=decoded)
+        if needs_sidebar:
+            create_sidebar_thumbnail(output_path, sidebar_thumbnail_path, decoded=decoded)
+        if decoded is not None:
+            decoded.close()
     fields: dict[str, Any] = {}
     if has_transparency is not None:
         fields["has_transparency"] = has_transparency

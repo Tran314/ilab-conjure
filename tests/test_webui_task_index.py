@@ -114,6 +114,42 @@ class WebUITaskIndexTests(unittest.TestCase):
                     )
                 )
 
+    def test_sidebar_backfills_preexisting_summaries_with_terminal_fallback(self) -> None:
+        with TemporaryDirectory() as tmp:
+            index = SQLiteTaskIndex(Path(tmp) / "tasks.db")
+            created = "2026-07-25T12:14:38+08:00"
+            completed = "2026-07-25T12:16:03+08:00"
+            index.upsert({
+                "task_id": "legacy-card", "created_at": created, "completed_at": completed,
+                "status": "completed", "prompt_for_model": "  old   prompt  ",
+                "started_at": created, "attempt_started_at": completed,
+                "cancelled_at": "2026-07-25T12:16:04+08:00",
+                "params": {"size": "1024x1024", "n": 2},
+                "request": {"input": ["private payload"]},
+            })
+            with closing(sqlite3.connect(index.path)) as connection, connection:
+                connection.execute("alter table task_index drop column sidebar_json")
+                connection.execute("alter table task_index drop column started_at")
+                connection.execute("alter table task_index drop column attempt_started_at")
+                connection.execute("alter table task_index drop column cancelled_at")
+                connection.execute(
+                    "update task_index set schema_version = 10, "
+                    "summary_json = json_remove(summary_json, '$.completed_at', '$.terminal_at')"
+                )
+
+            reopened = SQLiteTaskIndex(index.path)
+            result = reopened.generation_sidebar_group("today", now=datetime.fromisoformat(created))
+            card, = result["tasks"]
+            self.assertEqual(card["prompt"], "old prompt")
+            self.assertEqual(card["completed_at"], completed)
+            self.assertEqual(card["terminal_at"], completed)
+            self.assertEqual(card["params"]["n"], 2)
+            self.assertNotIn("request", card)
+            history, = reopened.query_history()["tasks"]
+            self.assertEqual(history["started_at"], created)
+            self.assertEqual(history["attempt_started_at"], completed)
+            self.assertEqual(history["cancelled_at"], "2026-07-25T12:16:04+08:00")
+
     def test_sidebar_uses_stable_terminal_time_instead_of_maintenance_update_time(self) -> None:
         with TemporaryDirectory() as tmp:
             index = SQLiteTaskIndex(Path(tmp) / "tasks.db")

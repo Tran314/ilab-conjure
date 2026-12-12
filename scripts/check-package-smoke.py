@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import os
@@ -68,7 +69,7 @@ def smoke(root: Path, work: Path, *, kind: str, version: str, python_version: st
     if kind == 'portable':
         env['ILAB_CONJURE_BUNDLE_DIR'] = str(app.parent)
     probe = """
-import importlib.util, io, json, platform, ssl
+import importlib.util, io, json, platform, sqlite3, ssl
 from importlib.metadata import version
 from PIL import Image, ImageOps
 import certifi
@@ -82,7 +83,7 @@ for fmt in ('PNG', 'JPEG', 'WEBP'):
         thumb = ImageOps.exif_transpose(decoded); thumb.thumbnail((16, 16))
         assert thumb.size == (16, 12)
 print(json.dumps({'python': platform.python_version(), 'arch': platform.machine(), 'app': APP_VERSION,
-                  'Pillow': version('Pillow'), 'certifi': version('certifi')}))
+                  'SQLite': sqlite3.sqlite_version, 'Pillow': version('Pillow'), 'certifi': version('certifi')}))
 """
     inventory = json.loads(subprocess.check_output([str(python), '-c', probe], cwd=app, env=env, text=True))
     expected_arch = {'x86_64', 'amd64'}
@@ -98,6 +99,7 @@ print(json.dumps({'python': platform.python_version(), 'arch': platform.machine(
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    origin = f'http://127.0.0.1:{port}'
     with (work / 'server.log').open('w+') as log:
         process = subprocess.Popen([str(python), '-m', 'codex_image.webui.server', f'{module}:app',
                                     '--host', '127.0.0.1', '--port', str(port), '--no-access-log'],
@@ -115,16 +117,38 @@ print(json.dumps({'python': platform.python_version(), 'arch': platform.machine(
                 except OSError:
                     pass
                 time.sleep(.2)
-            for route in ('/', '/api/app-version', '/api/generation-catalog', '/static/app.js', '/static/styles.css'):
-                with opener.open(f'http://127.0.0.1:{port}{route}', timeout=10) as response:
+            expected_version = inventory['app'] if version.startswith('dev-') else version
+            routes = ('/', '/api/app-version', '/api/generation-catalog', '/static/app.js',
+                      '/static/styles.css', '/static/batch.html', '/static/batch.js', '/service-worker.js')
+            shell = b''
+            for route in routes:
+                with opener.open(origin + route, timeout=10) as response:
                     data = response.read()
                     if not data:
                         raise ValueError(f'Empty packaged response: {route}')
-                    expected_version = inventory['app'] if version.startswith('dev-') else version
-                    if route == '/api/app-version' and json.loads(data)['current_version'] != expected_version:
-                        raise ValueError('Packaged application version mismatch')
+                    if route == '/':
+                        shell = data
+                    if route == '/api/app-version':
+                        payload = json.loads(data)
+                        if (payload.get('current_version'), payload.get('current_version_label')) != (
+                            expected_version, 'v' + expected_version
+                        ):
+                            raise ValueError('Packaged application version mismatch')
                     if route == '/api/generation-catalog' and not json.loads(data).get('models'):
                         raise ValueError('Packaged model catalog is empty')
+            static = app / 'codex_image/webui/static'
+            for name in ('app.js', 'styles.css'):
+                digest = file_hash(static / name)
+                url = f'/static/{name}?v={digest}'
+                if url.encode('ascii') not in shell:
+                    raise ValueError(f'Packaged homepage references a stale {name} version')
+                request = urllib.request.Request(origin + url, headers={'Accept-Encoding': 'gzip'})
+                with opener.open(request, timeout=10) as response:
+                    if (response.headers.get('Content-Encoding') != 'gzip'
+                            or response.headers.get('Vary') != 'Accept-Encoding'
+                            or 'immutable' not in response.headers.get('Cache-Control', '')
+                            or hashlib.sha256(gzip.decompress(response.read())).hexdigest() != digest):
+                        raise ValueError(f'Packaged gzip or cache contract failed for {name}')
         finally:
             if process.poll() is None:
                 process.terminate()

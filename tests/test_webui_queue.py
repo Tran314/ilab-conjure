@@ -2446,9 +2446,9 @@ raise SystemExit(1)
                     "input_files": [],
                 },
             )
-            response = TestClient(app).get("/api/tasks")
+            response = TestClient(app).get(f"/api/tasks/{task.task_id}")
 
-        returned = response.json()["tasks"][0]
+        returned = response.json()["task"]
         self.assertEqual(response.status_code, 200)
         self.assertEqual(returned["status"], "failed")
         self.assertIn("任务已中断", returned["error"])
@@ -2473,7 +2473,7 @@ raise SystemExit(1)
             )
             app.state.queue_storage.set_running("api:default", task.task_id, auth_source="api")
             client = TestClient(app)
-            listed = client.get("/api/tasks").json()["tasks"][0]
+            listed = client.get("/api/tasks/sidebar").json()["tasks"][0]
             queued = client.get("/api/queue").json()["running"][0]
 
         self.assertEqual(listed["status"], "running")
@@ -2636,9 +2636,9 @@ raise SystemExit(1)
                     "input_files": [],
                 },
             )
-            response = TestClient(app).get("/api/tasks")
+            response = TestClient(app).get(f"/api/tasks/{task.task_id}")
 
-        returned = response.json()["tasks"][0]
+        returned = response.json()["task"]
         self.assertEqual(response.status_code, 200)
         self.assertEqual(returned["status"], "running")
 

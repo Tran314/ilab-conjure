@@ -1170,7 +1170,7 @@ class WebUITaskTests(unittest.TestCase):
         )
 
         self.assertEqual(task["params"]["main_model"], "gpt-5.5")
-    def test_tasks_list_omits_stored_request_payloads(self) -> None:
+    def test_sidebar_omits_stored_request_payloads(self) -> None:
         from codex_image.webui.app import create_app
         from codex_image.webui.storage import TaskStorage
 
@@ -1178,12 +1178,13 @@ class WebUITaskTests(unittest.TestCase):
             root = Path(tmp)
             storage = TaskStorage(root)
             created = storage.create_task("edit")
+            timestamp = datetime.now().astimezone().isoformat()
             storage.write_metadata(
                 created.task_id,
                 {
                     "task_id": created.task_id,
-                    "created_at": "2026-05-01T00:00:00+00:00",
-                    "updated_at": "2026-05-01T00:00:00+00:00",
+                    "created_at": timestamp,
+                    "updated_at": timestamp,
                     "mode": "edit",
                     "status": "completed",
                     "prompt": "heavy request",
@@ -1195,12 +1196,12 @@ class WebUITaskTests(unittest.TestCase):
                 },
             )
             app = create_app(output_root=root, auth_checker=lambda: True, auto_start_queue=False)
-            response = TestClient(app).get("/api/tasks")
+            response = TestClient(app).get("/api/tasks/sidebar")
 
         task = response.json()["tasks"][0]
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("request", task)
-        self.assertEqual(task["params"]["main_model"], "gpt-5.5")
+        self.assertEqual(task["task_id"], created.task_id)
     def test_task_viewed_route_marks_metadata_and_returns_task(self) -> None:
         from codex_image.webui.app import create_app
         from codex_image.webui.storage import TaskStorage
@@ -1289,8 +1290,9 @@ class WebUITaskTests(unittest.TestCase):
             stored = storage.read_metadata(created.task_id)
             self.assertEqual(stored["archived_at"], task["archived_at"])
 
-            listed = client.get("/api/tasks").json()["tasks"][0]
-            self.assertEqual(listed["archived_at"], task["archived_at"])
+            listed = client.get("/api/task-history/tasks?archived=true").json()["tasks"][0]
+            self.assertEqual(listed["task_id"], created.task_id)
+            self.assertTrue(listed["archived"])
     def test_task_archive_route_restores_archived_task(self) -> None:
         from codex_image.webui.app import create_app
         from codex_image.webui.storage import TaskStorage
@@ -1971,7 +1973,7 @@ class WebUITaskTests(unittest.TestCase):
         self.assertEqual(accepted["original_total_count"], 2)
         self.assertNotIn("error", accepted)
         self.assertNotIn("last_error", accepted)
-    def test_orphaned_running_task_list_marks_running_slots_failed(self) -> None:
+    def test_orphaned_running_task_detail_marks_running_slots_failed(self) -> None:
         from codex_image.webui.app import create_app
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -2002,17 +2004,17 @@ class WebUITaskTests(unittest.TestCase):
             )
 
             client = TestClient(app)
-            response = client.get("/api/tasks")
+            response = client.get(f"/api/tasks/{task_id}")
 
         self.assertEqual(response.status_code, 200, response.text)
-        task = response.json()["tasks"][0]
+        task = response.json()["task"]
         self.assertEqual(task["status"], "failed")
         self.assertTrue(task["orphaned_running"])
         self.assertEqual(task["generated_count"], 0)
         self.assertEqual(task["failed_count"], 1)
         self.assertEqual(task["outputs"][0]["status"], "failed")
         self.assertIn("任务已中断", task["outputs"][0]["error"])
-    def test_failed_task_list_marks_stale_running_slots_failed(self) -> None:
+    def test_failed_task_detail_marks_stale_running_slots_failed(self) -> None:
         from codex_image.webui.app import create_app
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -2045,10 +2047,10 @@ class WebUITaskTests(unittest.TestCase):
             )
 
             client = TestClient(app)
-            response = client.get("/api/tasks")
+            response = client.get(f"/api/tasks/{task_id}")
 
         self.assertEqual(response.status_code, 200, response.text)
-        task = response.json()["tasks"][0]
+        task = response.json()["task"]
         self.assertEqual(task["status"], "failed")
         self.assertEqual(task["generated_count"], 0)
         self.assertEqual(task["failed_count"], 1)
@@ -2378,7 +2380,7 @@ class WebUITaskTests(unittest.TestCase):
             )
             body = response.json()
             task_id = body["task"]["task_id"]
-            listed_task = client.get("/api/tasks").json()["tasks"][0]
+            listed_task = client.get("/api/tasks/sidebar").json()["tasks"][0]
             detail_task = client.get(f"/api/tasks/{task_id}").json()["task"]
 
         self.assertEqual(response.status_code, 200)

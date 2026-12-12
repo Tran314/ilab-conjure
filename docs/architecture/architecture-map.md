@@ -88,6 +88,7 @@ Depth: **deep module** — small interface (resolve/execute/snapshot), hides cod
 | `server.py` | — | uvicorn bootstrap | thin |
 | `context.py` | 214 | `WebUIContext` god-object: 40+ fields, mirrors every field onto `app.state` (`install_on_app_state`, context.py:155-214) | **Shallow** — pure dependency bag, no invariants |
 | `routes/` | ~13 files | HTTP endpoints registered via `register_*_routes(app, ctx)`; routes reach directly into storages/services | medium depth |
+| `static_files.py` | — | Gzip negotiation for shell HTML and entry assets, with immutable caching for matching content hashes | HTML and the service worker are fetched on navigation or update checks |
 
 ### 5b. Queue & execution
 | Module | Lines | Responsibility |
@@ -106,7 +107,7 @@ Depth: **deep module** — small interface (resolve/execute/snapshot), hides cod
 | Module | Lines | Responsibility |
 |---|---|---|
 | `storage.py` | 1238 | `TaskStorage` — metadata.json per task + owns `SQLiteTaskIndex` writes; also restore/rollback journaling |
-| `task_index.py` | 1125 | `SQLiteTaskIndex` — SQLite projection of task metadata for sidebar/history queries |
+| `task_index.py` | 1125 | `SQLiteTaskIndex` stores a compact sidebar card alongside each task summary and backfills cards from older summaries. History pages use structured columns. |
 | `history_query.py` | 988 | `HistoryQueryService` — SQL queries over the index (**circular with task_index**, see dependency-graph) |
 | `history_organizer.py` | 495 | Tag/organization metadata |
 | `gallery_storage.py` | 853 | Gallery items/categories |
