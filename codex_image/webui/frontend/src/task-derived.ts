@@ -675,15 +675,80 @@ function timestampMs(value: any) {
   return null;
 }
 
+// Stage boundary definitions shared by every timer and duration label:
+//
+//   queued_at ── queueWaitSeconds ──► started_at (first execution attempt)
+//   attempt_started_at ── active execution window ──► terminal_at
+//   created_at ──────────── totalSeconds (wall clock) ──────────► terminal_at
+// Facts that were never observed stay null; they are never rendered as zero.
+function taskTiming(task: any) {
+  const queuedAt = timestampMs(task?.queued_at);
+  const startedAt = timestampMs(task?.started_at);
+  const attemptStartedAt = timestampMs(task?.attempt_started_at);
+  const terminalAt = timestampMs(task?.terminal_at || task?.completed_at || "");
+  const isTerminal = ["completed", "failed", "partial_failed"].includes(String(task?.status || ""));
+  const endedAt = isTerminal
+    ? (terminalAt !== null ? terminalAt : timestampMs(task?.updated_at))
+    : null;
+  const executionStartedAt = taskDurationStartMs(task, endedAt);
+  const executionEnd = endedAt !== null ? endedAt : Date.now();
+  const executionSeconds = executionStartedAt === null
+    ? null
+    : Math.max(0, (executionEnd - executionStartedAt) / 1000);
+  const waitStartedAt = queuedAt !== null ? queuedAt : timestampMs(task?.created_at);
+  let waitEndedAt = null;
+  if (startedAt !== null) {
+    waitEndedAt = startedAt;
+  } else if (!isTerminal) {
+    waitEndedAt = executionStartedAt !== null ? executionStartedAt : Date.now();
+  }
+  const queueWaitSeconds = waitStartedAt === null || waitEndedAt === null
+    ? null
+    : Math.max(0, (waitEndedAt - waitStartedAt) / 1000);
+  // Wall clock spans the original submission: created_at never moves on retry,
+  // while queued_at moves forward on every manual requeue.
+  const totalStartedAt = timestampMs(task?.created_at) ?? waitStartedAt;
+  const totalSeconds = totalStartedAt === null || endedAt === null
+    ? null
+    : Math.max(0, (endedAt - totalStartedAt) / 1000);
+  return {
+    queuedAt,
+    startedAt,
+    attemptStartedAt,
+    endedAt,
+    executionSeconds,
+    queueWaitSeconds,
+    totalSeconds,
+    isTerminal,
+  };
+}
+
+function taskTimingTitle(task: any) {
+  const timing = taskTiming(task);
+  const parts = [];
+  if (timing.executionSeconds !== null) {
+    parts.push(formatTranslation("taskStatus.runtime", { duration: formatDuration(Math.floor(timing.executionSeconds)) }));
+  }
+  if (timing.isTerminal) {
+    if (timing.queueWaitSeconds !== null && timing.queueWaitSeconds >= 1) {
+      parts.push(formatTranslation("taskStatus.queueWait", { duration: formatDuration(Math.floor(timing.queueWaitSeconds)) }));
+    }
+    if (timing.totalSeconds !== null) {
+      parts.push(formatTranslation("taskStatus.totalDuration", { duration: formatDuration(Math.floor(timing.totalSeconds)) }));
+    }
+  }
+  return parts.filter(Boolean).join(" · ");
+}
+
 function elapsedSecondsSince(value: any) {
   const startedAt = timestampMs(value);
-  if (startedAt === null) return 0;
+  if (startedAt === null) return null;
   return Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
 }
 
 function elapsedMillisecondsSince(value: any) {
   const startedAt = timestampMs(value);
-  if (startedAt === null) return 0;
+  if (startedAt === null) return null;
   return Math.max(0, Date.now() - startedAt);
 }
 
@@ -730,6 +795,10 @@ function elapsedTimerMarkup(totalMilliseconds: any) {
 }
 
 function elapsedTimerSpan(kind: any, startValue: any) {
+  if (timestampMs(startValue) === null) {
+    // A missing start timestamp is unknown, not zero: render no ticking digits.
+    return `<span class="elapsed-timer elapsed-timer-unknown" data-preview-elapsed="${escapeHtml(kind)}" data-preview-start="">--:--.-</span>`;
+  }
   const elapsedMs = elapsedMillisecondsSince(startValue);
   const elapsed = formatDurationTenths(elapsedMs);
   return `<span class="elapsed-timer" aria-label="${elapsed}" data-preview-elapsed="${escapeHtml(kind)}" data-preview-start="${escapeHtml(startValue || "")}">${elapsedTimerMarkup(elapsedMs)}</span>`;
@@ -806,6 +875,8 @@ export function initTaskDerivedFeature() {
     taskRuntimeText,
     taskCompletionTimestampText,
     taskCompletionTimestampTitle,
+    taskTiming,
+    taskTimingTitle,
     timestampMs,
     elapsedSecondsSince,
     elapsedMillisecondsSince,

@@ -68,9 +68,11 @@ export function formatTaskStatus(task: WebUITask | null | undefined): string {
   if (task.status === "submitting") return translate("taskStatus.submitting");
   if (task.status === "running") {
     const progressStartedAt = taskProgressStartValue(task);
-    return progressStartedAt
-      ? formatTranslation("taskStatus.runningWithElapsed", { elapsed: formatDuration(elapsedSecondsSince(progressStartedAt)) })
-      : translate("taskStatus.running");
+    const elapsedSeconds = elapsedSecondsSince(progressStartedAt);
+    if (!progressStartedAt) return translate("taskStatus.running");
+    // Unknown start: say running without a fabricated zero-second count.
+    if (elapsedSeconds === null) return translate("taskStatus.running");
+    return formatTranslation("taskStatus.runningWithElapsed", { elapsed: formatDuration(elapsedSeconds) });
   }
   if (task.status === "completed") return translate("taskStatus.completed");
   if (task.status === "partial_failed") return translate("taskStatus.partialFailed");
@@ -181,7 +183,9 @@ export function updatePreviewElapsedDisplay(): void {
   });
 }
 
-function updateElapsedTimerElement(element: any, totalMilliseconds: number): void {
+function updateElapsedTimerElement(element: any, totalMilliseconds: number | null): void {
+  // null means the origin timestamp is unknown; freeze the digits rather than zero.
+  if (totalMilliseconds === null) return;
   const elapsed = formatDurationParts(totalMilliseconds);
   element.setAttribute("aria-label", elapsed.text);
   const main = element.querySelector(".elapsed-main");

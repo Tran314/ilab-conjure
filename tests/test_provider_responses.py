@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import json
+import httpx
 from pathlib import Path
 import tempfile
 import unittest
@@ -114,6 +115,82 @@ class ProviderResponseTests(unittest.TestCase):
         records = read_provider_responses(self.storage, self.task_id)["records"]
         self.assertEqual(len(records), 1)
         self.assertEqual(records[0]["body"]["data"][0]["url"], "https://image.test/a.png")
+
+    def test_observation_records_timing_correlation_and_upstream_id(self):
+        response = reply({"data": []})
+        response.headers["x-request-id"] = "upstream-req-123"
+
+        class Transport:
+            def request(self, **kwargs):
+                return response
+
+        from codex_image.webui.provider_responses import EXECUTION_REQUEST_CONTEXT
+        token = EXECUTION_REQUEST_CONTEXT.set({"attempt": 2, "output_slot": 3, "channel_id": "acct-1"})
+        try:
+            transport = RecordingTransport(Transport(), self.storage, self.task_id)
+            transport.request(method="POST", url="https://provider.test/v1/images", headers={}, body=b"{}")
+        finally:
+            EXECUTION_REQUEST_CONTEXT.reset(token)
+        record = read_provider_responses(self.storage, self.task_id)["records"][0]
+        self.assertEqual(record["outcome"], "responded")
+        self.assertEqual(record["upstream_request_id"], "upstream-req-123")
+        self.assertEqual(record["attempt"], 2)
+        self.assertEqual(record["output_slot"], 3)
+        self.assertEqual(record["channel_id"], "acct-1")
+        self.assertTrue(record["sent_at"])
+        self.assertTrue(record["received_at"])
+        self.assertGreaterEqual(record["duration_seconds"], 0)
+
+    def test_missing_upstream_id_is_never_fabricated(self):
+        record = self.record({"data": []})
+        self.assertNotIn("upstream_request_id", record)
+
+    def test_pre_send_failure_is_not_sent_and_post_send_failure_is_unknown(self):
+        from codex_image.http_connection import HTTPTransportFailure
+
+        class Transport:
+            def request(self, **kwargs):
+                # Mirror stream_with_connection_retries: the diagnosis wraps the
+                # original httpx error as its __cause__.
+                connect_error = httpx.ConnectError("connection refused", request=httpx.Request("POST", "https://provider.test/v1/images"))
+                try:
+                    raise connect_error
+                except httpx.ConnectError as err:
+                    raise HTTPTransportFailure(
+                        phase="upstream_request", hostname="provider.test",
+                        route="direct", attempts=3, error=err,
+                    ) from err
+
+        transport = RecordingTransport(Transport(), self.storage, self.task_id)
+        with self.assertRaises(HTTPTransportFailure):
+            transport.request(method="POST", url="https://provider.test/v1/images", headers={}, body=b"{}")
+        record = read_provider_responses(self.storage, self.task_id)["records"][0]
+        self.assertEqual(record["outcome"], "not_sent")
+        self.assertNotIn("status", record)
+        self.assertEqual(record["error"]["types"], ["HTTPTransportFailure", "ConnectError"])
+        self.assertEqual(record["error"]["transport"]["phase"], "upstream_request")
+        self.assertNotIn("connect refused", json.dumps(record))
+
+        class AmbiguousTransport:
+            def request(self, **kwargs):
+                raise ConnectionResetError("connection reset by peer")
+
+        ambiguous = RecordingTransport(AmbiguousTransport(), self.storage, self.task_id)
+        with self.assertRaises(ConnectionResetError):
+            ambiguous.request(method="POST", url="https://provider.test/v1/images", headers={}, body=b"{}")
+        records = read_provider_responses(self.storage, self.task_id)["records"]
+        self.assertEqual(records[-1]["outcome"], "unknown")
+        self.assertNotIn("connection reset by peer", json.dumps(records[-1]))
+
+    def test_error_capture_failure_never_swallows_the_transport_error(self):
+        class Transport:
+            def request(self, **kwargs):
+                raise RuntimeError("timed out mid-response")
+
+        transport = RecordingTransport(Transport(), self.storage, self.task_id)
+        with patch("codex_image.webui.provider_responses.append_provider_response", side_effect=OSError), self.assertLogs(level="WARNING"):
+            with self.assertRaisesRegex(RuntimeError, "timed out mid-response"):
+                transport.request(method="POST", url="https://provider.test", headers={}, body=b"")
 
     def test_capture_failure_never_retries_or_changes_transport_result(self):
         class Transport:

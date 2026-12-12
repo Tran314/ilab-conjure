@@ -71,17 +71,31 @@ def _header(headers: Mapping[str, str], name: str) -> str:
     return ""
 
 
+def _declared_non_raster_types(*values: str) -> tuple[str, ...]:
+    """Raster labels are advisory; the decoded bytes decide the real format.
+
+    Some relays label WebP/JPEG bytes as PNG, both for asset downloads and for
+    inline base64 results. Non-raster declarations (HTML, SVG, etc.) still fail
+    the MIME check.
+    """
+    types: list[str] = []
+    for value in values:
+        content_type = str(value or "").split(";", 1)[0].strip().lower()
+        if not content_type or content_type == "application/octet-stream":
+            continue
+        if content_type in SUPPORTED_RASTER_MIME_TYPES:
+            continue
+        types.append(content_type)
+    return tuple(types)
+
+
 def _validated_download(response: HTTPResponse, *, allow_svg: bool = False) -> LoadedAsset:
     if not 200 <= response.status < 300:
         raise AssetLoadError(f"asset download failed with HTTP {response.status}")
     content_type = _header(response.headers, "content-type").split(";", 1)[0].strip().lower()
-    # Some image CDNs label WebP/JPEG bytes as PNG. A raster Content-Type is
-    # advisory; full decoding below determines the format and enforces limits.
-    # Non-raster declarations (HTML, SVG, etc.) still fail the MIME check.
-    declared_types = () if content_type in SUPPORTED_RASTER_MIME_TYPES else (content_type,)
     return _validated_asset(
         bytes(response.body),
-        declared_mime_types=declared_types,
+        declared_mime_types=_declared_non_raster_types(content_type),
         source="asset download",
         allow_svg=allow_svg,
     )
@@ -278,7 +292,7 @@ def load_response_asset(
             encoded_mime, image_bytes = "", _decode_base64(encoded)
         return _validated_asset(
             image_bytes,
-            declared_mime_types=(declared_mime, encoded_mime),
+            declared_mime_types=_declared_non_raster_types(declared_mime, encoded_mime),
             allow_svg=allow_svg,
         )
 
@@ -287,7 +301,7 @@ def load_response_asset(
         encoded_mime, image_bytes = _decode_data_url(image_url)
         return _validated_asset(
             image_bytes,
-            declared_mime_types=(declared_mime, encoded_mime),
+            declared_mime_types=_declared_non_raster_types(declared_mime, encoded_mime),
             allow_svg=allow_svg,
         )
     try:
@@ -301,13 +315,15 @@ def load_response_asset(
         if isinstance(loaded, LoadedAsset):
             return _validated_asset(
                 loaded.image_bytes,
-                declared_mime_types=(declared_mime, loaded.mime_type),
+                declared_mime_types=_declared_non_raster_types(
+                    declared_mime, loaded.mime_type
+                ),
                 source="generated asset download",
                 allow_svg=allow_svg,
             )
         return _validated_asset(
             bytes(loaded),
-            declared_mime_types=(declared_mime,),
+            declared_mime_types=_declared_non_raster_types(declared_mime),
             source="generated asset download",
             allow_svg=allow_svg,
         )

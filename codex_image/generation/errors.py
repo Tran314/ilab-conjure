@@ -5,6 +5,8 @@ import re
 from typing import Any
 import unicodedata
 
+from codex_image.http_connection import transport_failure
+
 
 class GenerationOutcomeUnknownError(RuntimeError):
     """Submission may have succeeded; automatic generation replay is unsafe."""
@@ -67,6 +69,12 @@ def sanitize_generation_error_text(
     return text[: max(0, int(limit))]
 
 
+def transport_failure_message(exc: BaseException) -> str | None:
+    """Return the transport's redacted diagnostic when one is available."""
+    failure = transport_failure(exc)
+    return str(failure) if failure is not None else None
+
+
 @dataclass(frozen=True)
 class GenerationErrorDetail:
     code: str
@@ -75,6 +83,9 @@ class GenerationErrorDetail:
     provider_id: str
     canonical_model_id: str
     protocol_profile: str
+    upstream_status: int | None = None
+    upstream_request_id: str | None = None
+    upstream_message: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -95,19 +106,35 @@ def provider_error(
     protocol_profile: str,
     status_code: int = 502,
     retryable: bool | None = None,
+    upstream_status: int | None = None,
+    upstream_request_id: str | None = None,
+    upstream_message: str | None = None,
 ) -> GenerationProviderError:
     if code not in _MESSAGES:
         code = "upstream_error"
     if retryable is None:
         retryable = code in {"rate_limited", "upstream_error", "asset_download_failed", "request_timeout"}
+    message = _MESSAGES[code]
+    annotations = []
+    if upstream_status is not None:
+        annotations.append(f"upstream HTTP {upstream_status}")
+    if upstream_request_id:
+        annotations.append(f"request id {upstream_request_id}")
+    if annotations:
+        message = f"{message.rstrip('.')} ({', '.join(annotations)})."
+    if upstream_message:
+        message = f"{message} Upstream detail: {upstream_message}"
     return GenerationProviderError(
         GenerationErrorDetail(
             code=code,
-            message=_MESSAGES[code],
+            message=message,
             retryable=retryable,
             provider_id=str(provider_id),
             canonical_model_id=str(canonical_model_id),
             protocol_profile=str(protocol_profile),
+            upstream_status=upstream_status,
+            upstream_request_id=upstream_request_id,
+            upstream_message=upstream_message,
         ),
         status_code=status_code,
     )

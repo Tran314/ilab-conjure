@@ -1,7 +1,15 @@
-"""Bounded, credential-scrubbed provider replies, separate from task projections."""
+"""Bounded, credential-scrubbed provider replies, separate from task projections.
+
+Each record is one logical upstream request observation: when it was sent,
+when it ended, which execution attempt and output slot issued it, and whether
+its outcome is a provider reply, a definite pre-send failure, or an ambiguous
+post-send loss. Unknown facts are never written as zero or fabricated: fields
+stay absent unless the transport actually observed them.
+"""
 from __future__ import annotations
 
 from collections import deque
+import contextvars
 import json
 import logging
 import math
@@ -9,8 +17,11 @@ import os
 from pathlib import Path
 import re
 import stat
+import time
 from typing import Any
+import httpx
 from urllib.parse import urlsplit
+from codex_image.http_connection import exception_chain, transport_failure
 
 from codex_image.atomic_files import atomic_write_text
 from .storage_utils import utc_now
@@ -21,6 +32,45 @@ MAX_RECORD_BYTES = 256 * 1024
 MAX_FILE_BYTES = 1024 * 1024
 MAX_RECORDS = 16
 MAX_EVENTS = 64
+
+_UPSTREAM_REQUEST_ID_HEADERS = (
+    "x-request-id",
+    "cf-ray",
+    "openai-request-id",
+    "openai-organization-request-id",
+    "request-id",
+    "x-ms-request-id",
+)
+
+
+def upstream_request_id(headers: Any) -> str:
+    """Extract the provider-assigned request correlation id, never inventing one."""
+    items = headers.items() if hasattr(headers, "items") else ()
+    by_name = {str(name).strip().lower(): str(value).strip() for name, value in items}
+    for name in _UPSTREAM_REQUEST_ID_HEADERS:
+        value = by_name.get(name) or ""
+        if value:
+            return value[:160]
+    return ""
+
+
+# Correlation context bound by the plan executor around one output slot's
+# request series. A contextvar survives the sync client hop through
+# asyncio.to_thread without changing any transport signature.
+EXECUTION_REQUEST_CONTEXT: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar(
+    "codex_image_webui_execution_request_context", default=None,
+)
+
+
+def current_execution_request_context() -> dict[str, Any]:
+    context = EXECUTION_REQUEST_CONTEXT.get()
+    if not isinstance(context, dict):
+        return {}
+    return {
+        key: context[key]
+        for key in ("attempt", "output_slot", "channel_id")
+        if context.get(key) not in (None, "")
+    }
 _SECRET_KEYS = {
     "authorization", "proxyauthorization", "apikey", "xapikey", "xgoogapikey",
     "token", "accesstoken", "refreshtoken", "idtoken", "clientsecret",
@@ -99,7 +149,7 @@ def _scrub(value: Any, secrets: tuple[str, ...] = ()) -> Any:
     return visit(value)
 
 
-def response_record(response: Any, request: dict[str, Any]) -> dict[str, Any]:
+def _observe_secret_values(request: dict[str, Any]) -> tuple[str, ...]:
     secrets: set[str] = set()
     for name, value in (request.get("headers") or {}).items():
         if _key(str(name)) in _SECRET_KEYS and value:
@@ -107,13 +157,112 @@ def response_record(response: Any, request: dict[str, Any]) -> dict[str, Any]:
             secrets.add(raw)
             if raw.lower().startswith(("bearer ", "basic ")):
                 secrets.add(raw.split(" ", 1)[1].strip())
-    secret_values = tuple(sorted(secrets, key=len, reverse=True))
+    return tuple(sorted(secrets, key=len, reverse=True))
+
+
+def _observation_base(
+    request: dict[str, Any],
+    *,
+    sent_at: str | None,
+    ended_at: str | None,
+    duration_seconds: float | None,
+) -> dict[str, Any]:
+    secret_values = _observe_secret_values(request)
     url = urlsplit(str(request.get("url") or ""))
     record: dict[str, Any] = {
-        "received_at": utc_now(), "method": str(request.get("method") or ""),
+        "method": str(request.get("method") or ""),
         "endpoint": _scrub(f"{url.scheme}://{url.hostname or ''}{url.path}", secret_values),
-        "status": response.status,
+        "received_at": ended_at or utc_now(),
     }
+    if sent_at:
+        record["sent_at"] = sent_at
+    if duration_seconds is not None and duration_seconds >= 0:
+        record["duration_seconds"] = round(duration_seconds, 3)
+    return record
+
+
+def request_error_record(
+    exc: BaseException,
+    request: dict[str, Any],
+    *,
+    sent_at: str | None,
+    ended_at: str | None,
+    duration_seconds: float | None,
+    correlation: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Record a request that produced no provider reply, distinguishing evidence.
+
+    ``not_sent`` means the connection failed before the request bytes were
+    written (definite, replay-safe); ``unknown`` means the transport lost the
+    request after bytes may have been sent or while the reply was read.
+    Exception types are kept, message text is dropped: even scrubbed text can
+    echo prompt fragments or proxy internals.
+    """
+    record = _observation_base(
+        request, sent_at=sent_at, ended_at=ended_at, duration_seconds=duration_seconds,
+    )
+    chain_types = []
+    pending, seen = [exc], set()
+    while pending:
+        current = pending.pop()
+        if id(current) in seen:
+            continue
+        seen.add(id(current))
+        chain_types.append(type(current).__name__)
+        for nested in (
+            getattr(current, "reason", None),
+            getattr(current, "__cause__", None),
+            getattr(current, "__context__", None),
+        ):
+            if isinstance(nested, BaseException):
+                pending.append(nested)
+    failure = transport_failure(exc)
+    # not_sent only when the bytes provably never left: a connect-phase failure
+    # (TCP/TLS never established). A mid-request or mid-response transport
+    # error stays unknown — the provider may have accepted the generation.
+    transport_cause = next(
+        (item for item in exception_chain(exc) if isinstance(item, httpx.TransportError)),
+        None,
+    )
+    pre_send = isinstance(transport_cause, (httpx.ConnectError, httpx.ConnectTimeout))
+    record["outcome"] = "not_sent" if pre_send else "unknown"
+    record["error"] = {"types": list(dict.fromkeys(chain_types))[:8]}
+    if failure is not None:
+        record["error"]["transport"] = {
+            key: value
+            for key, value in (
+                ("phase", failure.phase),
+                ("hostname", failure.hostname),
+                ("route", failure.route),
+                ("attempts", failure.attempts),
+            )
+            if value not in ("", None)
+        }
+    if correlation:
+        record.update(correlation)
+    return record
+
+
+def response_record(
+    response: Any,
+    request: dict[str, Any],
+    *,
+    sent_at: str | None = None,
+    ended_at: str | None = None,
+    duration_seconds: float | None = None,
+    correlation: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    secret_values = _observe_secret_values(request)
+    record: dict[str, Any] = _observation_base(
+        request, sent_at=sent_at, ended_at=ended_at, duration_seconds=duration_seconds,
+    )
+    record["status"] = response.status
+    record["outcome"] = "responded"
+    if correlation:
+        record.update(correlation)
+    request_id = upstream_request_id(response.headers)
+    if request_id:
+        record["upstream_request_id"] = _scrub(request_id, secret_values)
     body = response.body
     if len(body) > MAX_BODY_BYTES:
         record.update(kind="unavailable", omitted="response exceeds capture limit")
@@ -239,9 +388,34 @@ class RecordingTransport:
         def request(**kwargs: Any) -> Any:
             if str(kwargs.get("method") or "").upper() == "POST":
                 self.post_attempted = True
-            response = method(**kwargs)
+            started_monotonic = time.monotonic()
+            sent_at = utc_now()
+            correlation = current_execution_request_context()
             try:
-                append_provider_response(self._storage, self._task_id, response_record(response, kwargs))
+                response = method(**kwargs)
+            except Exception as exc:
+                ended_at = utc_now()
+                try:
+                    append_provider_response(self._storage, self._task_id, request_error_record(
+                        exc, kwargs,
+                        sent_at=sent_at,
+                        ended_at=ended_at,
+                        duration_seconds=time.monotonic() - started_monotonic,
+                        correlation=correlation,
+                    ))
+                except Exception as capture_exc:
+                    # Diagnostics must never fail or replay a paid generation request.
+                    logging.getLogger(__name__).warning("Provider error capture unavailable (%s)", type(capture_exc).__name__)
+                raise
+            ended_at = utc_now()
+            try:
+                append_provider_response(self._storage, self._task_id, response_record(
+                    response, kwargs,
+                    sent_at=sent_at,
+                    ended_at=ended_at,
+                    duration_seconds=time.monotonic() - started_monotonic,
+                    correlation=correlation,
+                ))
             except Exception as exc:
                 # Diagnostics must never fail or replay a paid generation request.
                 logging.getLogger(__name__).warning("Provider reply capture unavailable (%s)", type(exc).__name__)

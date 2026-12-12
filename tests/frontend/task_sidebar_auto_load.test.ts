@@ -136,6 +136,10 @@ const { isQueueDispatchPending } = await import(
 bridge.methods.isQueueDispatchPending = isQueueDispatchPending;
 initTaskListControlsFeature();
 bridge.methods.bindTaskListEvents();
+const { initTaskDerivedFeature } = await import(
+  "../../codex_image/webui/frontend/src/task-derived"
+);
+initTaskDerivedFeature();
 
 test("sidebar scrolling loads the next task page at the 320px boundary", () => {
   loadCalls.length = 0;
@@ -204,6 +208,7 @@ test("a failed automatic page load pauses until an explicit manual retry", async
     "../../codex_image/webui/frontend/src/tasks"
   );
   initTaskFeature();
+
 
   let thrown: unknown;
   let result: unknown;

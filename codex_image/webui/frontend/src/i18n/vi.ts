@@ -235,6 +235,8 @@ export const VI_DICTIONARY: TranslationDictionary = {
     "taskStatus.stoppedShort": "Đã dừng",
     "taskStatus.runtime": "Thời lượng {duration}",
     "taskStatus.runtimeCompleted": "Thời lượng {duration} · đã hoàn thành {time}",
+    "taskStatus.queueWait": "Chờ {duration}",
+    "taskStatus.totalDuration": "Tổng {duration}",
     "taskStatus.completedAt": "Đã hoàn thành {time}",
     "taskCard.count": "{count} hình ảnh",
     "taskCard.successCount": "{count} thành công",

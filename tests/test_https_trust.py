@@ -1,16 +1,20 @@
 import os
-import ssl
+import shutil
 import socket
+import ssl
 import subprocess
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import threading
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest import TestCase
+from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 import certifi
 
 from codex_image.http import https_ssl_context as _https_ssl_context
+from codex_image.http_connection import HTTPTransportFailure
+from codex_image.httpx_transport import HttpxTransport
 
 
 class HTTPSTrustTests(TestCase):
@@ -74,3 +78,51 @@ class HTTPSTrustTests(TestCase):
                                 context.wrap_socket(connection, server_hostname=hostname)
                 thread.join(timeout=10)
                 self.assertFalse(thread.is_alive())
+
+    @skipUnless(shutil.which("openssl"), "TLS fixture requires openssl")
+    def test_httpx_direct_and_system_honor_ca_overrides_and_check_the_hostname(self):
+        class Origin(BaseHTTPRequestHandler):
+            def do_HEAD(self):
+                self.send_response(204)
+                self.end_headers()
+
+            def log_message(self, *_args):
+                pass
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            ca = root / "ca.pem"
+            key = root / "key.pem"
+            subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+                            "-keyout", str(key), "-out", str(ca), "-days", "1", "-subj", "/CN=localhost",
+                            "-addext", "subjectAltName=DNS:localhost"], capture_output=True, check=True, timeout=10)
+            cert_hash = subprocess.check_output(["openssl", "x509", "-in", str(ca), "-subject_hash", "-noout"],
+                                               text=True, timeout=10).strip()
+            capath = root / "capath"
+            capath.mkdir()
+            shutil.copyfile(ca, capath / f"{cert_hash}.0")
+            server_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            server_context.load_cert_chain(ca, key)
+            with ThreadingHTTPServer(("127.0.0.1", 0), Origin) as server:
+                server.socket = server_context.wrap_socket(server.socket, server_side=True)
+                thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05})
+                thread.start()
+                url = f"https://localhost:{server.server_port}/"
+                wrong = f"https://127.0.0.1:{server.server_port}/"
+                try:
+                    for proxy_map in ({}, None):
+                        transport = HttpxTransport(timeout=3, proxy_map=proxy_map)
+                        for override in ({"SSL_CERT_FILE": str(ca)}, {"SSL_CERT_DIR": str(capath)}):
+                            with self.subTest(proxy_map=proxy_map, override=tuple(override)), patch.dict(
+                                os.environ, {"NO_PROXY": "*", **override}, clear=True,
+                            ):
+                                self.assertEqual(transport.request(method="HEAD", url=url, headers={}, body=b"").status, 204)
+                                with self.assertRaisesRegex(HTTPTransportFailure, r"TLS_CERTIFICATE_VERIFY_FAILED.*verify_code=64"):
+                                    transport.request(method="HEAD", url=wrong, headers={}, body=b"")
+                        with patch.dict(os.environ, {"NO_PROXY": "*"}, clear=True), self.assertRaisesRegex(
+                            HTTPTransportFailure, r"TLS_CERTIFICATE_VERIFY_FAILED.*verify_code=18",
+                        ):
+                            transport.request(method="HEAD", url=url, headers={}, body=b"")
+                finally:
+                    server.shutdown()
+                    thread.join(3)

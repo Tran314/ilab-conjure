@@ -167,6 +167,8 @@ export const JA_DICTIONARY: TranslationDictionary = {
     "taskStatus.stoppedShort": "停止",
     "taskStatus.runtime": "所要時間 {duration}",
     "taskStatus.runtimeCompleted": "所要時間 {duration} · 完了 {time}",
+    "taskStatus.queueWait": "待機 {duration}",
+    "taskStatus.totalDuration": "合計 {duration}",
     "taskStatus.completedAt": "完了{time}",
     "taskCard.count": "画像 {count} 枚",
     "taskCard.successCount": "成功 {count}",

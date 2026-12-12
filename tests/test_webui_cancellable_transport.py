@@ -287,7 +287,18 @@ class WebUICancellableTransportTests(unittest.TestCase):
                             self.assertIn("route=direct, attempts=1, reason=RemoteProtocolError", task["last_error"])
                             self.assertEqual(posts, [endpoint, endpoint])
                             records = client.get(f"{task_path}/provider-responses").json()["records"]
-                            self.assertEqual([record["status"] for record in records], [404])
+                            # Attempt one answered 404; the manual retry disconnected mid-request,
+                            # which must stay visible as an unknown-outcome observation rather than
+                            # disappearing or claiming failure evidence it does not have.
+                            self.assertEqual(
+                                [record.get("status") for record in records],
+                                [404, None],
+                            )
+                            self.assertEqual(
+                                [record["outcome"] for record in records],
+                                ["responded", "unknown"],
+                            )
+                            self.assertEqual([record["attempt"] for record in records], [1, 2])
 
     def test_queue_preserves_safe_524_details_and_retries_only_on_request(self) -> None:
         from codex_image.webui.app import create_app

@@ -24,6 +24,9 @@
     "provider_model_discovery.py": [
       "codex_image.http"
     ],
+    "provider_responses.py": [
+      "codex_image.http_connection"
+    ],
     "queue_runtime.py": [
       "codex_image.client",
       "codex_image.http_connection"

@@ -136,6 +136,13 @@ def _multipart_files(command: GenerationCommand) -> tuple[tuple[str, str, str, b
 
 
 class GeminiGenerateContentImageCodec(_GeminiImageCodec):
+    """Native Gemini generateContent image generation.
+
+    ``generationConfig.imageConfig.imageSize`` is the only documented field that
+    changes output dimensions. ``responseFormat`` is not part of the Gemini API
+    and relays silently drop it, so 1K/2K/4K requests must use imageConfig.
+    """
+
     def encode(
         self,
         command: GenerationCommand,
@@ -146,7 +153,11 @@ class GeminiGenerateContentImageCodec(_GeminiImageCodec):
         params = _parameters(command)
         body: dict[str, Any] = {
             "contents": [{"role": "user", "parts": _inline_parts(command)}],
-            "generationConfig": _generation_config(params, native=True),
+            "generationConfig": _generation_config(
+                params,
+                native=True,
+                image_config=True,
+            ),
         }
         tools = _tools(params)
         if tools:

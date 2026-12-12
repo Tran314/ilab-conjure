@@ -52,7 +52,7 @@ class ResultAssetTests(unittest.TestCase):
         self.assertEqual((bare.width, bare.height), (4, 3))
         self.assertEqual(data_url, bare)
 
-    def test_result_rejects_declared_or_data_url_mime_that_contradicts_bytes(self) -> None:
+    def test_result_treats_raster_mime_labels_as_advisory_and_rejects_non_raster_labels(self) -> None:
         from codex_image.providers.result_assets import (
             AssetLoadError,
             load_response_asset,
@@ -60,13 +60,30 @@ class ResultAssetTests(unittest.TestCase):
 
         encoded = base64.b64encode(self._image_bytes()).decode("ascii")
 
-        with self.assertRaisesRegex(AssetLoadError, "content type"):
+        # Relays sometimes label WebP/JPEG bytes as PNG; the decoded bytes are
+        # authoritative, matching the asset-download path.
+        self.assertEqual(
             load_response_asset(
                 {"b64_json": encoded, "mime_type": "image/jpeg"}
+            ).mime_type,
+            "image/png",
+        )
+        self.assertEqual(
+            load_response_asset(
+                {"url": f"data:image/jpeg;base64,{encoded}"}
+            ).mime_type,
+            "image/png",
+        )
+        with self.assertRaisesRegex(AssetLoadError, "content type"):
+            load_response_asset(
+                {"b64_json": encoded, "mime_type": "text/html"}
             )
         with self.assertRaisesRegex(AssetLoadError, "content type"):
             load_response_asset(
-                {"url": f"data:image/jpeg;base64,{encoded}"}
+                {
+                    "url": f"data:image/png;base64,{encoded}",
+                    "mime_type": "text/html",
+                }
             )
 
     def test_result_rejects_fake_images_and_excessive_animation_frames(self) -> None:

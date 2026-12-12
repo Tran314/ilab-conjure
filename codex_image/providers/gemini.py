@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import time
 from concurrent.futures import CancelledError
+from dataclasses import replace
 from typing import Any, Callable, Mapping
 from urllib.parse import urlsplit, urlunsplit
 
@@ -11,6 +12,7 @@ from codex_image.generation.errors import (
     GenerationProviderError,
     provider_error,
     provider_error_from_exception,
+    sanitize_generation_error_text,
 )
 from codex_image.generation.types import GeneratedAsset, GenerationResult
 from codex_image.generation.partial_results import PartialGenerationError
@@ -188,8 +190,74 @@ def parse_gemini_generate_content_response(
     )
 
 
-def _http_error(plan: ExecutionPlan, status: int) -> GenerationProviderError:
-    if status in {400, 422}:
+_REQUEST_ID_HEADERS = (
+    "x-request-id",
+    "request-id",
+    "x-oneapi-request-id",
+    "x-newapi-request-id",
+    "x-amzn-requestid",
+    "cf-ray",
+)
+
+
+def _header(headers: Mapping[str, str], name: str) -> str:
+    wanted = str(name).lower()
+    for key, value in headers.items():
+        if str(key).lower() == wanted:
+            return str(value)
+    return ""
+
+
+def _error_text(plan: ExecutionPlan, value: Any, *, limit: int) -> str:
+    prompt = str(plan.command.prompt or "")
+    # Short prompts (``"x"``, ``"cat"``) are substrings of unrelated identifiers such as
+    # model names or error codes; replacing them corrupts the upstream detail while
+    # revealing nothing sensitive. Credentials are redacted regardless of length.
+    prompt_values = (prompt,) if len(prompt.strip()) >= 8 else ()
+    return sanitize_generation_error_text(
+        value,
+        sensitive_values=(plan.provider.api_key,),
+        prompt_values=prompt_values,
+        limit=limit,
+    )
+
+
+def _response_request_id(plan: ExecutionPlan, headers: Mapping[str, str]) -> str | None:
+    for name in _REQUEST_ID_HEADERS:
+        value = _header(headers, name).strip()
+        if value:
+            return _error_text(plan, value, limit=200) or None
+    return None
+
+
+def _upstream_message(plan: ExecutionPlan, body: bytes) -> str | None:
+    raw = body if isinstance(body, (bytes, bytearray)) else str(body or "").encode("utf-8")
+    if not raw:
+        return None
+    text = bytes(raw[:65536]).decode("utf-8", errors="replace")
+    candidate: Any = text
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        payload = None
+    if isinstance(payload, Mapping):
+        error = _mapping(payload.get("error"))
+        for value in (
+            error.get("message"),
+            payload.get("message"),
+            error.get("status"),
+            payload.get("detail"),
+            payload.get("error"),
+        ):
+            if isinstance(value, str) and value.strip():
+                candidate = value
+                break
+    return _error_text(plan, candidate, limit=300) or None
+
+
+def _http_error(plan: ExecutionPlan, response: Any) -> GenerationProviderError:
+    status = int(response.status)
+    if status in {400, 404, 422}:
         code, public_status = "invalid_parameters", 400
     elif status in {401, 403}:
         code, public_status = "authentication_failed", 502
@@ -203,7 +271,26 @@ def _http_error(plan: ExecutionPlan, status: int) -> GenerationProviderError:
         canonical_model_id=plan.model.id,
         protocol_profile=plan.binding.protocol_profile,
         status_code=public_status,
-        retryable=False if status >= 500 else None,
+        retryable=False if status >= 500 or code == "invalid_parameters" else None,
+        upstream_status=status,
+        upstream_request_id=_response_request_id(plan, response.headers),
+        upstream_message=_upstream_message(plan, response.body),
+    )
+
+
+def _transport_error(plan: ExecutionPlan, exc: Exception) -> GenerationProviderError:
+    error = provider_error_from_exception(
+        exc,
+        provider_id=plan.provider.id,
+        canonical_model_id=plan.model.id,
+        protocol_profile=plan.binding.protocol_profile,
+    )
+    detail_text = _error_text(plan, exc, limit=300)
+    if not detail_text or detail_text == error.detail.message:
+        return error
+    return GenerationProviderError(
+        replace(error.detail, message=f"{error.detail.message} Detail: {detail_text}"),
+        status_code=error.status_code,
     )
 
 
@@ -243,14 +330,9 @@ class GeminiGenerateContentAdapter:
         except GenerationProviderError:
             raise
         except Exception as exc:
-            raise provider_error_from_exception(
-                exc,
-                provider_id=plan.provider.id,
-                canonical_model_id=plan.model.id,
-                protocol_profile=plan.binding.protocol_profile,
-            ) from exc
+            raise _transport_error(plan, exc) from exc
         if response.status < 200 or response.status >= 300:
-            raise _http_error(plan, response.status)
+            raise _http_error(plan, response)
 
         def load_url(url: str) -> LoadedAsset:
             return download_asset_url(

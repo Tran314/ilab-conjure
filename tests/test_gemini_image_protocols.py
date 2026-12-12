@@ -11,6 +11,8 @@ from codex_image.generation.errors import GenerationProviderError
 from codex_image.generation.types import GeneratedAsset, GenerationCommand, GenerationResult, ImageInput
 from codex_image.providers.contracts import ExecutionPlan, ProviderConnection, ProviderModelBinding
 from tests.helpers import (
+    TEST_JPEG_BASE64,
+    TEST_JPEG_BYTES,
     TEST_PNG_BASE64,
     TEST_PNG_BYTES,
     TEST_WEBP_BASE64,
@@ -239,12 +241,14 @@ class GeminiImageCodecTests(unittest.TestCase):
             body["generationConfig"],
             {
                 "responseModalities": ["IMAGE"],
-                "responseFormat": {
-                    "image": {"aspectRatio": "16:9", "imageSize": "2K"}
+                "imageConfig": {
+                    "aspectRatio": "16:9",
+                    "imageSize": "2K",
                 },
                 "candidateCount": 2,
             },
         )
+        self.assertNotIn("responseFormat", body["generationConfig"])
         self.assertEqual(
             body["safetySettings"],
             [
@@ -551,10 +555,128 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
         self.assertNotIn("gemini-secret-key", str(raised.exception))
         self.assertNotIn("draw a rabbit", str(raised.exception))
 
+    def test_native_adapter_accepts_raster_bytes_under_a_wrong_raster_mime_label(self) -> None:
+        body = json.dumps(
+            {
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {
+                                    "inlineData": {
+                                        "mimeType": "image/png",
+                                        "data": TEST_JPEG_BASE64,
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        ).encode()
+
+        result, _transport = self._execute(body=body)
+
+        self.assertEqual(result.assets[0].image_bytes, TEST_JPEG_BYTES)
+        self.assertEqual(result.assets[0].mime_type, "image/jpeg")
+
+    def test_native_adapter_http_error_carries_upstream_status_body_and_request_id(self) -> None:
+        from codex_image.providers.gemini import GeminiGenerateContentAdapter
+        from tests.helpers import FakeResponse, FakeTransport
+
+        transport = FakeTransport([
+            FakeResponse(
+                status=502,
+                body=b'{"error":{"message":"Upstream request failed: channel overloaded"}}',
+                headers={"X-Request-Id": "req-502-abc"},
+            )
+        ])
+        plan = _plan(
+            profile="gemini_generate_content",
+            codec="gemini_generate_content_image",
+            base_url="https://relay.example/v1beta",
+        )
+        with self.assertRaises(GenerationProviderError) as raised:
+            GeminiGenerateContentAdapter(transport=transport).execute(plan)
+
+        detail = raised.exception.detail
+        self.assertEqual(detail.code, "upstream_error")
+        self.assertEqual(detail.upstream_status, 502)
+        self.assertEqual(detail.upstream_request_id, "req-502-abc")
+        self.assertEqual(
+            detail.upstream_message,
+            "Upstream request failed: channel overloaded",
+        )
+        message = str(raised.exception)
+        self.assertIn("upstream HTTP 502", message)
+        self.assertIn("req-502-abc", message)
+        self.assertIn("channel overloaded", message)
+
+    def test_native_adapter_timeout_error_reports_the_timeout_limit(self) -> None:
+        from codex_image.providers.gemini import GeminiGenerateContentAdapter
+
+        class TimeoutTransport:
+            def request(self, **_kwargs):
+                raise TimeoutError(
+                    "HTTP request timed out after 30.4s (timeout limit 30s)"
+                )
+
+        plan = _plan(
+            profile="gemini_generate_content",
+            codec="gemini_generate_content_image",
+            base_url="https://relay.example/v1beta",
+        )
+        with self.assertRaises(GenerationProviderError) as raised:
+            GeminiGenerateContentAdapter(transport=TimeoutTransport()).execute(plan)
+
+        detail = raised.exception.detail
+        self.assertEqual(detail.code, "request_timeout")
+        self.assertIn("timeout limit 30s", detail.message)
+        self.assertIn("30.4s", detail.message)
+
+    def test_native_adapter_redacts_only_prompts_long_enough_to_identify(self) -> None:
+        from codex_image.providers.gemini import GeminiGenerateContentAdapter
+        from tests.helpers import FakeResponse, FakeTransport
+
+        plan = _plan(
+            profile="gemini_generate_content",
+            codec="gemini_generate_content_image",
+            base_url="https://relay.example/v1beta",
+        )
+        short_plan = replace(
+            plan,
+            command=replace(plan.command, prompt="x"),
+        )
+        transport = FakeTransport([
+            FakeResponse(
+                status=404,
+                body=b'{"error":{"message":"Model \\"does-not-exist-xyz\\" is not supported"}}',
+            )
+        ])
+        with self.assertRaises(GenerationProviderError) as raised:
+            GeminiGenerateContentAdapter(transport=transport).execute(short_plan)
+        detail = raised.exception.detail
+        self.assertEqual(detail.upstream_status, 404)
+        self.assertIn("does-not-exist-xyz", detail.upstream_message or "")
+        self.assertNotIn("<redacted prompt>", detail.message)
+
+        echo_transport = FakeTransport([
+            FakeResponse(
+                status=400,
+                body=b'{"error":{"message":"Rejected prompt: draw a rabbit"}}',
+            )
+        ])
+        with self.assertRaises(GenerationProviderError) as raised:
+            GeminiGenerateContentAdapter(transport=echo_transport).execute(plan)
+        detail = raised.exception.detail
+        self.assertIn("<redacted prompt>", detail.message)
+        self.assertNotIn("draw a rabbit", detail.message)
+
     def test_http_error_taxonomy(self) -> None:
         cases = (
             (401, "authentication_failed", False),
             (403, "authentication_failed", False),
+            (404, "invalid_parameters", False),
             (422, "invalid_parameters", False),
             (429, "rate_limited", True),
             (500, "upstream_error", False),

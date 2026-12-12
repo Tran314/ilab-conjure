@@ -353,6 +353,34 @@ def seed_fixture_tasks(app) -> None:
         provider_name="Codex",
     )
 
+    # Legacy shape: no started/attempt/terminal timestamps at all. The UI must
+    # show only what is recorded instead of fabricating a zero-length runtime.
+    legacy_storage = app.state.storage
+    legacy_id = "20260715075700-d4e5f607"
+    legacy_output = legacy_storage.write_output(legacy_id, PNG_BYTES, "png", index=1)
+    legacy_file = legacy_storage.output_file(legacy_output)
+    legacy_storage.write_metadata(legacy_id, {
+        "task_id": legacy_id,
+        "created_at": "2026-07-15T07:57:00+00:00",
+        "status": "completed",
+        "mode": "generate",
+        "prompt": "Fixture legacy task without timing fields",
+        "params": {"n": 1},
+        "backend": "codex_images",
+        "api_provider_id": "codex",
+        "api_provider_name": "Codex",
+        "generated_count": 1,
+        "failed_count": 0,
+        "total_count": 1,
+        "output_file": legacy_file,
+        "output_url": f"/outputs/{legacy_file}",
+        "output_files": [legacy_file],
+        "output_urls": [f"/outputs/{legacy_file}"],
+        "outputs": [
+            {"index": 1, "status": "completed", "file": legacy_file, "url": f"/outputs/{legacy_file}", "format": "png"}
+        ],
+    })
+
 
 def _safe_request_record(request: Request, payload: dict[str, Any], status: int) -> dict[str, Any]:
     return {
@@ -461,6 +489,9 @@ def build_fixture_app(
     @app.post("/mock/openai/v1/images/generations")
     async def openai_generate(request: Request):
         payload = await json_payload(request)
+        # A provider-assigned request id lets the capture pipeline be verified
+        # end to end; it is a fixture value, not a fabricated client-side id.
+        request_id = f"fixture-req-{len(app.state.fixture_request_records) + 1:04d}"
         status = 400 if "[fixture:400]" in str(payload.get("prompt") or "") else 200
         record(request, payload, status)
         if status == 400:
@@ -476,15 +507,19 @@ def build_fixture_app(
                 {"b64_json": PNG_B64, "mime_type": "image/png", "revised_prompt": "fixture"}
                 for _ in range(count)
             ]
-        return {
-            "model": f"{payload.get('model') or 'fixture-model'}-actual",
-            "data": data,
-            "usage": {"fixture_images": count},
-        }
+        return JSONResponse(
+            {
+                "model": f"{payload.get('model') or 'fixture-model'}-actual",
+                "data": data,
+                "usage": {"fixture_images": count},
+            },
+            headers={"x-request-id": request_id},
+        )
 
     @app.post("/mock/openai/v1/images/edits")
     async def openai_edit(request: Request):
         body = await request.body()
+        request_id = f"fixture-req-{len(app.state.fixture_request_records) + 1:04d}"
         payload = {"multipart_bytes": len(body)}
         status = 200
         delay = 0.0
@@ -505,11 +540,14 @@ def build_fixture_app(
             await asyncio.sleep(delay)
         if status == 400:
             return JSONResponse({"error": {"message": "fixture invalid style image"}}, status_code=400)
-        return {
-            "model": "fixture-edit-actual",
-            "data": [{"b64_json": PNG_B64, "mime_type": "image/png"}],
-            "usage": {"fixture_images": 1},
-        }
+        return JSONResponse(
+            {
+                "model": "fixture-edit-actual",
+                "data": [{"b64_json": PNG_B64, "mime_type": "image/png"}],
+                "usage": {"fixture_images": 1},
+            },
+            headers={"x-request-id": request_id},
+        )
 
     @app.post("/mock/gemini/v1beta/models/{model_path:path}")
     async def gemini_generate_content(model_path: str, request: Request):
