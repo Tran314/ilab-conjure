@@ -32,7 +32,6 @@ const DEFAULT_PROMPT_TEMPLATE_CATEGORY_I18N_KEYS: Record<string, string> = {
 const bridge = getLegacyBridge();
 const state = bridge.state;
 const els = bridge.els;
-let promptTemplateSearchAcceptManualInput = false;
 let lastPromptTemplateTrigger: HTMLElement | null = null;
 let promptTemplateLoading = false;
 let promptTemplateLoadError = "";
@@ -185,34 +184,12 @@ function updatePromptTemplateSearchClearButton() {
 function clearPromptTemplateSearch() {
   const input = els.promptTemplateSearch as HTMLInputElement | null;
   state.promptTemplateQuery = "";
-  promptTemplateSearchAcceptManualInput = false;
-  setPromptTemplateSearchLocked(false);
   if (input) {
     input.value = "";
     input.focus({ preventScroll: true });
   }
   updatePromptTemplateSearchClearButton();
   renderPromptTemplateList();
-}
-
-function setPromptTemplateSearchLocked(locked: boolean) {
-  const input = els.promptTemplateSearch as HTMLInputElement | null;
-  if (!input) return;
-  input.readOnly = locked;
-  if (locked) {
-    input.setAttribute("readonly", "");
-  } else {
-    input.removeAttribute("readonly");
-  }
-}
-
-function guardPromptTemplateSearchInput(delays = [0, 120, 360, 900]) {
-  delays.forEach((delay) => {
-    window.setTimeout(() => {
-      if (!els.promptTemplateDrawer?.classList.contains("open")) return;
-      syncPromptTemplateSearchInput();
-    }, delay);
-  });
 }
 
 function openPromptTemplateDrawer() {
@@ -222,14 +199,10 @@ function openPromptTemplateDrawer() {
   els.promptTemplateDrawer?.setAttribute("aria-hidden", "false");
   els.promptTemplateDrawerBackdrop?.classList.remove("hidden");
   els.promptTemplateButton?.setAttribute("aria-expanded", "true");
-  promptTemplateSearchAcceptManualInput = false;
-  setPromptTemplateSearchLocked(true);
   renderPromptTemplateCategories();
   renderPromptTemplateList();
   syncPromptTemplateSearchInput();
-  guardPromptTemplateSearchInput();
   window.setTimeout(() => {
-    syncPromptTemplateSearchInput();
     els.promptTemplateDrawerClose?.focus({ preventScroll: true });
   }, 0);
 }
@@ -241,8 +214,6 @@ function closePromptTemplateDrawer(options: any = {}) {
   els.promptTemplateDrawer?.setAttribute("aria-hidden", "true");
   els.promptTemplateDrawerBackdrop?.classList.add("hidden");
   els.promptTemplateButton?.setAttribute("aria-expanded", "false");
-  promptTemplateSearchAcceptManualInput = false;
-  setPromptTemplateSearchLocked(true);
   hidePromptTemplateDetail();
   hidePromptTemplateForm();
   hidePromptTemplateCategoryPanel();
@@ -798,57 +769,10 @@ function bindPromptTemplateEvents() {
     if (input) input.value = "";
   });
   els.promptTemplateSearchClearButton?.addEventListener("click", clearPromptTemplateSearch);
-  els.promptTemplateSearch?.addEventListener("pointerdown", (event: Event) => {
-    const input = els.promptTemplateSearch as HTMLInputElement | null;
-    if (!input?.readOnly) return;
-    event.preventDefault();
-    setPromptTemplateSearchLocked(false);
-    syncPromptTemplateSearchInput();
-    input.focus({ preventScroll: true });
-  });
-  els.promptTemplateSearch?.addEventListener("keydown", (event: KeyboardEvent) => {
-    const input = els.promptTemplateSearch as HTMLInputElement | null;
-    if (input?.readOnly && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      const key = event.key || "";
-      const isPrintable = key.length === 1;
-      const isClearKey = key === "Backspace" || key === "Delete";
-      if (isPrintable || isClearKey) {
-        event.preventDefault();
-        setPromptTemplateSearchLocked(false);
-        promptTemplateSearchAcceptManualInput = true;
-        const nextValue = isClearKey ? "" : key;
-        input.value = nextValue;
-        state.promptTemplateQuery = nextValue;
-        updatePromptTemplateSearchClearButton();
-        renderPromptTemplateList();
-      }
-      return;
-    }
-    promptTemplateSearchAcceptManualInput = true;
-  });
-  els.promptTemplateSearch?.addEventListener("paste", () => {
-    promptTemplateSearchAcceptManualInput = true;
-  });
-  els.promptTemplateSearch?.addEventListener("drop", () => {
-    promptTemplateSearchAcceptManualInput = true;
-  });
-  els.promptTemplateSearch?.addEventListener("blur", () => {
-    promptTemplateSearchAcceptManualInput = false;
-    setPromptTemplateSearchLocked(true);
-  });
   els.promptTemplateSearch?.addEventListener("input", () => {
-    if (!promptTemplateSearchAcceptManualInput) {
-      syncPromptTemplateSearchInput();
-      guardPromptTemplateSearchInput([120, 360, 900]);
-      return;
-    }
     state.promptTemplateQuery = els.promptTemplateSearch?.value || "";
     updatePromptTemplateSearchClearButton();
     renderPromptTemplateList();
-  });
-  els.promptTemplateSearch?.addEventListener("focus", () => {
-    promptTemplateSearchAcceptManualInput = false;
-    guardPromptTemplateSearchInput();
   });
   els.promptTemplateDrawer?.addEventListener("click", (event: Event) => {
     const target = event.target as HTMLElement | null;

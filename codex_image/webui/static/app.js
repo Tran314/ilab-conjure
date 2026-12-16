@@ -49906,7 +49906,6 @@ ${hint}` : hint);
   var bridge15 = getLegacyBridge();
   var state14 = bridge15.state;
   var els17 = bridge15.els;
-  var promptTemplateSearchAcceptManualInput = false;
   var lastPromptTemplateTrigger = null;
   var promptTemplateLoading = false;
   var promptTemplateLoadError = "";
@@ -50050,32 +50049,12 @@ ${hint}` : hint);
   function clearPromptTemplateSearch() {
     const input = els17.promptTemplateSearch;
     state14.promptTemplateQuery = "";
-    promptTemplateSearchAcceptManualInput = false;
-    setPromptTemplateSearchLocked(false);
     if (input) {
       input.value = "";
       input.focus({ preventScroll: true });
     }
     updatePromptTemplateSearchClearButton();
     renderPromptTemplateList();
-  }
-  function setPromptTemplateSearchLocked(locked2) {
-    const input = els17.promptTemplateSearch;
-    if (!input) return;
-    input.readOnly = locked2;
-    if (locked2) {
-      input.setAttribute("readonly", "");
-    } else {
-      input.removeAttribute("readonly");
-    }
-  }
-  function guardPromptTemplateSearchInput(delays = [0, 120, 360, 900]) {
-    delays.forEach((delay) => {
-      window.setTimeout(() => {
-        if (!els17.promptTemplateDrawer?.classList.contains("open")) return;
-        syncPromptTemplateSearchInput();
-      }, delay);
-    });
   }
   function openPromptTemplateDrawer() {
     legacyMethod21("closeGallery", { restoreFocus: false });
@@ -50084,14 +50063,10 @@ ${hint}` : hint);
     els17.promptTemplateDrawer?.setAttribute("aria-hidden", "false");
     els17.promptTemplateDrawerBackdrop?.classList.remove("hidden");
     els17.promptTemplateButton?.setAttribute("aria-expanded", "true");
-    promptTemplateSearchAcceptManualInput = false;
-    setPromptTemplateSearchLocked(true);
     renderPromptTemplateCategories();
     renderPromptTemplateList();
     syncPromptTemplateSearchInput();
-    guardPromptTemplateSearchInput();
     window.setTimeout(() => {
-      syncPromptTemplateSearchInput();
       els17.promptTemplateDrawerClose?.focus({ preventScroll: true });
     }, 0);
   }
@@ -50102,8 +50077,6 @@ ${hint}` : hint);
     els17.promptTemplateDrawer?.setAttribute("aria-hidden", "true");
     els17.promptTemplateDrawerBackdrop?.classList.add("hidden");
     els17.promptTemplateButton?.setAttribute("aria-expanded", "false");
-    promptTemplateSearchAcceptManualInput = false;
-    setPromptTemplateSearchLocked(true);
     hidePromptTemplateDetail();
     hidePromptTemplateForm();
     hidePromptTemplateCategoryPanel();
@@ -50614,57 +50587,10 @@ ${hint}` : hint);
       if (input) input.value = "";
     });
     els17.promptTemplateSearchClearButton?.addEventListener("click", clearPromptTemplateSearch);
-    els17.promptTemplateSearch?.addEventListener("pointerdown", (event) => {
-      const input = els17.promptTemplateSearch;
-      if (!input?.readOnly) return;
-      event.preventDefault();
-      setPromptTemplateSearchLocked(false);
-      syncPromptTemplateSearchInput();
-      input.focus({ preventScroll: true });
-    });
-    els17.promptTemplateSearch?.addEventListener("keydown", (event) => {
-      const input = els17.promptTemplateSearch;
-      if (input?.readOnly && !event.metaKey && !event.ctrlKey && !event.altKey) {
-        const key2 = event.key || "";
-        const isPrintable = key2.length === 1;
-        const isClearKey = key2 === "Backspace" || key2 === "Delete";
-        if (isPrintable || isClearKey) {
-          event.preventDefault();
-          setPromptTemplateSearchLocked(false);
-          promptTemplateSearchAcceptManualInput = true;
-          const nextValue = isClearKey ? "" : key2;
-          input.value = nextValue;
-          state14.promptTemplateQuery = nextValue;
-          updatePromptTemplateSearchClearButton();
-          renderPromptTemplateList();
-        }
-        return;
-      }
-      promptTemplateSearchAcceptManualInput = true;
-    });
-    els17.promptTemplateSearch?.addEventListener("paste", () => {
-      promptTemplateSearchAcceptManualInput = true;
-    });
-    els17.promptTemplateSearch?.addEventListener("drop", () => {
-      promptTemplateSearchAcceptManualInput = true;
-    });
-    els17.promptTemplateSearch?.addEventListener("blur", () => {
-      promptTemplateSearchAcceptManualInput = false;
-      setPromptTemplateSearchLocked(true);
-    });
     els17.promptTemplateSearch?.addEventListener("input", () => {
-      if (!promptTemplateSearchAcceptManualInput) {
-        syncPromptTemplateSearchInput();
-        guardPromptTemplateSearchInput([120, 360, 900]);
-        return;
-      }
       state14.promptTemplateQuery = els17.promptTemplateSearch?.value || "";
       updatePromptTemplateSearchClearButton();
       renderPromptTemplateList();
-    });
-    els17.promptTemplateSearch?.addEventListener("focus", () => {
-      promptTemplateSearchAcceptManualInput = false;
-      guardPromptTemplateSearchInput();
     });
     els17.promptTemplateDrawer?.addEventListener("click", (event) => {
       const target = event.target;
@@ -56739,6 +56665,7 @@ ${hint}` : hint);
   var TASK_CARD_REFLOW_DURATION_MS = 180;
   var TASK_CARD_REFLOW_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
   var pendingTaskDeletions = /* @__PURE__ */ new Set();
+  var pendingRetryFailedTasks = /* @__PURE__ */ new Set();
   function legacyMethod35(name, ...args) {
     const method = getLegacyBridge().methods[name];
     if (typeof method !== "function") {
@@ -56993,16 +56920,31 @@ ${hint}` : hint);
       state23.selectedTaskId = firstVisibleTaskId3();
     }
   }
+  function isRetryFailedTaskPending(taskId) {
+    return pendingRetryFailedTasks.has(String(taskId || "").trim());
+  }
+  function setRetryFailedTaskButtonPending(taskId, pending) {
+    document.querySelectorAll("[data-preview-retry-failed-task-id]").forEach((button) => {
+      if (String(button.dataset.previewRetryFailedTaskId || "") !== taskId) return;
+      button.disabled = pending;
+      if (pending) button.setAttribute("aria-busy", "true");
+      else button.removeAttribute("aria-busy");
+    });
+  }
   async function retryFailedTask(taskId) {
+    const normalizedTaskId = String(taskId || "").trim();
+    if (!normalizedTaskId || pendingRetryFailedTasks.has(normalizedTaskId)) return;
+    pendingRetryFailedTasks.add(normalizedTaskId);
+    setRetryFailedTaskButtonPending(normalizedTaskId, true);
     closePromptPopover5();
-    const task = state23.tasks.find((item) => String(item.task_id) === String(taskId));
-    if (!task || !canRetryFailedTask(task)) {
-      if (await refreshTaskAfterActionConflict(taskId)) return;
-      setStatus18(translate("taskActions.noRetryableFailedImages"), "error");
-      return;
-    }
     try {
-      const response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}/retry-failed`, {
+      const task = state23.tasks.find((item) => String(item.task_id) === normalizedTaskId);
+      if (!task || !canRetryFailedTask(task)) {
+        if (await refreshTaskAfterActionConflict(normalizedTaskId)) return;
+        setStatus18(translate("taskActions.noRetryableFailedImages"), "error");
+        return;
+      }
+      const response = await fetch(`/api/tasks/${encodeURIComponent(normalizedTaskId)}/retry-failed`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ api_provider_id: currentApiProviderId2() })
@@ -57010,15 +56952,18 @@ ${hint}` : hint);
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new TaskActionHttpError(data.detail || translate("taskActions.retryFailedOutputsFailed"), response.status);
       const updatedTask = data.task;
-      state23.tasks = [updatedTask, ...state23.tasks.filter((item) => String(item.task_id) !== String(taskId))];
+      state23.tasks = [updatedTask, ...state23.tasks.filter((item) => String(item.task_id) !== normalizedTaskId)];
       state23.selectedTaskId = updatedTask.task_id;
       renderTasks5();
       renderPreview3(updatedTask);
       await window.refreshQueue?.();
       setStatus18(translate("taskActions.requeuedFailedImages"), "ok");
     } catch (error) {
-      if (isTaskActionConflict(error) && await refreshTaskAfterActionConflict(taskId)) return;
+      if (isTaskActionConflict(error) && await refreshTaskAfterActionConflict(normalizedTaskId)) return;
       setStatus18(errorMessage3(error, translate("taskActions.retryFailedOutputsFailed")), "error");
+    } finally {
+      pendingRetryFailedTasks.delete(normalizedTaskId);
+      setRetryFailedTaskButtonPending(normalizedTaskId, false);
     }
   }
   async function acceptTaskSuccesses(taskId) {
@@ -60715,7 +60660,7 @@ ${hint}` : hint);
       clearPreviewGridLayout();
       els38.previewGrid.innerHTML = `
       <div class="empty-preview error-preview">
-        <strong>${escapeHtml18(translate("preview.taskFailed"))}</strong>
+        <strong>${escapeHtml18(taskFailureTitle(selected))}</strong>
         ${retryFailureSummaryButton(selected)}
         ${failureDetailsHtml(selected)}
       </div>
@@ -60741,7 +60686,7 @@ ${hint}` : hint);
     const selectedIndexes = taskSelectedOutputIndexes2(task).join(",");
     const size = task.params?.size || task.output_size || currentSize2();
     if (status === "failed" || status === "partial_failed") {
-      return ["failed", taskId, status, outputUrls, selectedIndexes, taskFailureMessage2(task), taskRetryStateText4(task), canRetryFailedTask3(task), canAcceptTaskSuccesses3(task)].join("|");
+      return ["failed", taskId, status, taskWasCancelled(task), outputUrls, selectedIndexes, taskFailureMessage2(task), taskRetryStateText4(task), canRetryFailedTask3(task), canAcceptTaskSuccesses3(task), isRetryFailedTaskPending(taskId)].join("|");
     }
     if (status === "submitting" || status === "queued") {
       return ["waiting", taskId, status, outputUrls, selectedIndexes, taskGeneratedCount2(task, 0), taskTotalCount2(task), size, task.last_error || task.error || "", taskRetryStateText4(task)].join("|");
@@ -61300,6 +61245,11 @@ ${hint}` : hint);
     </div>
   `;
   }
+  function taskFailureTitle(task) {
+    if (taskWasCancelled(task)) return translate("queue.runningCancelled");
+    if (task?.status === "partial_failed") return translate("preview.partialFailed");
+    return translate("preview.taskFailed");
+  }
   function failureSummaryCard(task, visibleOutputCount) {
     const generated = taskGeneratedCount2(task, visibleOutputCount);
     const failed = Number.parseInt(task?.failed_count ?? "", 10);
@@ -61309,7 +61259,7 @@ ${hint}` : hint);
     const retryStateHtml = retryState ? `<p data-preview-retry-state>${escapeHtml18(retryState)}</p>` : "";
     return `
     <div class="failure-summary-card">
-      <strong>${escapeHtml18(task.status === "partial_failed" ? translate("preview.partialFailed") : translate("preview.taskFailed"))}</strong>
+      <strong>${escapeHtml18(taskFailureTitle(task))}</strong>
       <p>${escapeHtml18(formatTranslation("preview.failureLine", { generated, total, failed: failedCount }))}</p>
       ${retryStateHtml}
       ${retryFailureSummaryButton(task)}
@@ -61332,7 +61282,9 @@ ${hint}` : hint);
       actions.push(`<button type="button" class="ghost-button text-sm" data-preview-edit-inputs="${taskId}">${escapeHtml18(translate("ux.editInputs"))}</button>`);
     }
     if (canRetryFailedTask3(task)) {
-      actions.push(`<button class="ghost-button text-sm" type="button" data-preview-retry-failed-task-id="${taskId}">${escapeHtml18(translate("preview.retryFailed"))}</button>`);
+      const pending = isRetryFailedTaskPending(String(task.task_id || ""));
+      const pendingAttrs = pending ? ' disabled aria-busy="true"' : "";
+      actions.push(`<button class="ghost-button text-sm" type="button"${pendingAttrs} data-preview-retry-failed-task-id="${taskId}">${escapeHtml18(translate("preview.retryFailed"))}</button>`);
     }
     if (canAcceptTaskSuccesses3(task)) {
       actions.push(`<button class="ghost-button text-sm" type="button" title="${escapeHtml18(translate("ux.acceptDetail"))}" data-preview-accept-successes-task-id="${taskId}">${escapeHtml18(translate("preview.acceptSuccesses"))}</button>`);

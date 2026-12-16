@@ -690,8 +690,6 @@ class FrontendArchitectureTests(WebUIStaticTestCase):
             "function normalizePromptTemplateCategory",
             "function refreshPromptTemplates",
             "function syncPromptTemplateSearchInput",
-            "function setPromptTemplateSearchLocked",
-            "function guardPromptTemplateSearchInput",
             "function openPromptTemplateDrawer",
             "function renderPromptTemplateCategories",
             "function renderPromptTemplateList",
