@@ -10,6 +10,7 @@ const TASK_CARD_REMOVAL_FALLBACK_MS = 320;
 const TASK_CARD_REFLOW_DURATION_MS = 180;
 const TASK_CARD_REFLOW_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 const pendingTaskDeletions = new Set<string>();
+const pendingRetryFailedTasks = new Set<string>();
 
 type TaskCardLayout = Record<string, { left: number; top: number }>;
 type TaskCardRemovalAction = "default" | "archive" | "delete";
@@ -256,16 +257,33 @@ async function deleteTaskById(taskId: any) {
   }
 }
 
-async function retryFailedTask(taskId: any) {
+export function isRetryFailedTaskPending(taskId: string): boolean {
+  return pendingRetryFailedTasks.has(String(taskId || "").trim());
+}
+
+function setRetryFailedTaskButtonPending(taskId: string, pending: boolean) {
+  document.querySelectorAll<HTMLButtonElement>("[data-preview-retry-failed-task-id]").forEach((button) => {
+    if (String(button.dataset.previewRetryFailedTaskId || "") !== taskId) return;
+    button.disabled = pending;
+    if (pending) button.setAttribute("aria-busy", "true");
+    else button.removeAttribute("aria-busy");
+  });
+}
+
+async function retryFailedTask(taskId: unknown) {
+  const normalizedTaskId = String(taskId || "").trim();
+  if (!normalizedTaskId || pendingRetryFailedTasks.has(normalizedTaskId)) return;
+  pendingRetryFailedTasks.add(normalizedTaskId);
+  setRetryFailedTaskButtonPending(normalizedTaskId, true);
   closePromptPopover();
-  const task = state.tasks.find((item: any) => String(item.task_id) === String(taskId));
-  if (!task || !canRetryFailedTask(task)) {
-    if (await refreshTaskAfterActionConflict(taskId)) return;
-    setStatus(translate("taskActions.noRetryableFailedImages"), "error");
-    return;
-  }
   try {
-    const response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}/retry-failed`, {
+    const task = state.tasks.find((item: any) => String(item.task_id) === normalizedTaskId);
+    if (!task || !canRetryFailedTask(task)) {
+      if (await refreshTaskAfterActionConflict(normalizedTaskId)) return;
+      setStatus(translate("taskActions.noRetryableFailedImages"), "error");
+      return;
+    }
+    const response = await fetch(`/api/tasks/${encodeURIComponent(normalizedTaskId)}/retry-failed`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ api_provider_id: currentApiProviderId() }),
@@ -273,15 +291,18 @@ async function retryFailedTask(taskId: any) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new TaskActionHttpError(data.detail || translate("taskActions.retryFailedOutputsFailed"), response.status);
     const updatedTask = data.task;
-    state.tasks = [updatedTask, ...state.tasks.filter((item: any) => String(item.task_id) !== String(taskId))];
+    state.tasks = [updatedTask, ...state.tasks.filter((item: any) => String(item.task_id) !== normalizedTaskId)];
     state.selectedTaskId = updatedTask.task_id;
     renderTasks();
     renderPreview(updatedTask);
     await window.refreshQueue?.();
     setStatus(translate("taskActions.requeuedFailedImages"), "ok");
   } catch (error) {
-    if (isTaskActionConflict(error) && await refreshTaskAfterActionConflict(taskId)) return;
+    if (isTaskActionConflict(error) && await refreshTaskAfterActionConflict(normalizedTaskId)) return;
     setStatus(errorMessage(error, translate("taskActions.retryFailedOutputsFailed")), "error");
+  } finally {
+    pendingRetryFailedTasks.delete(normalizedTaskId);
+    setRetryFailedTaskButtonPending(normalizedTaskId, false);
   }
 }
 

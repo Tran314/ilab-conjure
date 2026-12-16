@@ -1,4 +1,6 @@
 import { taskRecoveryKind, taskRecoveryMessage } from "./task-recovery";
+import { isRetryFailedTaskPending } from "./task-actions";
+import { taskWasCancelled } from "./task-cancellation";
 import { requestedTransparentBackground, submittedPromptForTask, transparencyStatus } from "./transparency-status";
 import { getLegacyBridge } from "./state";
 import {
@@ -128,7 +130,7 @@ function renderPreview(task: any = null) {
     clearPreviewGridLayout();
     els.previewGrid.innerHTML = `
       <div class="empty-preview error-preview">
-        <strong>${escapeHtml(translate("preview.taskFailed"))}</strong>
+        <strong>${escapeHtml(taskFailureTitle(selected))}</strong>
         ${retryFailureSummaryButton(selected)}
         ${failureDetailsHtml(selected)}
       </div>
@@ -156,7 +158,7 @@ function previewStructureKey(task: any) {
   const selectedIndexes = taskSelectedOutputIndexes(task).join(",");
   const size = task.params?.size || task.output_size || currentSize();
   if (status === "failed" || status === "partial_failed") {
-    return ["failed", taskId, status, outputUrls, selectedIndexes, taskFailureMessage(task), taskRetryStateText(task), canRetryFailedTask(task), canAcceptTaskSuccesses(task)].join("|");
+    return ["failed", taskId, status, taskWasCancelled(task), outputUrls, selectedIndexes, taskFailureMessage(task), taskRetryStateText(task), canRetryFailedTask(task), canAcceptTaskSuccesses(task), isRetryFailedTaskPending(taskId)].join("|");
   }
   if (status === "submitting" || status === "queued") {
     return ["waiting", taskId, status, outputUrls, selectedIndexes, taskGeneratedCount(task, 0), taskTotalCount(task), size, task.last_error || task.error || "", taskRetryStateText(task)].join("|");
@@ -784,6 +786,12 @@ function waitingProgressCard(task: any, visibleOutputCount: any) {
   `;
 }
 
+function taskFailureTitle(task: any) {
+  if (taskWasCancelled(task)) return translate("queue.runningCancelled");
+  if (task?.status === "partial_failed") return translate("preview.partialFailed");
+  return translate("preview.taskFailed");
+}
+
 function failureSummaryCard(task: any, visibleOutputCount: any) {
   const generated = taskGeneratedCount(task, visibleOutputCount);
   const failed = Number.parseInt(task?.failed_count ?? "", 10);
@@ -793,7 +801,7 @@ function failureSummaryCard(task: any, visibleOutputCount: any) {
   const retryStateHtml = retryState ? `<p data-preview-retry-state>${escapeHtml(retryState)}</p>` : "";
   return `
     <div class="failure-summary-card">
-      <strong>${escapeHtml(task.status === "partial_failed" ? translate("preview.partialFailed") : translate("preview.taskFailed"))}</strong>
+      <strong>${escapeHtml(taskFailureTitle(task))}</strong>
       <p>${escapeHtml(formatTranslation("preview.failureLine", { generated, total, failed: failedCount }))}</p>
       ${retryStateHtml}
       ${retryFailureSummaryButton(task)}
@@ -818,7 +826,9 @@ function retryFailureSummaryButton(task: any) {
     actions.push(`<button type="button" class="ghost-button text-sm" data-preview-edit-inputs="${taskId}">${escapeHtml(translate("ux.editInputs"))}</button>`);
   }
   if (canRetryFailedTask(task)) {
-    actions.push(`<button class="ghost-button text-sm" type="button" data-preview-retry-failed-task-id="${taskId}">${escapeHtml(translate("preview.retryFailed"))}</button>`);
+    const pending = isRetryFailedTaskPending(String(task.task_id || ""));
+    const pendingAttrs = pending ? ' disabled aria-busy="true"' : "";
+    actions.push(`<button class="ghost-button text-sm" type="button"${pendingAttrs} data-preview-retry-failed-task-id="${taskId}">${escapeHtml(translate("preview.retryFailed"))}</button>`);
   }
   if (canAcceptTaskSuccesses(task)) {
     actions.push(`<button class="ghost-button text-sm" type="button" title="${escapeHtml(translate("ux.acceptDetail"))}" data-preview-accept-successes-task-id="${taskId}">${escapeHtml(translate("preview.acceptSuccesses"))}</button>`);
