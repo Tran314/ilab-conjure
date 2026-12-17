@@ -792,6 +792,10 @@ foreach ($case in $cases) {
 if ((ConvertTo-VersionString -Value "v0.9.12-beta.4") -ne "0.9.12-beta.4") { throw "Canonical beta label failed" }
 if ((ConvertTo-VersionString -Value "v0.9.11-14-beta-14-g8da5b2a") -ne "") { throw "Historical marker must not parse as canonical" }
 
+# Process enumeration uses Windows CIM APIs; the PowerShell test host on Linux
+# only verifies the pure version helpers above.
+if ($env:OS -ne "Windows_NT") { exit 0 }
+
 $BundleDir = $env:ILAB_UPDATER_TEST_BUNDLE
 $fixture = Join-Path $BundleDir "fixture.exe"
 Copy-Item (Join-Path $env:SystemRoot "System32\ping.exe") $fixture
