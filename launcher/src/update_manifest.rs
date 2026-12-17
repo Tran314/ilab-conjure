@@ -339,6 +339,28 @@ pub(super) fn push_signing_field(lines: &mut Vec<String>, name: &str, value: &st
     lines.push(format!("{name}:{}:{value}", value.len()));
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) struct SemverLabel {
+    major: u64,
+    minor: u64,
+    patch: u64,
+    stable: bool,
+    beta: u64,
+}
+
+impl SemverLabel {
+    fn canonical(self) -> String {
+        if self.stable {
+            format!("{}.{}.{}", self.major, self.minor, self.patch)
+        } else {
+            format!(
+                "{}.{}.{}-beta.{}",
+                self.major, self.minor, self.patch, self.beta
+            )
+        }
+    }
+}
+
 pub(super) fn compare_version_labels(current: &str, latest: &str) -> Option<Ordering> {
     Some(parse_semver_label(current)?.cmp(&parse_semver_label(latest)?))
 }
@@ -348,6 +370,42 @@ fn parse_core_number(value: &str) -> Option<u64> {
         return None;
     }
     value.parse().ok()
+}
+
+fn parse_beta_number(value: &str) -> Option<u64> {
+    if value.len() > 1 && value.starts_with('0') {
+        return None;
+    }
+    parse_core_number(value)
+}
+
+pub(super) fn parse_semver_label(value: &str) -> Option<SemverLabel> {
+    let raw = value.trim();
+    let clean = raw
+        .strip_prefix('v')
+        .or_else(|| raw.strip_prefix('V'))
+        .unwrap_or(raw);
+    let (core, beta) = match clean.split_once('-') {
+        Some((core, suffix)) => (
+            core,
+            Some(parse_beta_number(suffix.strip_prefix("beta.")?)?),
+        ),
+        None => (clean, None),
+    };
+    let mut parts = core.split('.');
+    let major = parse_core_number(parts.next()?)?;
+    let minor = parse_core_number(parts.next()?)?;
+    let patch = parse_core_number(parts.next()?)?;
+    if parts.next().is_some() {
+        return None;
+    }
+    Some(SemverLabel {
+        major,
+        minor,
+        patch,
+        stable: beta.is_none(),
+        beta: beta.unwrap_or(0),
+    })
 }
 
 pub(super) fn version_label_from_raw(value: &str) -> String {

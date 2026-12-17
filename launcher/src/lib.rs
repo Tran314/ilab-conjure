@@ -1322,12 +1322,113 @@ fn write_migration_marker(source_data_dir: &Path, staged_data_dir: &Path) -> Res
     Ok(())
 }
 
+fn migrate_legacy_portable_data(source_data_dir: &Path, target_data_dir: &Path) -> Result<()> {
+    if !looks_like_legacy_portable_data(source_data_dir) {
+        return Err(anyhow!(
+            "legacy portable data was not found at {}",
+            source_data_dir.display()
+        ));
+    }
+    if target_has_webui_data(target_data_dir) {
+        return Err(anyhow!(
+            "target data directory already contains WebUI data: {}",
+            target_data_dir.display()
+        ));
+    }
+    let target_exists_empty = match fs::symlink_metadata(target_data_dir) {
+        Ok(metadata) => {
+            if metadata.file_type().is_symlink() || !metadata.is_dir() {
+                return Err(anyhow!(
+                    "migration target is not a plain directory: {}",
+                    target_data_dir.display()
+                ));
+            }
+            if fs::read_dir(target_data_dir)?.next().is_some() {
+                return Err(anyhow!(
+                    "target data directory is not empty; refusing to overwrite: {}",
+                    target_data_dir.display()
+                ));
+            }
+            true
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(error) => {
+            return Err(error)
+                .with_context(|| format!("failed to inspect {}", target_data_dir.display()));
+        }
+    };
+
+    let staging_dir = migration_staging_dir(target_data_dir)?;
+    let parent = staging_dir
+        .parent()
+        .filter(|path| !path.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    fs::create_dir_all(parent).with_context(|| format!("failed to create {}", parent.display()))?;
+    // A previous interrupted run may have left a partial staging tree. It is
+    // never a completed migration because only the final rename publishes it.
+    remove_path_if_exists(&staging_dir)?;
+    fs::create_dir(&staging_dir).with_context(|| {
+        format!(
+            "failed to create migration staging {}",
+            staging_dir.display()
+        )
+    })?;
+
+    let result = (|| -> Result<()> {
+        copy_dir_recursive(source_data_dir, &staging_dir)?;
+        write_migration_marker(source_data_dir, &staging_dir)?;
+
+        if target_exists_empty {
+            match fs::symlink_metadata(target_data_dir) {
+                Ok(metadata)
+                    if metadata.is_dir()
+                        && !metadata.file_type().is_symlink()
+                        && fs::read_dir(target_data_dir)?.next().is_none() =>
+                {
+                    fs::remove_dir(target_data_dir).with_context(|| {
+                        format!("failed to prepare {}", target_data_dir.display())
+                    })?;
+                }
+                _ => {
+                    return Err(anyhow!(
+                        "target data directory changed during migration: {}",
+                        target_data_dir.display()
+                    ));
+                }
+            }
+        } else if fs::symlink_metadata(target_data_dir).is_ok() {
+            return Err(anyhow!(
+                "target data directory appeared during migration; refusing to overwrite: {}",
+                target_data_dir.display()
+            ));
+        }
+        fs::rename(&staging_dir, target_data_dir).with_context(|| {
+            format!(
+                "failed to publish migrated data to {}",
+                target_data_dir.display()
+            )
+        })
+    })();
+
+    if result.is_err() {
+        let _ = remove_path_if_exists(&staging_dir);
+        if target_exists_empty && fs::symlink_metadata(target_data_dir).is_err() {
+            let _ = fs::create_dir(target_data_dir);
+        }
+    }
+    result
+}
+
 fn copy_dir_recursive(source: &Path, target: &Path) -> Result<()> {
     fs::create_dir_all(target)?;
     for entry in fs::read_dir(source)
         .with_context(|| format!("failed to read directory {}", source.display()))?
     {
         let entry = entry?;
+        let name = entry.file_name();
+        if matches!(name.to_str(), Some(".migration" | ".webui-instance.lock")) {
+            continue;
+        }
         let source_path = entry.path();
         let target_path = target.join(name);
         let metadata = fs::symlink_metadata(&source_path)?;
