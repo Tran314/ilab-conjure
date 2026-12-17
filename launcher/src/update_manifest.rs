@@ -339,57 +339,93 @@ pub(super) fn push_signing_field(lines: &mut Vec<String>, name: &str, value: &st
     lines.push(format!("{name}:{}:{value}", value.len()));
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) struct SemverLabel {
+    major: u64,
+    minor: u64,
+    patch: u64,
+    stable: bool,
+    beta: u64,
+}
+
+impl SemverLabel {
+    fn canonical(self) -> String {
+        if self.stable {
+            format!("{}.{}.{}", self.major, self.minor, self.patch)
+        } else {
+            format!(
+                "{}.{}.{}-beta.{}",
+                self.major, self.minor, self.patch, self.beta
+            )
+        }
+    }
+}
+
 pub(super) fn compare_version_labels(current: &str, latest: &str) -> Option<Ordering> {
     Some(parse_semver_label(current)?.cmp(&parse_semver_label(latest)?))
 }
 
-pub(super) fn parse_semver_label(value: &str) -> Option<(u64, u64, u64)> {
-    let clean = value
-        .trim()
-        .trim_start_matches('v')
-        .trim_start_matches('V')
-        .split(['-', '+'])
-        .next()?;
-    let mut parts = clean.split('.');
-    let major = parts.next()?.parse().ok()?;
-    let minor = parts.next()?.parse().ok()?;
-    let patch = parts.next()?.parse().ok()?;
-    Some((major, minor, patch))
+fn parse_core_number(value: &str) -> Option<u64> {
+    if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    value.parse().ok()
+}
+
+fn parse_beta_number(value: &str) -> Option<u64> {
+    if value.len() > 1 && value.starts_with('0') {
+        return None;
+    }
+    parse_core_number(value)
+}
+
+pub(super) fn parse_semver_label(value: &str) -> Option<SemverLabel> {
+    let raw = value.trim();
+    let clean = raw
+        .strip_prefix('v')
+        .or_else(|| raw.strip_prefix('V'))
+        .unwrap_or(raw);
+    let (core, beta) = match clean.split_once('-') {
+        Some((core, suffix)) => (
+            core,
+            Some(parse_beta_number(suffix.strip_prefix("beta.")?)?),
+        ),
+        None => (clean, None),
+    };
+    let mut parts = core.split('.');
+    let major = parse_core_number(parts.next()?)?;
+    let minor = parse_core_number(parts.next()?)?;
+    let patch = parse_core_number(parts.next()?)?;
+    if parts.next().is_some() {
+        return None;
+    }
+    Some(SemverLabel {
+        major,
+        minor,
+        patch,
+        stable: beta.is_none(),
+        beta: beta.unwrap_or(0),
+    })
 }
 
 pub(super) fn version_label_from_raw(value: &str) -> String {
-    let clean = value.trim().trim_start_matches('v').trim_start_matches('V');
+    let raw = value.trim();
+    let clean = raw
+        .strip_prefix('v')
+        .or_else(|| raw.strip_prefix('V'))
+        .unwrap_or(raw);
     if is_semver_like(clean) {
-        format!("v{clean}")
-    } else if value.trim().is_empty() {
+        let parsed = parse_semver_label(clean).expect("semver label was checked above");
+        format!("v{}", parsed.canonical())
+    } else if raw.is_empty() {
         version_label_from_raw(env!("CARGO_PKG_VERSION"))
     } else {
-        value.trim().to_string()
+        raw.to_string()
     }
 }
 
 pub(super) fn is_semver_like(value: &str) -> bool {
-    let value = match value.split_once("-beta.") {
-        Some((core, number))
-            if !number.is_empty() && number.bytes().all(|byte| byte.is_ascii_digit()) =>
-        {
-            core
-        }
-        _ => value,
-    };
-    let mut parts = value.split('.');
-    let Some(major) = parts.next() else {
-        return false;
-    };
-    let Some(minor) = parts.next() else {
-        return false;
-    };
-    let Some(patch) = parts.next() else {
-        return false;
-    };
-    [major, minor, patch]
-        .iter()
-        .all(|part| !part.is_empty() && part.chars().all(|ch| ch.is_ascii_digit()))
+    parse_semver_label(value).is_some()
 }
 
 pub(super) fn current_update_platform_key() -> &'static str {

@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from codex_image.webui.instance_lock import WebUIInstanceLock
-from codex_image.webui.standard_storage import load_standard_storage_paths, standard_storage_defaults
+from codex_image.webui.standard_storage import load_standard_storage_paths
 from codex_image.webui.startup_auth import AUTH_SOURCES, initialize_auth_settings
 
 
@@ -201,11 +201,7 @@ def _create_portable_app():
     workspace = _workspace(DATA_DIR)
     with WebUIInstanceLock.acquire(workspace):
         _prepare(DATA_DIR, workspace, os.environ.get(IMPORT_FROM))
-        paths = (
-            load_standard_storage_paths(DATA_DIR)
-            if (DATA_DIR / MIGRATION_MARKER).is_file()
-            else standard_storage_defaults(DATA_DIR)
-        )
+        paths = load_standard_storage_paths(DATA_DIR)
         initialize_auth_settings(DATA_DIR / AUTH_SETTINGS)
         return create_app(
             **paths,

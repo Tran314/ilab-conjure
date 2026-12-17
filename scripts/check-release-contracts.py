@@ -16,6 +16,12 @@ CARGO_LOCK = ROOT / "launcher" / "Cargo.lock"
 REQUIREMENTS_LOCK = ROOT / "requirements-webui.txt"
 EXPECTED_LICENSE = "AGPL-3.0-only"
 VERSION_PATTERN = re.compile(r'^APP_VERSION = "([^"]+)"$', re.MULTILINE)
+APP_VERSION_PATTERN = re.compile(
+    r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-beta\.(0|[1-9][0-9]*))?$"
+)
+RELEASE_TAG_PATTERN = re.compile(
+    r"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-beta\.(0|[1-9][0-9]*))?$"
+)
 PIN_PATTERN = re.compile(
     r"^(?P<name>[A-Za-z0-9_.-]+)(?:\[[A-Za-z0-9_.-]+\])?==(?P<version>[^\s;\\]+)"
 )
@@ -45,6 +51,10 @@ def _locked_versions(requirements_text: str) -> dict[str, str]:
 def check_contracts(*, release_tag: str = "") -> list[str]:
     problems: list[str] = []
     app_version = _application_version(problems)
+    if app_version and APP_VERSION_PATTERN.fullmatch(app_version) is None:
+        problems.append(
+            f"APP_VERSION {app_version} must use MAJOR.MINOR.PATCH[-beta.N] canonical syntax"
+        )
     pyproject = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))
     cargo = tomllib.loads(CARGO_MANIFEST.read_text(encoding="utf-8"))
     cargo_lock = tomllib.loads(CARGO_LOCK.read_text(encoding="utf-8"))
@@ -101,6 +111,10 @@ def check_contracts(*, release_tag: str = "") -> list[str]:
             problems.append(f"dependency lock for {name} does not match pyproject")
 
     if release_tag:
+        if RELEASE_TAG_PATTERN.fullmatch(release_tag) is None:
+            problems.append(
+                f"release tag {release_tag} must use vMAJOR.MINOR.PATCH[-beta.N] canonical syntax"
+            )
         expected_tag = f"v{app_version}"
         if release_tag != expected_tag:
             problems.append(

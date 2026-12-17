@@ -5,6 +5,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -12,6 +13,9 @@ from urllib.parse import quote
 
 
 WINDOWS_PLATFORM = "windows-x86_64"
+VERSION_PATTERN = re.compile(
+    r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-beta\.(0|[1-9][0-9]*))?$"
+)
 WINDOWS_ASSET_NAMES = {
     "platforms": ("ilab-gpt-conjure_windows_portable_x64_{version}.zip", "portable-zip"),
     "standard_platforms": ("iLab-GPT-CONJURE-windows-x64_{version}.zip", "standard-zip"),
@@ -47,6 +51,18 @@ def build_manifest(
     repo: str,
     notes: str,
 ) -> dict[str, object]:
+    normalized_version = version.strip()
+    normalized_tag = tag.strip()
+    if VERSION_PATTERN.fullmatch(normalized_version) is None:
+        raise SystemExit(
+            f"version must use MAJOR.MINOR.PATCH[-beta.N] canonical syntax: {version}"
+        )
+    if normalized_tag != f"v{normalized_version}":
+        raise SystemExit(
+            f"release tag {tag} does not match manifest version v{normalized_version}"
+        )
+    version = normalized_version
+    tag = normalized_tag
     entries = {}
     for group, (template, package) in WINDOWS_ASSET_NAMES.items():
         name = template.format(version=version)

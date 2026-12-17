@@ -85,14 +85,21 @@ function ConvertTo-VersionTuple {
   if ([string]::IsNullOrWhiteSpace($Value)) {
     return $null
   }
-  $Match = [regex]::Match($Value.Trim(), "^[vV]?(\d+)\.(\d+)\.(\d+)")
+  $Match = [regex]::Match($Value.Trim(), "^[vV]?(\d+)\.(\d+)\.(\d+)(?:-beta\.(0|[1-9][0-9]*))?$")
   if (-not $Match.Success) {
     return $null
   }
+  $IsBeta = $Match.Groups[4].Success
+  $BetaNumber = 0L
+  if ($IsBeta) {
+    $BetaNumber = [long]$Match.Groups[4].Value
+  }
   return @(
-    [int]$Match.Groups[1].Value,
-    [int]$Match.Groups[2].Value,
-    [int]$Match.Groups[3].Value
+    [long]$Match.Groups[1].Value,
+    [long]$Match.Groups[2].Value,
+    [long]$Match.Groups[3].Value,
+    [int](-not $IsBeta),
+    $BetaNumber
   )
 }
 
@@ -106,7 +113,7 @@ function Test-VersionCurrentOrNewer {
   if ($null -eq $CurrentParts -or $null -eq $LatestParts) {
     return $false
   }
-  for ($Index = 0; $Index -lt 3; $Index++) {
+  for ($Index = 0; $Index -lt 5; $Index++) {
     if ($CurrentParts[$Index] -gt $LatestParts[$Index]) {
       return $true
     }
@@ -128,11 +135,15 @@ function ConvertTo-VersionString {
   if ([string]::IsNullOrWhiteSpace($Value)) {
     return ""
   }
-  $Match = [regex]::Match($Value.Trim(), "^[vV]?(\d+)\.(\d+)\.(\d+)")
+  $Match = [regex]::Match($Value.Trim(), "^[vV]?(\d+)\.(\d+)\.(\d+)(?:-beta\.(0|[1-9][0-9]*))?$")
   if (-not $Match.Success) {
     return ""
   }
-  return "$($Match.Groups[1].Value).$($Match.Groups[2].Value).$($Match.Groups[3].Value)"
+  $Core = "$($Match.Groups[1].Value).$($Match.Groups[2].Value).$($Match.Groups[3].Value)"
+  if ($Match.Groups[4].Success) {
+    return "$Core-beta.$($Match.Groups[4].Value)"
+  }
+  return $Core
 }
 
 function Write-PostUpdateOnboardingNotice {
@@ -200,6 +211,51 @@ function Assert-ReplaceItemName {
   }
 }
 
+function Get-RunningBundleProcesses {
+  try {
+    $Processes = @(Get-CimInstance -ClassName Win32_Process -ErrorAction Stop)
+  } catch {
+    throw "Could not verify whether the portable launcher or WebUI stopped: $($_.Exception.Message)"
+  }
+  $BundleRoot = Get-NormalizedPath -Path $BundleDir
+  $BundlePrefix = $BundleRoot + [System.IO.Path]::DirectorySeparatorChar
+  $AltBundlePrefix = $BundleRoot + [System.IO.Path]::AltDirectorySeparatorChar
+  $Running = @()
+  foreach ($Process in $Processes) {
+    $ExePath = [string]$Process.ExecutablePath
+    if ([string]::IsNullOrWhiteSpace($ExePath)) {
+      continue
+    }
+    try {
+      $FullExePath = [System.IO.Path]::GetFullPath($ExePath)
+    } catch {
+      throw "Could not verify the executable path for process $($Process.ProcessId): $($_.Exception.Message)"
+    }
+    if (
+      $FullExePath.StartsWith($BundlePrefix, [System.StringComparison]::OrdinalIgnoreCase) -or
+      $FullExePath.StartsWith($AltBundlePrefix, [System.StringComparison]::OrdinalIgnoreCase)
+    ) {
+      $Running += "$($Process.Name) (PID $($Process.ProcessId))"
+    }
+  }
+  return $Running
+}
+
+function Assert-BundleProcessesStopped {
+  param([int] $WaitSeconds = 0)
+  $Deadline = (Get-Date).AddSeconds($WaitSeconds)
+  while ($true) {
+    $Running = @(Get-RunningBundleProcesses)
+    if ($Running.Count -eq 0) {
+      return
+    }
+    if ((Get-Date) -ge $Deadline) {
+      throw "Cannot update while bundle processes are still running: $($Running -join ', '). Quit the launcher and WebUI, then retry."
+    }
+    Start-Sleep -Milliseconds 500
+  }
+}
+
 function Restore-Backup {
   if (-not (Test-Path $BackupDir)) {
     return
@@ -247,8 +303,15 @@ try {
   $ZipName = [string]$Platform.asset
   $ZipUrl = [string]$Platform.url
   $ExpectedHash = ([string]$Platform.sha256).ToLowerInvariant()
+  if ($ReleaseVersion -notmatch "^(\d+)\.(\d+)\.(\d+)(-beta\.(0|[1-9][0-9]*))?$") {
+    throw "Manifest version is not a canonical release version: $ReleaseVersion"
+  }
   if ($ZipName -notmatch $AssetPattern) {
     throw "Manifest asset does not match the Windows x64 portable package pattern: $ZipName"
+  }
+  $ExpectedZipName = "ilab-gpt-conjure_windows_portable_x64_${ReleaseVersion}.zip"
+  if ($ZipName -ne $ExpectedZipName) {
+    throw "Manifest asset name does not match release version $ReleaseVersion`: $ZipName"
   }
   if ([string]::IsNullOrWhiteSpace($ZipUrl)) {
     throw "Update manifest platform $PlatformKey does not include url."
@@ -312,13 +375,15 @@ try {
     }
   }
 
-  New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
-
+  Write-Step "Checking running bundle processes"
   if ($AutoInstall) {
     Write-Host "Waiting for the current launcher process to exit before replacing files."
-    Start-Sleep -Seconds 2
+    Assert-BundleProcessesStopped -WaitSeconds 15
+  } else {
+    Assert-BundleProcessesStopped
   }
 
+  New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
   Write-Step "Backing up current app files"
   foreach ($Item in $ReplaceItems) {
     Assert-ReplaceItemName -Item $Item

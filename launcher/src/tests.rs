@@ -403,6 +403,53 @@ fn update_check_compares_semver_labels_and_handles_local_builds() {
         Some(std::cmp::Ordering::Greater)
     );
     assert_eq!(compare_version_labels("local-build", "v0.6.0"), None);
+    assert_eq!(
+        compare_version_labels("v0.9.12-beta.3", "v0.9.12-beta.4"),
+        Some(std::cmp::Ordering::Less)
+    );
+    assert_eq!(
+        compare_version_labels("v0.9.12-beta.9", "v0.9.12-beta.10"),
+        Some(std::cmp::Ordering::Less)
+    );
+    assert_eq!(
+        compare_version_labels("v0.9.12-beta.3", "v0.9.12"),
+        Some(std::cmp::Ordering::Less)
+    );
+    assert_eq!(
+        compare_version_labels("v0.9.12-beta.4", "v0.9.12"),
+        Some(std::cmp::Ordering::Less)
+    );
+    assert_eq!(
+        compare_version_labels("v0.9.12-beta.3", "v0.9.12-beta.3"),
+        Some(std::cmp::Ordering::Equal)
+    );
+    assert_eq!(
+        compare_version_labels("v0.9.12-beta.4", "v0.9.12-beta.4"),
+        Some(std::cmp::Ordering::Equal)
+    );
+    assert_eq!(
+        compare_version_labels("v0.9.12", "v0.9.12-beta.10"),
+        Some(std::cmp::Ordering::Greater)
+    );
+    assert_eq!(
+        compare_version_labels("v0.9.12-beta.10", "v0.9.12-beta.9"),
+        Some(std::cmp::Ordering::Greater)
+    );
+    assert_eq!(
+        compare_version_labels("v0.9.12", "0.9.12"),
+        Some(std::cmp::Ordering::Equal)
+    );
+    assert_eq!(compare_version_labels("v0.9.12-beta.03", "v0.9.12"), None);
+    assert_eq!(
+        compare_version_labels("v0.9.11-14-beta-14-g8da5b2a", "v0.9.12-beta.4"),
+        None
+    );
+    assert_eq!(version_label_from_raw("v0.9.12-beta.4"), "v0.9.12-beta.4");
+    assert_eq!(version_label_from_raw("V0.9.12"), "v0.9.12");
+    assert_eq!(
+        version_label_from_raw("v0.9.11-14-beta-14-g8da5b2a"),
+        "v0.9.11-14-beta-14-g8da5b2a"
+    );
 
     let manifest = UpdateManifest {
         schema_version: 1,
@@ -672,6 +719,100 @@ fn migration_copies_legacy_portable_data_without_moving_or_overwriting() {
     fs::write(target.join("webui-settings.json"), "{}\n").unwrap();
     let result = migrate_legacy_portable_data(&legacy, &target);
     assert!(result.is_err());
+    assert!(legacy.join("webui-api-settings.json").exists());
+    assert_eq!(
+        fs::read_to_string(target.join("webui-settings.json")).unwrap(),
+        "{}\n"
+    );
+
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn migration_recovers_from_interrupted_staging_without_treating_it_as_complete() {
+    let root = env::temp_dir().join(format!(
+        "ilab-conjure-migration-staging-test-{}",
+        std::process::id()
+    ));
+    let _ = fs::remove_dir_all(&root);
+    let legacy = root.join("old").join("data");
+    let target = root.join("new-data");
+    let staging = root.join(".new-data.portable-migration-staging");
+    fs::create_dir_all(legacy.join("webui-inputs").join("gallery")).unwrap();
+    fs::write(legacy.join("webui-settings.json"), "{\"locale\":\"de\"}\n").unwrap();
+    fs::write(
+        legacy
+            .join("webui-inputs")
+            .join("gallery")
+            .join("asset.txt"),
+        "asset\n",
+    )
+    .unwrap();
+    fs::create_dir_all(staging.join(".migration")).unwrap();
+    fs::write(staging.join("partial.txt"), "partial\n").unwrap();
+    fs::write(
+        staging
+            .join(".migration")
+            .join("portable-data-copied-v1.json"),
+        "{}\n",
+    )
+    .unwrap();
+
+    // The stale staging directory is left behind by an interrupted copy; it is
+    // never a published migration because the final rename never happened.
+    assert!(!target.exists());
+    migrate_legacy_portable_data(&legacy, &target).unwrap();
+
+    assert!(!staging.exists());
+    assert!(target.join("webui-settings.json").exists());
+    assert!(!target.join("partial.txt").exists());
+    assert_eq!(
+        fs::read_to_string(target.join("webui-inputs/gallery/asset.txt")).unwrap(),
+        "asset\n"
+    );
+    let marker: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(migration_marker_path(&target)).unwrap()).unwrap();
+    assert_eq!(marker["mode"], "copy");
+    assert_eq!(marker["source"], legacy.display().to_string());
+    assert!(legacy.join("webui-settings.json").exists());
+
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn migration_preserves_existing_target_and_accepts_empty_existing_target() {
+    let root = env::temp_dir().join(format!(
+        "ilab-conjure-migration-target-test-{}",
+        std::process::id()
+    ));
+    let _ = fs::remove_dir_all(&root);
+    let legacy = root.join("old").join("data");
+    let conflict = root.join("conflict-data");
+    fs::create_dir_all(legacy.join("webui-inputs")).unwrap();
+    fs::write(legacy.join("webui-settings.json"), "{\"locale\":\"en\"}\n").unwrap();
+    fs::write(legacy.join("webui-inputs").join("source.txt"), "source\n").unwrap();
+    fs::create_dir_all(&conflict).unwrap();
+    fs::write(conflict.join("keep.txt"), "keep\n").unwrap();
+
+    let result = migrate_legacy_portable_data(&legacy, &conflict);
+    assert!(result.is_err());
+    assert_eq!(
+        fs::read_to_string(conflict.join("keep.txt")).unwrap(),
+        "keep\n"
+    );
+    assert!(!conflict.join("webui-settings.json").exists());
+    assert!(legacy.join("webui-settings.json").exists());
+    assert!(legacy.join("webui-inputs").join("source.txt").exists());
+    assert!(!root
+        .join(".conflict-data.portable-migration-staging")
+        .exists());
+
+    let empty_target = root.join("empty-data");
+    fs::create_dir_all(&empty_target).unwrap();
+    migrate_legacy_portable_data(&legacy, &empty_target).unwrap();
+    assert!(empty_target.join("webui-settings.json").exists());
+    assert!(migration_marker_path(&empty_target).exists());
+    assert!(legacy.join("webui-settings.json").exists());
 
     let _ = fs::remove_dir_all(&root);
 }

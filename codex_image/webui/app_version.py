@@ -15,29 +15,44 @@ POST_UPDATE_ONBOARDING_FILENAME = "post-update-onboarding.json"
 STANDARD_APP_TRANSITION_KIND = "portable_standard_app_transition"
 STANDARD_APP_TRANSITION_VERSION = "0.5.5"
 RELEASES_URL = "https://github.com/Tran314/ilab-conjure/releases"
-_VERSION_PREFIX = re.compile(r"^[vV]?(\d+)\.(\d+)\.(\d+)(-beta\.[0-9]+$)?")
+_VERSION_PATTERN = re.compile(
+    r"^[vV]?(\d+)\.(\d+)\.(\d+)(?:-beta\.(0|[1-9][0-9]*))?$"
+)
 
 
-def _parse_semver(value: str | None) -> tuple[int, int, int] | None:
-    match = _VERSION_PREFIX.match(str(value or "").strip())
+def _version_components(value: str | None) -> tuple[int, int, int, int | None] | None:
+    match = _VERSION_PATTERN.fullmatch(str(value or "").strip())
     if not match:
         return None
-    return tuple(int(part) for part in match.groups()[:3])
+    beta = match.group(4)
+    return int(match.group(1)), int(match.group(2)), int(match.group(3)), (
+        int(beta) if beta is not None else None
+    )
+
+
+def _parse_semver(value: str | None) -> tuple[int, int, int, int, int] | None:
+    parts = _version_components(value)
+    if parts is None:
+        return None
+    major, minor, patch, beta = parts
+    return (major, minor, patch, 1 if beta is None else 0, beta or 0)
+
+
+def _format_version(value: str | None) -> str | None:
+    parts = _version_components(value)
+    if parts is None:
+        return None
+    major, minor, patch, beta = parts
+    core = f"{major}.{minor}.{patch}"
+    return core if beta is None else f"{core}-beta.{beta}"
 
 
 def _normalize_version(value: str | None) -> str:
-    match = _VERSION_PREFIX.match(str(value or "").strip())
-    if not match:
-        return APP_VERSION
-    core = ".".join(str(int(part)) for part in match.groups()[:3])
-    return core + (match[4] or "")
+    return _format_version(value) or APP_VERSION
 
 
 def _optional_version(value: str | None) -> str | None:
-    parts = _parse_semver(value)
-    if not parts:
-        return None
-    return ".".join(str(part) for part in parts)
+    return _format_version(value)
 
 
 def _version_tag(value: str | None) -> str:
@@ -121,7 +136,11 @@ def _read_update_notice(data_dir: Path | None, current_version: str) -> dict[str
     payload = _read_json_object(notice_path)
     if payload is None:
         return None
-    latest_version = _normalize_version(str(payload.get("latest_version") or payload.get("latest") or ""))
+    latest_version = _optional_version(
+        str(payload.get("latest_version") or payload.get("latest") or "")
+    )
+    if latest_version is None:
+        return None
     current_parts = _parse_semver(current_version)
     latest_parts = _parse_semver(latest_version)
     if not current_parts or not latest_parts or latest_parts <= current_parts:
