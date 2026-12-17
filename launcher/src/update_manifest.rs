@@ -343,53 +343,31 @@ pub(super) fn compare_version_labels(current: &str, latest: &str) -> Option<Orde
     Some(parse_semver_label(current)?.cmp(&parse_semver_label(latest)?))
 }
 
-pub(super) fn parse_semver_label(value: &str) -> Option<(u64, u64, u64)> {
-    let clean = value
-        .trim()
-        .trim_start_matches('v')
-        .trim_start_matches('V')
-        .split(['-', '+'])
-        .next()?;
-    let mut parts = clean.split('.');
-    let major = parts.next()?.parse().ok()?;
-    let minor = parts.next()?.parse().ok()?;
-    let patch = parts.next()?.parse().ok()?;
-    Some((major, minor, patch))
+fn parse_core_number(value: &str) -> Option<u64> {
+    if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    value.parse().ok()
 }
 
 pub(super) fn version_label_from_raw(value: &str) -> String {
-    let clean = value.trim().trim_start_matches('v').trim_start_matches('V');
+    let raw = value.trim();
+    let clean = raw
+        .strip_prefix('v')
+        .or_else(|| raw.strip_prefix('V'))
+        .unwrap_or(raw);
     if is_semver_like(clean) {
-        format!("v{clean}")
-    } else if value.trim().is_empty() {
+        let parsed = parse_semver_label(clean).expect("semver label was checked above");
+        format!("v{}", parsed.canonical())
+    } else if raw.is_empty() {
         version_label_from_raw(env!("CARGO_PKG_VERSION"))
     } else {
-        value.trim().to_string()
+        raw.to_string()
     }
 }
 
 pub(super) fn is_semver_like(value: &str) -> bool {
-    let value = match value.split_once("-beta.") {
-        Some((core, number))
-            if !number.is_empty() && number.bytes().all(|byte| byte.is_ascii_digit()) =>
-        {
-            core
-        }
-        _ => value,
-    };
-    let mut parts = value.split('.');
-    let Some(major) = parts.next() else {
-        return false;
-    };
-    let Some(minor) = parts.next() else {
-        return false;
-    };
-    let Some(patch) = parts.next() else {
-        return false;
-    };
-    [major, minor, patch]
-        .iter()
-        .all(|part| !part.is_empty() && part.chars().all(|ch| ch.is_ascii_digit()))
+    parse_semver_label(value).is_some()
 }
 
 pub(super) fn current_update_platform_key() -> &'static str {

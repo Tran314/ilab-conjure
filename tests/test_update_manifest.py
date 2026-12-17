@@ -220,6 +220,50 @@ class UpdateManifestTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("signing private key", result.stderr)
 
+    def test_build_update_manifest_rejects_noncanonical_versions_and_tag_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets_dir = root / "dist-assets"
+            assets_dir.mkdir()
+            for name in (
+                "ilab-gpt-conjure_windows_portable_x64_0.6.0.zip",
+                "iLab-GPT-CONJURE-windows-x64_0.6.0.zip",
+            ):
+                path = assets_dir / name
+                path.write_bytes(b"payload")
+                (assets_dir / f"{name}.sha256.txt").write_text(
+                    f"{hashlib.sha256(b'payload').hexdigest()}  {name}\n",
+                    encoding="utf-8",
+                )
+            invalid_cases = (
+                ("0.6.0", "v0.6.1", "does not match manifest version"),
+                ("v0.6.0", "v0.6.0", "must use MAJOR.MINOR.PATCH"),
+                ("0.9.12-beta.03", "v0.9.12-beta.03", "must use MAJOR.MINOR.PATCH"),
+                ("0.9.12-beta.9", "v0.9.12-beta.10", "does not match manifest version"),
+            )
+            for version, tag, expected in invalid_cases:
+                with self.subTest(version=version, tag=tag):
+                    result = subprocess.run(
+                        [
+                            sys.executable,
+                            "scripts/build-update-manifest.py",
+                            "--assets-dir",
+                            str(assets_dir),
+                            "--version",
+                            version,
+                            "--tag",
+                            tag,
+                            "--repo",
+                            "kadevin/ilab-conjure",
+                            "--output",
+                            str(root / "latest.json"),
+                        ],
+                        stderr=subprocess.PIPE,
+                        text=True,
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(expected, result.stderr)
+
     @staticmethod
     def _manifest_signing_payload(manifest: dict[str, object]) -> bytes:
         lines = ["ilab-gpt-conjure-update-manifest-v1"]

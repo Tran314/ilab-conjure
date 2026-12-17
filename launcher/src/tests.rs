@@ -672,6 +672,11 @@ fn migration_copies_legacy_portable_data_without_moving_or_overwriting() {
     fs::write(target.join("webui-settings.json"), "{}\n").unwrap();
     let result = migrate_legacy_portable_data(&legacy, &target);
     assert!(result.is_err());
+    assert!(legacy.join("webui-api-settings.json").exists());
+    assert_eq!(
+        fs::read_to_string(target.join("webui-settings.json")).unwrap(),
+        "{}\n"
+    );
 
     let _ = fs::remove_dir_all(&root);
 }

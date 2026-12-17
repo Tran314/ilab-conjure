@@ -209,7 +209,23 @@ class PortablePackagingTests(unittest.TestCase):
         self.assertIn('"Start iLab GPT CONJURE.exe"', updater_helper_text)
         self.assertIn('@("app", "python", "Start iLab GPT CONJURE.exe", "portable-version.txt")', updater_helper_text)
         self.assertIn("Quit the system tray launcher", updater_helper_text)
-        self.assertIn("Start-Sleep -Seconds 2", updater_helper_text)
+        self.assertIn("Get-RunningBundleProcesses", updater_helper_text)
+        self.assertIn("Assert-BundleProcessesStopped", updater_helper_text)
+        self.assertIn("Cannot update while bundle processes are still running", updater_helper_text)
+        self.assertIn("Could not verify whether the portable launcher", updater_helper_text)
+        self.assertGreater(
+            updater_helper_text.index("Assert-BundleProcessesStopped -WaitSeconds 15"),
+            updater_helper_text.index('Write-Step "Extracting update package"'),
+        )
+        self.assertLess(
+            updater_helper_text.index("Assert-BundleProcessesStopped -WaitSeconds 15"),
+            updater_helper_text.index('Write-Step "Backing up current app files"'),
+        )
+        self.assertLess(
+            updater_helper_text.index("Assert-BundleProcessesStopped -WaitSeconds 15"),
+            updater_helper_text.index('Write-Step "Installing updated app files"'),
+        )
+        self.assertNotIn("Start-Sleep -Seconds 2", updater_helper_text)
         self.assertIn("Start-Process -FilePath $LauncherExe", updater_helper_text)
         self.assertLess(
             updater_helper_text.index('Write-Step "Checking latest release"'),
@@ -567,6 +583,261 @@ class PortablePackagingTests(unittest.TestCase):
             self.assertEqual(log.read_text(encoding="utf-8"), "launcher log")
             self.assertEqual(auth.read_text(encoding="utf-8"), '{"source":"api"}')
             self.assertTrue((target / ".migration/portable-data-copied-v1.json").exists())
+
+    def test_standard_and_portable_entrypoints_keep_default_and_custom_paths_across_restarts(self) -> None:
+        standard = Path("packaging/windows/standard_webui_app.py")
+        portable_source = Path("packaging/windows/portable_webui_app.py")
+
+        def capture(script: Path, env: dict[str, str]) -> dict[str, Path]:
+            captured: list[dict[str, Path]] = []
+
+            def fake_create_app(**kwargs):
+                captured.append(kwargs)
+                return kwargs
+
+            with (
+                patch.dict(os.environ, env, clear=False),
+                patch("codex_image.webui.app.create_app", side_effect=fake_create_app),
+            ):
+                runpy.run_path(str(script), run_name="entrypoint_test")
+            self.assertTrue(captured, f"{script} did not create the WebUI app")
+            return captured[-1]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            for entrypoint in ("standard", "portable"):
+                with self.subTest(entrypoint=entrypoint, case="default"):
+                    workspace = root / f"{entrypoint}-default"
+                    data_dir = workspace / "data"
+                    appdata = workspace / "AppData" / "Roaming"
+                    env = {
+                        "APPDATA": str(appdata),
+                        "ILAB_CONJURE_DATA_DIR": str(data_dir),
+                        "ILAB_CONJURE_IMPORT_FROM": "",
+                    }
+                    if entrypoint == "standard":
+                        script = standard
+                    else:
+                        app = workspace / "bundle" / "app"
+                        app.mkdir(parents=True)
+                        script = app / "portable_webui_app.py"
+                        shutil.copy2(portable_source, script)
+                    for _ in range(2):
+                        kwargs = capture(script, env)
+                        self.assertEqual(kwargs["input_root"], data_dir / "webui-inputs")
+                        self.assertEqual(kwargs["output_root"], data_dir / "webui-outputs")
+                        self.assertEqual(kwargs["gallery_root"], data_dir / "webui-inputs" / "gallery")
+                        self.assertEqual(
+                            kwargs["source_data_root"], data_dir / "webui-outputs" / "source-data"
+                        )
+                    self.assertFalse((data_dir / ".migration").exists())
+
+                with self.subTest(entrypoint=entrypoint, case="unmarked-custom"):
+                    workspace = root / f"{entrypoint}-custom"
+                    data_dir = workspace / "data"
+                    data_dir.mkdir(parents=True)
+                    custom_input = workspace / "library" / "inputs"
+                    custom_output = workspace / "library" / "outputs"
+                    custom = {
+                        "input_root": custom_input,
+                        "output_root": custom_output,
+                        "gallery_root": custom_input / "gallery",
+                        "source_data_root": custom_output / "source-data",
+                    }
+                    (data_dir / "webui-settings.json").write_text(
+                        json.dumps({key: str(value) for key, value in custom.items()}),
+                        encoding="utf-8",
+                    )
+                    env = {
+                        "APPDATA": str(workspace / "AppData" / "Roaming"),
+                        "ILAB_CONJURE_DATA_DIR": str(data_dir),
+                        "ILAB_CONJURE_IMPORT_FROM": "",
+                    }
+                    if entrypoint == "standard":
+                        script = standard
+                    else:
+                        app = workspace / "bundle" / "app"
+                        app.mkdir(parents=True)
+                        script = app / "portable_webui_app.py"
+                        shutil.copy2(portable_source, script)
+                    for _ in range(2):
+                        kwargs = capture(script, env)
+                        for key, expected in custom.items():
+                            self.assertEqual(kwargs[key], expected, key)
+                    self.assertFalse((data_dir / ".migration").exists())
+
+    def test_standard_entrypoint_rebases_migrated_paths_once_and_keeps_external_paths(self) -> None:
+        standard = Path("packaging/windows/standard_webui_app.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            source = root / "old" / "data"
+            data_dir = root / "new" / "data"
+            external_input = root / "external" / "inputs"
+            marker_path = data_dir / ".migration" / "portable-data-copied-v1.json"
+            marker_path.parent.mkdir(parents=True)
+            marker_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "mode": "copy",
+                        "source": str(source),
+                        "copied_at": "2026-12-17T00:00:00Z",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (data_dir / "webui-settings.json").write_text(
+                json.dumps(
+                    {
+                        "input_root": str(external_input),
+                        "output_root": str(source / "webui-outputs"),
+                        "gallery_root": str(external_input / "gallery"),
+                        "source_data_root": str(source / "webui-outputs" / "source-data"),
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            def capture() -> dict[str, Path]:
+                captured: list[dict[str, Path]] = []
+
+                def fake_create_app(**kwargs):
+                    captured.append(kwargs)
+                    return kwargs
+
+                with (
+                    patch.dict(
+                        os.environ,
+                        {
+                            "APPDATA": str(root / "AppData" / "Roaming"),
+                            "ILAB_CONJURE_DATA_DIR": str(data_dir),
+                        },
+                        clear=False,
+                    ),
+                    patch("codex_image.webui.app.create_app", side_effect=fake_create_app),
+                ):
+                    runpy.run_path(str(standard), run_name="entrypoint_test")
+                return captured[-1]
+
+            expected_output = data_dir / "webui-outputs"
+            for _ in range(2):
+                kwargs = capture()
+                self.assertEqual(kwargs["input_root"], external_input)
+                self.assertEqual(kwargs["gallery_root"], external_input / "gallery")
+                self.assertEqual(kwargs["output_root"], expected_output)
+                self.assertEqual(kwargs["source_data_root"], expected_output / "source-data")
+
+            marker = json.loads(marker_path.read_text(encoding="utf-8"))
+            self.assertTrue(marker["storage_paths_rebased"])
+            saved = json.loads((data_dir / "webui-settings.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["output_root"], str(expected_output))
+            self.assertEqual(saved["input_root"], str(external_input))
+            self.assertTrue(
+                (data_dir / ".migration/webui-settings-before-path-rebase.json").exists()
+            )
+            self.assertFalse(source.exists())
+
+    def test_window_version_sources_and_powershell_logic_are_consistent(self) -> None:
+        version_py = Path("codex_image/version.py").read_text(encoding="utf-8")
+        self.assertIn('APP_VERSION = "0.9.12-beta.3"', version_py)
+        for script in (
+            "packaging/windows/build-portable.ps1",
+            "packaging/windows/build-app.ps1",
+        ):
+            text = Path(script).read_text(encoding="utf-8")
+            self.assertIn('Join-Path $RepoRoot "codex_image" "version.py"', text, script)
+            self.assertIn("APP_VERSION", text, script)
+            self.assertNotIn("git describe", text, script)
+            self.assertNotIn("yyyyMMdd", text, script)
+        workflow = Path(".github/workflows/release-portable.yml").read_text(encoding="utf-8")
+        self.assertIn('runpy.run_path("codex_image/version.py")', workflow)
+        self.assertIn('--version "${{ needs.resolve-release.outputs.version }}"', workflow)
+        self.assertIn('check-release-contracts.py --release-tag', workflow)
+
+        executable = shutil.which("pwsh") or (
+            shutil.which("powershell") if sys.platform == "win32" else None
+        )
+        if not executable:
+            self.skipTest("PowerShell is unavailable; static script checks only")
+        updater = Path("packaging/windows/Update WebUI Portable.ps1").resolve()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = root / "verify.ps1"
+            script.write_text(
+                r'''
+$ErrorActionPreference = "Stop"
+$tokens = $null
+$errors = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($env:ILAB_UPDATER_SCRIPT, [ref]$tokens, [ref]$errors)
+if (@($errors).Count -gt 0) { throw ($errors | ForEach-Object { $_.Message } | Out-String) }
+foreach ($name in @("ConvertTo-VersionTuple", "Test-VersionCurrentOrNewer", "ConvertTo-VersionString", "Get-NormalizedPath", "Get-RunningBundleProcesses", "Assert-BundleProcessesStopped")) {
+  $node = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name }, $true) | Select-Object -First 1
+  if ($null -eq $node) { throw "Missing function: $name" }
+  Invoke-Expression $node.Extent.Text
+}
+$cases = @(
+  @("0.9.12-beta.3", "0.9.12-beta.4", $false),
+  @("0.9.12-beta.4", "0.9.12-beta.4", $true),
+  @("0.9.12-beta.4", "0.9.12-beta.3", $true),
+  @("0.9.12-beta.9", "0.9.12-beta.10", $false),
+  @("0.9.12-beta.10", "0.9.12-beta.9", $true),
+  @("0.9.12-beta.3", "0.9.12", $false),
+  @("0.9.12", "0.9.12-beta.10", $true),
+  @("v0.9.12", "0.9.12", $true)
+)
+foreach ($case in $cases) {
+  $actual = Test-VersionCurrentOrNewer -Current $case[0] -Latest $case[1]
+  if ($actual -ne $case[2]) { throw "Unexpected version result: $($case -join ' ')" }
+}
+if ((ConvertTo-VersionString -Value "v0.9.12-beta.4") -ne "0.9.12-beta.4") { throw "Canonical beta label failed" }
+if ((ConvertTo-VersionString -Value "v0.9.11-14-beta-14-g8da5b2a") -ne "") { throw "Historical marker must not parse as canonical" }
+
+$BundleDir = $env:ILAB_UPDATER_TEST_BUNDLE
+$fixture = Join-Path $BundleDir "fixture.exe"
+Copy-Item (Join-Path $env:SystemRoot "System32\ping.exe") $fixture
+$running = Start-Process -FilePath $fixture -ArgumentList @("-n", "30", "127.0.0.1") -PassThru -WindowStyle Hidden
+try {
+  Start-Sleep -Milliseconds 400
+  $found = @(Get-RunningBundleProcesses)
+  if (-not ($found -match ("PID " + $running.Id))) { throw "Running bundle process was not detected: $($found -join ', ')" }
+  $blocked = $false
+  try { Assert-BundleProcessesStopped } catch {
+    $blocked = $_.Exception.Message -match "Cannot update while bundle processes are still running"
+    if (-not $blocked) { throw }
+  }
+  if (-not $blocked) { throw "Expected updater to refuse while the bundle process runs" }
+} finally {
+  Stop-Process -Id $running.Id -Force -ErrorAction SilentlyContinue
+  Wait-Process -Id $running.Id -Timeout 5 -ErrorAction SilentlyContinue
+}
+Start-Sleep -Milliseconds 300
+if (@(Get-RunningBundleProcesses).Count -ne 0) { throw "Exited bundle process was still reported" }
+$waiting = Start-Process -FilePath $fixture -ArgumentList @("-n", "2", "127.0.0.1") -PassThru -WindowStyle Hidden
+try { Assert-BundleProcessesStopped -WaitSeconds 10 } finally {
+  Stop-Process -Id $waiting.Id -Force -ErrorAction SilentlyContinue
+  Wait-Process -Id $waiting.Id -Timeout 5 -ErrorAction SilentlyContinue
+}
+$queryFailed = $false
+function Get-CimInstance { param($ClassName, $ErrorAction) throw "query denied" }
+try { Get-RunningBundleProcesses } catch {
+  $queryFailed = $_.Exception.Message -match "Could not verify whether"
+}
+if (-not $queryFailed) { throw "Expected process enumeration failure to block the update" }
+''',
+                encoding="utf-8",
+            )
+            env = os.environ.copy()
+            env["ILAB_UPDATER_SCRIPT"] = str(updater)
+            env["ILAB_UPDATER_TEST_BUNDLE"] = str(root / "bundle")
+            (root / "bundle").mkdir()
+            result = subprocess.run(
+                [executable, "-NoProfile", "-NonInteractive", "-File", str(script)],
+                capture_output=True,
+                text=True,
+                env=env,
+                timeout=60,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

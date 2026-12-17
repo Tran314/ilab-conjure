@@ -328,6 +328,69 @@ class WebUISettingsTests(unittest.TestCase):
         self.assertEqual(payload["updater_label"], "Update WebUI Portable.bat")
         self.assertIsNone(payload["post_update_onboarding"])
 
+    def test_app_version_update_notice_compares_beta_numbers_and_stable_semver(self) -> None:
+        from codex_image.version import APP_VERSION
+        from codex_image.webui.app_version import app_version_payload
+
+        cases = (
+            ("0.9.12-beta.3", "0.9.12-beta.4", True),
+            ("0.9.12-beta.9", "0.9.12-beta.10", True),
+            ("0.9.12-beta.3", "0.9.12", True),
+            ("0.9.12-beta.3", "0.9.12-beta.3", False),
+            ("0.9.12-beta.4", "0.9.12-beta.3", False),
+            ("0.9.12", "0.9.12", False),
+            ("0.9.12", "0.9.12-beta.10", False),
+            ("0.9.12", "0.9.13", True),
+            ("0.9.12-beta.3", "0.9.11", False),
+            ("v0.9.11-14-beta-14-g8da5b2a", "0.9.12-beta.4", True),
+        )
+        for current, latest, expected in cases:
+            with self.subTest(current=current, latest=latest), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                bundle_dir = root / "bundle"
+                data_dir = bundle_dir / "data"
+                output_root = data_dir / "webui-outputs"
+                bundle_dir.mkdir()
+                output_root.mkdir(parents=True)
+                (bundle_dir / "portable-version.txt").write_text(
+                    f"{current}\n", encoding="utf-8"
+                )
+                (data_dir / "update-notice.json").write_text(
+                    json.dumps(
+                        {
+                            "current_version": current,
+                            "latest_version": latest,
+                            "checked_at": "2026-12-17T00:00:00Z",
+                            "release_url": f"https://github.com/Tran314/ilab-conjure/releases/tag/v{latest}",
+                            "download_url": "https://example.test/portable.zip",
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                with patch.dict(
+                    os.environ,
+                    {
+                        "APP_LAUNCHER_MODE": "",
+                        "ILAB_CONJURE_APP_DIR": "",
+                        "ILAB_CONJURE_BUNDLE_DIR": str(bundle_dir),
+                        "ILAB_CONJURE_DATA_DIR": str(data_dir),
+                    },
+                ):
+                    payload = app_version_payload(output_root)
+
+                self.assertEqual(payload["source"], "portable")
+                self.assertEqual(payload["update_available"], expected)
+                if current == "v0.9.11-14-beta-14-g8da5b2a":
+                    self.assertEqual(payload["current_version"], APP_VERSION)
+                    self.assertEqual(payload["current_version_label"], f"v{APP_VERSION}")
+                    self.assertEqual(payload["latest_version"], latest)
+                else:
+                    self.assertEqual(payload["current_version"], current.removeprefix("v"))
+                if expected:
+                    self.assertEqual(payload["latest_version"], latest.removeprefix("v"))
+                else:
+                    self.assertEqual(payload["latest_version"], payload["current_version"])
+
     def test_app_version_reports_portable_standard_app_transition_notice(self) -> None:
         from codex_image.webui.app import create_app
 

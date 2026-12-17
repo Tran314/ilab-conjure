@@ -106,6 +106,14 @@ jobs:
           tests.test_portable_packaging.PortablePackagingTests.test_windows_portable_preflight_keeps_existing_target_data_and_explains_skip
           tests.test_portable_packaging.PortablePackagingTests.test_windows_portable_failed_install_restores_launcher_files_and_can_retry
 
+      - name: Test Windows entrypoint persistence, version checks and updater process guard
+        run: >-
+          python -m unittest -v
+          tests.test_portable_packaging.PortablePackagingTests.test_standard_and_portable_entrypoints_keep_default_and_custom_paths_across_restarts
+          tests.test_portable_packaging.PortablePackagingTests.test_standard_entrypoint_rebases_migrated_paths_once_and_keeps_external_paths
+          tests.test_portable_packaging.PortablePackagingTests.test_window_version_sources_and_powershell_logic_are_consistent
+          tests.test_webui_settings.WebUISettingsTests.test_app_version_update_notice_compares_beta_numbers_and_stable_semver
+
       - name: Verify Windows startup trust and packaging failures
         run: python -m unittest tests.test_runtime_security tests.test_packaging_security -v
 

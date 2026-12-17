@@ -1273,22 +1273,38 @@ fn migration_marker_path(data_dir: &Path) -> PathBuf {
         .join("portable-data-copied-v1.json")
 }
 
-fn migrate_legacy_portable_data(source_data_dir: &Path, target_data_dir: &Path) -> Result<()> {
-    if !looks_like_legacy_portable_data(source_data_dir) {
-        return Err(anyhow!(
-            "legacy portable data was not found at {}",
-            source_data_dir.display()
-        ));
+fn migration_staging_dir(target_data_dir: &Path) -> Result<PathBuf> {
+    let parent = target_data_dir
+        .parent()
+        .filter(|path| !path.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let name = target_data_dir
+        .file_name()
+        .and_then(|value| value.to_str())
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| anyhow!("invalid migration target: {}", target_data_dir.display()))?;
+    Ok(parent.join(format!(".{name}.portable-migration-staging")))
+}
+
+fn remove_path_if_exists(path: &Path) -> Result<()> {
+    match fs::symlink_metadata(path) {
+        Ok(metadata) => {
+            if metadata.file_type().is_dir() && !metadata.file_type().is_symlink() {
+                fs::remove_dir_all(path)?;
+            } else {
+                fs::remove_file(path)?;
+            }
+            Ok(())
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error.into()),
     }
-    if target_has_webui_data(target_data_dir) {
-        return Err(anyhow!(
-            "target data directory already contains WebUI data: {}",
-            target_data_dir.display()
-        ));
-    }
-    copy_dir_recursive(source_data_dir, target_data_dir)?;
-    let marker_path = migration_marker_path(target_data_dir);
+}
+
+fn write_migration_marker(source_data_dir: &Path, staged_data_dir: &Path) -> Result<()> {
+    let marker_path = migration_marker_path(staged_data_dir);
     if let Some(parent) = marker_path.parent() {
+        fs::remove_dir_all(parent).ok();
         fs::create_dir_all(parent)?;
     }
     let migrated_at = SystemTime::now()
@@ -1313,7 +1329,7 @@ fn copy_dir_recursive(source: &Path, target: &Path) -> Result<()> {
     {
         let entry = entry?;
         let source_path = entry.path();
-        let target_path = target.join(entry.file_name());
+        let target_path = target.join(name);
         let metadata = fs::symlink_metadata(&source_path)?;
         if metadata.file_type().is_symlink() {
             continue;

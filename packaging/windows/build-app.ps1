@@ -17,18 +17,31 @@ if ([System.IO.Path]::IsPathRooted($OutputDir)) {
   $BuildRoot = Join-Path $RepoRoot $OutputDir
 }
 
-if (-not $Version) {
-  try {
-    $Version = (git -C $RepoRoot describe --tags --always --dirty).Trim()
-  } catch {
-    $Version = Get-Date -Format "yyyyMMdd-HHmmss"
+function Get-AppVersion {
+  $VersionSource = Join-Path $RepoRoot "codex_image" "version.py"
+  $Match = [regex]::Match(
+    (Get-Content -Path $VersionSource -Raw -Encoding UTF8),
+    '(?m)^APP_VERSION = "([^"]+)"\s*$'
+  )
+  if (-not $Match.Success) {
+    throw "Could not read APP_VERSION from $VersionSource"
   }
+  return $Match.Groups[1].Value
 }
 
-$SafeVersion = ($Version -replace "[^A-Za-z0-9_.-]", "-").Trim("-")
-if (-not $SafeVersion) {
-  $SafeVersion = "dev"
+$SourceVersion = Get-AppVersion
+$CanonicalVersionPattern = '^\d+\.\d+\.\d+(?:-beta\.(0|[1-9][0-9]*))?$'
+$DevVersionPattern = '^dev-[0-9a-f]{7,40}$'
+if (-not $Version) {
+  $Version = $SourceVersion
 }
+if ($Version -notmatch $CanonicalVersionPattern -and $Version -notmatch $DevVersionPattern) {
+  throw "Invalid package version '$Version'. Expected MAJOR.MINOR.PATCH[-beta.N] or dev-<commit>."
+}
+if ($Version -ne $SourceVersion -and $Version -notmatch $DevVersionPattern) {
+  throw "Package version '$Version' must match codex_image/version.py APP_VERSION '$SourceVersion'."
+}
+$SafeVersion = $Version
 
 $BundleName = "iLab-GPT-CONJURE-windows-x64"
 $BundleRoot = Join-Path $BuildRoot $BundleName
