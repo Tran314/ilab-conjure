@@ -745,6 +745,15 @@ class PortablePackagingTests(unittest.TestCase):
             self.skipTest("PowerShell is unavailable; build-script version checks require Windows CI")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            # Print the terminating exception's message instead of PowerShell's
+            # formatted error record, which wraps long lines and inserts ellipses.
+            wrapper = root / "expect-failure.ps1"
+            wrapper.write_text(
+                "param([string]$Script, [string]$Version, [string]$OutputDir)\n"
+                "try { & $Script -Version $Version -OutputDir $OutputDir; exit 0 }\n"
+                "catch { [Console]::Out.Write($_.Exception.Message); exit 1 }\n",
+                encoding="utf-8",
+            )
             for name in ("build-portable.ps1", "build-app.ps1"):
                 script = Path("packaging/windows", name).resolve()
                 for version, expected in (
@@ -758,6 +767,8 @@ class PortablePackagingTests(unittest.TestCase):
                                 "-NoProfile",
                                 "-NonInteractive",
                                 "-File",
+                                str(wrapper),
+                                "-Script",
                                 str(script),
                                 "-Version",
                                 version,
