@@ -336,13 +336,18 @@ class WebUISettingsTests(unittest.TestCase):
             ("0.9.12-beta.3", "0.9.12-beta.4", True),
             ("0.9.12-beta.9", "0.9.12-beta.10", True),
             ("0.9.12-beta.3", "0.9.12", True),
+            ("0.9.12-beta.4", "0.9.12", True),
             ("0.9.12-beta.3", "0.9.12-beta.3", False),
+            ("0.9.12-beta.4", "0.9.12-beta.4", False),
             ("0.9.12-beta.4", "0.9.12-beta.3", False),
             ("0.9.12", "0.9.12", False),
             ("0.9.12", "0.9.12-beta.10", False),
             ("0.9.12", "0.9.13", True),
             ("0.9.12-beta.3", "0.9.11", False),
-            ("v0.9.11-14-beta-14-g8da5b2a", "0.9.12-beta.4", True),
+            ("0.9.12-beta.3", "0.9.12-beta.04", False),
+            ("v0.9.11-14-beta-14-g8da5b2a", "0.9.12-beta.4", False),
+            ("v0.9.11-14-beta-14-g8da5b2a", "0.9.12-beta.5", True),
+            ("0.9.12-beta.04", "0.9.12-beta.4", False),
         )
         for current, latest, expected in cases:
             with self.subTest(current=current, latest=latest), tempfile.TemporaryDirectory() as tmp:
@@ -380,10 +385,11 @@ class WebUISettingsTests(unittest.TestCase):
 
                 self.assertEqual(payload["source"], "portable")
                 self.assertEqual(payload["update_available"], expected)
-                if current == "v0.9.11-14-beta-14-g8da5b2a":
+                if current in ("v0.9.11-14-beta-14-g8da5b2a", "0.9.12-beta.04"):
                     self.assertEqual(payload["current_version"], APP_VERSION)
                     self.assertEqual(payload["current_version_label"], f"v{APP_VERSION}")
-                    self.assertEqual(payload["latest_version"], latest)
+                    if expected:
+                        self.assertEqual(payload["latest_version"], latest)
                 else:
                     self.assertEqual(payload["current_version"], current.removeprefix("v"))
                 if expected:

@@ -60,6 +60,13 @@ class ReleaseContractTests(unittest.TestCase):
 
         cargo = tomllib.loads((ROOT / "launcher" / "Cargo.toml").read_text(encoding="utf-8"))
         self.assertEqual(cargo["package"]["version"], APP_VERSION)
+        cargo_lock = tomllib.loads((ROOT / "launcher" / "Cargo.lock").read_text(encoding="utf-8"))
+        locked_launcher = next(
+            package
+            for package in cargo_lock["package"]
+            if package["name"] == cargo["package"]["name"]
+        )
+        self.assertEqual(locked_launcher["version"], APP_VERSION)
 
     def test_python_package_discovery_excludes_workspace_and_includes_webui_assets(self) -> None:
         pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
@@ -90,15 +97,22 @@ class ReleaseContractTests(unittest.TestCase):
         )
         self.assertEqual(valid.returncode, 0, valid.stderr)
 
-        invalid = subprocess.run(
-            [sys.executable, str(checker), "--release-tag", "v9.9.9"],
-            cwd=ROOT,
-            text=True,
-            capture_output=True,
-            check=False,
+        invalid_tags = (
+            ("v9.9.9", "does not match application version"),
+            ("v0.9.12-beta.03", "canonical syntax"),
+            ("v0.9.11-14-beta-14-g8da5b2a", "canonical syntax"),
         )
-        self.assertNotEqual(invalid.returncode, 0)
-        self.assertIn("does not match application version", invalid.stderr)
+        for tag, expected in invalid_tags:
+            with self.subTest(tag=tag):
+                invalid = subprocess.run(
+                    [sys.executable, str(checker), "--release-tag", tag],
+                    cwd=ROOT,
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertNotEqual(invalid.returncode, 0)
+                self.assertIn(expected, invalid.stderr)
 
     def test_runtime_dependencies_are_exactly_pinned_and_hash_checked(self) -> None:
         pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))

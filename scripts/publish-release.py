@@ -101,7 +101,9 @@ def publish(*, repo: str, tag: str, commit: str, files: list[Path], notes: Path)
 
 
 def prepare(*, directory: Path, repo: str, tag: str, notes_source: Path, notes: Path) -> list[Path]:
-    if not re.fullmatch(r'v\d+\.\d+\.\d+', tag):
+    if not re.fullmatch(
+        r'v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)', tag
+    ):
         raise ValueError('Expected vMAJOR.MINOR.PATCH')
     version = tag[1:]
     notes.write_text(extract_notes(notes_source.read_text(encoding='utf-8'), version), encoding='utf-8')

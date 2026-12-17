@@ -37,6 +37,18 @@ class ReleasePipelineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 release.extract_notes(body, '1.0.0')
 
+    def test_prepare_keeps_stable_only_canonical_release_tags(self):
+        for tag in ('v0.9.12-beta.4', 'v0.9.11-14-beta-14-g8da5b2a', 'v0.09.12', '0.9.12'):
+            with self.subTest(tag=tag), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                source = root / 'source.md'
+                source.write_text('## 版本说明\nv0.9.12\n- 修复\n', encoding='utf-8')
+                notes = root / 'notes.md'
+                with self.assertRaisesRegex(ValueError, 'Expected vMAJOR.MINOR.PATCH'):
+                    release.prepare(directory=root, repo='example/project', tag=tag,
+                                    notes_source=source, notes=notes)
+                self.assertFalse(notes.exists())
+
     def assets(self, root):
         names = ['ilab-gpt-conjure_windows_portable_x64_1.0.0.zip',
                  'iLab-GPT-CONJURE-windows-x64_1.0.0.zip']

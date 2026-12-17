@@ -737,9 +737,43 @@ class PortablePackagingTests(unittest.TestCase):
             )
             self.assertFalse(source.exists())
 
+    def test_windows_build_scripts_reject_mismatched_and_noncanonical_versions(self) -> None:
+        executable = shutil.which("pwsh") or (
+            shutil.which("powershell") if sys.platform == "win32" else None
+        )
+        if not executable:
+            self.skipTest("PowerShell is unavailable; build-script version checks require Windows CI")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("build-portable.ps1", "build-app.ps1"):
+                script = Path("packaging/windows", name).resolve()
+                for version, expected in (
+                    ("0.9.12-beta.9", "must match codex_image/version.py APP_VERSION"),
+                    ("v0.9.12-beta.4", "Invalid package version"),
+                ):
+                    with self.subTest(script=name, version=version):
+                        result = subprocess.run(
+                            [
+                                executable,
+                                "-NoProfile",
+                                "-NonInteractive",
+                                "-File",
+                                str(script),
+                                "-Version",
+                                version,
+                                "-OutputDir",
+                                str(root / "dist"),
+                            ],
+                            capture_output=True,
+                            text=True,
+                            timeout=60,
+                        )
+                        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                        self.assertIn(expected, result.stdout + result.stderr)
+
     def test_window_version_sources_and_powershell_logic_are_consistent(self) -> None:
         version_py = Path("codex_image/version.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "0.9.12-beta.3"', version_py)
+        self.assertIn('APP_VERSION = "0.9.12-beta.4"', version_py)
         for script in (
             "packaging/windows/build-portable.ps1",
             "packaging/windows/build-app.ps1",
@@ -782,6 +816,7 @@ $cases = @(
   @("0.9.12-beta.9", "0.9.12-beta.10", $false),
   @("0.9.12-beta.10", "0.9.12-beta.9", $true),
   @("0.9.12-beta.3", "0.9.12", $false),
+  @("0.9.12-beta.4", "0.9.12", $false),
   @("0.9.12", "0.9.12-beta.10", $true),
   @("v0.9.12", "0.9.12", $true)
 )

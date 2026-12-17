@@ -416,7 +416,15 @@ fn update_check_compares_semver_labels_and_handles_local_builds() {
         Some(std::cmp::Ordering::Less)
     );
     assert_eq!(
+        compare_version_labels("v0.9.12-beta.4", "v0.9.12"),
+        Some(std::cmp::Ordering::Less)
+    );
+    assert_eq!(
         compare_version_labels("v0.9.12-beta.3", "v0.9.12-beta.3"),
+        Some(std::cmp::Ordering::Equal)
+    );
+    assert_eq!(
+        compare_version_labels("v0.9.12-beta.4", "v0.9.12-beta.4"),
         Some(std::cmp::Ordering::Equal)
     );
     assert_eq!(
@@ -432,6 +440,10 @@ fn update_check_compares_semver_labels_and_handles_local_builds() {
         Some(std::cmp::Ordering::Equal)
     );
     assert_eq!(compare_version_labels("v0.9.12-beta.03", "v0.9.12"), None);
+    assert_eq!(
+        compare_version_labels("v0.9.11-14-beta-14-g8da5b2a", "v0.9.12-beta.4"),
+        None
+    );
     assert_eq!(version_label_from_raw("v0.9.12-beta.4"), "v0.9.12-beta.4");
     assert_eq!(version_label_from_raw("V0.9.12"), "v0.9.12");
     assert_eq!(
