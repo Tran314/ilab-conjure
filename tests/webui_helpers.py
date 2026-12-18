@@ -424,6 +424,38 @@ class QuotaLimitedApiImageClient(CapturingApiImageClient):
     def generate_images(self, **kwargs: Any):
         self.generate_images_calls.append(kwargs)
         raise AssertionError("direct Images API should issue separate single-image requests")
+class QuotaLimitedAfterFirstApiImageClient(CapturingApiImageClient):
+    """First upstream call succeeds; every later one answers usage-limit."""
+
+    instances: list["QuotaLimitedAfterFirstApiImageClient"] = []
+
+    def __init__(self, *, api_key: str, base_url: str, image_model: str, **kwargs: Any) -> None:
+        self.generate_images_calls: list[dict[str, Any]] = []
+        super().__init__(api_key=api_key, base_url=base_url, image_model=image_model, **kwargs)
+
+    def generate_image(self, **kwargs: Any):
+        from codex_image.client import ImageResult
+
+        self.generate_calls.append(kwargs)
+        if len(self.generate_calls) > 1:
+            raise RuntimeError(
+                'OpenAI-compatible images request failed: HTTP 403: {"error":'
+                '{"code":"insufficient_user_quota","message":"预扣费额度失败, 余额不足"}}'
+            )
+        return ImageResult(
+            b"api-quota-first",
+            "api quota first",
+            "png",
+            kwargs["size"],
+            "auto",
+            kwargs["quality"],
+            {"call": 1},
+        )
+
+    def generate_images(self, **kwargs: Any):
+        self.generate_images_calls.append(kwargs)
+        raise AssertionError("direct Images API should issue separate single-image requests")
+
 
 
 class CapturingApiResponsesImageClient(FakeImageClient):

@@ -2,19 +2,10 @@
 
 Every entry: what is duplicated, evidence (file:line), who really uses it, can it be deleted. Excluded by policy: fork signature/update system (launcher Ed25519, packaging updater scripts) and Windows compatibility layers (`windows_files.py`, `file_permissions.py`) — these are the fork's reason to exist.
 
-## D1. Two parallel generation execution paths — the central duplication
+## D1. Two parallel generation execution paths — RESOLVED
 
-**What**: the canonical plan-based pipeline (`generation/resolver+service` → `providers/adapters` → `ExecutionPlanImageClient`) coexists with the legacy direct-client pipeline (`auth_routing` picks one of the four client classes → `executor._execute_stored_task` → `executor_transport` retries). `_LegacyClientAdapter` (`execution_plan_client.py:17`) literally adapts legacy clients back into the plan interface — proof the migration was started and never finished.
+Resolved. `executor.py`/`executor_transport.py`/`executor_inputs.py` are merged into `plan_executor.py` ("Merged from the former executor / executor_transport / executor_inputs / executor-progress modules"), every task carries a generation snapshot at submit time, and snapshot-less pre-upgrade tasks are rehydrated once by `_rehydrate_snapshotless_generation_snapshot` (`queue_runtime.py:576`). No module imports `executor_transport` or the legacy executor remain. The four client classes stay as the shared transport (`providers/codex.py`, `providers/openai.py`, `providers/t8.py` build on them).
 
-**Evidence**:
-- legacy path: `executor.py:88` `_execute_stored_task` (567 more lines), invoked from `queue_runtime.py:934`; client selection in `auth_routing.py:258-276`
-- canonical path: `execution_plan_client.py` + `queue_runtime.py:552-554` (`execution_plan_from_snapshot`)
-- duplicated constants: `DEFAULT_API_MODE`/`DEFAULT_API_IMAGES_CONCURRENCY` in both `auth_routing.py:18-22` and `executor_transport.py:28-29`; `_normalize_api_mode` in both `auth_routing.py:31` and `executor_transport.py:39`; `PROMPT_FIDELITY_MODES`/`DEFAULT_PROMPT_FIDELITY` in `app.py:211-212` **and** `executor_transport.py:35-36`
-- prompt-fidelity/transport prompt resolution implemented once in `executor.py:127-160` and again inside `_LegacyClientAdapter` + `transparency.py`
-
-**Who uses it**: all image generation in the webui goes through `execute_task` → `_execute_stored_task` (legacy) whenever a stored task has no `generation_snapshot`; tasks with snapshots use the plan path. The CLI (`cli.py`) uses `CodexImageClient` directly and is untouched by either.
-
-**Can it be deleted**: the legacy path cannot be deleted *today* — it is the live execution path. The correct move is finishing the migration: make every task carry a generation snapshot at submit time (infrastructure exists: `_apply_api_execution_snapshot` in `auth_routing.py:199`), then delete `executor.py`/`executor_transport.py`/`_LegacyClientAdapter` (~1,300 lines). The four client classes themselves must **stay** — `providers/codex.py`, `providers/openai.py`, `providers/t8.py` build on them.
 
 ## D2. History backup × user-config backup — 8,400 lines of parallel implementation
 
@@ -48,13 +39,10 @@ Every entry: what is duplicated, evidence (file:line), who really uses it, can i
 
 **Can it be deleted**: facade itself is fine (single entry point is a reasonable convention); the dead private imports are trivially deletable. The dual convention should be normalized to facade-only for webui/tests, direct for intra-core use.
 
-## D5. QueueStorage JSON + SQLiteQueueStorage
+## D5. QueueStorage JSON + SQLiteQueueStorage — RESOLVED
 
-**What**: two full implementations of queue persistence in one file (`queue_storage.py:21` and `:195`), no shared Protocol. Callers type the field as the union `QueueStorage | SQLiteQueueStorage` (`context.py:127`).
+Resolved. `queue_storage.py` now carries only `SQLiteQueueStorage` plus `LegacyJSONQueueMigrator`, a read-only migration reader — exactly the shrink this entry recommended. The JSON write implementation and the union typing are gone.
 
-**Who uses it**: `create_app`/`TaskStorage` choose one; SQLite is the current default with JSON as the legacy migration source (`legacy_json_path` parameter). 
-
-**Can it be deleted**: the JSON implementation is plausibly needed only as a migration reader [推断 — verify no config path still creates a fresh JSON queue]. If so, it can shrink to a read-only migrator (~50 lines) and the union type disappears. Migration test coverage exists in queue storage tests.
 
 ## D6. Triple input-image-reference subsystems
 
