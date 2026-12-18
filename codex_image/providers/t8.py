@@ -21,7 +21,7 @@ from codex_image.openai_images_client import (
 )
 from codex_image.providers.contracts import ExecutionPlan
 from codex_image.providers.openai import image_results_to_generation
-from codex_image.providers.result_assets import AssetLoadError
+from codex_image.providers.result_assets import AssetLoadError, UpstreamResponseContractError
 
 
 _SUCCESS_STATUSES = frozenset({"completed", "success", "done", "finished"})
@@ -51,13 +51,15 @@ def _http_error(plan: ExecutionPlan, response: Any, *, generation_request: bool 
     )
 
 
-def _json_object(body: bytes) -> dict[str, Any]:
+def _json_object(body: bytes, *, response: Any = None) -> dict[str, Any]:
     try:
         value = json.loads(body.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError) as exc:
-        raise AssetLoadError("invalid T8 response JSON") from exc
+        # Malformed JSON inside an accepted response violates the upstream
+        # contract; it is not an asset download failure and must not be retried.
+        raise UpstreamResponseContractError("invalid T8 response JSON", response=response) from exc
     if not isinstance(value, dict):
-        raise AssetLoadError("invalid T8 response object")
+        raise UpstreamResponseContractError("invalid T8 response object", response=response)
     return value
 
 
@@ -149,10 +151,10 @@ class T8ImagesAdapter:
                 )
                 if not 200 <= response.status < 300:
                     raise _http_error(plan, response, generation_request=True)
-                submitted = _json_object(response.body)
+                submitted = _json_object(response.body, response=response)
                 task_id = str(submitted.get("task_id") or "").strip()
                 if not task_id:
-                    result = self._parse_result(client, plan, submitted, request_payload=payload)
+                    result = self._parse_result(client, plan, submitted, request_payload=payload, response=response)
                     if not result.assets and result.asset_outcomes:
                         raise result.asset_outcomes[0]
                     return result
@@ -192,7 +194,7 @@ class T8ImagesAdapter:
             )
             if not 200 <= response.status < 300:
                 raise _http_error(plan, response)
-            payload = _json_object(response.body)
+            payload = _json_object(response.body, response=response)
             envelope = payload.get("data")
             if not isinstance(envelope, Mapping):
                 continue
@@ -211,7 +213,12 @@ class T8ImagesAdapter:
                 )
             if status in _SUCCESS_STATUSES or result_payload is not None:
                 if result_payload is None:
-                    break
+                    # A terminal success without image data violates the upstream
+                    # contract; it is not a timeout, and the accepted POST must
+                    # not be retried.
+                    raise UpstreamResponseContractError(
+                        "T8 task succeeded without image data", response=response
+                    )
                 if select_outputs is not None:
                     result_payload = select_outputs(result_payload)
                 return self._parse_result(
@@ -219,6 +226,7 @@ class T8ImagesAdapter:
                     plan,
                     result_payload,
                     request_payload=request_payload,
+                    response=response,
                 )
         raise provider_error(
             "request_timeout",
@@ -236,6 +244,7 @@ class T8ImagesAdapter:
         payload: Mapping[str, Any],
         *,
         request_payload: dict[str, Any],
+        response: Any = None,
     ) -> GenerationResult:
         normalized = _normalized_result_payload(payload) or dict(payload)
         outcomes = []
@@ -245,6 +254,7 @@ class T8ImagesAdapter:
                 request_payload=request_payload,
                 url_fetcher=client._fetch_image_url,
                 asset_outcomes=outcomes,
+                response=response,
             )
         except PartialImageResultsError as exc:
             raise PartialGenerationError(

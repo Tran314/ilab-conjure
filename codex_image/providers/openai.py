@@ -120,6 +120,7 @@ class OpenAIImagesAdapter:
                 request_payload=payload,
                 url_fetcher=lambda url: client._fetch_image_url(url, allow_svg=payload.get("output_format") == "svg"),
                 asset_outcomes=outcomes,
+                response=response,
             )
             if not results and outcomes:
                 raise outcomes[0]

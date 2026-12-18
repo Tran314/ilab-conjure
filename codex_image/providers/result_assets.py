@@ -26,6 +26,33 @@ class AssetLoadError(RuntimeError):
     pass
 
 
+class UpstreamResponseContractError(RuntimeError):
+    """The upstream returned HTTP success but violated its response contract:
+    malformed JSON, an error envelope inside a 200 body, or no image data at
+    all. The generation may already exist upstream, so this must never be
+    retried; it is deliberately not an ``AssetLoadError`` subclass because the
+    failure is the upstream contract, not a generated asset download.
+    """
+
+    def __init__(self, message: str, *, response: Any = None) -> None:
+        super().__init__(message)
+        self.response = response
+        # Mirror the response attributes so the queue's upstream diagnostics
+        # extraction finds them on this carrier even when the chained exception
+        # is re-wrapped in a plain RuntimeError.
+        self.status = int(getattr(response, "status", 0) or 0) or None
+        self.headers = dict(getattr(response, "headers", {}) or {})
+        body = getattr(response, "body", b"")
+        self.body = body.decode("utf-8", errors="replace") if isinstance(body, (bytes, bytearray)) else str(body or "")
+
+
+def upstream_contract_failure(exc: BaseException) -> UpstreamResponseContractError | None:
+    return next(
+        (item for item in exception_chain(exc) if isinstance(item, UpstreamResponseContractError)),
+        None,
+    )
+
+
 def asset_load_failure(exc: BaseException) -> AssetLoadError | None:
     """An unusable generated asset must never trigger another generation."""
     return next((item for item in exception_chain(exc) if isinstance(item, AssetLoadError)), None)
@@ -334,9 +361,11 @@ __all__ = (
     "AssetLoadError",
     "LoadedAsset",
     "MAX_ASSET_BYTES",
+    "UpstreamResponseContractError",
     "asset_load_failure",
     "download_asset_url",
     "load_response_asset",
     "same_origin",
     "sniff_image_mime",
+    "upstream_contract_failure",
 )

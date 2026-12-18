@@ -435,6 +435,124 @@ class BatchGenerationTests(unittest.TestCase):
             client = TestClient(app)
             self.assertEqual(client.post("/api/batch/nope/retry-batch").status_code, 404)
 
+    def test_batch_legacy_prompt_fidelity_default_matches_single_generation(self) -> None:
+        """The single generation form defaults prompt_fidelity to "off"; the
+        legacy batch path must apply the same default instead of its former
+        hardcoded "strict"."""
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 2)
+            client = TestClient(app)
+            response = self._submit(client, ids[:1], ids[1:], model="gpt-image-2")
+            self.assertEqual(response.status_code, 200, response.text)
+            task = response.json()["tasks"][0]
+            metadata = json.loads(
+                metadata_path(Path(tmp), task["task_id"]).read_text(encoding="utf-8")
+            )
+            self.assertEqual(metadata["params"].get("prompt_fidelity"), "off")
+
+    def test_batch_legacy_fields_propagate_fidelity_and_main_model(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 2)
+            client = TestClient(app)
+            response = self._submit(
+                client,
+                ids[:1],
+                ids[1:],
+                model="gpt-image-2",
+                prompt_fidelity="strict",
+                main_model="gpt-6.1-sol",
+            )
+            self.assertEqual(response.status_code, 200, response.text)
+            task = response.json()["tasks"][0]
+            metadata = json.loads(
+                metadata_path(Path(tmp), task["task_id"]).read_text(encoding="utf-8")
+            )
+            self.assertEqual(metadata["params"].get("prompt_fidelity"), "strict")
+            self.assertEqual(metadata["params"].get("main_model"), "gpt-6.1-sol")
+
+    def test_batch_input_fidelity_dropped_for_unsupported_models(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 2)
+            client = TestClient(app)
+            response = self._submit(
+                client,
+                ids[:1],
+                ids[1:],
+                model="gpt-image-2",
+                input_fidelity="high",
+            )
+            self.assertEqual(response.status_code, 200, response.text)
+            task = response.json()["tasks"][0]
+            metadata = json.loads(
+                metadata_path(Path(tmp), task["task_id"]).read_text(encoding="utf-8")
+            )
+            # Mirroring the single edit route: gpt-image-2 does not support
+            # input fidelity, so it must be dropped rather than echoed upstream.
+            self.assertIsNone(metadata["params"].get("input_fidelity"))
+
+    def test_batch_canonical_snapshot_matches_single_submission(self) -> None:
+        """Same canonical input through batch and single generation must produce
+        the same generation snapshot."""
+        with tempfile.TemporaryDirectory() as tmp:
+            app, _ = self._fixture(tmp)
+            ids = self._seed_assets(app, 2)
+            client = TestClient(app)
+            parameters = {"canvas.size": "1024x1024", "gpt.quality": "high"}
+            response = self._submit(
+                client,
+                ids[:1],
+                ids[1:],
+                prompt="parity probe",
+                canonical_model_id="gpt-image-2",
+                provider_id="codex",
+                parameters_json=json.dumps(parameters),
+            )
+            self.assertEqual(response.status_code, 200, response.text)
+            batch_task = response.json()["tasks"][0]
+            batch_metadata = json.loads(
+                metadata_path(Path(tmp), batch_task["task_id"]).read_text(encoding="utf-8")
+            )
+            batch_snapshot = batch_metadata.get("generation_snapshot")
+            self.assertIsInstance(batch_snapshot, dict)
+
+            single = client.post(
+                "/api/generate",
+                data={
+                    "prompt": "parity probe",
+                    "canonical_model_id": "gpt-image-2",
+                    "provider_id": "codex",
+                    "parameters_json": json.dumps(parameters),
+                    "gallery_image_ids": ids,
+                },
+            )
+            self.assertEqual(single.status_code, 200, single.text)
+            single_metadata = json.loads(
+                metadata_path(Path(tmp), single.json()["task"]["task_id"]).read_text(encoding="utf-8")
+            )
+            single_snapshot = single_metadata.get("generation_snapshot")
+            self.assertIsInstance(single_snapshot, dict)
+            for field in (
+                "canonical_model_id",
+                "provider_id",
+                "binding_id",
+                "remote_model_id",
+                "protocol_profile",
+                "parameter_codec",
+                "requested_parameters",
+            ):
+                self.assertEqual(
+                    batch_snapshot.get(field),
+                    single_snapshot.get(field),
+                    f"snapshot field {field} diverged",
+                )
+            self.assertEqual(
+                batch_metadata.get("execution_prompt"),
+                single_metadata.get("execution_prompt"),
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -22,7 +22,7 @@ from .client_types import (
     normalize_openai_base_url,
 )
 from .http import HTTPResponse, Transport, UrllibTransport
-from .providers.result_assets import AssetLoadError, LoadedAsset, load_response_asset
+from .providers.result_assets import AssetLoadError, LoadedAsset, UpstreamResponseContractError, load_response_asset
 
 
 _DIMENSION_SIZE_RE = re.compile(r"^\s*(\d{1,5})\s*[xX×]\s*(\d{1,5})\s*$")
@@ -379,7 +379,7 @@ class OpenAIImagesImageClient:
             body=body,
         )
         raise_for_openai_images_response(response, url=url)
-        return self.parse_response_json_items(response.body, request_payload=payload, url_fetcher=lambda url: self._fetch_image_url(url, allow_svg=payload.get("output_format") == "svg"))
+        return self.parse_response_json_items(response.body, request_payload=payload, url_fetcher=lambda url: self._fetch_image_url(url, allow_svg=payload.get("output_format") == "svg"), response=response)
 
     def _build_headers(self, *, content_type: str) -> dict[str, str]:
         return build_openai_images_headers(self.api_key, content_type=content_type)
@@ -490,20 +490,31 @@ class OpenAIImagesImageClient:
         request_payload: dict[str, Any] | None = None,
         url_fetcher: Any | None = None,
         asset_outcomes: list[ImageResult | Exception] | None = None,
+        response: HTTPResponse | None = None,
     ) -> list[ImageResult]:
         try:
-            response = json.loads(body.decode("utf-8"))
+            parsed_body = json.loads(body.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise AssetLoadError("OpenAI-compatible images returned invalid JSON") from exc
-        if not isinstance(response, dict):
-            raise AssetLoadError("OpenAI-compatible images returned non-object JSON")
-        if isinstance(response.get("error"), dict):
-            raise AssetLoadError(OpenAIImagesImageClient._format_api_error(response["error"]))
+            raise UpstreamResponseContractError(
+                "OpenAI-compatible images returned invalid JSON", response=response
+            ) from exc
+        if not isinstance(parsed_body, dict):
+            raise UpstreamResponseContractError(
+                "OpenAI-compatible images returned non-object JSON", response=response
+            )
+        if isinstance(parsed_body.get("error"), dict):
+            # Some OpenAI-compatible relays report failures inside an HTTP 200
+            # body; it is an upstream error envelope, not an asset download.
+            raise UpstreamResponseContractError(
+                OpenAIImagesImageClient._format_api_error(parsed_body["error"]), response=response
+            )
 
-        data = response.get("data")
+        data = parsed_body.get("data")
         if not isinstance(data, list):
-            raise AssetLoadError("OpenAI-compatible images completed without image data")
-        usage = response.get("usage", {})
+            raise UpstreamResponseContractError(
+                "OpenAI-compatible images completed without image data", response=response
+            )
+        usage = parsed_body.get("usage", {})
         request_payload = request_payload or {}
         response_usage = usage if isinstance(usage, dict) else {}
         results: list[ImageResult] = []
@@ -511,7 +522,7 @@ class OpenAIImagesImageClient:
         for item in data:
             if not isinstance(item, dict) or not (item.get("b64_json") or item.get("url")):
                 if asset_outcomes is not None:
-                    asset_outcomes.append(AssetLoadError("generated response item has no image asset"))
+                    asset_outcomes.append(UpstreamResponseContractError("generated response item has no image asset", response=response))
                     completed_at.append(time.monotonic())
                 continue
             try:
@@ -539,11 +550,11 @@ class OpenAIImagesImageClient:
                         image_bytes,
                         f"{asset.width}x{asset.height}" if asset.width and asset.height else None,
                         item.get("size"),
-                        response.get("size"),
+                        parsed_body.get("size"),
                         request_payload.get("size"),
                     ),
-                    background=str(item.get("background") or response.get("background") or request_payload.get("background") or ""),
-                    quality=str(item.get("quality") or response.get("quality") or request_payload.get("quality") or ""),
+                    background=str(item.get("background") or parsed_body.get("background") or request_payload.get("background") or ""),
+                    quality=str(item.get("quality") or parsed_body.get("quality") or request_payload.get("quality") or ""),
                     usage=response_usage,
                 )
             )
@@ -551,7 +562,9 @@ class OpenAIImagesImageClient:
                 asset_outcomes.append(results[-1])
                 completed_at.append(time.monotonic())
         if not results and not asset_outcomes:
-            raise AssetLoadError("OpenAI-compatible images completed without image data")
+            raise UpstreamResponseContractError(
+                "OpenAI-compatible images completed without image data", response=response
+            )
         return results
 
     @staticmethod

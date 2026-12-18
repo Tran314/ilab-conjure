@@ -285,6 +285,21 @@ class CodexImageClient:
     ) -> ImageResult:
         output_items_by_index: dict[int, dict[str, Any]] = {}
         output_items_fallback: list[dict[str, Any]] = []
+        # SSE error events carry no response headers; the response.id seen in the
+        # stream itself is the only upstream correlation for in-stream failures.
+        stream_response_id: str | None = None
+
+        def stream_request_error(raw_event_body: str) -> ResponsesRequestError:
+            # Raised after the upstream accepted the POST: the generation may
+            # already exist upstream, so retries are forbidden and the stream
+            # correlation must survive to the task record.
+            return ResponsesRequestError(
+                safe_responses_error_message(200, raw_event_body),
+                status=200,
+                body=raw_event_body,
+                sensitive_values=sensitive_values,
+                request_id=stream_response_id,
+            )
 
         for raw_line in body.splitlines():
             line = raw_line.strip()
@@ -301,24 +316,13 @@ class CodexImageClient:
                     sensitive_values=sensitive_values,
                 )
             event_type = event.get("type")
+            event_response = event.get("response")
+            if isinstance(event_response, dict) and event_response.get("id"):
+                stream_response_id = str(event_response["id"])
 
-            if event_type == "error":
+            if event_type in {"error", "response.failed", "response.incomplete"}:
                 raw_event_body = payload.decode("utf-8", errors="replace")
-                raise ResponsesRequestError(
-                    safe_responses_error_message(200, raw_event_body),
-                    status=200,
-                    body=raw_event_body,
-                    sensitive_values=sensitive_values,
-                )
-
-            if event_type in {"response.failed", "response.incomplete"}:
-                raw_event_body = payload.decode("utf-8", errors="replace")
-                raise ResponsesRequestError(
-                    safe_responses_error_message(200, raw_event_body),
-                    status=200,
-                    body=raw_event_body,
-                    sensitive_values=sensitive_values,
-                )
+                raise stream_request_error(raw_event_body)
 
             if event_type == "response.output_item.done":
                 item = event.get("item")
@@ -338,12 +342,24 @@ class CodexImageClient:
             output = response.get("output") or self._reconstruct_output(output_items_by_index, output_items_fallback)
             result = self._extract_image_call(output)
             if result is None:
-                raise RuntimeError(
-                    _redact_responses_text(
-                        self._format_missing_image_call_error(output),
-                        set(sensitive_values or ()),
+                # response.completed without an image call is an in-stream
+                # contract failure of an accepted POST: keep it non-retryable
+                # and correlated like explicit error events.
+                raise stream_request_error(
+                    json.dumps(
+                        {
+                            "type": "response.completed",
+                            "error": {
+                                "message": _redact_responses_text(
+                                    self._format_missing_image_call_error(output),
+                                    set(sensitive_values or ()),
+                                )
+                            },
+                        }
                     )
                 )
+
+
             from codex_image.providers.result_assets import (
                 AssetLoadError,
                 load_response_asset,
@@ -390,7 +406,14 @@ class CodexImageClient:
                 tool_usage=full_tool_usage,
             )
 
-        raise RuntimeError("No response.completed event found in SSE stream")
+        raise stream_request_error(
+            json.dumps(
+                {
+                    "type": "stream.truncated",
+                    "error": {"message": "No response.completed event found in SSE stream"},
+                }
+            )
+        )
 
     def _responses_request(self, payload: dict[str, Any]) -> HTTPResponse:
         body = json.dumps(payload).encode("utf-8")

@@ -13,7 +13,8 @@ from PIL import Image, UnidentifiedImageError
 from codex_image.client import ImageResult
 from codex_image.generation.errors import GenerationOutcomeUnknownError, GenerationProviderError, GenerationTimeoutError
 from codex_image.http_connection import exception_chain
-from codex_image.providers.result_assets import asset_load_failure
+from codex_image.client_types import ResponsesRequestError
+from codex_image.providers.result_assets import asset_load_failure, upstream_contract_failure
 
 from .storage import TaskStorage
 from .task_metadata_schema import TaskMetadata
@@ -291,6 +292,15 @@ def is_non_retryable_error(exc: BaseException) -> bool:
     if any(isinstance(item, (OutputSaveError, GenerationOutcomeUnknownError, GenerationTimeoutError))
            or (isinstance(item, GenerationProviderError) and not item.detail.retryable)
            for item in exception_chain(exc)):
+        return True
+    # An upstream contract violation or an in-stream Responses error means the
+    # POST was accepted: retrying could duplicate an already-running generation.
+    if upstream_contract_failure(exc) is not None:
+        return True
+    if any(
+        isinstance(item, ResponsesRequestError) and getattr(item, "status", None) == 200
+        for item in exception_chain(exc)
+    ):
         return True
     if asset_load_failure(exc) is not None:
         return True

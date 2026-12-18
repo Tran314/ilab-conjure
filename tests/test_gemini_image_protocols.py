@@ -509,6 +509,63 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
         self.assertIn("req-safety-200", detail.message)
         self.assertIn("IMAGE_SAFETY", detail.message)
 
+    def test_native_adapter_text_only_response_surfaces_candidate_text(self) -> None:
+        from codex_image.providers.gemini import GeminiGenerateContentAdapter
+        from tests.helpers import FakeResponse, FakeTransport
+
+        body = json.dumps(
+            {
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [{"text": "I cannot generate this image because it violates policy."}]
+                        },
+                        "finishReason": "STOP",
+                    }
+                ]
+            }
+        ).encode()
+        transport = FakeTransport([
+            FakeResponse(status=200, body=body, headers={"X-Request-Id": "req-text-only"}),
+        ])
+        plan = _plan(
+            profile="gemini_generate_content",
+            codec="gemini_generate_content_image",
+            base_url="https://relay.example/v1beta",
+        )
+        with self.assertRaises(GenerationProviderError) as raised:
+            GeminiGenerateContentAdapter(transport=transport).execute(plan)
+
+        detail = raised.exception.detail
+        self.assertEqual(detail.code, "upstream_error")
+        self.assertFalse(detail.retryable)
+        self.assertEqual(detail.upstream_status, 200)
+        self.assertEqual(detail.upstream_request_id, "req-text-only")
+        # finishReason=STOP is not diagnostic; the candidate text is.
+        self.assertIn("cannot generate this image", detail.upstream_message or "")
+
+    def test_native_adapter_empty_candidates_response_is_not_a_bare_error(self) -> None:
+        from codex_image.providers.gemini import GeminiGenerateContentAdapter
+        from tests.helpers import FakeResponse, FakeTransport
+
+        transport = FakeTransport([
+            FakeResponse(status=200, body=b'{"candidates": []}', headers={"X-Request-Id": "req-empty"}),
+        ])
+        plan = _plan(
+            profile="gemini_generate_content",
+            codec="gemini_generate_content_image",
+            base_url="https://relay.example/v1beta",
+        )
+        with self.assertRaises(GenerationProviderError) as raised:
+            GeminiGenerateContentAdapter(transport=transport).execute(plan)
+
+        detail = raised.exception.detail
+        self.assertEqual(detail.code, "upstream_error")
+        self.assertFalse(detail.retryable)
+        self.assertEqual(detail.upstream_status, 200)
+        self.assertEqual(detail.upstream_request_id, "req-empty")
+        self.assertIn("no image content", detail.upstream_message or "")
+
     def test_native_adapter_rejects_invalid_non_thought_image_bytes(self) -> None:
         body = json.dumps(
             {
@@ -710,7 +767,7 @@ class GeminiGenerateContentAdapterTests(unittest.TestCase):
         cases = (
             (401, "authentication_failed", False),
             (403, "authentication_failed", False),
-            (404, "invalid_parameters", False),
+            (404, "upstream_error", False),
             (422, "invalid_parameters", False),
             (429, "rate_limited", True),
             (500, "upstream_error", False),

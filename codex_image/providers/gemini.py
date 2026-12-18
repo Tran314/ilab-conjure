@@ -197,6 +197,23 @@ def parse_gemini_generate_content_response(
             ) or None,
         ) from outcomes[0]
     if not assets:
+        upstream_detail = failure_message(structured_only=True)
+        # finishReason=STOP is the normal terminal state and explains nothing
+        # about a missing image; the candidate's own text is the diagnostic.
+        non_diagnostic = upstream_detail is None or upstream_detail.replace(" ", "") == "finishReason=STOP"
+        if non_diagnostic and text_parts:
+            # Text-only responses (refusals, model explanations) carry their only
+            # diagnostic in the candidate text; surface it instead of a bare error.
+            upstream_detail = sanitize_generation_error_text(
+                text_parts[0],
+                sensitive_values=sensitive_values,
+                prompt_values=prompt_values,
+                limit=300,
+            ) or None
+        if not upstream_detail:
+            # An empty successful response still needs a distinguishable detail so
+            # the failure is not a bare "The provider request failed.".
+            upstream_detail = "upstream returned no image content"
         raise provider_error(
             "upstream_error",
             provider_id=provider_id,
@@ -205,7 +222,7 @@ def parse_gemini_generate_content_response(
             retryable=False,
             upstream_status=upstream_status,
             upstream_request_id=upstream_request_id,
-            upstream_message=failure_message(structured_only=True),
+            upstream_message=upstream_detail,
         )
 
     usage = _mapping(_field(payload, "usageMetadata", "usage_metadata"))
@@ -226,7 +243,7 @@ def parse_gemini_generate_content_response(
 
 def _http_error(plan: ExecutionPlan, response: Any) -> GenerationProviderError:
     status = int(response.status)
-    if status in {400, 404, 422}:
+    if status in {400, 422}:
         code, public_status = "invalid_parameters", 400
     elif status in {401, 403}:
         code, public_status = "authentication_failed", 502
@@ -238,7 +255,9 @@ def _http_error(plan: ExecutionPlan, response: Any) -> GenerationProviderError:
         plan,
         code,
         status_code=public_status,
-        retryable=False if status >= 500 or code == "invalid_parameters" else None,
+        # generateContent is synchronous: a definitive status (including 404 for
+        # unknown models) means the request was rejected, never accepted.
+        retryable=False if status >= 500 or status == 404 or code == "invalid_parameters" else None,
         response=response,
     )
 

@@ -21,6 +21,9 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
+from codex_image.client_types import image_model_supports_input_fidelity
+from codex_image.webui.api_transport_constants import DEFAULT_PROMPT_FIDELITY
+
 from codex_image.webui.batch_generation import (
     MAX_BATCH_REFERENCE_ASSETS,
     MAX_BATCH_TASKS,
@@ -84,6 +87,8 @@ class BatchGenerateRequest(BaseModel):
     output_format: str | None = None
     moderation: str | None = None
     output_compression: str | None = None
+    input_fidelity: str | None = None
+    web_search: bool = False
     n: int | None = Field(default=None, ge=1, le=4)
     codex_mode: str | None = None
     api_mode: str | None = None
@@ -336,7 +341,7 @@ def _submit_batch_generate(
                 prompt=payload.prompt,
                 prompt_for_model=payload.prompt_for_model,
                 ui_language=payload.ui_language,
-                prompt_fidelity=_default(payload.prompt_fidelity, "strict"),
+                prompt_fidelity=_default(payload.prompt_fidelity, DEFAULT_PROMPT_FIDELITY),
                 main_model=main_model,
                 model=_default(payload.model, "gpt-image-2"),
                 size=_default(payload.size, "auto"),
@@ -346,11 +351,11 @@ def _submit_batch_generate(
                 quality=_default(payload.quality, "low"),
                 background=payload.background,
                 output_format=_default(payload.output_format, "png"),
-                input_fidelity=None,
+                input_fidelity=payload.input_fidelity if image_model_supports_input_fidelity(_default(payload.model, "gpt-image-2")) else None,
                 moderation=payload.moderation,
                 output_compression=payload.output_compression,
                 n=int(payload.n or 1),
-                web_search=False,
+                web_search=bool(payload.web_search),
                 auth_source=auth_source,
                 effective_api_mode=effective_api_mode,
                 effective_codex_mode=effective_codex_mode,

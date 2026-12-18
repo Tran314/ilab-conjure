@@ -17,6 +17,7 @@ import { currentGenerationSelection } from "./generation-request";
 import { confirmTaskBatchCancellation } from "./task-batch-controls";
 import { renderCurrentModelParameters } from "./model-parameters";
 import { isGptImageModel } from "./gpt-image-family";
+import { currentMainModel } from "./main-model-combobox";
 import { currentLocaleCode, formatTranslation, translate, LOCALE_CHANGE_EVENT } from "./i18n";
 import { getLegacyBridge } from "./state";
 
@@ -421,7 +422,9 @@ async function submitBatch(): Promise<void> {
       parameters_json: JSON.stringify(selection.parameters),
     };
     if (isGptImageModel(state.generationCatalog, state.selectedModelId)) {
-      payload.main_model = "";
+      // The batch page has no main-model combobox, but it must not blank the
+      // user's persisted selection the way a hardcoded "" did before.
+      payload.main_model = currentMainModel();
       payload.prompt_fidelity =
         document.querySelector<HTMLSelectElement>("#promptFidelity")?.value || "strict";
     }
