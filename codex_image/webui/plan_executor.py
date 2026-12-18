@@ -424,7 +424,6 @@ def file_to_data_url(path: Path, *, mime_type: str | None = None) -> str:
                 oldest_key, oldest = next(iter(_data_url_cache.items()))
                 _data_url_cache.pop(oldest_key)
                 _data_url_cache_bytes -= len(oldest[2])
-        _data_url_cache[cache_key] = (stat.st_size, stat.st_mtime_ns, encoded)
     return encoded
 
 
