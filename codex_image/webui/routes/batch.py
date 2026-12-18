@@ -21,7 +21,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from codex_image.client import image_model_supports_input_fidelity
+from codex_image.client_types import image_model_supports_input_fidelity
 from codex_image.webui.api_transport_constants import DEFAULT_PROMPT_FIDELITY
 
 from codex_image.webui.batch_generation import (
