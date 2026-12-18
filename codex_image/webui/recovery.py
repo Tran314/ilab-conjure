@@ -220,6 +220,15 @@ def materialize_orphaned_running_failure(
             elif record.get("status") == "failed":
                 failed_count += 1
             normalized_outputs.append(record)
+    if not isinstance(output_records, list):
+        # Legacy metadata without per-slot records: the best truth available is
+        # the last recorded generated count, then the output file list. Zeroing
+        # them out would discard outputs that survived the interruption.
+        completed_count = _positive_int(metadata.get("generated_count")) or 0
+        if not completed_count:
+            legacy_files = metadata.get("output_files")
+            if isinstance(legacy_files, list):
+                completed_count = len(legacy_files)
     total_count = _positive_int(metadata.get("total_count")) or _positive_int((metadata.get("params") or {}).get("n")) or 1
     failed_count += max(0, total_count - completed_count - failed_count)
     updated = TaskMetadata(metadata)
@@ -267,11 +276,15 @@ def recover_queue_state(storage: TaskStorage, queue_storage: QueueStorageProtoco
         if status == "cancelling" and task_id:
             finalize_task_cancellation(storage, task_id)
         if status == "running" and task_id:
-            task["status"] = "failed"
-            task["updated_at"] = utc_now()
+            # The interruption itself is the terminal error: stale errors from a
+            # prior attempt must not survive as the restart message.
             task["error"] = "Service restarted before this task completed."
             task["last_error"] = task["error"]
-            storage.write_metadata(task_id, task)
+            # Reuse the orphaned-running materializer so slot records and the
+            # generated/failed counts are normalized with the status change:
+            # slots that were still queued or running when the process died
+            # become failed records instead of a permanently running lie.
+            materialize_orphaned_running_failure(storage, task_id, task)
     queued_task_id_set = set(queued_task_ids)
     waiting = [task_id for task_id in state["waiting"] if task_id in queued_task_id_set]
     for task_id in queued_task_ids:

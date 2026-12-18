@@ -1527,6 +1527,165 @@ raise SystemExit(1)
         )
         self.assertEqual(queue["waiting"], [])
         self.assertEqual(queue["running"], [])
+    def test_startup_recovery_normalizes_partial_interrupted_slots_and_counts(self) -> None:
+        # A process that dies mid-task leaves the metadata exactly as the last
+        # progress write recorded it: slot 1 completed, slot 2 still "running".
+        # Recovery must not freeze that lie: unstarted/interrupted slots become
+        # failed records and the counters reflect reality, so the UI and the
+        # manual-retry fallback operate on consistent state.
+        from codex_image.webui.app import create_app
+        from codex_image.webui.storage import TaskStorage
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            storage = TaskStorage(root)
+            created = storage.create_task("generate")
+            task_id = created.task_id
+            first_output = storage.write_output(task_id, b"first", "png", index=1)
+            storage.write_metadata(
+                task_id,
+                {
+                    "task_id": task_id,
+                    "created_at": "2026-05-03T07:31:57+00:00",
+                    "updated_at": "2026-05-03T07:32:30+00:00",
+                    "mode": "generate",
+                    "status": "running",
+                    "prompt": "partially interrupted",
+                    "prompt_for_model": "partially interrupted",
+                    "params": {"n": 2, "size": "1024x1024", "output_format": "png"},
+                    "input_files": [],
+                    "gallery_refs": [],
+                    "generated_count": 1,
+                    "failed_count": 0,
+                    "total_count": 2,
+                    "output_files": [storage.output_file(first_output)],
+                    "output_urls": [output_url(task_id, 1)],
+                    "outputs": [
+                        {
+                            "index": 1,
+                            "status": "completed",
+                            "file": storage.output_file(first_output),
+                            "url": output_url(task_id, 1),
+                        },
+                        {
+                            "index": 2,
+                            "status": "running",
+                            "started_at": "2026-05-03T07:32:00+00:00",
+                        },
+                    ],
+                },
+            )
+
+            app = create_app(output_root=root, client_factory=lambda: FakeImageClient(), auth_checker=lambda: True, auto_start_queue=False)
+            client = TestClient(app)
+            task = client.get(f"/api/tasks/{task_id}").json()["task"]
+            queue = client.get("/api/queue").json()
+
+        self.assertEqual(task["status"], "failed")
+        self.assertIn("Service restarted", task["error"])
+        self.assertEqual(task["generated_count"], 1)
+        self.assertEqual(task["failed_count"], 1)
+        self.assertEqual(task["total_count"], 2)
+        self.assertEqual(
+            [(item["index"], item["status"]) for item in task["outputs"]],
+            [(1, "completed"), (2, "failed")],
+        )
+        slot_two = next(item for item in task["outputs"] if item["index"] == 2)
+        self.assertIn("Service restarted", slot_two["error"])
+        self.assertEqual(task["output_urls"], [output_url(task_id, 1)])
+        self.assertEqual(queue["waiting"], [])
+        self.assertEqual(queue["running"], [])
+
+    def test_startup_recovery_completes_interrupted_task_when_all_outputs_exist(self) -> None:
+        # The all-outputs-on-disk branch must keep winning over the failure
+        # materializer: a crash after the last output save but before the
+        # terminal write recovers as completed, not failed.
+        from codex_image.webui.recovery import recover_queue_state as _recover_queue_state
+        from codex_image.webui.queue_storage import SQLiteQueueStorage
+        from codex_image.webui.storage import TaskStorage
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            storage = TaskStorage(root)
+            created = storage.create_task("generate")
+            task_id = created.task_id
+            for index in (1, 2):
+                storage.write_output(task_id, f"bytes-{index}".encode("utf-8"), "png", index=index)
+            storage.write_metadata(
+                task_id,
+                {
+                    "task_id": task_id,
+                    "created_at": "2026-05-03T07:31:57+00:00",
+                    "updated_at": "2026-05-03T07:32:30+00:00",
+                    "mode": "generate",
+                    "status": "running",
+                    "prompt": "crash after final save",
+                    "params": {"n": 2, "size": "1024x1024", "output_format": "png"},
+                    "input_files": [],
+                    "gallery_refs": [],
+                    "total_count": 2,
+                    "outputs": [
+                        {"index": 1, "status": "completed"},
+                        {"index": 2, "status": "running"},
+                    ],
+                },
+            )
+            queue_storage = SQLiteQueueStorage(storage.source_data_root / "webui.db")
+
+            _recover_queue_state(storage, queue_storage)
+            metadata = json.loads(storage.metadata_path(task_id).read_text(encoding="utf-8"))
+
+        self.assertEqual(metadata["status"], "completed")
+        self.assertEqual(metadata["generated_count"], 2)
+        self.assertEqual(metadata["failed_count"], 0)
+        self.assertEqual(
+            [(item["index"], item["status"]) for item in metadata["outputs"]],
+            [(1, "completed"), (2, "completed")],
+        )
+        self.assertNotIn("error", metadata)
+    def test_startup_recovery_keeps_legacy_generated_count_without_slot_records(self) -> None:
+        # Legacy metadata carries generated_count/output_files but no per-slot
+        # outputs list. Recovery must count those persisted outputs instead of
+        # zeroing them, while the never-started remainder becomes failed.
+        from codex_image.webui.recovery import recover_queue_state as _recover_queue_state
+        from codex_image.webui.queue_storage import SQLiteQueueStorage
+        from codex_image.webui.storage import TaskStorage
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            storage = TaskStorage(root)
+            created = storage.create_task("generate")
+            task_id = created.task_id
+            first_output = storage.write_output(task_id, b"first", "png", index=1)
+            storage.write_metadata(
+                task_id,
+                {
+                    "task_id": task_id,
+                    "created_at": "2026-05-03T07:31:57+00:00",
+                    "updated_at": "2026-05-03T07:32:30+00:00",
+                    "mode": "generate",
+                    "status": "running",
+                    "prompt": "legacy partial interruption",
+                    "params": {"n": 2, "size": "1024x1024", "output_format": "png"},
+                    "input_files": [],
+                    "gallery_refs": [],
+                    "generated_count": 1,
+                    "total_count": 2,
+                    "output_files": [storage.output_file(first_output)],
+                    "output_urls": [output_url(task_id, 1)],
+                },
+            )
+            queue_storage = SQLiteQueueStorage(storage.source_data_root / "webui.db")
+
+            _recover_queue_state(storage, queue_storage)
+            metadata = json.loads(storage.metadata_path(task_id).read_text(encoding="utf-8"))
+
+        self.assertEqual(metadata["status"], "failed")
+        self.assertEqual(metadata["generated_count"], 1)
+        self.assertEqual(metadata["failed_count"], 1)
+        self.assertIn("Service restarted", metadata["error"])
+
+
 
     def test_startup_recovery_does_not_count_thumbnails_as_outputs(self) -> None:
         from codex_image.webui.app import create_app

@@ -85,7 +85,6 @@ from .task_metadata_schema import TaskMetadata
 from codex_image.webui.task_outputs import append_output_record_state as _append_output_record_state, finalize_generated_task as _finalize_generated_task, is_non_retryable_error as _is_non_retryable_error, output_file_from_url as _output_file_from_url, output_thumbnail_fields as _output_thumbnail_fields, output_url as _output_url, positive_int as _positive_int, write_progress_metadata as _write_progress_metadata
 from codex_image.webui.task_enrichment import dedupe_preserve_order as _dedupe_preserve_order, gallery_ref_response as _gallery_ref_response, reference_asset_response as _reference_asset_response
 from .task_outputs import save_generated_output as _save_generated_output
-from .thumbnails import inspect_image_transparency
 
 MAX_TRANSIENT_IMAGE_REQUEST_ATTEMPTS = DEFAULT_IMAGE_REQUEST_RETRY_COUNT + 1
 TRANSIENT_IMAGE_RETRY_BASE_DELAY_SECONDS = 0.5
@@ -376,7 +375,12 @@ _PIL_FORMAT_MIME_TYPES = {
 
 
 _data_url_cache: dict[str, tuple[int, int, str]] = {}
-_DATA_URL_CACHE_LIMIT = 64
+_data_url_cache_bytes = 0
+# Bound by bytes, not entry count: one 1024px noise reference encodes to ~2MB
+# of base64, so a count-only cap leaves the worst case at ~130MB. Evict oldest
+# insertions one at a time instead of clearing everything on overflow.
+_DATA_URL_CACHE_BYTE_BUDGET = 64 * 1024 * 1024
+_DATA_URL_CACHE_ENTRY_LIMIT = 256
 
 
 def file_to_data_url(path: Path, *, mime_type: str | None = None) -> str:
@@ -390,11 +394,15 @@ def file_to_data_url(path: Path, *, mime_type: str | None = None) -> str:
         stat = path.stat()
     except OSError:
         stat = None
+    global _data_url_cache_bytes
     cache_key = str(path)
     if stat is not None:
         cached = _data_url_cache.get(cache_key)
         if cached is not None and cached[0] == stat.st_size and cached[1] == stat.st_mtime_ns:
             return cached[2]
+        if cached is not None:
+            _data_url_cache_bytes -= len(cached[2])
+            _data_url_cache.pop(cache_key, None)
     data = path.read_bytes()
     encoded = bytes_to_data_url(
         data,
@@ -402,9 +410,20 @@ def file_to_data_url(path: Path, *, mime_type: str | None = None) -> str:
         mime_type=mime_type,
     )
     if stat is not None:
-        if len(_data_url_cache) >= _DATA_URL_CACHE_LIMIT:
-            _data_url_cache.clear()
-        _data_url_cache[cache_key] = (stat.st_size, stat.st_mtime_ns, encoded)
+        encoded_bytes = len(encoded)
+        if encoded_bytes <= _DATA_URL_CACHE_BYTE_BUDGET:
+            _data_url_cache[cache_key] = (stat.st_size, stat.st_mtime_ns, encoded)
+            _data_url_cache_bytes += encoded_bytes
+            while (
+                len(_data_url_cache) > 1
+                and (
+                    _data_url_cache_bytes > _DATA_URL_CACHE_BYTE_BUDGET
+                    or len(_data_url_cache) > _DATA_URL_CACHE_ENTRY_LIMIT
+                )
+            ):
+                oldest_key, oldest = next(iter(_data_url_cache.items()))
+                _data_url_cache.pop(oldest_key)
+                _data_url_cache_bytes -= len(oldest[2])
     return encoded
 
 
@@ -629,9 +648,12 @@ def _deferred_thumbnail_fields(
 ) -> dict[str, Any]:
     """Thumbnail fields without generating pixels on the caller's critical path.
 
-    Fast paths only: the transparency probe and any already-cached derivative
-    files are cheap; the resize/encode work stays with the background flush in
-    flush_deferred_thumbnails() or, worst case, the lazy serving routes.
+    No pixel probing here: the transparency check needs a full decode for
+    alpha-bearing outputs (~10ms per megapixel) and this function runs on the
+    event loop inside the slot critical path. The background flush performs
+    the probe in a worker thread and merges ``has_transparency`` into the same
+    record before the terminal write; this fast path only adopts derivative
+    files that already exist on disk.
     """
     if output_path.suffix.lower() in {".svg", ".gif"}:
         return {
@@ -641,12 +663,10 @@ def _deferred_thumbnail_fields(
             "sidebar_thumbnail_url": _output_url(storage, output_path),
         }
     fields: dict[str, Any] = {}
-    has_transparency = inspect_image_transparency(output_path)
-    if has_transparency is not None:
-        fields["has_transparency"] = has_transparency
     thumbnail_path = storage.output_thumbnail_path(task_id, output_index)
-    if has_transparency:
-        thumbnail_path = thumbnail_path.with_suffix(".webp")
+    webp_thumbnail_path = thumbnail_path.with_suffix(".webp")
+    if not thumbnail_path.exists() and webp_thumbnail_path.exists():
+        thumbnail_path = webp_thumbnail_path
     if thumbnail_path.exists():
         fields["thumbnail_file"] = storage.output_file(thumbnail_path)
         fields["thumbnail_url"] = _output_url(storage, thumbnail_path)
@@ -986,6 +1006,8 @@ async def execute_stored_task(
             """
             if not slot_finished():
                 write_progress_metadata()
+        usage_limit_failure: dict[str, Exception] = {}
+
 
         async def run_single_output(output_number: int) -> dict[str, Any]:
             slot_started_at = utc_now()
@@ -1017,6 +1039,14 @@ async def execute_stored_task(
                 # write to carry the record.
                 write_progress_metadata()
                 slot_finished()
+                if is_usage_limit_error(exc):
+                    # Provider-level circuit breaker: once the quota answer is
+                    # known, every further upstream call is guaranteed to burn
+                    # quota for nothing. Slots that have not sent their request
+                    # yet must fail locally instead, matching the sequential
+                    # path which aborts its remaining slots on the first such
+                    # error. Requests already in flight keep their results.
+                    usage_limit_failure.setdefault("exc", exc)
                 if _is_non_retryable_error(exc) or is_usage_limit_error(exc):
                     return {"index": output_number, "fatal_error": exc, "failed_record": failed_record}
                 return {"index": output_number, "failed_record": failed_record}
@@ -1024,6 +1054,9 @@ async def execute_stored_task(
             try:
                 async with semaphore:
                     raise_if_task_cancelled(storage, task_id)
+                    tripped = usage_limit_failure.get("exc")
+                    if tripped is not None:
+                        return failed_output(tripped)
                     request_slot = request_context(params) if request_context is not None else noop_request_context()
                     async with request_slot:
                         slot_started_at = utc_now()
@@ -1323,7 +1356,10 @@ async def execute_stored_task(
                         continue
             if result is None:
                 continue
-            output_path = _save_generated_output(
+            # Match the concurrent path: multi-megabyte writes must not stall
+            # the event loop that schedules this task's remaining slots.
+            output_path = await asyncio.to_thread(
+                _save_generated_output,
                 storage,
                 task_id,
                 result,

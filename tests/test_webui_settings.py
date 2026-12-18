@@ -43,6 +43,7 @@ from tests.webui_helpers import (
     ProviderSwitchRetryApiImageClient,
     QueueTestExecutor,
     QuotaLimitedAfterFirstImageClient,
+    QuotaLimitedAfterFirstApiImageClient,
     QuotaLimitedApiImageClient,
     QuotaLimitedImageClient,
     QuotaLimitedOnceImageClient,
@@ -2027,6 +2028,111 @@ class WebUISettingsTests(unittest.TestCase):
         self.assertEqual(len(QuotaLimitedApiImageClient.instances[0].generate_calls), 1)
         self.assertEqual(task["status"], "failed")
         self.assertFalse(hasattr(app.state, "account_quota_cache"))
+    def test_api_images_usage_limit_circuit_breaker_stops_unsent_concurrent_slots(self) -> None:
+        # Every upstream call answers insufficient_user_quota. With one request
+        # slot the first failure is the definitive quota answer: slots still
+        # waiting for the semaphore must fail locally instead of each burning
+        # one more guaranteed-doomed request. Requests already sent keep their
+        # recorded outcome; nothing here cancels or replays them.
+        from codex_image.webui.app import create_app
+
+        QuotaLimitedApiImageClient.instances = []
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch("codex_image.webui.auth_routing.OpenAIImagesImageClient", QuotaLimitedApiImageClient, create=True):
+                app = create_app(
+                    output_root=root / "tasks",
+                    auth_settings_path=root / "auth-settings.json",
+                    api_settings_path=root / "api-settings.json",
+                    batch_delay_seconds=0,
+                    auto_start_queue=False,
+                )
+                client = TestClient(app)
+                client.patch(
+                    "/api/api-settings",
+                    json={
+                        "base_url": "https://api.example.com/v1",
+                        "api_key": "test-api-key-worker-secret",
+                        "image_model": "gpt-image-2",
+                        "api_mode": "images",
+                        "images_concurrency": 1,
+                    },
+                )
+                client.patch("/api/auth", json={"source": "api"})
+                created = client.post(
+                    "/api/generate",
+                    data={"prompt": "api quota batch", "size": "1024x1024", "quality": "low", "n": "4"},
+                )
+                task_id = created.json()["task"]["task_id"]
+
+                with self.assertRaisesRegex(RuntimeError, "insufficient_user_quota"):
+                    asyncio.run(app.state.queue_manager.run_available_once())
+                task = client.get(f"/api/tasks/{task_id}").json()["task"]
+
+        api_client = QuotaLimitedApiImageClient.instances[0]
+        self.assertEqual(len(api_client.generate_calls), 1)
+        self.assertEqual(task["status"], "failed")
+        self.assertEqual(task["generated_count"], 0)
+        self.assertEqual(task["failed_count"], 4)
+        self.assertEqual(
+            [(item["index"], item["status"]) for item in task["outputs"]],
+            [(1, "failed"), (2, "failed"), (3, "failed"), (4, "failed")],
+        )
+        for item in task["outputs"]:
+            self.assertIn("insufficient_user_quota", item["error"])
+
+    def test_api_images_usage_limit_circuit_breaker_preserves_completed_slots(self) -> None:
+        # Slot 1 completes before the quota answer arrives on slot 2. The
+        # breaker stops slots 3 and 4 without new upstream calls while the
+        # already-completed output survives untouched.
+        from codex_image.webui.app import create_app
+
+        QuotaLimitedAfterFirstApiImageClient.instances = []
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch("codex_image.webui.auth_routing.OpenAIImagesImageClient", QuotaLimitedAfterFirstApiImageClient, create=True):
+                app = create_app(
+                    output_root=root / "tasks",
+                    auth_settings_path=root / "auth-settings.json",
+                    api_settings_path=root / "api-settings.json",
+                    batch_delay_seconds=0,
+                    auto_start_queue=False,
+                )
+                client = TestClient(app)
+                client.patch(
+                    "/api/api-settings",
+                    json={
+                        "base_url": "https://api.example.com/v1",
+                        "api_key": "test-api-key-worker-secret",
+                        "image_model": "gpt-image-2",
+                        "api_mode": "images",
+                        "images_concurrency": 1,
+                    },
+                )
+                client.patch("/api/auth", json={"source": "api"})
+                created = client.post(
+                    "/api/generate",
+                    data={"prompt": "api quota partial batch", "size": "1024x1024", "quality": "low", "n": "4"},
+                )
+                task_id = created.json()["task"]["task_id"]
+
+                asyncio.run(app.state.queue_manager.run_available_once())
+                task = client.get(f"/api/tasks/{task_id}").json()["task"]
+                output_files_exist = [(root / "tasks" / output_name(task_id, index)).exists() for index in (1, 2, 3, 4)]
+
+        api_client = QuotaLimitedAfterFirstApiImageClient.instances[0]
+        self.assertEqual(len(api_client.generate_calls), 2)
+        self.assertEqual(task["status"], "partial_failed")
+        self.assertEqual(task["generated_count"], 1)
+        self.assertEqual(task["failed_count"], 3)
+        self.assertEqual(task["total_count"], 4)
+        self.assertEqual(
+            [(item["index"], item["status"]) for item in task["outputs"]],
+            [(1, "completed"), (2, "failed"), (3, "failed"), (4, "failed")],
+        )
+        self.assertEqual(task["output_urls"], [output_url(task_id, 1)])
+        self.assertEqual(output_files_exist, [True, False, False, False])
+
     def test_api_images_queue_worker_uses_task_concurrency_after_provider_switch(self) -> None:
         from codex_image.webui.app import create_app
 
