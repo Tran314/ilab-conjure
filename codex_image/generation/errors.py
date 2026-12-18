@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import json
 import re
 from typing import Any, Mapping
@@ -220,22 +220,48 @@ def _exception_upstream_diagnostics(
         status = int(getattr(carrier, "status", getattr(carrier, "status_code", 0)))
     except (TypeError, ValueError):
         status = 0
-    if 100 <= status <= 599 and status != 200:
-        # A synthetic status 200 means the transport succeeded and the error
-        # arrived inside the response stream; the stream text is the detail.
+    if 100 <= status <= 599:
+        # Status 200 is synthetic: the transport succeeded and the error arrived
+        # inside the response stream or violated the success contract. It is
+        # still recorded so the failure can be told apart from transport errors.
         diagnostics["upstream_status"] = status
-    diagnostics["upstream_request_id"] = upstream_request_id_from_headers(
+    upstream_request_id = upstream_request_id_from_headers(
         getattr(carrier, "headers", None),
         sensitive_values=sensitive_values,
         prompt_values=prompt_values,
     )
-    diagnostics["upstream_message"] = upstream_message_from_body(
+    if not upstream_request_id:
+        # Stream-level failures have no response headers; the SSE payload's own
+        # response.id is the upstream correlation instead.
+        carrier_request_id = getattr(carrier, "request_id", None)
+        if carrier_request_id:
+            upstream_request_id = sanitize_generation_error_text(
+                str(carrier_request_id),
+                sensitive_values=sensitive_values,
+            ).strip()
+    diagnostics["upstream_request_id"] = upstream_request_id
+    upstream_message = upstream_message_from_body(
         body,
         sensitive_values=sensitive_values,
         prompt_values=prompt_values,
         limit=300,
     )
+    body_text = body if isinstance(body, str) else bytes(body or b"").decode("utf-8", errors="replace")
+    if upstream_message is not None and body_text.strip() and upstream_message.startswith(body_text.strip()[:200]):
+        # A success-shaped payload carries no structured upstream detail; the
+        # carrier's own contract description is the meaningful diagnostic
+        # instead of echoing the raw successful body.
+        carrier_message = sanitize_generation_error_text(
+            str(carrier),
+            sensitive_values=sensitive_values,
+            prompt_values=prompt_values,
+            limit=300,
+        )
+        if carrier_message:
+            upstream_message = carrier_message
+    diagnostics["upstream_message"] = upstream_message
     return diagnostics
+
 
 
 @dataclass(frozen=True)
@@ -335,18 +361,40 @@ def provider_error_from_exception(
         code, status = "invalid_parameters", 400
     else:
         code, status = "upstream_error", 502
-    return provider_error(
+    # HTTP 200 carriers are stream-level or contract failures raised after the
+    # upstream accepted the POST; the generation may already exist upstream, so
+    # they must never be auto-retried.
+    force_non_retryable = http_status == 200
+    error = provider_error(
         code,
         provider_id=provider_id,
         canonical_model_id=canonical_model_id,
         protocol_profile=protocol_profile,
         status_code=status,
+        retryable=False if force_non_retryable else None,
         **_exception_upstream_diagnostics(
             exc,
             sensitive_values=sensitive_values,
             prompt_values=prompt_values,
         ),
     )
+    # Transport failures carry the underlying diagnostic (TLS, proxy, DNS) as a
+    # Detail suffix so queue-converted errors surface the same information as
+    # errors converted at the provider boundary.
+    failure = transport_failure(exc)
+    if failure is not None:
+        detail_text = sanitize_generation_error_text(
+            str(failure),
+            sensitive_values=sensitive_values,
+        )
+        detail_text = unicodedata.normalize("NFKC", detail_text).strip()
+        if detail_text and detail_text not in error.detail.message:
+            enriched = replace(
+                error.detail,
+                message=f"{error.detail.message}. Detail: {detail_text}",
+            )
+            return GenerationProviderError(enriched, status_code=error.status_code)
+    return error
 
 
 def _explicit_http_status(exc: BaseException, text: str) -> int | None:

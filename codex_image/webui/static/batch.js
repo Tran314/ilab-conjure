@@ -25674,7 +25674,14 @@
     }
   }
   function currentMainModel() {
-    return (els5.mainModel?.value || DEFAULT_MAIN_MODEL).trim() || DEFAULT_MAIN_MODEL;
+    const elementValue = (els5.mainModel?.value || "").trim();
+    if (elementValue) return elementValue;
+    try {
+      const saved = (localStorage.getItem(MAIN_MODEL_STORAGE_KEY) || "").trim();
+      if (saved && !RETIRED_MAIN_MODEL_OPTIONS.has(saved)) return saved;
+    } catch {
+    }
+    return DEFAULT_MAIN_MODEL;
   }
   function restoreMainModel() {
     if (!els5.mainModel) return;
@@ -36223,7 +36230,7 @@
         parameters_json: JSON.stringify(selection.parameters)
       };
       if (isGptImageModel(state24.generationCatalog, state24.selectedModelId)) {
-        payload.main_model = "";
+        payload.main_model = currentMainModel();
         payload.prompt_fidelity = document.querySelector("#promptFidelity")?.value || "strict";
       }
       const response = await fetch("/api/batch-generate", {

@@ -84,6 +84,7 @@ class ResponsesRequestError(RuntimeError):
         body: str,
         headers: Any = None,
         sensitive_values: Any = None,
+        request_id: str | None = None,
     ) -> None:
         body_text = str(body)
         outbound_sensitive: set[str] = set()
@@ -108,6 +109,7 @@ class ResponsesRequestError(RuntimeError):
         self.body = body_text
         self.headers = dict(headers) if isinstance(headers, dict) else {}
         self.sensitive_values = tuple(outbound_sensitive)
+        self.request_id = str(request_id) if request_id else None
 
 
 def _iter_responses_string_values(value: Any):

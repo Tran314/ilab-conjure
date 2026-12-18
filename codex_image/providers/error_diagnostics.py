@@ -114,7 +114,9 @@ def provider_transport_error(
         prompt_values=prompt_values,
         limit=300,
     )
-    if not detail_text or detail_text == error.detail.message:
+    # provider_error_from_exception already annotates transport diagnostics;
+    # appending the same text again would duplicate the Detail suffix.
+    if not detail_text or detail_text in error.detail.message:
         return error
     return GenerationProviderError(
         replace(error.detail, message=f"{error.detail.message} Detail: {detail_text}"),

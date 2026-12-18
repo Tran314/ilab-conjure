@@ -1,10 +1,10 @@
-const CACHE_NAME = "ilab-conjure-shell-e3b7eb4e78b34354503ffd568a5b94db7d8347f1f084a0a155c69364e0580e4a";
+const CACHE_NAME = "ilab-conjure-shell-5e2b48933a1ac34e43f3ed14c06b371c1af43387532d20d90347f048debf9c38";
 const APP_SHELL_URLS = [
   "/",
   "/history",
   "/manifest.webmanifest",
   "/static/styles.css?v=5bd5615879e3405377815ee36701482f41870c08c69920a118cae56a26a8cb5d",
-  "/static/app.js?v=48fe12cbe6a865d61f6a59b28a0307908506d631fb4fc126a5a6eba548de9089",
+  "/static/app.js?v=fcd86204da2d7b8c49a46a9cfcb35451ae6e5e990f6ee8da064473a0783b207d",
   "/static/history.js?v=7a819b54447c8bab798b56737f06e7d917041a3affa91783fc7a5e566f94a235",
   "/static/pwa.js?v=2a527ef9538018ad1791592f81a5919919ff15735ddb858a5dd73629d2f567b5",
   "/static/icons/ui.svg?v=1",

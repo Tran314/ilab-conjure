@@ -132,7 +132,17 @@ export function handleMainModelKeydown(event: any): void {
 }
 
 export function currentMainModel(): string {
-  return (els.mainModel?.value || DEFAULT_MAIN_MODEL).trim() || DEFAULT_MAIN_MODEL;
+  const elementValue = (els.mainModel?.value || "").trim();
+  if (elementValue) return elementValue;
+  // Pages without the main-model control (e.g. the batch composer) still honor
+  // the selection persisted on the compose page.
+  try {
+    const saved = (localStorage.getItem(MAIN_MODEL_STORAGE_KEY) || "").trim();
+    if (saved && !RETIRED_MAIN_MODEL_OPTIONS.has(saved)) return saved;
+  } catch {
+    // Browser storage may be unavailable in restricted contexts.
+  }
+  return DEFAULT_MAIN_MODEL;
 }
 
 export function restoreMainModel(): void {

@@ -42376,7 +42376,14 @@ ${hint}` : hint);
     }
   }
   function currentMainModel() {
-    return (els9.mainModel?.value || DEFAULT_MAIN_MODEL).trim() || DEFAULT_MAIN_MODEL;
+    const elementValue = (els9.mainModel?.value || "").trim();
+    if (elementValue) return elementValue;
+    try {
+      const saved = (localStorage.getItem(MAIN_MODEL_STORAGE_KEY) || "").trim();
+      if (saved && !RETIRED_MAIN_MODEL_OPTIONS.has(saved)) return saved;
+    } catch {
+    }
+    return DEFAULT_MAIN_MODEL;
   }
   function restoreMainModel() {
     if (!els9.mainModel) return;
