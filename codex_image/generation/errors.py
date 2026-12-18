@@ -363,8 +363,13 @@ def provider_error_from_exception(
         code, status = "upstream_error", 502
     # HTTP 200 carriers are stream-level or contract failures raised after the
     # upstream accepted the POST; the generation may already exist upstream, so
-    # they must never be auto-retried.
-    force_non_retryable = http_status == 200
+    # they must never be auto-retried. Output aggregation re-wraps exceptions
+    # in plain RuntimeErrors, so the scan walks the full chain.
+    force_non_retryable = http_status == 200 or any(
+        getattr(item, "status", getattr(item, "status_code", None)) == 200
+        and getattr(item, "body", None) is not None
+        for item in exception_chain(exc)
+    )
     error = provider_error(
         code,
         provider_id=provider_id,

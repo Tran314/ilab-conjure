@@ -85,7 +85,7 @@ class CodexImagesImageClient(OpenAIImagesImageClient):
                 self._format_http_error(response),
                 sensitive_values=_request_sensitive_values(request_payload),
             )
-        return self.parse_response_json_items(response.body, request_payload=payload, url_fetcher=self._fetch_image_url)
+        return self.parse_response_json_items(response.body, request_payload=payload, url_fetcher=self._fetch_image_url, response=response)
 
     def _images_request(self, url: str, payload: dict[str, Any]) -> HTTPResponse:
         body = json.dumps(payload).encode("utf-8")
